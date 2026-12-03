@@ -1,0 +1,111 @@
+import request from '@/config/axios'
+
+export interface GuestOrderShop {
+  id: number
+  name: string
+}
+
+export interface GuestOrderTable {
+  id: number
+  label: string
+  enabled: boolean
+}
+
+export type GuestPaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED'
+export type GuestPreparationStatus = 'PENDING' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELED'
+
+interface GuestOrderItem {
+  title: string
+  quantity: number
+  sku: string
+  options: string[]
+  unitPrice: string
+}
+
+export interface GuestDeskOrder {
+  id: number
+  orderId: string
+  numberId: number
+  shopId: number
+  tableId: number
+  tableLabel: string
+  currency: string
+  total: string
+  preparationStatus: GuestPreparationStatus
+  paymentStatus: GuestPaymentStatus
+  createTime: Date
+  items?: GuestOrderItem[]
+}
+
+interface GuestOrderQuery {
+  shopId: number
+  tableId?: number
+  pageNo: number
+  pageSize: number
+}
+
+const route = '/order/store-order'
+
+export const getGuestOrderShops = () =>
+  request.get<GuestOrderShop[]>({ url: route + '/guest-shops' })
+
+export const getGuestOrderTables = (shopId: number) =>
+  request.get<GuestOrderTable[]>({ url: route + '/guest-tables', params: { shopId } })
+
+export const getGuestUnpaidOrders = (params: GuestOrderQuery) =>
+  request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-unpaid', params })
+
+export const getGuestPreparationQueue = (params: GuestOrderQuery) =>
+  request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-queue', params })
+
+export const setGuestPreparationStatus = (
+  id: number,
+  shopId: number,
+  preparationStatus: GuestPreparationStatus
+) => request.put<{ id: number; preparationStatus: GuestPreparationStatus }>({
+  url: route + '/guest-prepare',
+  data: { id, shopId, preparationStatus }
+})
+
+export const confirmGuestCash = (id: number, shopId: number, amount: string) =>
+  request.put<{
+    id: number
+    currency: 'VND'
+    amount: string
+    paymentStatus: 'PAID'
+    paidAt: string
+  }>({ url: route + '/guest-cash', data: { id, shopId, amount } })
+
+export const getGuestOrderHistory = (params: GuestOrderQuery) =>
+  request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-history', params })
+
+export const cancelGuestOrder = (data: {
+  id: number
+  shopId: number
+  reason: string
+  expectedPaymentStatus: Exclude<GuestPaymentStatus, 'REFUNDED'>
+  expectedPreparationStatus: Exclude<GuestPreparationStatus, 'CANCELED'>
+}) =>
+  request.put<{
+    id: number
+    preparationStatus: 'CANCELED'
+    paymentStatus: 'UNPAID' | 'REFUNDED'
+    refundedAmount: string
+    canceledAt: string
+    reason: string
+  }>({ url: route + '/guest-cancel', data })
+
+export interface GuestCashShift {
+  shopId: number
+  from: string
+  to: string
+  currency: 'VND'
+  gross: string
+  refund: string
+  net: string
+  captureCount: number
+  refundCount: number
+}
+
+export const getGuestCashShift = (shopId: number, from: string, to: string) =>
+  request.get<GuestCashShift>({ url: route + '/guest-cash-shift', params: { shopId, from, to } })

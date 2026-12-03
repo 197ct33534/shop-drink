@@ -1,0 +1,56 @@
+import { vndAmount } from './quote.mjs'
+
+const receiptRetention = 7 * 24 * 60 * 60 * 1000
+const maxReceipts = 10
+const requestIdPattern = /^[a-f0-9]{32}$/
+const orderIdPattern = /^[a-f0-9]{32}$/
+
+export const guestOrderingEnabled = import.meta.env.VITE_GUEST_TABLE_ORDERS_ENABLED === 'true'
+
+const preparationLabels = {
+  PENDING: 'Quầy đã nhận đơn',
+  PREPARING: 'Đang pha chế',
+  READY: 'Món đã sẵn sàng',
+  COMPLETED: 'Đã giao món',
+  CANCELED: 'Đã hủy',
+}
+
+const paymentLabels = {
+  UNPAID: 'Chưa thanh toán',
+  PAID: 'Đã thanh toán',
+  REFUNDED: 'Đã hoàn tiền',
+}
+
+export function newOrderRequestId() {
+  return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),
+    byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+export function hasReceiptIdentity(value) {
+  return typeof value?.orderId === 'string' && orderIdPattern.test(value.orderId)
+    && Number.isSafeInteger(value.numberId) && value.numberId > 0
+    && value.currency === 'VND' && vndAmount(value.total) != null
+}
+
+export function parseReceipt(value, orderId) {
+  if (!hasReceiptIdentity(value) || value.orderId !== orderId ||
+      !Object.hasOwn(preparationLabels, value.preparationStatus) ||
+      !Object.hasOwn(paymentLabels, value.paymentStatus) ||
+      typeof value.tableLabel !== 'string' || !value.tableLabel.trim()) return null
+  return {
+    numberId: value.numberId,
+    tableLabel: value.tableLabel,
+    total: value.total,
+    preparation: preparationLabels[value.preparationStatus],
+    payment: paymentLabels[value.paymentStatus],
+  }
+}
+
+export function compactReceipts(entries, now = Date.now()) {
+  return (Array.isArray(entries) ? entries : [])
+    .filter(entry => entry && typeof entry.requestId === 'string' && requestIdPattern.test(entry.requestId)
+      && typeof entry.orderId === 'string' && orderIdPattern.test(entry.orderId)
+      && Number.isSafeInteger(entry.numberId) && entry.numberId > 0
+      && Number.isFinite(entry.at) && now >= entry.at && now - entry.at < receiptRetention)
+    .slice(0, maxReceipts)
+}

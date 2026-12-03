@@ -1,0 +1,93 @@
+# Chạy yshop-drink ở máy phát triển
+
+Chạy lệnh dưới đây tại thư mục gốc của repo. Cần Docker Compose v2, JDK 17, Maven, Node.js và pnpm.
+
+## MySQL và Redis
+
+```powershell
+docker compose -f yshop-drink-boot3/script/docker/docker-compose.yml up -d --wait mysql redis
+```
+
+MySQL nhập `sql/yixiang-drink-open.sql` khi khởi tạo volume mới. Profile `local` kết nối tới cơ sở dữ liệu `yixiang-drink-open` trên cổng 3306 và Redis trên cổng 6379. Compose chỉ công bố cổng trên loopback. MySQL dùng `+07:00`.
+
+### Dùng Laragon thay Docker
+
+Có thể dùng MySQL và Redis đi kèm Laragon. Đã thử MySQL 8.4.3 và Redis 5.0.14.1 cho luồng QR. Tạo schema riêng, sau đó nhập seed, fixture và migration danh mục bàn theo hướng dẫn bên dưới. Chạy Spring Boot trực tiếp bằng JAR. Nếu chạy dịch vụ trên cổng thử riêng, ví dụ MySQL `3307` và Redis `6380`, đổi cổng trong JDBC URL và thêm `--spring.data.redis.port=6380`. Thiết lập tài khoản MySQL bằng `YSHOP_DB_USERNAME` và `YSHOP_DB_PASSWORD` hoặc cấu hình datasource tương ứng.
+
+## Spring Boot
+
+```powershell
+Set-Location yshop-drink-boot3
+mvn -pl yshop-server -am package "-Dmaven.test.skip=true"
+Set-Location ..
+docker compose -f yshop-drink-boot3/script/docker/docker-compose.yml up -d --build server
+```
+
+API chạy tại `http://localhost:48081`. Có thể thêm `--env-file yshop-drink-boot3/script/docker/docker.env` trước `-f` để truyền cấu hình riêng.
+
+Sau khi build, có thể chạy JAR trực tiếp từ thư mục gốc bằng `java -jar yshop-drink-boot3/yshop-server/target/yshop-server.jar --spring.profiles.active=local`.
+
+## Admin
+
+```powershell
+Set-Location yshop-drink-vue3
+pnpm install
+pnpm dev
+```
+
+Mở URL mà Vite in ra. Profile phát triển kết nối tới API nội bộ trên cổng 48081.
+
+### Kiểm tra bản production Admin
+
+Từ `yshop-drink-vue3`, dùng `pnpm build:prod` để build với cấu hình trình duyệt mặc định. Trên máy ít bộ nhớ, có thể chọn bản cho trình duyệt hiện đại bằng biến `VITE_BUILD_MODERN`:
+
+```powershell
+$env:VITE_BUILD_MODERN = 'true'
+$env:GOMEMLIMIT = '384MiB'
+node --max-old-space-size=2150 ./node_modules/vite/bin/vite.js build --mode prod
+pnpm serve:prod --host 127.0.0.1 --port 4173 --strictPort
+```
+
+Mở `http://127.0.0.1:4173/`. Profile `prod` trong repo dùng backend local trên cổng 48081. Bản hiện đại yêu cầu trình duyệt hỗ trợ top-level `await` trong mô-đun JavaScript. Khi ổ hệ thống thiếu chỗ, có thể đặt `TEMP` và `TMP` tới thư mục tạm trên ổ còn trống trước khi build.
+
+## Menu H5 tại bàn
+
+Sau khi nhập seed, chọn schema đích trong MySQL rồi chạy [migration danh mục bàn](../../sql/qr-01-store-table.sql). Trong Admin, mở **Bàn & QR** tại dòng chi nhánh, thêm bàn và tải ảnh QR. Đổi mã sẽ vô hiệu hóa mã đang dùng. Đặt `VITE_MALL_H5_DOMAIN` trước khi chạy hoặc build Admin nếu H5 phục vụ ở địa chỉ khác. Nếu để trống, Admin tạo đường dẫn `/h5/` trên cùng tên miền.
+
+Bản H5 phát triển lấy thực đơn từ API cổng 48081. Khi triển khai, phục vụ `/h5/` và chuyển tiếp `/app-api/` tới Spring Boot trên cùng tên miền. Khách có thể chọn size, đường, đá, topping và số lượng để ghi lại danh sách món trên trang, sau đó gọi nhân viên để đặt. Tồn kho được kiểm tra khi chọn và sẽ cần xác nhận lại khi gửi đơn.
+
+Chi nhánh đã cấu hình VND có nút **Xem báo giá**. Máy chủ tính lại từ SKU và số lượng. Để thử gửi và tra cứu đơn trên schema riêng, chạy migration QR và mở rộng cột tiền trước [migration đơn tại bàn](../../sql/ord-02-guest-order.sql), bật `YSHOP_GUEST_TABLE_ORDERS_ENABLED=true` cho Spring Boot thử nghiệm và build H5 với `VITE_GUEST_TABLE_ORDERS_ENABLED=true`. Khách có thể mở lại cùng trang QR trên thiết bị đã đặt để xem mã và trạng thái đơn. Luồng thu tiền, hủy và hoàn tiền đơn vãng lai sẽ được thử trong các mục POS.
+
+Trong Admin, tab **Khách tại bàn chưa thanh toán** lọc các đơn theo chi nhánh và bàn. Quầy pha chế hiển thị món, số lượng và tùy chọn đã lưu từ lúc đặt. Sau migration đơn tại bàn, chạy lần lượt các migration [pha chế](../../sql/pos-01-guest-preparation.sql), [thu tiền mặt](../../sql/pos-03-guest-cash.sql) và [hủy đơn](../../sql/pos-04-guest-cancel.sql). Fixture cấp quyền pha chế cho nhân viên pha chế và quyền thu, hủy cho thu ngân. Dùng tab **Đối soát ca** để xem tổng thu và hoàn theo giờ Việt Nam. Ca tính từ thời điểm bắt đầu đến trước thời điểm kết thúc, tối đa 24 giờ.
+
+## Tem từng ly
+
+Chạy [migration hàng đợi tem](../../sql/prn-03-guest-label-queue.sql) và [migration lần in](../../sql/prn-04-guest-label-attempt.sql) theo thứ tự. Bật `YSHOP_GUEST_PRINT_QUEUE_ENABLED=true` trên backend và `VITE_GUEST_PRINT_QUEUE_ENABLED=true` cho Admin. Khi nhân viên bắt đầu pha một đơn mới, hệ thống tạo một tem cho mỗi ly. Mở tab **Tem từng ly** ở quầy pha chế để in từng tem qua hộp thoại của trình duyệt.
+
+Mẫu thử dùng khổ 50 × 30 mm. Khi có Xprinter, chọn đúng máy và khổ giấy trong driver Windows, tắt đầu trang và chân trang, rồi in thử trước khi dùng tại quầy. Sau khi kiểm tra tem, nhân viên xác nhận đã in hoặc ghi lỗi. Nếu chưa rõ máy đã ra tem hay chưa, kiểm tra tem thực tế trước khi bấm in lại.
+
+## Dữ liệu thử nghiệm cho quán Việt Nam
+
+1. Tạo schema mới `yshop-drink-vn-fixture` với bộ ký tự `utf8mb4`. Nhập [seed gốc](../../sql/yixiang-drink-open.sql) vào schema mới, sau đó nhập [fixture Việt Nam](../../sql/vn-local-fixture.sql). Seed gốc tái tạo bảng, vì vậy hãy dùng schema vừa tạo cho lần nhập này.
+2. Để giữ môi trường mặc định, chạy thêm JAR ở cổng `48082` và Redis database `13`. Đặt thông tin đăng nhập MySQL theo môi trường local của bạn.
+
+   ```powershell
+   java -jar yshop-drink-boot3/yshop-server/target/yshop-server.jar --spring.profiles.active=local --server.address=127.0.0.1 --server.port=48082 --spring.data.redis.database=13 '--spring.datasource.dynamic.datasource.master.url=jdbc:mysql://127.0.0.1:3306/yshop-drink-vn-fixture?useSSL=false&connectionTimeZone=%2B07:00&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true'
+   ```
+
+3. Kiểm tra `GET /app-api/product/products?shopId=91001` qua cổng `48082`. Chi nhánh mẫu có một món với 16 tổ hợp size, đường, đá và topping. Hai tài khoản local trong fixture chỉ có quyền đọc đơn. Dùng tài khoản quản trị để tạo hai bàn `VN-01` và `VN-02` cho chi nhánh `91001` sau khi chạy migration danh mục bàn.
+4. Khi thử giao diện với fixture, đặt `VITE_BASE_URL=http://localhost:48082` và `VITE_UPLOAD_URL=http://localhost:48082/admin-api/infra/file/upload` trước khi chạy hoặc build Admin. Với bản H5 đã build, chuyển tiếp `/app-api/` tới cổng `48082` và mở liên kết QR do Admin cấp.
+5. Để thử hiển thị giá VND của danh mục, đặt `VND_PILOT_SHOP_IDS=91001` cho tiến trình Spring Boot fixture. Chỉ thêm mã chi nhánh có bảng giá đã nhập theo đồng. Fixture còn dữ liệu mẫu của các chi nhánh cũ, vì vậy cấu hình định dạng tiền toàn cục của Admin phải để trống khi thử dữ liệu hỗn hợp.
+
+### Bảng giá VND mẫu
+
+Chi nhánh `91001` có món Trà sữa Hồng Trà (`91001`). Giá gốc size M là 35.000 ₫, size L thêm 5.000 ₫ và trân châu thêm 5.000 ₫.
+
+| Size | Không topping | Trân châu |
+| --- | ---: | ---: |
+| M | 35.000 ₫ | 40.000 ₫ |
+| L | 40.000 ₫ | 45.000 ₫ |
+
+Mỗi ô gồm bốn biến thể với đường `0%` hoặc `50%` và `Ít đá` hoặc `Không đá`. Hai tùy chọn này giữ nguyên giá, tổng cộng có 16 SKU. Kiểm tra `GET /app-api/product/detail/91001` trên cổng `48082`. Danh sách `productValue` phải đủ 16 SKU và khớp bảng trên. Luồng chọn món UniApp cũ hiện tra đúng 12/16 SKU do thứ tự chuỗi khóa thay đổi theo cách sắp xếp chữ tiếng Việt. Trang QR chỉ hiển thị thực đơn. Xử lý hợp đồng khóa SKU và thử đủ 16 lựa chọn ở **ORD-01**.
+
+Khi nhập bảng giá cho pilot, dùng schema riêng và chỉ dùng giá VND đã được cửa hàng duyệt. Đối chiếu mỗi tổ hợp cùng giá nguyên theo đồng, tình trạng bán và tồn kho. So số SKU và giá giữa cơ sở dữ liệu và API trước khi thử đặt món. Fixture này vẫn chứa bản sao dữ liệu cũ từ seed, vì vậy giới hạn việc kiểm thử VND ở chi nhánh `91001`. Chỉ bật format VND toàn cục cho môi trường đã phân loại xong dữ liệu tiền.

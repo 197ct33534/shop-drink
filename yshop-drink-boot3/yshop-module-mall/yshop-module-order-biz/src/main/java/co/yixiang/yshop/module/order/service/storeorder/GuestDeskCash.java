@@ -1,0 +1,108 @@
+package co.yixiang.yshop.module.order.service.storeorder;
+
+import co.yixiang.yshop.framework.common.exception.ErrorCode;
+import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.LocalDateTime;
+
+import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
+import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
+
+@Service
+@RequiredArgsConstructor
+public class GuestDeskCash {
+    private static final ErrorCode ORDER_UNAVAILABLE = new ErrorCode(404, "Không tìm thấy đơn tại bàn.");
+    private static final ErrorCode INVALID_AMOUNT = new ErrorCode(409, "Số tiền thu phải khớp số tiền của đơn.");
+    private static final ErrorCode CAPTURE_UNAVAILABLE = new ErrorCode(409, "Không thể ghi nhận thu tiền cho đơn này.");
+    private static final ErrorCode INVALID_SHIFT = new ErrorCode(400, "Khoảng đối soát phải lớn hơn 0 và không quá 24 giờ.");
+
+    private final JdbcTemplate jdbc;
+    private final GuestDeskOrderQuery guestOrders;
+
+    @Transactional
+    public Capture capture(Long orderId, Long requestedShop, String amount) {
+        Long shopId = guestOrders.requireShop(requestedShop);
+        Long actorId = SecurityFrameworkUtils.getLoginUserId();
+        if (actorId == null) {
+            throw exception(FORBIDDEN);
+        }
+
+        var orders = jdbc.query("""
+                SELECT pay_price, paid, status, refund_status
+                FROM yshop_store_order
+                WHERE id=? AND shop_id=? AND uid=0 AND guest_table_id IS NOT NULL
+                  AND currency='VND' AND pay_type='cash' AND COALESCE(is_system_del,0)=0
+                FOR UPDATE
+                """, (rs, row) -> new CashOrder(rs.getBigDecimal("pay_price"), rs.getBoolean("paid"),
+                rs.getInt("status"), rs.getInt("refund_status")), orderId, shopId);
+        if (orders.isEmpty()) {
+            throw exception(ORDER_UNAVAILABLE);
+        }
+        var order = orders.get(0);
+        var received = new BigDecimal(amount);
+        if (received.compareTo(order.due()) != 0) {
+            throw exception(INVALID_AMOUNT);
+        }
+        if (order.status() < 0 || order.refundStatus() != 0) {
+            throw exception(CAPTURE_UNAVAILABLE);
+        }
+
+        if (order.paid()) {
+            // All captures use the order lock. Recover the persisted time on a same-amount retry.
+            return jdbc.query("""
+                    SELECT amount, occurred_at FROM yshop_store_guest_cash_ledger
+                    WHERE order_id=? AND event_key='capture'
+                    """, (rs, row) -> new Capture(orderId, "VND",
+                    rs.getBigDecimal("amount").toBigIntegerExact().toString(), "PAID",
+                    rs.getObject("occurred_at", LocalDateTime.class)), orderId)
+                    .stream().findFirst().orElseThrow(() -> exception(CAPTURE_UNAVAILABLE));
+        }
+
+        var now = LocalDateTime.now().withNano(0);
+        if (jdbc.update("""
+                UPDATE yshop_store_order SET paid=1, pay_time=?, update_time=?
+                WHERE id=? AND shop_id=? AND paid=0
+                """, now, now, orderId, shopId) != 1) {
+            throw exception(CAPTURE_UNAVAILABLE);
+        }
+        jdbc.update("""
+                INSERT INTO yshop_store_guest_cash_ledger
+                    (order_id, shop_id, actor_id, event_type, event_key, currency, amount, occurred_at)
+                VALUES (?, ?, ?, 'CAPTURE', 'capture', 'VND', ?, ?)
+                """, orderId, shopId, actorId, received, now);
+        return new Capture(orderId, "VND", amount, "PAID", now);
+    }
+
+    private record CashOrder(BigDecimal due, boolean paid, int status, int refundStatus) {}
+
+    public record Capture(Long id, String currency, String amount, String paymentStatus, LocalDateTime paidAt) {}
+
+    public Shift reconcile(Long requestedShop, LocalDateTime from, LocalDateTime to) {
+        Long shopId = guestOrders.requireShop(requestedShop);
+        if (!to.isAfter(from) || Duration.between(from, to).compareTo(Duration.ofHours(24)) > 0) {
+            throw exception(INVALID_SHIFT);
+        }
+        return jdbc.queryForObject("""
+                SELECT COALESCE(SUM(CASE WHEN event_type='CAPTURE' THEN amount END),0) AS gross,
+                       COALESCE(SUM(CASE WHEN event_type='REFUND' THEN amount END),0) AS refunded,
+                       COUNT(CASE WHEN event_type='CAPTURE' THEN 1 END) AS capture_count,
+                       COUNT(CASE WHEN event_type='REFUND' THEN 1 END) AS refund_count
+                FROM yshop_store_guest_cash_ledger
+                WHERE shop_id=? AND currency='VND' AND occurred_at>=? AND occurred_at<?
+                """, (rs, row) -> {
+            var gross = rs.getBigDecimal("gross").toBigIntegerExact();
+            var refund = rs.getBigDecimal("refunded").toBigIntegerExact();
+            return new Shift(shopId, from, to, "VND", gross.toString(), refund.toString(),
+                    gross.subtract(refund).toString(), rs.getLong("capture_count"), rs.getLong("refund_count"));
+        }, shopId, from, to);
+    }
+
+    public record Shift(Long shopId, LocalDateTime from, LocalDateTime to, String currency,
+                        String gross, String refund, String net, long captureCount, long refundCount) {}
+}

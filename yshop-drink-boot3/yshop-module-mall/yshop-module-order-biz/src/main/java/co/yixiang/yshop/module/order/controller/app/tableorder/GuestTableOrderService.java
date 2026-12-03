@@ -1,0 +1,170 @@
+package co.yixiang.yshop.module.order.controller.app.tableorder;
+
+import cn.hutool.crypto.digest.DigestUtil;
+import co.yixiang.yshop.framework.common.exception.ErrorCode;
+import co.yixiang.yshop.framework.common.util.json.JsonUtils;
+import co.yixiang.yshop.module.order.dal.dataobject.ordernumber.OrderNumberDO;
+import co.yixiang.yshop.module.order.dal.mysql.ordernumber.OrderNumberMapper;
+import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
+
+@Service
+@RequiredArgsConstructor
+public class GuestTableOrderService {
+    private static final ErrorCode TABLE_UNAVAILABLE = new ErrorCode(404, "Mã QR bàn không còn sử dụng được");
+    private static final ErrorCode CART_CHANGED = new ErrorCode(409, "Giá hoặc tồn kho đã thay đổi. Vui lòng kiểm tra lại.");
+    private static final ErrorCode STALE_PRICE = new ErrorCode(1009000101, "Giá đã thay đổi. Vui lòng xem lại báo giá.");
+    private static final ErrorCode REQUEST_CHANGED = new ErrorCode(409, "Mã yêu cầu đã được dùng cho một danh sách món khác.");
+    private static final ErrorCode ORDERING_DISABLED = new ErrorCode(403, "Chi nhánh chưa nhận đơn qua mã QR.");
+    private static final ErrorCode RECEIPT_UNAVAILABLE = new ErrorCode(404, "Không tìm thấy đơn hàng.");
+    private static final Pattern ORDER_ID_FORMAT = Pattern.compile("[a-f0-9]{32}");
+    private static final Pattern REQUEST_ID_FORMAT = Pattern.compile("[A-Za-z0-9_-]{22,64}");
+
+    @Value("${YSHOP_GUEST_TABLE_ORDERS_ENABLED:false}")
+    private boolean orderingEnabled;
+
+    private final JdbcTemplate jdbc;
+    private final StoreTableQuoteService quotes;
+    private final OrderNumberMapper orderNumbers;
+
+    @Transactional
+    public CreatedOrder create(AppGuestTableOrderController.CreateRequest request) {
+        if (!orderingEnabled) {
+            throw exception(ORDERING_DISABLED);
+        }
+        // Shares the table row lock with QR disable and rotation. It also serializes retries per table.
+        var tables = jdbc.queryForList("SELECT id FROM yshop_store_table WHERE token=? AND enabled=b'1' FOR UPDATE",
+                Long.class, request.token());
+        if (tables.isEmpty()) {
+            throw exception(TABLE_UNAVAILABLE);
+        }
+        Long tableId = tables.get(0);
+        String key = DigestUtil.sha256Hex(request.requestId());
+        String digest = DigestUtil.sha256Hex(JsonUtils.toJsonString(List.of(request.expectedTotal(), request.items())));
+        var existing = jdbc.query("""
+                SELECT order_id, number_id, pay_price, guest_request_hash
+                FROM yshop_store_order WHERE guest_table_id=? AND guest_request_key=?
+                """, (rs, row) -> {
+            if (!digest.equals(rs.getString("guest_request_hash"))) {
+                throw exception(REQUEST_CHANGED);
+            }
+            return new CreatedOrder(rs.getString("order_id"), rs.getLong("number_id"), "VND",
+                    rs.getBigDecimal("pay_price").toBigIntegerExact().toString());
+        }, tableId, key);
+        if (!existing.isEmpty()) {
+            return existing.get(0);
+        }
+
+        var quote = quotes.quote(request.token(), request.items());
+        if (!quote.total().equals(request.expectedTotal())) {
+            throw exception(STALE_PRICE);
+        }
+        quote.items().stream()
+                .sorted(Comparator.comparing(StoreTableQuoteService.QuoteLine::productId)
+                        .thenComparing(StoreTableQuoteService.QuoteLine::sku))
+                .forEach(line -> reserve(quote.shopId(), line));
+
+        String orderId = UUID.randomUUID().toString().replace("-", "");
+        var number = OrderNumberDO.builder().orderId(orderId).build();
+        orderNumbers.insert(number);
+        var now = LocalDateTime.now();
+        var amount = new BigDecimal(quote.total());
+        if (jdbc.update("""
+                INSERT INTO yshop_store_order
+                    (order_id, shop_id, shop_name, uid, total_num, total_price, pay_price,
+                     pay_type, order_type, mark, cost, number_id, create_time, update_time,
+                     guest_table_id, guest_table_label, currency, guest_request_key, guest_request_hash)
+                SELECT ?, t.shop_id, s.name, 0, ?, ?, ?, 'cash', 'desk', '', 0, ?, ?, ?,
+                       t.id, t.label, 'VND', ?, ?
+                FROM yshop_store_table t JOIN yshop_store_shop s ON s.id=t.shop_id
+                WHERE t.id=? AND s.status=1
+                """, orderId, quote.items().stream().mapToInt(StoreTableQuoteService.QuoteLine::quantity).sum(),
+                amount, amount, number.getId(), now, now, key, digest, tableId) != 1) {
+            throw exception(TABLE_UNAVAILABLE);
+        }
+        Long id = jdbc.queryForObject("SELECT id FROM yshop_store_order WHERE order_id=? AND uid=0",
+                Long.class, orderId);
+        for (var line : quote.items()) {
+            jdbc.update("""
+                    INSERT INTO yshop_store_order_cart_info
+                        (oid, order_id, product_id, cart_info, title, number, price, spec)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """, id, orderId, line.productId(), JsonUtils.toJsonString(line), line.name(),
+                    line.quantity(), new BigDecimal(line.unitPrice()), line.sku().replace(',', '|'));
+        }
+        jdbc.update("""
+                INSERT INTO yshop_store_order_status (oid, change_type, change_message, change_time)
+                VALUES (?, ?, ?, ?)
+                """, id, "create_order", "Đã nhận đơn tại bàn", now);
+        return new CreatedOrder(orderId, number.getId(), "VND", quote.total());
+    }
+
+    private void reserve(Long shopId, StoreTableQuoteService.QuoteLine line) {
+        var price = new BigDecimal(line.unitPrice());
+        if (jdbc.update("""
+                UPDATE yshop_store_product
+                SET stock=stock-?, sales=sales+?
+                WHERE id=? AND shop_id=? AND deleted=b'0' AND is_show=1 AND stock>=?
+                      AND (? <> '' OR price=?)
+                """, line.quantity(), line.quantity(), line.productId(), shopId, line.quantity(),
+                line.sku(), price) != 1) {
+            throw exception(CART_CHANGED);
+        }
+        if (!line.sku().isEmpty() && jdbc.update("""
+                UPDATE yshop_store_product_attr_value
+                SET stock=stock-?, sales=sales+?
+                WHERE product_id=? AND BINARY sku=BINARY ? AND stock>=? AND price=?
+                """, line.quantity(), line.quantity(), line.productId(), line.sku(), line.quantity(), price) != 1) {
+            throw exception(CART_CHANGED);
+        }
+    }
+
+    public OrderReceipt getReceipt(AppGuestTableOrderController.ReceiptRequest request) {
+        if (request.orderId() == null || !ORDER_ID_FORMAT.matcher(request.orderId()).matches()
+                || request.requestId() == null || !REQUEST_ID_FORMAT.matcher(request.requestId()).matches()) {
+            throw exception(RECEIPT_UNAVAILABLE);
+        }
+
+        return jdbc.query("""
+                SELECT order_id, number_id, guest_table_label, currency, pay_price, status, paid, refund_status
+                FROM yshop_store_order
+                WHERE order_id=? AND uid=0 AND guest_table_id IS NOT NULL AND guest_request_key=?
+                  AND COALESCE(is_system_del, 0)=0
+                """, (rs, row) -> new OrderReceipt(rs.getString("order_id"), rs.getLong("number_id"),
+                rs.getString("guest_table_label"), rs.getString("currency"),
+                rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
+                preparationStatus(rs.getInt("status")),
+                rs.getInt("refund_status") == 2 ? "REFUNDED" : rs.getBoolean("paid") ? "PAID" : "UNPAID"),
+                request.orderId(), DigestUtil.sha256Hex(request.requestId()))
+                .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
+    }
+
+    public static String preparationStatus(int status) {
+        return switch (status) {
+            case 0 -> "PENDING";
+            case 1 -> "PREPARING";
+            case 2 -> "READY";
+            case 3 -> "COMPLETED";
+            case -2 -> "CANCELED";
+            default -> "UNKNOWN";
+        };
+    }
+
+    public record CreatedOrder(String orderId, Long numberId, String currency, String total) {}
+
+    public record OrderReceipt(String orderId, Long numberId, String tableLabel, String currency, String total,
+                               String preparationStatus, String paymentStatus) {}
+}

@@ -1,0 +1,58 @@
+name: yshop-system
+
+services:
+  mysql:
+    image: mysql:8
+    command: --default-time-zone=+07:00
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-yixiang-drink-open}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
+    volumes:
+      - mysql:/var/lib/mysql
+      - ../../sql/yixiang-drink-open.sql:/docker-entrypoint-initdb.d/yixiang-drink-open.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:6-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  server:
+    build:
+      context: ../../yshop-server
+    image: yshop-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:48081:48081"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      VND_PILOT_SHOP_IDS: "${VND_PILOT_SHOP_IDS:-}"
+      JAVA_OPTS: ${JAVA_OPTS:--Xms512m -Xmx512m}
+      SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL: "${MASTER_DATASOURCE_URL:-jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-yixiang-drink-open}?useSSL=false&connectionTimeZone=%2B07:00&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true}"
+      SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME: ${MASTER_DATASOURCE_USERNAME:-root}
+      SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD: ${MASTER_DATASOURCE_PASSWORD:-${MYSQL_ROOT_PASSWORD:-123456}}
+      SPRING_DATA_REDIS_HOST: ${REDIS_HOST:-redis}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  mysql:
+  redis:
