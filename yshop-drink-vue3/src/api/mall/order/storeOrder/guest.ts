@@ -105,6 +105,13 @@ export interface GuestCashShift {
   net: string
   captureCount: number
   refundCount: number
+  vietQr?: {
+    settled: string
+    settledCount: number
+    review: string
+    reviewCount: number
+    simulated: true
+  }
 }
 
 export const getGuestCashShift = (shopId: number, from: string, to: string) =>

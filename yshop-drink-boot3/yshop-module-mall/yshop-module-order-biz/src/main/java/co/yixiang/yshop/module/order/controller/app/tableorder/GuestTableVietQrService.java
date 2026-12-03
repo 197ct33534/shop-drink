@@ -1,0 +1,93 @@
+package co.yixiang.yshop.module.order.controller.app.tableorder;
+
+import cn.hutool.crypto.digest.DigestUtil;
+import co.yixiang.yshop.framework.common.exception.ErrorCode;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.regex.Pattern;
+
+import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
+
+@Service
+@RequiredArgsConstructor
+public class GuestTableVietQrService {
+    private static final String SIMULATED = "SIMULATED";
+    private static final long MAX_ORDER_CODE = 9_007_199_254_740_991L;
+    private static final Pattern ORDER_ID = Pattern.compile("[a-f0-9]{32}");
+    private static final Pattern REQUEST_ID = Pattern.compile("[A-Za-z0-9_-]{22,64}");
+    private static final ErrorCode DISABLED = new ErrorCode(403, "Chuyển khoản VietQR chưa được bật.");
+    private static final ErrorCode NOT_FOUND = new ErrorCode(404, "Không tìm thấy đơn hàng.");
+    private static final ErrorCode UNAVAILABLE = new ErrorCode(409, "Đơn hàng không còn chờ thanh toán VietQR.");
+
+    private final JdbcTemplate jdbc;
+
+    @Value("${YSHOP_GUEST_VIETQR_MODE:off}")
+    private String mode;
+
+    @Transactional
+    public PaymentRequest create(AppGuestTableOrderController.ReceiptRequest request) {
+        if (!"simulated".equals(mode)) {
+            throw exception(DISABLED);
+        }
+        if (request == null || request.orderId() == null || request.requestId() == null
+                || !ORDER_ID.matcher(request.orderId()).matches() || !REQUEST_ID.matcher(request.requestId()).matches()) {
+            throw exception(NOT_FOUND);
+        }
+
+        var orders = jdbc.query("""
+                SELECT id, shop_id, pay_price, paid, status
+                FROM yshop_store_order
+                WHERE order_id=? AND guest_request_key=? AND uid=0 AND guest_table_id IS NOT NULL
+                  AND currency='VND' AND COALESCE(is_system_del,0)=0
+                FOR UPDATE
+                """, (rs, row) -> new Order(rs.getLong("id"), rs.getLong("shop_id"),
+                rs.getBigDecimal("pay_price"), rs.getBoolean("paid"), rs.getInt("status")),
+                request.orderId(), DigestUtil.sha256Hex(request.requestId()));
+        if (orders.isEmpty()) {
+            throw exception(NOT_FOUND);
+        }
+        var order = orders.get(0);
+        if (order.paid() || order.status() < 0 || order.amount().signum() <= 0
+                || order.id() <= 0 || order.id() > MAX_ORDER_CODE) {
+            throw exception(UNAVAILABLE);
+        }
+        var intents = jdbc.query("""
+                SELECT order_code, amount, provider, status
+                FROM yshop_store_guest_vietqr_intent WHERE order_id=?
+                """, (rs, row) -> new Intent(rs.getLong("order_code"), rs.getBigDecimal("amount"),
+                rs.getString("provider"), rs.getString("status")), order.id());
+        var intent = intents.isEmpty() ? createIntent(order) : intents.get(0);
+        if (!SIMULATED.equals(intent.provider()) || !"PENDING".equals(intent.status())
+                || intent.amount().compareTo(order.amount()) != 0) {
+            throw exception(UNAVAILABLE);
+        }
+        String orderCode = Long.toString(intent.orderCode());
+        String amount = intent.amount().toBigIntegerExact().toString();
+        return new PaymentRequest(orderCode, amount, "VND",
+                "SIMULATED:SHOP-DRINK:" + orderCode + ":" + amount, null, "PENDING", true);
+    }
+
+    private Intent createIntent(Order order) {
+        // Deterministic for local testing only. A real payment channel requires its own allocation and adapter.
+        var amount = order.amount().setScale(0);
+        jdbc.update("""
+                INSERT INTO yshop_store_guest_vietqr_intent
+                    (order_id, shop_id, order_code, amount, provider, provider_link_id, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, order.id(), order.shopId(), order.id(), amount, SIMULATED, "SIM-" + order.id(),
+                LocalDateTime.now());
+        return new Intent(order.id(), amount, SIMULATED, "PENDING");
+    }
+
+    private record Order(long id, long shopId, BigDecimal amount, boolean paid, int status) {}
+    private record Intent(long orderCode, BigDecimal amount, String provider, String status) {}
+
+    public record PaymentRequest(String orderCode, String amount, String currency, String qrCode,
+                                 String checkoutUrl, String status, boolean simulated) {}
+}

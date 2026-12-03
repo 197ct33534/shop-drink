@@ -41,6 +41,7 @@ export function parseReceipt(value, orderId) {
     numberId: value.numberId,
     tableLabel: value.tableLabel,
     total: value.total,
+    canPay: value.paymentStatus === 'UNPAID' && value.preparationStatus !== 'CANCELED',
     preparation: preparationLabels[value.preparationStatus],
     payment: paymentLabels[value.paymentStatus],
   }

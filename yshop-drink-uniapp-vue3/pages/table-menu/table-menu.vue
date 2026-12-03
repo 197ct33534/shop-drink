@@ -31,6 +31,23 @@
           <text class="item-price">Tổng tiền {{ formatVndPrice(receipt.total) }}</text>
           <text class="description">{{ receipt.preparation }}</text>
           <text class="description">{{ receipt.payment }}</text>
+          <template v-if="vietQrEnabled && receipt.canPay && vndAmount(receipt.total) > 0">
+            <button v-if="!vietQr" class="choice" size="mini" :disabled="vietQrLoading" @tap="loadVietQr">
+              {{ vietQrLoading ? 'Đang lấy mã…' : 'Thanh toán VietQR' }}
+            </button>
+            <view v-else class="product-options">
+              <text v-if="vietQr.simulated" class="description">Mô phỏng VietQR. Không dùng để chuyển tiền.</text>
+              <text v-else class="description">Đang chờ xác nhận chuyển khoản.</text>
+              <text class="item-price">{{ formatVndPrice(vietQr.amount) }}</text>
+              <text class="description">Mã tham chiếu {{ vietQr.reference }}</text>
+              <image v-if="vietQr.image" class="vietqr-image" :src="vietQr.image" alt="Mã VietQR của đơn hàng" />
+              <!-- #ifdef H5 -->
+              <a v-if="vietQr.checkoutUrl" :href="vietQr.checkoutUrl" target="_blank" rel="noopener noreferrer">Mở trang thanh toán payOS</a>
+              <!-- #endif -->
+              <button class="choice" size="mini" @tap="loadReceipt(receiptEntry)">Làm mới trạng thái đơn</button>
+            </view>
+            <text v-if="vietQrError" class="description" role="alert">{{ vietQrError }}</text>
+          </template>
         </view>
         <text v-if="receiptError" class="description" role="alert">{{ receiptError }}</text>
       </view>
@@ -108,7 +125,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { createTableOrder, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteTableMenu, resolveTable } from '@/api/goods'
+import { createTableOrder, createTableOrderVietQr, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteTableMenu, resolveTable } from '@/api/goods'
 import { reconcileQuote, vndAmount } from './quote.mjs'
 import { getOptionGroups, resolveSelection } from './sku.mjs'
 import { compactReceipts, guestOrderingEnabled, hasReceiptIdentity, newOrderRequestId, parseReceipt } from './receipt.mjs'
@@ -135,7 +152,12 @@ const pendingOrder = ref(null)
 const savedReceipts = ref([])
 const sendingOrder = ref(false)
 const receipt = ref(null)
+const receiptEntry = ref(null)
 const receiptLoading = ref(false)
+const vietQrEnabled = import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true'
+const vietQr = ref(null)
+const vietQrLoading = ref(false)
+const vietQrError = ref('')
 const orderError = ref('')
 const receiptError = ref('')
 const canSubmitOrder = computed(() => guestOrderingEnabled && shop.value?.currency === 'VND')
@@ -331,15 +353,55 @@ async function loadReceipt({ requestId, orderId }) {
   if (receiptLoading.value) return
   receiptLoading.value = true
   receipt.value = null
+  receiptEntry.value = null
+  vietQr.value = null
+  vietQrError.value = ''
   receiptError.value = ''
   try {
     const response = await getTableOrderReceipt({ requestId, orderId }, publicRequest)
     receipt.value = parseReceipt(response, orderId)
     if (!receipt.value) throw new Error('Invalid receipt')
+    receiptEntry.value = { requestId, orderId }
   } catch {
     receiptError.value = 'Không tải được trạng thái đơn. Vui lòng bấm xem đơn để thử lại.'
   } finally {
     receiptLoading.value = false
+  }
+}
+
+function trustedCheckoutUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.origin === 'https://pay.payos.vn' && !url.username && !url.password ? url.href : ''
+  } catch {
+    return ''
+  }
+}
+
+async function loadVietQr() {
+  const entry = receiptEntry.value
+  if (!vietQrEnabled || !entry || !receipt.value?.canPay || vietQrLoading.value) return
+  const total = vndAmount(receipt.value.total)
+  if (!total) return
+  vietQrLoading.value = true
+  vietQrError.value = ''
+  try {
+    const data = await createTableOrderVietQr(entry, publicRequest)
+    const reference = String(data?.orderCode ?? '')
+    if (data?.currency !== 'VND' || data.status !== 'PENDING' || vndAmount(data.amount) !== total ||
+        !/^\d{1,16}$/.test(reference) || typeof data.simulated !== 'boolean') throw new Error('Invalid VietQR response')
+    let image = ''
+    const checkoutUrl = data.simulated ? '' : trustedCheckoutUrl(data.checkoutUrl)
+    if (!data.simulated && typeof data.qrCode === 'string' && data.qrCode.length > 0 && data.qrCode.length <= 1024) {
+      const { default: QRCode } = await import('qrcode')
+      image = await QRCode.toDataURL(data.qrCode, { width: 384, margin: 4 })
+    }
+    if (!data.simulated && !image && !checkoutUrl) throw new Error('Missing payment code')
+    if (receiptEntry.value === entry) vietQr.value = { reference, amount: total, simulated: data.simulated, image, checkoutUrl }
+  } catch {
+    if (receiptEntry.value === entry) vietQrError.value = 'Không lấy được mã thanh toán. Hãy làm mới trạng thái đơn hoặc hỏi nhân viên.'
+  } finally {
+    vietQrLoading.value = false
   }
 }
 
@@ -390,6 +452,12 @@ async function loadMenu() {
 </script>
 
 <style scoped>
+.vietqr-image {
+  width: 12rem;
+  height: 12rem;
+  max-width: 100%;
+}
+
 .table-menu {
   box-sizing: border-box;
   min-height: 100vh;

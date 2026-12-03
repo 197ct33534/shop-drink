@@ -2,7 +2,9 @@ package co.yixiang.yshop.module.order.service.storeorder;
 
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,9 @@ public class GuestDeskCash {
 
     private final JdbcTemplate jdbc;
     private final GuestDeskOrderQuery guestOrders;
+
+    @Value("${YSHOP_GUEST_VIETQR_MODE:off}")
+    private String vietQrMode;
 
     @Transactional
     public Capture capture(Long orderId, Long requestedShop, String amount) {
@@ -83,11 +88,13 @@ public class GuestDeskCash {
 
     public record Capture(Long id, String currency, String amount, String paymentStatus, LocalDateTime paidAt) {}
 
+    @Transactional(readOnly = true)
     public Shift reconcile(Long requestedShop, LocalDateTime from, LocalDateTime to) {
         Long shopId = guestOrders.requireShop(requestedShop);
         if (!to.isAfter(from) || Duration.between(from, to).compareTo(Duration.ofHours(24)) > 0) {
             throw exception(INVALID_SHIFT);
         }
+        var vietQr = "simulated".equals(vietQrMode) ? reconcileVietQr(shopId, from, to) : null;
         return jdbc.queryForObject("""
                 SELECT COALESCE(SUM(CASE WHEN event_type='CAPTURE' THEN amount END),0) AS gross,
                        COALESCE(SUM(CASE WHEN event_type='REFUND' THEN amount END),0) AS refunded,
@@ -99,10 +106,28 @@ public class GuestDeskCash {
             var gross = rs.getBigDecimal("gross").toBigIntegerExact();
             var refund = rs.getBigDecimal("refunded").toBigIntegerExact();
             return new Shift(shopId, from, to, "VND", gross.toString(), refund.toString(),
-                    gross.subtract(refund).toString(), rs.getLong("capture_count"), rs.getLong("refund_count"));
+                    gross.subtract(refund).toString(), rs.getLong("capture_count"), rs.getLong("refund_count"),
+                    vietQr);
         }, shopId, from, to);
     }
 
+    private VietQrShift reconcileVietQr(Long shopId, LocalDateTime from, LocalDateTime to) {
+        return jdbc.queryForObject("""
+                SELECT COALESCE(SUM(CASE WHEN outcome='SETTLED' THEN amount END),0) AS settled_amount,
+                       COUNT(CASE WHEN outcome='SETTLED' THEN 1 END) AS settled_count,
+                       COALESCE(SUM(CASE WHEN outcome='REVIEW' THEN amount END),0) AS review_amount,
+                       COUNT(CASE WHEN outcome='REVIEW' THEN 1 END) AS review_count
+                FROM yshop_store_guest_vietqr_event
+                WHERE shop_id=? AND currency='VND' AND received_at>=? AND received_at<?
+                """, (rs, row) -> new VietQrShift(rs.getBigDecimal("settled_amount").toBigIntegerExact().toString(),
+                rs.getLong("settled_count"), rs.getBigDecimal("review_amount").toBigIntegerExact().toString(),
+                rs.getLong("review_count"), true), shopId, from, to);
+    }
+
     public record Shift(Long shopId, LocalDateTime from, LocalDateTime to, String currency,
-                        String gross, String refund, String net, long captureCount, long refundCount) {}
+                        String gross, String refund, String net, long captureCount, long refundCount,
+                        @JsonInclude(JsonInclude.Include.NON_NULL) VietQrShift vietQr) {}
+
+    public record VietQrShift(String settled, long settledCount, String review, long reviewCount,
+                             boolean simulated) {}
 }

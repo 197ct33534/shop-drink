@@ -18,6 +18,7 @@ interface ImportMetaEnv {
   readonly VITE_BASE_URL: string
   readonly VITE_UPLOAD_URL: string
   readonly VITE_ORDER_CURRENCY?: string
+  readonly VITE_GUEST_VIETQR_ENABLED?: string
   readonly VITE_GUEST_PRINT_QUEUE_ENABLED?: string
   readonly VITE_MALL_H5_DOMAIN?: string
   readonly VITE_API_URL: string

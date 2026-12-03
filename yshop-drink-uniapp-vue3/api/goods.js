@@ -37,3 +37,7 @@ export function getTableOrderReceipt(data, options) {
   return api.post('/store/table/orders/receipt', data, options)
 }
 
+export function createTableOrderVietQr(data, options) {
+  return api.post('/store/table/orders/vietqr', data, options)
+}
+

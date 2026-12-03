@@ -7,11 +7,13 @@
       <el-tab-pane label="Khách tại bàn chưa thanh toán" name="guest-unpaid" />
       <el-tab-pane label="Lịch sử đơn tại bàn" name="guest-history" />
       <el-tab-pane v-if="canViewCashShift" label="Đối soát ca" name="guest-cash-shift" />
+      <el-tab-pane v-if="canViewVietQrReview" label="Ngoại lệ VietQR" name="guest-vietqr-review" />
     </el-tabs>
   </ContentWrap>
   <GuestDeskOrders v-if="activeName === 'guest-unpaid'" key="guest-unpaid" />
   <GuestDeskOrders v-else-if="activeName === 'guest-history'" key="guest-history" history />
   <GuestCashShift v-else-if="activeName === 'guest-cash-shift' && canViewCashShift" />
+  <GuestVietQrReview v-else-if="activeName === 'guest-vietqr-review' && canViewVietQrReview" />
   <template v-else>
   <ContentWrap>
     <el-form-item label="Trạng thái đơn" >
@@ -272,6 +274,7 @@ import OrderDetail from './OrderDetail.vue'
 import OrderRecord from './OrderRecord.vue'
 import GuestDeskOrders from './GuestDeskOrders.vue'
 import GuestCashShift from './GuestCashShift.vue'
+import GuestVietQrReview from './GuestVietQrReview.vue'
 import { checkPermi } from '@/utils/permission'
 import type { TabsPaneContext } from 'element-plus'
 const message = useMessage() // 消息弹窗
@@ -298,6 +301,9 @@ const exportLoading = ref(false) // 导出的加载中
 
 const activeName = ref('')
 const canViewCashShift = computed(() => checkPermi(['order:store-order:guest-cash']))
+const canViewVietQrReview = computed(
+  () => import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true' && canViewCashShift.value
+)
 const orderStatus = ref('')
 const payStatus = ref('')
 

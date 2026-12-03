@@ -60,6 +60,14 @@ Chi nhánh đã cấu hình VND có nút **Xem báo giá**. Máy chủ tính l�
 
 Trong Admin, tab **Khách tại bàn chưa thanh toán** lọc các đơn theo chi nhánh và bàn. Quầy pha chế hiển thị món, số lượng và tùy chọn đã lưu từ lúc đặt. Sau migration đơn tại bàn, chạy lần lượt các migration [pha chế](../../sql/pos-01-guest-preparation.sql), [thu tiền mặt](../../sql/pos-03-guest-cash.sql) và [hủy đơn](../../sql/pos-04-guest-cancel.sql). Fixture cấp quyền pha chế cho nhân viên pha chế và quyền thu, hủy cho thu ngân. Dùng tab **Đối soát ca** để xem tổng thu và hoàn theo giờ Việt Nam. Ca tính từ thời điểm bắt đầu đến trước thời điểm kết thúc, tối đa 24 giờ.
 
+## VietQR mô phỏng
+
+Trên schema fixture, chạy lần lượt migration [yêu cầu VietQR](../../sql/pay-02-guest-vietqr.sql), [sự kiện mô phỏng](../../sql/pay-03-simulated-vietqr-events.sql) và [rà soát ngoại lệ](../../sql/pay-04-vietqr-review.sql). Bật `YSHOP_GUEST_VIETQR_MODE=simulated` và đặt `YSHOP_GUEST_VIETQR_SIMULATED_CHECKSUM_KEY` riêng cho fixture với ít nhất 32 byte. Build H5 thử nghiệm với `VITE_GUEST_TABLE_ORDERS_ENABLED=true` và `VITE_GUEST_VIETQR_ENABLED=true`. Bật `VITE_GUEST_VIETQR_ENABLED=true` trong Admin thử nghiệm để mở tab **Ngoại lệ VietQR** cho thu ngân. Giữ backend mô phỏng trên loopback.
+
+Webhook mô phỏng nhận chữ ký `X-Shop-Drink-Signature` là HMAC-SHA256 dạng hex trên nguyên văn body UTF-8. Đây là hợp đồng kiểm thử nội bộ. Mã mô phỏng không chuyển được tiền qua ngân hàng. Tài liệu [webhook payOS](https://payos.vn/docs/du-lieu-tra-ve/webhook/) mô tả hợp đồng cần tích hợp trước khi nhận tiền thật.
+
+Thu ngân ghi chú xử lý trong tab **Ngoại lệ VietQR**. Khoản chuyển cần kiểm tra được tổng hợp riêng trong **Đối soát ca**, cùng khoảng giờ với tiền mặt. Chỉ sự kiện chuyển khoản mô phỏng khớp đơn mới được tính là đã ghi nhận. Ghi chú rà soát không làm thay đổi trạng thái đơn hoặc số tiền đã thu.
+
 ## Tem từng ly
 
 Chạy [migration hàng đợi tem](../../sql/prn-03-guest-label-queue.sql) và [migration lần in](../../sql/prn-04-guest-label-attempt.sql) theo thứ tự. Bật `YSHOP_GUEST_PRINT_QUEUE_ENABLED=true` trên backend và `VITE_GUEST_PRINT_QUEUE_ENABLED=true` cho Admin. Khi nhân viên bắt đầu pha một đơn mới, hệ thống tạo một tem cho mỗi ly. Mở tab **Tem từng ly** ở quầy pha chế để in từng tem qua hộp thoại của trình duyệt.

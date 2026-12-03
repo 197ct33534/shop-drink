@@ -36,6 +36,26 @@
       <el-descriptions-item label="Lượt thu">{{ result.captureCount }}</el-descriptions-item>
       <el-descriptions-item label="Lượt hoàn">{{ result.refundCount }}</el-descriptions-item>
     </el-descriptions>
+    <el-descriptions
+      v-if="result?.vietQr"
+      title="Đối soát VietQR mô phỏng"
+      class="mt-5"
+      :column="1"
+      border
+    >
+      <el-descriptions-item label="Đã ghi nhận">
+        {{ formatMoney(result.vietQr.settled, result.currency) }}
+      </el-descriptions-item>
+      <el-descriptions-item label="Giao dịch đã ghi nhận">
+        {{ result.vietQr.settledCount }}
+      </el-descriptions-item>
+      <el-descriptions-item label="Ngoại lệ (VND)">
+        {{ formatMoney(result.vietQr.review, result.currency) }}
+      </el-descriptions-item>
+      <el-descriptions-item label="Lượt ngoại lệ">
+        {{ result.vietQr.reviewCount }}
+      </el-descriptions-item>
+    </el-descriptions>
   </ContentWrap>
 </template>
 

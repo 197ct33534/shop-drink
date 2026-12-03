@@ -23,6 +23,8 @@ import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
 @RequiredArgsConstructor
 public class AppGuestTableOrderController {
     private final GuestTableOrderService orderService;
+    private final GuestTableVietQrService vietQrService;
+    private final SimulatedVietQrWebhookService simulatedVietQrWebhook;
 
     @PermitAll
     @ApiAccessLog(requestEnable = false)
@@ -49,4 +51,24 @@ public class AppGuestTableOrderController {
             @NotEmpty @Size(max = 50) List<@NotNull @Valid ItemRequest> items) {}
 
     public record ReceiptRequest(String orderId, String requestId) {}
+
+    @PermitAll
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
+    @PostMapping("/orders/vietqr")
+    public CommonResult<GuestTableVietQrService.PaymentRequest> vietQr(
+            @RequestBody ReceiptRequest request, HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
+        return success(vietQrService.create(request));
+    }
+
+    @PermitAll
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
+    @PostMapping("/orders/vietqr/simulated-webhook")
+    public CommonResult<SimulatedVietQrWebhookService.Result> simulatedWebhook(
+            @RequestBody byte[] body,
+            @RequestHeader(value = "X-Shop-Drink-Signature", required = false) String signature,
+            HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
+        return success(simulatedVietQrWebhook.receive(body, signature));
+    }
 }
