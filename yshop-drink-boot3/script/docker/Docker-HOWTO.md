@@ -104,6 +104,16 @@ Khởi động Admin với `VITE_GUEST_DELIVERY_ENABLED=true`. Thu ngân mở ta
 
 Với đơn trả tiền mặt, thu ngân bấm **Ghi nhận thu tiền mặt** sau khi đã nhận đủ tổng tiền gồm phí giao. Khi hủy đơn đã thu tiền mặt, thu ngân hoàn đủ tổng tiền cho khách và nhập lý do hủy. Đơn VietQR mô phỏng đã thanh toán chuyển sang **Chờ đối soát hoàn tiền** khi bị hủy. Báo cáo **Đối soát ca** tổng hợp tiền mặt tại bàn và tiền mặt đơn giao hàng theo cùng chi nhánh và khoảng giờ.
 
+### Món thử hai loại topping
+
+Nhập [fixture VND-06](../../sql/vnd-06-multi-topping-fixture.sql) vào schema thử nghiệm để thêm món có tổ hợp **Trân châu + thạch cà phê**. Tổ hợp dùng một SKU với giá và tồn kho riêng. Món mẫu 16 SKU vẫn dùng cho các ca hồi quy chọn size, đường, đá và topping.
+
+### Thử voucher phần trăm cho đơn tại bàn
+
+Bật gửi đơn tại bàn như trên. Đặt `YSHOP_GUEST_TABLE_VOUCHER_CODE=VND06TEST`, `YSHOP_GUEST_TABLE_VOUCHER_SHOP_ID=91001` và `YSHOP_GUEST_TABLE_VOUCHER_BASIS_POINTS=1251` trên backend thử nghiệm. Tỷ lệ này tương ứng 12,51%. `YSHOP_GUEST_TABLE_VOUCHER_MINIMUM` là tổng tiền món tối thiểu trước giảm, mặc định 0 đồng. `YSHOP_GUEST_TABLE_VOUCHER_CAP` là mức giảm tối đa tính theo đồng, mặc định `-1` để bỏ giới hạn. Để trống mã trên backend sẽ tắt voucher.
+
+Build H5 với `VITE_GUEST_TABLE_VOUCHER_ENABLED=true`. Nhập mã tại thực đơn QR bàn, xem báo giá rồi gửi đơn. Hệ thống làm tròn tiền giảm một lần theo HALF_UP trên tổng tiền món, lưu tổng trước giảm, tiền giảm và số phải trả. Tiền mặt, VietQR mô phỏng và hoàn tiền dùng số phải trả đã lưu. Pilot cấu hình một mã dùng chung cho một chi nhánh và yêu cầu số phải trả lớn hơn 0 đồng.
+
 ## Tem từng ly
 
 Chạy [migration hàng đợi tem](../../sql/prn-03-guest-label-queue.sql) và [migration lần in](../../sql/prn-04-guest-label-attempt.sql) theo thứ tự. Bật `YSHOP_GUEST_PRINT_QUEUE_ENABLED=true` trên backend và `VITE_GUEST_PRINT_QUEUE_ENABLED=true` cho Admin. Khi nhân viên bắt đầu pha một đơn mới, hệ thống tạo một tem cho mỗi ly. Mở tab **Tem từng ly** ở quầy pha chế để in từng tem qua hộp thoại của trình duyệt.

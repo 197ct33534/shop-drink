@@ -38,10 +38,14 @@ export function parseReceipt(value, orderId) {
       !Object.hasOwn(preparationLabels, value.preparationStatus) ||
       !Object.hasOwn(paymentLabels, value.paymentStatus) ||
       typeof value.tableLabel !== 'string' || !value.tableLabel.trim()) return null
+  const discount = vndAmount(value.discount ?? 0)
+  const subtotal = vndAmount(value.subtotal ?? value.total)
+  if (discount == null || subtotal == null || subtotal - discount !== vndAmount(value.total)) return null
   return {
     numberId: value.numberId,
     tableLabel: value.tableLabel,
     total: value.total,
+    ...(discount ? { discount, subtotal } : {}),
     canPay: value.paymentStatus === 'UNPAID' && value.preparationStatus !== 'CANCELED',
     preparation: preparationLabels[value.preparationStatus],
     payment: paymentLabels[value.paymentStatus],

@@ -8,7 +8,9 @@ import co.yixiang.yshop.module.product.dal.mysql.storeproductattrvalue.StoreProd
 import co.yixiang.yshop.module.store.config.CatalogCurrency;
 import co.yixiang.yshop.module.store.service.storetable.StoreTableService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,24 +26,52 @@ import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionU
 @Service
 @RequiredArgsConstructor
 public class StoreTableQuoteService {
+    public static final String VOUCHER_CODE_FORMAT = "[A-Z0-9][A-Z0-9_-]{0,31}";
     private static final BigDecimal MAX_VND = new BigDecimal("999999999");
     private static final ErrorCode UNAVAILABLE = new ErrorCode(400, "Món hoặc số lượng đã chọn không còn khả dụng");
     private static final ErrorCode INVALID_PRICE = new ErrorCode(400, "Giá món không hợp lệ cho báo giá VND");
     private static final ErrorCode AMOUNT_LIMIT = new ErrorCode(400, "Tổng báo giá vượt hạn mức");
     private static final ErrorCode DUPLICATE_LINE = new ErrorCode(400, "Gộp số lượng của cùng một món và tùy chọn");
     private static final ErrorCode VND_REQUIRED = new ErrorCode(400, "Chi nhánh chưa hỗ trợ báo giá VND");
+    private static final ErrorCode VOUCHER_UNAVAILABLE = new ErrorCode(400, "Mã giảm giá không áp dụng tại chi nhánh này.");
+    private static final ErrorCode VOUCHER_MINIMUM = new ErrorCode(400, "Tiền món chưa đạt mức tối thiểu của mã giảm giá.");
+    private static final ErrorCode VOUCHER_FREE_ORDER = new ErrorCode(400, "Mã giảm giá này tạo đơn 0 đồng. Vui lòng chọn món khác hoặc bỏ mã.");
+
+    @Value("${YSHOP_GUEST_TABLE_VOUCHER_CODE:}")
+    private String voucherCode;
+    @Value("${YSHOP_GUEST_TABLE_VOUCHER_SHOP_ID:0}")
+    private long voucherShopId;
+    @Value("${YSHOP_GUEST_TABLE_VOUCHER_BASIS_POINTS:0}")
+    private int voucherBasisPoints;
+    @Value("${YSHOP_GUEST_TABLE_VOUCHER_MINIMUM:0}")
+    private long voucherMinimum;
+    @Value("${YSHOP_GUEST_TABLE_VOUCHER_CAP:-1}")
+    private long voucherCap;
 
     private final StoreTableService tableService;
     private final CatalogCurrency catalogCurrency;
     private final StoreProductMapper products;
     private final StoreProductAttrValueMapper variants;
 
+    @PostConstruct
+    void validateVoucherConfig() {
+        if (!voucherCode.isEmpty() && (!voucherCode.matches(VOUCHER_CODE_FORMAT)
+                || voucherShopId <= 0 || voucherShopId > Integer.MAX_VALUE
+                || voucherBasisPoints <= 0 || voucherBasisPoints > 10_000
+                || voucherMinimum < 0 || voucherMinimum > MAX_VND.longValueExact()
+                || voucherCap < -1 || voucherCap > MAX_VND.longValueExact())) {
+            throw new IllegalArgumentException("Invalid guest table voucher configuration");
+        }
+    }
+
     @Transactional(readOnly = true)
-    public Quote quote(String token, List<AppStoreTableQuoteController.ItemRequest> items) {
+    public Quote quote(String token, List<AppStoreTableQuoteController.ItemRequest> items, String requestedVoucher) {
         var table = tableService.resolve(token);
         var branchQuote = quoteShop(table.shopId(), items);
-        return new Quote(table.tableId(), branchQuote.shopId(), branchQuote.currency(),
-                branchQuote.items(), branchQuote.total());
+        var subtotal = new BigDecimal(branchQuote.subtotal());
+        var discount = voucherDiscount(table.shopId(), subtotal, requestedVoucher);
+        return new Quote(table.tableId(), branchQuote.shopId(), branchQuote.currency(), branchQuote.items(),
+                branchQuote.subtotal(), discount.toPlainString(), subtotal.subtract(discount).toPlainString());
     }
 
     @Transactional(readOnly = true)
@@ -73,7 +103,28 @@ public class StoreTableQuoteService {
             lines.add(new QuoteLine(item.productId(), selection.sku(), item.quantity(), product.getStoreName(),
                     price.toPlainString(), lineTotal.toPlainString()));
         }
-        return new Quote(null, shopId, "VND", lines, total.toPlainString());
+        return new Quote(null, shopId, "VND", lines, total.toPlainString(), "0", total.toPlainString());
+    }
+
+    private BigDecimal voucherDiscount(long shopId, BigDecimal subtotal, String requestedVoucher) {
+        if (requestedVoucher == null) {
+            return BigDecimal.ZERO;
+        }
+        if (voucherCode.isEmpty() || shopId != voucherShopId || !voucherCode.equals(requestedVoucher)) {
+            throw exception(VOUCHER_UNAVAILABLE);
+        }
+        if (subtotal.compareTo(BigDecimal.valueOf(voucherMinimum)) < 0) {
+            throw exception(VOUCHER_MINIMUM);
+        }
+        var discount = subtotal.multiply(BigDecimal.valueOf(voucherBasisPoints, 4))
+                .setScale(0, RoundingMode.HALF_UP).min(subtotal);
+        if (voucherCap >= 0) {
+            discount = discount.min(BigDecimal.valueOf(voucherCap));
+        }
+        if (discount.compareTo(subtotal) == 0) {
+            throw exception(VOUCHER_FREE_ORDER);
+        }
+        return discount;
     }
 
     private PriceSelection priceFor(StoreProductDO product, String sku, int quantity) {
@@ -116,7 +167,8 @@ public class StoreTableQuoteService {
 
     private record PriceSelection(String sku, BigDecimal price) {}
 
-    public record Quote(Long tableId, Long shopId, String currency, List<QuoteLine> items, String total) {}
+    public record Quote(Long tableId, Long shopId, String currency, List<QuoteLine> items,
+                        String subtotal, String discount, String total) {}
 
     public record QuoteLine(Long productId, String sku, Integer quantity, String name, String unitPrice, String lineTotal) {}
 }

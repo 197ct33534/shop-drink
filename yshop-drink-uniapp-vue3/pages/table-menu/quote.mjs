@@ -8,7 +8,7 @@ export function vndAmount(value) {
   return Number.isSafeInteger(value) && value >= 0 && value <= maxOrderAmount ? value : null
 }
 
-export function reconcileQuote(quote, table, requested) {
+export function reconcileQuote(quote, table, requested, usesVoucher = false) {
   if (quote?.currency !== 'VND' || Number(quote.tableId) !== table.id ||
       Number(quote.shopId) !== table.shopId || !Array.isArray(quote.items) ||
       quote.items.length !== requested.length) return null
@@ -27,5 +27,11 @@ export function reconcileQuote(quote, table, requested) {
     total += lineTotal
     items.push({ key, name: line.name, quantity: line.quantity, unitPrice, lineTotal })
   }
-  return !pending.size && total === vndAmount(quote.total) ? { items, total } : null
+  const payable = vndAmount(quote.total)
+  if (pending.size || vndAmount(total) == null || payable == null) return null
+  if (!usesVoucher) return total === payable ? { items, total } : null
+
+  const discount = vndAmount(quote.discount)
+  if (vndAmount(quote.subtotal) !== total || discount == null || payable <= 0 || total - discount !== payable) return null
+  return { items, subtotal: total, discount, total: payable }
 }

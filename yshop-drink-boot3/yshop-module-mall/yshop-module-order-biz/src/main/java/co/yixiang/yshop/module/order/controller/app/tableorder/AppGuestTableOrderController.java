@@ -3,6 +3,7 @@ package co.yixiang.yshop.module.order.controller.app.tableorder;
 import co.yixiang.yshop.framework.apilog.core.annotation.ApiAccessLog;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import co.yixiang.yshop.module.product.controller.app.tablequote.AppStoreTableQuoteController.ItemRequest;
+import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -29,7 +30,7 @@ public class AppGuestTableOrderController {
     @PermitAll
     @ApiAccessLog(requestEnable = false)
     @PostMapping("/orders")
-    public CommonResult<GuestTableOrderService.CreatedOrder> create(
+    public CommonResult<GuestTableOrderService.CreatedTableOrder> create(
             @RequestBody @Valid CreateRequest request, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         return success(orderService.create(request));
@@ -48,7 +49,9 @@ public class AppGuestTableOrderController {
             @NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{43}") String token,
             @NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{22,64}") String requestId,
             @NotBlank @Pattern(regexp = "0|[1-9][0-9]{0,8}") String expectedTotal,
-            @NotEmpty @Size(max = 50) List<@NotNull @Valid ItemRequest> items) {}
+            @NotEmpty @Size(max = 50) List<@NotNull @Valid ItemRequest> items,
+            @Pattern(regexp = StoreTableQuoteService.VOUCHER_CODE_FORMAT, message = "Mã giảm giá không hợp lệ.")
+            String voucherCode) {}
 
     public record ReceiptRequest(String orderId, String requestId) {}
 

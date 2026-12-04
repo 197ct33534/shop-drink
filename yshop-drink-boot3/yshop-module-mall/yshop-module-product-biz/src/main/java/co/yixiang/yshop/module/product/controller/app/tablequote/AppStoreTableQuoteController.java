@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
@@ -33,12 +34,14 @@ public class AppStoreTableQuoteController {
     public CommonResult<StoreTableQuoteService.Quote> quote(
             @Valid @RequestBody QuoteRequest request, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
-        return success(quoteService.quote(request.token(), request.items()));
+        return success(quoteService.quote(request.token(), request.items(), request.voucherCode()));
     }
 
     public record QuoteRequest(
             @NotBlank @Size(min = 43, max = 43) String token,
-            @NotEmpty @Size(max = 50) List<@NotNull @Valid ItemRequest> items) {}
+            @NotEmpty @Size(max = 50) List<@NotNull @Valid ItemRequest> items,
+            @Pattern(regexp = StoreTableQuoteService.VOUCHER_CODE_FORMAT, message = "Mã giảm giá không hợp lệ.")
+            String voucherCode) {}
 
     public record ItemRequest(
             @NotNull @Positive Long productId,

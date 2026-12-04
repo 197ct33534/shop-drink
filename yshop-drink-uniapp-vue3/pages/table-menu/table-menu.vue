@@ -35,6 +35,10 @@
             <text v-if="receipt.canPay" class="description">Có thể thanh toán tiền mặt khi nhận hàng.</text>
           </template>
           <text v-else class="table">Bàn {{ receipt.tableLabel }}</text>
+          <template v-if="receipt.discount">
+            <text class="description">Tiền món {{ formatVndPrice(receipt.subtotal) }}</text>
+            <text class="description">Giảm giá −{{ formatVndPrice(receipt.discount) }}</text>
+          </template>
           <text class="item-price">Tổng tiền {{ formatVndPrice(receipt.total) }}</text>
           <text class="description">{{ receipt.preparation }}</text>
           <text class="description">{{ receipt.payment }}</text>
@@ -112,6 +116,11 @@
               :class="{ selected: destinationId === destination.id }" :aria-pressed="destinationId === destination.id"
               :disabled="!!pendingOrder" @tap="selectDestination(destination.id)">{{ destination.label }}</button>
           </view>
+          <view v-if="voucherEnabled && !deliveryShopId && canSubmitOrder" class="product-options">
+            <text class="description">Mã giảm giá (không bắt buộc)</text>
+            <input class="voucher-input" aria-label="Mã giảm giá" placeholder="Nhập mã giảm giá"
+              v-model="voucherCode" :disabled="!!pendingOrder" maxlength="32" />
+          </view>
           <button class="choice selected" size="mini" :disabled="quotePending || !!pendingOrder || (deliveryShopId && !destinationId)" @tap="loadQuote">
             {{ quotePending ? 'Đang lấy báo giá…' : 'Xem báo giá' }}
           </button>
@@ -123,6 +132,10 @@
               <text>{{ line.name }} × {{ line.quantity }}</text>
               <text class="item-price">{{ formatVndPrice(line.lineTotal) }}</text>
             </view>
+            <template v-if="quote.discount">
+              <text class="description">Tiền món {{ formatVndPrice(quote.subtotal) }}</text>
+              <text class="description">Giảm giá −{{ formatVndPrice(quote.discount) }}</text>
+            </template>
             <text class="item-name">Tổng báo giá {{ formatVndPrice(quote.total) }}</text>
             <button v-if="canSubmitOrder && !pendingOrder" class="choice selected" size="mini" @tap="submitOrder">
               Gửi đơn
@@ -136,7 +149,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { createGuestDelivery, createGuestDeliveryVietQr, createTableOrder, createTableOrderVietQr, getGuestDeliveryReceipt, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteGuestDelivery, quoteTableMenu, resolveTable } from '@/api/goods'
 import { reconcileQuote, vndAmount } from './quote.mjs'
@@ -170,6 +183,8 @@ const draft = ref([])
 const quote = ref(null)
 const quotePending = ref(false)
 const quoteError = ref('')
+const voucherEnabled = import.meta.env.VITE_GUEST_TABLE_VOUCHER_ENABLED === 'true'
+const voucherCode = ref('')
 const pendingOrder = ref(null)
 const savedReceipts = ref([])
 const sendingOrder = ref(false)
@@ -291,11 +306,19 @@ function selectDestination(id) {
   clearQuote()
 }
 
+watch(voucherCode, clearQuote, { flush: 'sync' })
+
 async function loadQuote() {
   if (quotePending.value || pendingOrder.value || (!deliveryShopId.value && !confirmedTable?.id) || shop.value?.currency !== 'VND' || !draft.value.length) return
   clearQuote()
   const request = quoteRequest
   const items = draft.value.map(({ productId, sku, quantity }) => ({ productId, sku: sku ?? '', quantity }))
+  const code = voucherEnabled && !deliveryShopId.value && canSubmitOrder.value
+    ? voucherCode.value.trim().toUpperCase() : ''
+  if (code && !/^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(code)) {
+    quoteError.value = 'Mã giảm giá chỉ dùng chữ cái, số, dấu gạch ngang hoặc gạch dưới.'
+    return
+  }
   quotePending.value = true
   try {
     if (deliveryShopId.value) {
@@ -323,11 +346,11 @@ async function loadQuote() {
       }
       return
     }
-    const result = await quoteTableMenu({ token, items }, publicRequest)
+    const result = await quoteTableMenu({ token, items, ...(code ? { voucherCode: code } : {}) }, publicRequest)
     if (request !== quoteRequest) return
-    const confirmed = reconcileQuote(result, confirmedTable, items)
+    const confirmed = reconcileQuote(result, confirmedTable, items, Boolean(code))
     if (!confirmed) throw new Error('Invalid quote response')
-    quote.value = confirmed
+    quote.value = { ...confirmed, ...(code ? { voucherCode: code } : {}) }
   } catch (failure) {
     if (request === quoteRequest) {
       const code = Number(failure?.data?.code ?? failure?.status)
@@ -337,7 +360,9 @@ async function loadQuote() {
       }
       quoteError.value = code === 404
         ? 'Mã QR này không còn dùng được. Vui lòng hỏi nhân viên.'
-        : 'Không lấy được báo giá. Vui lòng kiểm tra lại món hoặc hỏi nhân viên.'
+        : code === 400 && voucherCode.value.trim()
+          ? 'Mã giảm giá chưa áp dụng được. Hãy kiểm tra mã hoặc giá trị đơn.'
+          : 'Không lấy được báo giá. Vui lòng kiểm tra lại món hoặc hỏi nhân viên.'
     }
   } finally {
     if (request === quoteRequest) quotePending.value = false
@@ -379,6 +404,7 @@ async function submitOrder() {
         requestId: newOrderRequestId(),
         expectedTotal: String(quote.value.total),
         ...(deliveryShopId.value ? { destinationId: destinationId.value } : {}),
+        ...(quote.value.voucherCode ? { voucherCode: quote.value.voucherCode } : {}),
         at: Date.now(),
         items: draft.value.map(({ productId, sku, quantity }) => ({ productId, sku: sku ?? '', quantity })),
       }, savedReceipts.value)
@@ -388,24 +414,29 @@ async function submitOrder() {
     }
   }
 
-  const { requestId, expectedTotal, items } = pendingOrder.value
+  const { requestId, expectedTotal, items, voucherCode: quotedVoucher } = pendingOrder.value
   sendingOrder.value = true
   try {
     const result = deliveryShopId.value
       ? await createGuestDelivery({ shopId: deliveryShopId.value, destinationId: pendingOrder.value.destinationId, requestId, expectedTotal, items }, publicRequest)
-      : await createTableOrder({ token, requestId, expectedTotal, items }, publicRequest)
+      : await createTableOrder({ token, requestId, expectedTotal, items,
+          ...(quotedVoucher ? { voucherCode: quotedVoucher } : {}) }, publicRequest)
     if (!hasReceiptIdentity(result) || String(result.total) !== expectedTotal) throw new Error('Invalid order response')
     const entry = { requestId, orderId: result.orderId, numberId: result.numberId, at: Date.now() }
     storeOrders(null, compactReceipts([entry, ...savedReceipts.value.filter(saved => saved.orderId !== entry.orderId)]))
     draft.value = []
+    voucherCode.value = ''
     clearQuote()
     await loadReceipt(entry)
   } catch (failure) {
-    if (Number(failure?.data?.code) === 1009000101) {
+    const code = Number(failure?.data?.code)
+    if (code === 1009000101 || (quotedVoucher && code === 400)) {
       try {
         storeOrders(null, savedReceipts.value)
         clearQuote()
-        orderError.value = 'Giá đã thay đổi. Vui lòng xem lại báo giá trước khi gửi đơn.'
+        orderError.value = code === 400
+          ? 'Mã giảm giá chưa áp dụng được. Hãy kiểm tra mã và xem lại báo giá.'
+          : 'Giá đã thay đổi. Vui lòng xem lại báo giá trước khi gửi đơn.'
       } catch {
         orderError.value = 'Không cập nhật được yêu cầu đã lưu. Vui lòng gọi nhân viên.'
       }
@@ -432,7 +463,9 @@ async function loadReceipt({ requestId, orderId }) {
     if (deliveryShopId.value && (typeof response?.address !== 'string' || !response.address.trim() ||
         vndAmount(response.deliveryFee) == null || !Number.isSafeInteger(response.distanceMeters) ||
         response.distanceMeters < 0)) throw new Error('Invalid delivery receipt')
-    const parsed = parseReceipt(deliveryShopId.value && response ? { ...response, tableLabel: response.address } : response, orderId)
+    const parsed = parseReceipt(deliveryShopId.value && response
+      ? { ...response, tableLabel: response.address, subtotal: response.total }
+      : response, orderId)
     receipt.value = deliveryShopId.value && parsed
       ? { ...parsed, address: response.address, deliveryFee: response.deliveryFee, distanceMeters: response.distanceMeters }
       : parsed
@@ -633,6 +666,13 @@ async function loadMenu() {
 .choice.selected {
   color: white;
   background: #286449;
+}
+
+.voucher-input {
+  min-height: 2.75rem;
+  padding-inline: 0.625rem;
+  border: 1px solid #687b71;
+  border-radius: 0.375rem;
 }
 
 .quantity {

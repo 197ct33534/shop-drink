@@ -46,7 +46,7 @@ public class GuestTableOrderService {
     private final DeliveryQuoteService deliveryQuotes;
 
     @Transactional
-    public CreatedOrder create(AppGuestTableOrderController.CreateRequest request) {
+    public CreatedTableOrder create(AppGuestTableOrderController.CreateRequest request) {
         if (!orderingEnabled) {
             throw exception(ORDERING_DISABLED);
         }
@@ -58,22 +58,27 @@ public class GuestTableOrderService {
         }
         Long tableId = tables.get(0);
         String key = DigestUtil.sha256Hex(request.requestId());
-        String digest = DigestUtil.sha256Hex(JsonUtils.toJsonString(List.of(request.expectedTotal(), request.items())));
+        var digestFields = request.voucherCode() == null
+                ? List.of(request.expectedTotal(), request.items())
+                : List.of(request.expectedTotal(), request.items(), request.voucherCode());
+        String digest = DigestUtil.sha256Hex(JsonUtils.toJsonString(digestFields));
         var existing = jdbc.query("""
-                SELECT order_id, number_id, pay_price, guest_request_hash
+                SELECT order_id, number_id, total_price, coupon_price, pay_price, guest_request_hash
                 FROM yshop_store_order WHERE guest_table_id=? AND guest_request_key=?
                 """, (rs, row) -> {
             if (!digest.equals(rs.getString("guest_request_hash"))) {
                 throw exception(REQUEST_CHANGED);
             }
-            return new CreatedOrder(rs.getString("order_id"), rs.getLong("number_id"), "VND",
+            return new CreatedTableOrder(rs.getString("order_id"), rs.getLong("number_id"), "VND",
+                    rs.getBigDecimal("total_price").toBigIntegerExact().toString(),
+                    rs.getBigDecimal("coupon_price").toBigIntegerExact().toString(),
                     rs.getBigDecimal("pay_price").toBigIntegerExact().toString());
         }, tableId, key);
         if (!existing.isEmpty()) {
             return existing.get(0);
         }
 
-        var quote = quotes.quote(request.token(), request.items());
+        var quote = quotes.quote(request.token(), request.items(), request.voucherCode());
         if (!quote.total().equals(request.expectedTotal())) {
             throw exception(STALE_PRICE);
         }
@@ -83,22 +88,22 @@ public class GuestTableOrderService {
         var number = OrderNumberDO.builder().orderId(orderId).build();
         orderNumbers.insert(number);
         var now = LocalDateTime.now();
-        var amount = new BigDecimal(quote.total());
         if (jdbc.update("""
                 INSERT INTO yshop_store_order
-                    (order_id, shop_id, shop_name, uid, total_num, total_price, pay_price,
+                    (order_id, shop_id, shop_name, uid, total_num, total_price, coupon_price, pay_price,
                      pay_type, order_type, mark, cost, number_id, create_time, update_time,
                      guest_table_id, guest_table_label, currency, guest_request_key, guest_request_hash)
-                SELECT ?, t.shop_id, s.name, 0, ?, ?, ?, 'cash', 'desk', '', 0, ?, ?, ?,
+                SELECT ?, t.shop_id, s.name, 0, ?, ?, ?, ?, 'cash', 'desk', '', 0, ?, ?, ?,
                        t.id, t.label, 'VND', ?, ?
                 FROM yshop_store_table t JOIN yshop_store_shop s ON s.id=t.shop_id
                 WHERE t.id=? AND s.status=1
                 """, orderId, quote.items().stream().mapToInt(StoreTableQuoteService.QuoteLine::quantity).sum(),
-                amount, amount, number.getId(), now, now, key, digest, tableId) != 1) {
+                new BigDecimal(quote.subtotal()), new BigDecimal(quote.discount()), new BigDecimal(quote.total()),
+                number.getId(), now, now, key, digest, tableId) != 1) {
             throw exception(TABLE_UNAVAILABLE);
         }
         saveSnapshots(orderId, quote, "Đã nhận đơn tại bàn", now);
-        return new CreatedOrder(orderId, number.getId(), "VND", quote.total());
+        return new CreatedTableOrder(orderId, number.getId(), "VND", quote.subtotal(), quote.discount(), quote.total());
     }
 
     @Transactional
@@ -209,12 +214,15 @@ public class GuestTableOrderService {
     public OrderReceipt getReceipt(AppGuestTableOrderController.ReceiptRequest request) {
         String key = receiptKey(request);
         return jdbc.query("""
-                SELECT order_id, number_id, guest_table_label, currency, pay_price, status, paid, refund_status
+                SELECT order_id, number_id, guest_table_label, currency, total_price, coupon_price, pay_price,
+                       status, paid, refund_status
                 FROM yshop_store_order
                 WHERE order_id=? AND uid=0 AND guest_table_id IS NOT NULL AND guest_request_key=?
                   AND COALESCE(is_system_del, 0)=0
                 """, (rs, row) -> new OrderReceipt(rs.getString("order_id"), rs.getLong("number_id"),
                 rs.getString("guest_table_label"), rs.getString("currency"),
+                rs.getBigDecimal("total_price").toBigIntegerExact().toString(),
+                rs.getBigDecimal("coupon_price").toBigIntegerExact().toString(),
                 rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
                 preparationStatus(rs.getInt("status")),
                 rs.getInt("refund_status") == 2 ? "REFUNDED" : rs.getBoolean("paid") ? "PAID" : "UNPAID"),
@@ -271,7 +279,11 @@ public class GuestTableOrderService {
 
     public record CreatedOrder(String orderId, Long numberId, String currency, String total) {}
 
-    public record OrderReceipt(String orderId, Long numberId, String tableLabel, String currency, String total,
+    public record CreatedTableOrder(String orderId, Long numberId, String currency, String subtotal,
+                                    String discount, String total) {}
+
+    public record OrderReceipt(String orderId, Long numberId, String tableLabel, String currency, String subtotal,
+                               String discount, String total,
                                String preparationStatus, String paymentStatus) {}
 
     public record DeliveryReceipt(String orderId, Long numberId, String currency, String subtotal, String total,
