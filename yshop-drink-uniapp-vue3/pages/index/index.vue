@@ -24,49 +24,49 @@
 			<view class="index-banner">
 				<uv-swiper class="index-banner__swiper" height="300" imgMode="aspectFill" keyName="image" :list="listAds" indicatorMode="dot" indicatorStyle="bottom"></uv-swiper>
 				<view class="index-banner__intro">
-					<view class="index-banner__greet">您好，{{ isLogin ? member.nickname : '游客' }}</view>
-					<view class="index-banner__note">java-springboot-意向点餐外卖系统</view>
+					<view class="index-banner__greet">Xin chào, {{ isLogin ? member.nickname : 'Khách' }}</view>
+					<view class="index-banner__note">Đặt đồ uống tại Shop Drink</view>
 				</view>
 			</view>
 			<view class="index-content">
 				<view class="flex justify-between index-menu">
 					<view class="flex flex-column align-center index-menu__item" @tap="takein">
 						<view><image src="/static/images/new003.jpg" mode="aspectFit" class="index-menu__icon"></image></view>
-						<view>自取</view>
-						<view class="font-small text-light-black">下单免排队</view>
+						<view>Đến lấy</view>
+						<view class="font-small text-light-black">Đặt trước để khỏi xếp hàng</view>
 					</view>
 					<view class="flex flex-column align-center index-menu__item" @tap="takeout">
 						<view><image src="/static/images/new002.jpg" mode="aspectFit" class="index-menu__icon"></image></view>
-						<view>外卖</view>
-						<view class="font-small text-light-black">美食送到家</view>
+						<view>Giao hàng</view>
+						<view class="font-small text-light-black">Giao đến tận nơi</view>
 					</view>
 				</view>
 				 <view class="index-card">
 					<view class="index-card__main">
 						<view class="index-card__header">
-							<text class="index-card__title">我的卡券</text>
+							<text class="index-card__title">Mã giảm giá của tôi</text>
 							<text class="index-card__value">{{member.couponCount}}</text>
 						</view>
 						<view class="index-card__desc">
-							可抵扣商品价格哦
+							Dùng mã để giảm tiền món
 						</view>
 					</view>
 					<view class="index-card__action" @tap="coupons">
-						去领个券
+						Nhận mã
 					</view>
 				</view>
 				<view class="index-card">
 					<view class="index-card__main" @tap="goScore">
 						<view class="index-card__header">
-							<text class="index-card__title">积分商城</text>
+							<text class="index-card__title">Đổi quà bằng điểm</text>
 						</view>
 						<view class="index-card__desc">
-							进入积分商城兑换奈雪券及周边好礼
+							Dùng điểm thưởng để đổi quà
 						</view>
 					</view>
 					<view class="index-card__action index-card__action--with-icon" @tap="goScore">
 						<image src="/static/images/jifen.png" class="index-card__action-icon"></image>
-						<text>逛一逛</text>
+						<text>Xem quà</text>
 					</view>
 				</view>
 			</view>

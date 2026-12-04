@@ -24,25 +24,25 @@
 							<view class="iconfont iconarrow-right"></view>
 						</view>
 						<view class="store-location">
-							<text>距离您 {{kmUnit(store.dis)}}</text>
+							<text>Cách bạn {{kmUnit(store.dis)}}</text>
 						</view>
 					</view>
 					<view class="left overflow-hidden" v-else>
 						<view class="store-name" @click="selectShop()">
 							<view>{{ store.name }}
-								<text class="small" v-if="store.distance > 0 && orderType == 'takeout'">(配送距离:
+								<text class="small" v-if="store.distance > 0 && orderType == 'takeout'">(Bán kính giao
 									{{store.distance}}km)</text>
-								<text class="small" v-else-if="orderType == 'takeout'">(本店不支持外卖)</text>
+								<text class="small" v-else-if="orderType == 'takeout'">(Chi nhánh này chưa giao hàng)</text>
 							</view>
 							<view class="iconfont iconarrow-right"></view>
 						</view>
 					</view>
 					<view class="right">
 						<view class="dinein" :class="{active: orderType == 'takein'}" @tap="takein">
-							<text>自取</text>
+							<text>Đến lấy</text>
 						</view>
 						<view class="takeout" :class="{active: orderType == 'takeout'}" @tap="takout">
-							<text>外卖</text>
+							<text>Giao hàng</text>
 						</view>
 					</view>
 				</view>
@@ -91,14 +91,14 @@
 														<button type="primary" class="btn property_btn"
 															hover-class="none" size="mini"
 															@tap="showGoodDetailModal(item, good)">
-															选规格
+															Chọn tùy chọn
 														</button>
 														<view class="dot" v-show="goodCartNum(good.id)">
 															{{ goodCartNum(good.id) }}</view>
 													</view>
 											
 
-													<view v-if="good.stock == 0">已售罄</view>
+													<view v-if="good.stock == 0">Hết hàng</view>
 												</view>
 
 											</view>
@@ -122,7 +122,7 @@
 					</view>
 					<view class="price" @tap="openCartShow">￥{{ getCartGoodsPrice }}</view>
 					<button type="primary" class="pay-btn" @tap="toPay" :disabled="disabledPay">
-						{{ disabledPay ? `差${spread}元起送` : '去结算' }}
+						{{ disabledPay ? `Còn thiếu ${spread} CNY để giao` : 'Thanh toán' }}
 					</button>
 				</view>
 				<!-- 购物车栏 end -->
@@ -143,7 +143,7 @@
 					<view class="wrapper">
 						<view class="basic">
 							<view class="name">{{ good.storeName }}</view>
-							<view class="tips flex justify-between">{{ good.storeInfo }} <text style="color: red;">可获积分:10</text></view>
+							<view class="tips flex justify-between">{{ good.storeInfo }} <text style="color: red;">Nhận 10 điểm</text></view>
 						</view>
 						<view class="properties">
 							<view class="property" v-for="(item, index) in good.productAttr" :key="index">
@@ -169,7 +169,7 @@
 						</view>
 					</view>
 					<view class="btn-group">
-						<text style="margin-right: 20rpx;">库存：{{good.stock}} </text>
+						<text style="margin-right: 20rpx;">Tồn kho {{good.stock}} </text>
 						<button type="default" plain class="btn" size="mini" hover-class="none"
 							@tap="handlePropertyReduce">
 							<view class="iconfont iconsami-select"></view>
@@ -181,7 +181,7 @@
 					</view>
 				</view>
 				<view class="add-to-cart-btn" @tap="handleAddToCartInModal">
-					<view>加入购物车</view>
+					<view>Thêm vào giỏ</view>
 				</view>
 			</modal>
 			<!-- 商品详情模态框 end -->
@@ -190,7 +190,7 @@
 				<template #default>
 				<view  class="cart-popup">
 					 <view class="top">
-					  <text @tap="handleCartClear">清空</text>
+					  <text @tap="handleCartClear">Xóa hết</text>
 					 </view>
 					 <scroll-view class="cart-list" scroll-y>
 					  <view class="wrapper">
@@ -227,7 +227,7 @@
 		<view class="loading" v-else>
 			<uv-loading-icon  color="#DA5650" size=40 mode="circle" ></uv-loading-icon>
 			<button type="primary" class="locate-store-btn" @click="init"
-				v-if="!store.id">定位最近的门店</button>
+				v-if="!store.id">Tìm chi nhánh gần nhất</button>
 		<!-- 	<uv-toast ref="uToast"></uv-toast> -->
 		</view>
 	</layout>
@@ -252,8 +252,8 @@ import {
 } from '@/api/market'
 const main = useMainStore()
 const { orderType,address, store,location,isLogin } = storeToRefs(main)
-const title = ref('点餐')
-const text = ref('滚动通知')
+const title = ref('Đặt món')
+const text = ref('Thông báo')
 
 const goods = ref([])
 const ads = ref([])
@@ -375,7 +375,7 @@ const  init = async() => { //页面初始化
 			 fail: function (res) {
 			  
 			   uni.showToast({
-			     title: '获取位置失败，请检查是否开启相关权限',
+			     title: 'Không lấy được vị trí. Hãy kiểm tra quyền truy cập vị trí.',
 			     duration: 2000,
 			     icon: 'error'
 			   });
@@ -423,8 +423,8 @@ const getShopList = async(res) => {
 			//广告图
 			getAds(shop.id);
 	
-			shop.notice = shop.status == 1 ? shop.notice : '店铺营业时间为:' + formatDateTime(shop.startTime,'hh:mm')+' - '+formatDateTime(shop.endTime,'hh:mm') +
-			'，不在营业时间内无法下单';
+			shop.notice = shop.status == 1 ? shop.notice : 'Giờ mở cửa ' + formatDateTime(shop.startTime,'hh:mm')+' - '+formatDateTime(shop.endTime,'hh:mm') +
+			'. Vui lòng đặt món trong giờ mở cửa.';
 			// 设置店铺信息
 			main.SET_STORE(shop);
 			let mygoods = await menuGoods({
@@ -630,7 +630,7 @@ const handlePropertyReduce = () => {
 }
 const handleAddToCartInModal = () => {
 	if (good.value.stock <= 0) {
-		uToast.value.show({message:'商品库存不足',type: 'error'});
+		uToast.value.show({message:'Món không đủ số lượng trong kho',type: 'error'});
 		return;
 	}
 	handleAddToCart(category.value, good.value, good.value.number)
@@ -641,8 +641,8 @@ const openCartPopup = () => { //打开/关闭购物车列表popup
 }
 const handleCartClear = () => { //清空购物车
 	uni.showModal({
-		title: '提示',
-		content: '确定清空购物车么',
+		title: 'Xác nhận',
+		content: 'Bạn muốn bỏ hết món trong giỏ?',
 		success: ({
 			confirm
 		}) => {
@@ -678,21 +678,21 @@ const toPay = () => {
 		return
 	} else {
 		if (store.value.status == 0) {
-			uToast.value.show({message:'不在店铺营业时间内',type: 'error'});
+			uToast.value.show({message:'Chi nhánh đang ngoài giờ mở cửa',type: 'error'});
 			return;
 		}
 		if(orderType.value == 'takeout' && store.value.distance <= 0){
-			uToast.value.show({message:'本店不支持外卖',type: 'error'});
+			uToast.value.show({message:'Chi nhánh này chưa giao hàng',type: 'error'});
 			return;
 		}
 		// 判断当前是否在配送范围内
 		if (orderType.value == 'takeout' && store.value.distance < store.value.far) {
-			uToast.value.show({message:'选中的地址不在配送范围',type: 'error'});
+			uToast.value.show({message:'Địa chỉ đã chọn nằm ngoài vùng giao hàng',type: 'error'});
 			return;
 		}
 
 		uni.showLoading({
-			title: '加载中'
+			title: 'Đang tải'
 		})
 		uni.setStorageSync('cart', JSON.parse(JSON.stringify(cart.value)))
 
