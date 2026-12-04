@@ -26,6 +26,12 @@ Xem [hướng dẫn chạy với Laragon](yshop-drink-boot3/script/docker/Docker
 - In thử trên Xprinter thực tế khi có thiết bị.
 - Tiếp tục Việt hóa màn hình còn lại, chuyển tài nguyên mẫu và xây luồng giao hàng theo địa chỉ Việt Nam.
 
+### Thử bản đồ giao hàng
+
+Ưu tiên thử Goong REST API V2 cho gợi ý địa chỉ, xác nhận điểm giao và tính quãng đường. Dùng Google Maps làm phương án đối chiếu nếu khu vực phục vụ có địa chỉ Goong trả về thiếu hoặc sai. [Goong REST API V2](https://help.goong.io/kb/rest-api-v2/) · [Google Geocoding](https://developers.google.com/maps/documentation/geocoding/)
+
+Trước khi chọn nhà cung cấp cho quán, thử địa chỉ đầy đủ, địa chỉ trong hẻm, địa chỉ thiếu số nhà và địa chỉ dùng tên phường cũ hoặc mới. Dùng tọa độ giao đã biết để kiểm tra kết quả. Thử thêm tuyến ngay trong, đúng tại và ngay ngoài giới hạn giao của chi nhánh, cùng trường hợp không tìm được tuyến. Phần giao hàng hiện chưa gọi nhà cung cấp bản đồ mới.
+
 ## Giấy phép
 
 Dự án giữ giấy phép [MIT](LICENSE) và ghi nhận tác giả yshop.

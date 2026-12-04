@@ -1,0 +1,10 @@
+server:
+  address: ${YSHOP_TLS_BIND_ADDRESS:127.0.0.1}
+  port: ${YSHOP_TLS_PORT:48443}
+  forward-headers-strategy: none
+  ssl:
+    enabled: true
+    key-store: ${YSHOP_TLS_KEY_STORE}
+    key-store-password: ${YSHOP_TLS_KEY_STORE_PASSWORD}
+    key-store-type: PKCS12
+    enabled-protocols: TLSv1.2,TLSv1.3

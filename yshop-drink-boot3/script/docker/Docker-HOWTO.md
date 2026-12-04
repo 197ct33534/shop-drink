@@ -27,6 +27,12 @@ API chạy tại `http://localhost:48081`. Có thể thêm `--env-file yshop-dri
 
 Sau khi build, có thể chạy JAR trực tiếp từ thư mục gốc bằng `java -jar yshop-drink-boot3/yshop-server/target/yshop-server.jar --spring.profiles.active=local`.
 
+### HTTPS
+
+Để thử HTTPS trực tiếp với Laragon, đặt `YSHOP_TLS_KEY_STORE` thành URI của tệp PKCS12 bên ngoài repo, ví dụ `file:///D:/certs/shop-drink.p12`, rồi cấp `YSHOP_TLS_KEY_STORE_PASSWORD` qua cấu hình bí mật của tiến trình. Tệp phải chứa khóa riêng và chuỗi chứng chỉ phù hợp với hostname mà trình duyệt mở. Sau đó chạy JAR với `--spring.profiles.active=local,tls` và các tham số MySQL, Redis của fixture. Profile `tls` mặc định nghe trên `127.0.0.1:48443` và bỏ qua các header chuyển tiếp. Có thể đặt `YSHOP_TLS_PORT` và `YSHOP_TLS_BIND_ADDRESS` khi cần đổi cổng hoặc địa chỉ nghe. Cấu hình `local` vẫn dùng HTTP để phát triển.
+
+Khi phục vụ khách thật, dùng một tên miền có chứng chỉ tin cậy. Có thể kết thúc HTTPS ở reverse proxy và chỉ cho proxy truy cập cổng nội bộ của backend, hoặc dùng profile `tls` nếu proxy kết nối backend qua HTTPS. Trên cùng origin HTTPS, phục vụ Admin tại `/` và H5 tại `/h5/`, chuyển tiếp `/admin-api/` và `/app-api/` nguyên đường dẫn đến backend. Đặt `VITE_BASE_URL=''` và `VITE_UPLOAD_URL='/admin-api/infra/file/upload'` khi build Admin cho cấu hình cùng origin. Dùng URL HTTPS công khai cho mã QR, cấu hình kho tệp và webhook khi tích hợp cổng tiền thật.
+
 ## Admin
 
 ```powershell
@@ -59,6 +65,12 @@ Bản H5 phát triển lấy thực đơn từ API cổng 48081. Khi triển kha
 Chi nhánh đã cấu hình VND có nút **Xem báo giá**. Máy chủ tính lại từ SKU và số lượng. Để thử gửi và tra cứu đơn trên schema riêng, chạy migration QR và mở rộng cột tiền trước [migration đơn tại bàn](../../sql/ord-02-guest-order.sql), bật `YSHOP_GUEST_TABLE_ORDERS_ENABLED=true` cho Spring Boot thử nghiệm và build H5 với `VITE_GUEST_TABLE_ORDERS_ENABLED=true`. Khách có thể mở lại cùng trang QR trên thiết bị đã đặt để xem mã và trạng thái đơn. Luồng thu tiền, hủy và hoàn tiền đơn vãng lai sẽ được thử trong các mục POS.
 
 Trong Admin, tab **Khách tại bàn chưa thanh toán** lọc các đơn theo chi nhánh và bàn. Quầy pha chế hiển thị món, số lượng và tùy chọn đã lưu từ lúc đặt. Sau migration đơn tại bàn, chạy lần lượt các migration [pha chế](../../sql/pos-01-guest-preparation.sql), [thu tiền mặt](../../sql/pos-03-guest-cash.sql) và [hủy đơn](../../sql/pos-04-guest-cancel.sql). Fixture cấp quyền pha chế cho nhân viên pha chế và quyền thu, hủy cho thu ngân. Dùng tab **Đối soát ca** để xem tổng thu và hoàn theo giờ Việt Nam. Ca tính từ thời điểm bắt đầu đến trước thời điểm kết thúc, tối đa 24 giờ.
+
+## Giới hạn yêu cầu của khách tại bàn
+
+Backend dùng Redis để giới hạn riêng từng nhóm yêu cầu theo địa chỉ kết nối. Các mặc định mỗi phút là 120 lần tra bàn, 60 lần báo giá, 30 lần tạo đơn và 120 lần tra cứu đơn. Có thể chỉnh bằng `YSHOP_GUEST_RATE_RESOLVE_PER_MINUTE`, `YSHOP_GUEST_RATE_QUOTE_PER_MINUTE`, `YSHOP_GUEST_RATE_CREATE_PER_MINUTE` và `YSHOP_GUEST_RATE_RECEIPT_PER_MINUTE`.
+
+Khi vượt mức, API trả HTTP `429` cùng `Retry-After`. Khi Redis không phục vụ được bộ đếm, API trả `503` để khách thử lại. Backend tính địa chỉ từ kết nối trực tiếp. Nếu dùng reverse proxy, cấu hình giới hạn theo khách ở proxy và tính đến lượng truy cập gộp khi đặt ngưỡng backend. Giữ mã yêu cầu tạo đơn khi thử lại để tránh tạo trùng.
 
 ## Sao lưu và thử phục hồi
 
