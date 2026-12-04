@@ -11,8 +11,6 @@ import co.yixiang.yshop.module.order.dal.redis.order.AsyncCountRedisDAO;
 import co.yixiang.yshop.module.order.service.storeorder.AsyncStoreOrderService;
 import co.yixiang.yshop.module.order.service.storeorder.StoreOrderService;
 import co.yixiang.yshop.module.order.service.storeorder.dto.OrderTimeDataDto;
-import co.yixiang.yshop.module.order.service.storeorderstatus.StoreOrderStatusService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,8 +35,6 @@ public class StoreOrderController {
 
     @Resource
     private StoreOrderService storeOrderService;
-    @Resource
-    private StoreOrderStatusService storeOrderStatusService;
     @Resource
     private AsyncCountRedisDAO asyncCountRedisDAO;
     @Resource
@@ -116,9 +112,7 @@ public class StoreOrderController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('order:store-order:query')")
     public CommonResult<List<StoreOrderStatusDO>> getStoreOrderRecordList(@RequestParam("id") Long id) {
-        List<StoreOrderStatusDO> list = storeOrderStatusService.list(new LambdaQueryWrapper<StoreOrderStatusDO>()
-                .eq(StoreOrderStatusDO::getOid,id));
-        return success(list);
+        return success(storeOrderService.getStoreOrderRecords(id));
     }
 
     @GetMapping("/export-excel")
@@ -129,7 +123,7 @@ public class StoreOrderController {
         List<StoreOrderDO> list = storeOrderService.getStoreOrderList(exportReqVO);
         // 导出 Excel
         List<StoreOrderExcelVO> datas = StoreOrderConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "订单.xls", "数据", StoreOrderExcelVO.class, datas);
+        ExcelUtils.write(response, "don-hang.xls", "Đơn hàng", StoreOrderExcelVO.class, datas);
     }
 
 

@@ -9,6 +9,7 @@ import co.yixiang.yshop.framework.common.enums.PayIdEnum;
 import co.yixiang.yshop.framework.common.enums.ShopCommonEnum;
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
+import co.yixiang.yshop.framework.mybatis.core.query.LambdaQueryWrapperX;
 import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import co.yixiang.yshop.framework.tenant.core.context.TenantContextHolder;
 import co.yixiang.yshop.module.member.controller.admin.user.vo.UserRespVO;
@@ -24,6 +25,7 @@ import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.*;
 import co.yixiang.yshop.module.order.convert.storeorder.StoreOrderConvert;
 import co.yixiang.yshop.module.order.dal.dataobject.storeorder.StoreOrderDO;
 import co.yixiang.yshop.module.order.dal.dataobject.storeordercartinfo.StoreOrderCartInfoDO;
+import co.yixiang.yshop.module.order.dal.dataobject.storeorderstatus.StoreOrderStatusDO;
 import co.yixiang.yshop.module.order.dal.mysql.storeorder.StoreOrderMapper;
 import co.yixiang.yshop.module.order.dal.mysql.storeordercartinfo.StoreOrderCartInfoMapper;
 import co.yixiang.yshop.module.order.enums.OrderLogEnum;
@@ -70,6 +72,8 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     @Resource
     private StoreOrderMapper storeOrderMapper;
     @Resource
+    private GuestDeskOrderQuery guestOrderScope;
+    @Resource
     private MemberUserMapper memberUserMapper;
     @Resource
     private StoreOrderCartInfoMapper storeOrderCartInfoMapper;
@@ -102,6 +106,11 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     public Long createStoreOrder(StoreOrderCreateReqVO createReqVO) {
         // 插入
         StoreOrderDO storeOrder = StoreOrderConvert.INSTANCE.convert(createReqVO);
+        Long shopId = guestOrderScope.assignedShop();
+        if (shopId != null) {
+            storeOrder.setShopId(guestOrderScope.requireShop(storeOrder.getShopId()));
+        }
+        requireMemberOrder(storeOrder);
         storeOrderMapper.insert(storeOrder);
         // 返回
         return storeOrder.getId();
@@ -112,11 +121,11 @@ public class StoreOrderServiceImpl implements StoreOrderService {
         // 校验存在
         // 更新
         StoreOrderDO updateObj = StoreOrderConvert.INSTANCE.convert(updateReqVO);
-        StoreOrderDO updateObj2 = storeOrderMapper.selectById(updateReqVO.getId());
-        if (updateObj2 == null) {
-            throw exception(STORE_ORDER_NOT_EXISTS);
+        requireMemberOrder(requireScopedOrder(updateReqVO.getId()));
+        if (updateObj.getShopId() != null) {
+            guestOrderScope.requireShop(updateObj.getShopId());
         }
-        requireMemberOrder(updateObj2);
+        requireMemberOrder(updateObj);
 
         //发货自取模式 直接收货
         if(UpdateOrderEnum.ORDER_SEND.getValue().equals(updateReqVO.getUpdateType())
@@ -179,7 +188,7 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     @Override
     public void deleteStoreOrder(Long id) {
         // 校验存在
-        requireMemberOrder(storeOrderMapper.selectById(id));
+        requireMemberOrder(requireScopedOrder(id));
         // 删除
         StoreOrderDO storeOrderDO = StoreOrderDO.builder()
                 .isSystemDel(ShopCommonEnum.DELETE_1.getValue())
@@ -191,7 +200,7 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     @Override
     public void payStoreOrder(Long id) {
         // 校验存在
-        StoreOrderDO storeOrderDO = storeOrderMapper.selectById(id);
+        StoreOrderDO storeOrderDO = requireScopedOrder(id);
         requireMemberOrder(storeOrderDO);
         //下线支付
         appStoreOrderService.paySuccess(storeOrderDO.getOrderId(),PayTypeEnum.CASH.getValue());
@@ -199,16 +208,23 @@ public class StoreOrderServiceImpl implements StoreOrderService {
 
     @Override
     public void takeStoreOrder(Long id) {
-        StoreOrderDO storeOrderDO = storeOrderMapper.selectById(id);
+        StoreOrderDO storeOrderDO = requireScopedOrder(id);
         requireMemberOrder(storeOrderDO);
         appStoreOrderService.takeOrder(storeOrderDO.getOrderId(),storeOrderDO.getUid());
     }
 
 
-    private void requireMemberOrder(StoreOrderDO order) {
+    private StoreOrderDO requireScopedOrder(Long id) {
+        StoreOrderDO order = storeOrderMapper.selectOne(new LambdaQueryWrapperX<StoreOrderDO>()
+                .eq(StoreOrderDO::getId, id)
+                .eqIfPresent(StoreOrderDO::getShopId, guestOrderScope.assignedShop()));
         if (order == null) {
             throw exception(STORE_ORDER_NOT_EXISTS);
         }
+        return order;
+    }
+
+    private void requireMemberOrder(StoreOrderDO order) {
         if (Long.valueOf(0).equals(order.getUid())) {
             throw exception(new ErrorCode(
                     409, "Đơn tại bàn chưa hỗ trợ thao tác này trên quầy cũ"));
@@ -217,7 +233,7 @@ public class StoreOrderServiceImpl implements StoreOrderService {
 
     @Override
     public StoreOrderRespVO getStoreOrder(Long id) {
-        StoreOrderDO storeOrderDO = storeOrderMapper.selectById(id);
+        StoreOrderDO storeOrderDO = requireScopedOrder(id);
         StoreOrderRespVO storeOrderRespVO = StoreOrderConvert.INSTANCE.convert(storeOrderDO);
         MemberUserDO memberUserDO = memberUserMapper.selectById(storeOrderRespVO.getUid());
         UserRespVO  userRespVO = UserConvert.INSTANCE.convert4(memberUserDO);
@@ -234,8 +250,21 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     }
 
     @Override
+    public List<StoreOrderStatusDO> getStoreOrderRecords(Long id) {
+        requireScopedOrder(id);
+        return storeOrderStatusService.list(new LambdaQueryWrapper<StoreOrderStatusDO>()
+                .eq(StoreOrderStatusDO::getOid, id));
+    }
+
+    @Override
     public List<StoreOrderDO> getStoreOrderList(Collection<Long> ids) {
-        return storeOrderMapper.selectBatchIds(ids);
+        Long shopId = guestOrderScope.assignedShop();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return storeOrderMapper.selectList(new LambdaQueryWrapperX<StoreOrderDO>()
+                .in(StoreOrderDO::getId, ids)
+                .eqIfPresent(StoreOrderDO::getShopId, shopId));
     }
 
     /**
@@ -245,7 +274,7 @@ public class StoreOrderServiceImpl implements StoreOrderService {
      */
     @Override
     public PageResult<StoreOrderRespVO> getStoreOrderPage(StoreOrderPageReqVO pageReqVO) {
-        PageResult<StoreOrderDO> pageResult =  storeOrderMapper.selectPage(pageReqVO);
+        PageResult<StoreOrderDO> pageResult = storeOrderMapper.selectPage(pageReqVO, guestOrderScope.assignedShop());
         PageResult<StoreOrderRespVO> storeOrderRespVO =  StoreOrderConvert.INSTANCE.convertPage(pageResult);
         for (StoreOrderRespVO storeOrderRespVO1 : storeOrderRespVO.getList()) {
             LambdaQueryWrapper<StoreOrderCartInfoDO> wrapper = new LambdaQueryWrapper<>();
@@ -263,7 +292,7 @@ public class StoreOrderServiceImpl implements StoreOrderService {
 
     @Override
     public List<StoreOrderDO> getStoreOrderList(StoreOrderExportReqVO exportReqVO) {
-        return storeOrderMapper.selectList(exportReqVO);
+        return storeOrderMapper.selectList(exportReqVO, guestOrderScope.assignedShop());
     }
 
     /**
@@ -278,7 +307,7 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void orderRefund(Long id, BigDecimal price, Integer type, Long salesId) {
 
-        StoreOrderDO storeOrderDO = storeOrderMapper.selectById(id);
+        StoreOrderDO storeOrderDO = requireScopedOrder(id);
         requireMemberOrder(storeOrderDO);
 
         MemberUserDO userQueryVo = userService.getById(storeOrderDO.getUid());

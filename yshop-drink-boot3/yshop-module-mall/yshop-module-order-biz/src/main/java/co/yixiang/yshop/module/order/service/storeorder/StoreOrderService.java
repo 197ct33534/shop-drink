@@ -5,6 +5,7 @@ import java.util.*;
 import jakarta.validation.*;
 import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.*;
 import co.yixiang.yshop.module.order.dal.dataobject.storeorder.StoreOrderDO;
+import co.yixiang.yshop.module.order.dal.dataobject.storeorderstatus.StoreOrderStatusDO;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 
 /**
@@ -57,6 +58,8 @@ public interface StoreOrderService {
      * @return 订单
      */
     StoreOrderRespVO getStoreOrder(Long id);
+
+    List<StoreOrderStatusDO> getStoreOrderRecords(Long id);
 
     /**
      * 获得订单列表

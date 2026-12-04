@@ -16,27 +16,27 @@
         :inline="true"
         label-width="68px"
       >
-        <el-form-item label="商品名称" prop="storeName">
+        <el-form-item label="Tên món" prop="storeName">
           <el-input
             v-model="queryParams.storeName"
-            placeholder="请输入商品名称"
+            placeholder="Nhập Tên món"
             clearable
             @keyup.enter="handleQuery"
             class="!w-240px"
           />
         </el-form-item>
-        <el-form-item label="店铺名称" prop="shopName">
+        <el-form-item label="Tên chi nhánh" prop="shopName">
         <el-input
           v-model="queryParams.shopName"
-          placeholder="请输入分类名称"
+          placeholder="Nhập tên chi nhánh"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
         <el-form-item>
-          <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+          <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
           <!-- <router-link :to="{ path: '/product/store-product/product-crreate' }"> -->
           <el-button
             type="primary"
@@ -44,7 +44,7 @@
             @click="openForm('create')"
             v-hasPermi="['shop:store-product:create']"
           >
-            <Icon icon="ep:plus" class="mr-5px" /> 新增
+            <Icon icon="ep:plus" class="mr-5px" /> Thêm mới
           </el-button>
         </el-form-item>
       </el-form>
@@ -56,7 +56,7 @@
         <el-tab-pane v-for="item in tableTabs" :label="item.title" :key="item.name" :name="item.name">
           <el-table v-loading="loading" :data="list">
             <el-table-column label="id" align="center" width="50" prop="id" />
-            <el-table-column label="商品图片" align="center" prop="image" >
+            <el-table-column label="Ảnh món" align="center" prop="image" >
               <template #default="scope">
                 <el-image
                   style="width: 100px; height: 100px"
@@ -71,28 +71,28 @@
                 />
               </template>
             </el-table-column>
-            <el-table-column label="所属门店" align="center" prop="shopName" />
-            <el-table-column label="商品名称" align="center" prop="storeName" />
+            <el-table-column label="Chi nhánh" align="center" prop="shopName" />
+            <el-table-column label="Tên món" align="center" prop="storeName" />
             <el-table-column label="Giá bán" align="center" prop="price" min-width="165">
               <template #default="{ row }">{{ formatMoney(row.price, row.currency) }}</template>
             </el-table-column>
-            <el-table-column label="销量" align="center"  width="80" prop="sales" />
-            <el-table-column label="库存" align="center"  width="80" prop="stock" />
-            <el-table-column label="状态" align="center" prop="isShow" >
+            <el-table-column label="Đã bán" align="center"  width="80" prop="sales" />
+            <el-table-column label="Tồn kho" align="center"  width="80" prop="stock" />
+            <el-table-column label="Trạng thái" align="center" prop="isShow" >
               <template #default="scope">
                 <div @click="onSale(scope.row.id,scope.row.isShow)">
-                  <el-tag v-if="scope.row.isShow === 1" style="cursor: pointer" type="success">已上架</el-tag>
-                  <el-tag v-else style="cursor: pointer" type="danger">已下架</el-tag>
+                  <el-tag v-if="scope.row.isShow === 1" style="cursor: pointer" type="success">Đang bán</el-tag>
+                  <el-tag v-else style="cursor: pointer" type="danger">Ngừng bán</el-tag>
                 </div>
               </template>
             </el-table-column>
             <el-table-column
-              label="添加时间"
+              label="Ngày tạo"
               align="center"
               prop="createTime"
               :formatter="dateFormatter"
             />
-            <el-table-column label="操作" align="center">
+            <el-table-column label="Thao tác" align="center">
               <template #default="scope">
                 <el-button
                   link
@@ -100,7 +100,7 @@
                   @click="openForm('update', scope.row.id)"
                   v-hasPermi="['shop:store-product:update']"
                 >
-                  编辑
+                  Sửa
                 </el-button>
                 <el-button
                   link
@@ -108,7 +108,7 @@
                   @click="handleDelete(scope.row.id)"
                   v-hasPermi="['shop:store-product:delete']"
                 >
-                  删除
+                  Xóa
                 </el-button>
               </template>
             </el-table-column>
@@ -153,21 +153,21 @@ const queryParams = reactive({
   cateId: null,
   shopName: null
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref() // Tìm kiếm的表单
 const exportLoading = ref(false) // 导出的加载中
 
 const activeName = ref('1')
 const tableTabs = ref([
     {
-    title: '出售中产品',
+    title: 'Đang bán',
     name: '1',
   },
    {
-    title: '待上架产品',
+    title: 'Chưa mở bán',
     name: '2',
   },
    {
-    title: '已售罄产品',
+    title: 'Hết hàng',
     name: '3',
   },
   
@@ -236,10 +236,10 @@ const openForm = (type: string, id?: number) => {
 const onSale = async (id,isShow) => {
   try {
     // 删除的二次确认
-    await message.confirm('确定要上下架？')
+    await message.confirm('Xác nhận thay đổi trạng thái bán của món?')
     // 发起删除
     await StoreProductApi.saleStoreProduct(id,isShow)
-    message.success('操作成功')
+    message.success('Đã cập nhật trạng thái bán')
     // 刷新列表
     await getList()
   } catch {}
@@ -266,7 +266,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await StoreProductApi.exportStoreProduct(queryParams)
-    download.excel(data, '商品.xls')
+    download.excel(data, 'danh-sach-mon.xls')
   } catch {
   } finally {
     exportLoading.value = false

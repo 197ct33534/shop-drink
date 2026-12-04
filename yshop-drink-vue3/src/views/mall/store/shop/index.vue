@@ -8,29 +8,29 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="店铺名称" prop="name">
+      <el-form-item label="Tên chi nhánh" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入店铺名称"
+          placeholder="Nhập Tên chi nhánh"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="店铺电话" prop="mobile">
+      <el-form-item label="Số điện thoại" prop="mobile">
         <el-input
           v-model="queryParams.mobile"
-          placeholder="请输入店铺电话"
+          placeholder="Nhập Số điện thoại"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button type="primary" @click="openForm('create')" v-hasPermi="['store:shop:create']">
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm mới
         </el-button>
       </el-form-item>
     </el-form>
@@ -40,49 +40,49 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="店铺名称" align="center" prop="name" width="150" />
-      <el-table-column label="店铺电话" align="center" prop="mobile" width="150" />
-      <el-table-column label="门店图片" align="center" prop="image" width="150">
+      <el-table-column label="Tên chi nhánh" align="center" prop="name" width="150" />
+      <el-table-column label="Số điện thoại" align="center" prop="mobile" width="150" />
+      <el-table-column label="Ảnh chi nhánh" align="center" prop="image" width="150">
         <template #default="scope">
           <el-image style="width: 100px; height: 100px" :src="scope.row.image"  />
         </template>
       </el-table-column>
-      <el-table-column label="经度" align="center" prop="lng" width="150" />
-      <el-table-column label="纬度" align="center" prop="lat"  width="150" />
-      <el-table-column label="外卖配送距离" align="center" prop="distance" width="150">
+      <el-table-column label="Kinh độ" align="center" prop="lng" width="150" />
+      <el-table-column label="Vĩ độ" align="center" prop="lat"  width="150" />
+      <el-table-column label="Bán kính giao hàng" align="center" prop="distance" width="150">
         <template #default="scope">
           <span v-if="scope.row.distance == 0">
-            到店消费
+            Dùng tại quán
           </span>
           <span v-else>
             {{ scope.row.distance }}
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="起送价钱" align="center" prop="minPrice" />
-      <el-table-column label="配送价格" align="center" prop="deliveryPrice" />
-      <el-table-column label="是否营业" align="center" prop="status">
+      <el-table-column label="Đơn tối thiểu" align="center" prop="minPrice" />
+      <el-table-column label="Phí giao hàng" align="center" prop="deliveryPrice" />
+      <el-table-column label="Hoạt động" align="center" prop="status">
         <template #default="scope">
-          <span v-if="scope.row.status == 1">是</span>
-          <span v-else>否</span>
+          <span v-if="scope.row.status == 1">Có</span>
+          <span v-else>Không</span>
          </template>
       </el-table-column>
       <el-table-column
-        label="营业开始时间"
+        label="Giờ mở cửa"
         align="center"
         prop="startTime"
         :formatter="dateFormatter2"
         width="150"
       />
       <el-table-column
-        label="营业结束时间"
+        label="Giờ đóng cửa"
         align="center"
         prop="endTime"
         :formatter="dateFormatter2"
         width="150"
       />
       <el-table-column
-        label="添加时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
@@ -104,7 +104,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['store:shop:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -112,7 +112,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['store:shop:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -166,7 +166,7 @@ const queryParams = reactive({
   startTime: [],
   endTime: []
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref() // Tìm kiếm的表单
 const exportLoading = ref(false) // 导出的加载中
 const tableDialogRef = ref<InstanceType<typeof ShopTableDialog>>()
 
@@ -221,7 +221,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await ShopApi.exportShop(queryParams)
-    download.excel(data, '门店管理.xls')
+    download.excel(data, 'danh-sach-chi-nhanh.xls')
   } catch {
   } finally {
     exportLoading.value = false

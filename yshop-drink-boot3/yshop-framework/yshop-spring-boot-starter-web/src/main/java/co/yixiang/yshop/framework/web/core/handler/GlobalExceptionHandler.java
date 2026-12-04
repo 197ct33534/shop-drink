@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.*;
+import static co.yixiang.yshop.framework.apilog.core.interceptor.ApiAccessLogInterceptor.isRequestPayloadLoggingEnabled;
 
 /**
  * 全局异常处理器，将 Exception 翻译成 CommonResult + 对应的异常编号
@@ -126,7 +127,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public CommonResult<?> methodArgumentNotValidExceptionExceptionHandler(MethodArgumentNotValidException ex) {
-        log.warn("[methodArgumentNotValidExceptionExceptionHandler]", ex);
+        log.warn("[methodArgumentNotValidExceptionExceptionHandler][Request validation failed]");
         FieldError fieldError = ex.getBindingResult().getFieldError();
         assert fieldError != null; // 断言，避免告警
         return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数不正确:%s", fieldError.getDefaultMessage()));
@@ -137,7 +138,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BindException.class)
     public CommonResult<?> bindExceptionHandler(BindException ex) {
-        log.warn("[handleBindException]", ex);
+        log.warn("[handleBindException][Request binding failed]");
         FieldError fieldError = ex.getFieldError();
         assert fieldError != null; // 断言，避免告警
         return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数不正确:%s", fieldError.getDefaultMessage()));
@@ -148,7 +149,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(value = ConstraintViolationException.class)
     public CommonResult<?> constraintViolationExceptionHandler(ConstraintViolationException ex) {
-        log.warn("[constraintViolationExceptionHandler]", ex);
+        log.warn("[constraintViolationExceptionHandler][Request validation failed]");
         ConstraintViolation<?> constraintViolation = ex.getConstraintViolations().iterator().next();
         return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数不正确:%s", constraintViolation.getMessage()));
     }
@@ -225,7 +226,11 @@ public class GlobalExceptionHandler {
         }
 
         // 情况二：处理异常
-        log.error("[defaultExceptionHandler]", ex);
+        if (isRequestPayloadLoggingEnabled(req)) {
+            log.error("[defaultExceptionHandler]", ex);
+        } else {
+            log.error("[defaultExceptionHandler][url({}) exception({})]", req.getRequestURI(), ex.getClass().getName());
+        }
         // 插入异常日志
         this.createExceptionLog(req, ex);
         // 返回 ERROR CommonResult
@@ -251,9 +256,10 @@ public class GlobalExceptionHandler {
         errorLog.setUserType(WebFrameworkUtils.getLoginUserType(request));
         // 设置异常字段
         errorLog.setExceptionName(e.getClass().getName());
-        errorLog.setExceptionMessage(ExceptionUtil.getMessage(e));
-        errorLog.setExceptionRootCauseMessage(ExceptionUtil.getRootCauseMessage(e));
-        errorLog.setExceptionStackTrace(ExceptionUtils.getStackTrace(e));
+        boolean logPayload = isRequestPayloadLoggingEnabled(request);
+        errorLog.setExceptionMessage(logPayload ? ExceptionUtil.getMessage(e) : "");
+        errorLog.setExceptionRootCauseMessage(logPayload ? ExceptionUtil.getRootCauseMessage(e) : "");
+        errorLog.setExceptionStackTrace(logPayload ? ExceptionUtils.getStackTrace(e) : "");
         StackTraceElement[] stackTraceElements = e.getStackTrace();
         Assert.notEmpty(stackTraceElements, "异常 stackTraceElements 不能为空");
         StackTraceElement stackTraceElement = stackTraceElements[0];
@@ -265,10 +271,14 @@ public class GlobalExceptionHandler {
         errorLog.setTraceId(TracerUtils.getTraceId());
         errorLog.setApplicationName(applicationName);
         errorLog.setRequestUrl(request.getRequestURI());
-        Map<String, Object> requestParams = MapUtil.<String, Object>builder()
-                .put("query", ServletUtils.getParamMap(request))
-                .put("body", ServletUtils.getBody(request)).build();
-        errorLog.setRequestParams(JsonUtils.toJsonString(requestParams));
+        if (logPayload) {
+            Map<String, Object> requestParams = MapUtil.<String, Object>builder()
+                    .put("query", ServletUtils.getParamMap(request))
+                    .put("body", ServletUtils.getBody(request)).build();
+            errorLog.setRequestParams(JsonUtils.toJsonString(requestParams));
+        } else {
+            errorLog.setRequestParams("{}");
+        }
         errorLog.setRequestMethod(request.getMethod());
         errorLog.setUserAgent(ServletUtils.getUserAgent(request));
         errorLog.setUserIp(ServletUtils.getClientIP(request));

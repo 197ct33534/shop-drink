@@ -2,6 +2,7 @@ package co.yixiang.yshop.framework.apilog.core.interceptor;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import co.yixiang.yshop.framework.apilog.core.annotation.ApiAccessLog;
 import co.yixiang.yshop.framework.common.util.servlet.ServletUtils;
 import co.yixiang.yshop.framework.common.util.spring.SpringUtils;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,18 +38,30 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
 
         // 打印 request 日志
         if (!SpringUtils.isProd()) {
-            Map<String, String> queryString = ServletUtils.getParamMap(request);
-            String requestBody = ServletUtils.isJsonRequest(request) ? ServletUtils.getBody(request) : null;
-            if (CollUtil.isEmpty(queryString) && StrUtil.isEmpty(requestBody)) {
-                log.info("[preHandle][开始请求 URL({}) 无参数]", request.getRequestURI());
+            if (!isRequestPayloadLoggingEnabled(request)) {
+                log.info("[preHandle][开始请求 URL({})]", request.getRequestURI());
             } else {
-                log.info("[preHandle][开始请求 URL({}) 参数({})]", request.getRequestURI(),
-                        StrUtil.blankToDefault(requestBody, queryString.toString()));
+                Map<String, String> queryString = ServletUtils.getParamMap(request);
+                String requestBody = ServletUtils.isJsonRequest(request) ? ServletUtils.getBody(request) : null;
+                if (CollUtil.isEmpty(queryString) && StrUtil.isEmpty(requestBody)) {
+                    log.info("[preHandle][开始请求 URL({}) 无参数]", request.getRequestURI());
+                } else {
+                    log.info("[preHandle][开始请求 URL({}) 参数({})]", request.getRequestURI(),
+                            StrUtil.blankToDefault(requestBody, queryString.toString()));
+                }
             }
             // 计时
             StopWatch stopWatch = new StopWatch();
             stopWatch.start();
             request.setAttribute(ATTRIBUTE_STOP_WATCH, stopWatch);
+        }
+        return true;
+    }
+
+    public static boolean isRequestPayloadLoggingEnabled(HttpServletRequest request) {
+        if (request.getAttribute(ATTRIBUTE_HANDLER_METHOD) instanceof HandlerMethod handlerMethod) {
+            ApiAccessLog annotation = handlerMethod.getMethodAnnotation(ApiAccessLog.class);
+            return annotation == null || (annotation.enable() && annotation.requestEnable());
         }
         return true;
     }

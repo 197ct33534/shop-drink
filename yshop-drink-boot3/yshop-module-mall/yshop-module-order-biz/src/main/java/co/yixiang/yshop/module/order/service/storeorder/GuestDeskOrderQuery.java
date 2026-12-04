@@ -124,7 +124,7 @@ public class GuestDeskOrderQuery {
         return requestedShop;
     }
 
-    private Long assignedShop() {
+    Long assignedShop() {
         var user = SecurityFrameworkUtils.getLoginUser();
         if (user == null) {
             throw exception(FORBIDDEN);

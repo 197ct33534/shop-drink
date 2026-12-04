@@ -107,7 +107,7 @@ public class StoreProductController {
         List<StoreProductDO> list = storeProductService.getStoreProductList(exportReqVO);
         // 导出 Excel
         List<StoreProductExcelVO> datas = StoreProductConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "商品.xls", "数据", StoreProductExcelVO.class, datas);
+        ExcelUtils.write(response, "danh-sach-mon.xls", "Sản phẩm", StoreProductExcelVO.class, datas);
     }
 
     @Operation(summary = "获取商品信息")

@@ -60,6 +60,12 @@ Chi nhánh đã cấu hình VND có nút **Xem báo giá**. Máy chủ tính l�
 
 Trong Admin, tab **Khách tại bàn chưa thanh toán** lọc các đơn theo chi nhánh và bàn. Quầy pha chế hiển thị món, số lượng và tùy chọn đã lưu từ lúc đặt. Sau migration đơn tại bàn, chạy lần lượt các migration [pha chế](../../sql/pos-01-guest-preparation.sql), [thu tiền mặt](../../sql/pos-03-guest-cash.sql) và [hủy đơn](../../sql/pos-04-guest-cancel.sql). Fixture cấp quyền pha chế cho nhân viên pha chế và quyền thu, hủy cho thu ngân. Dùng tab **Đối soát ca** để xem tổng thu và hoàn theo giờ Việt Nam. Ca tính từ thời điểm bắt đầu đến trước thời điểm kết thúc, tối đa 24 giờ.
 
+## Sao lưu và thử phục hồi
+
+Trên Laragon, dùng `mysqldump --single-transaction --hex-blob --no-tablespaces --set-gtid-purged=OFF` với đúng tên schema và `--result-file` trỏ đến tệp sao lưu trên ổ dữ liệu. Dùng tài khoản được cấp quyền và nhập mật khẩu qua dấu nhắc của MySQL. Tệp sao lưu có thể chứa dữ liệu cửa hàng nên cần giữ trong nơi chỉ người vận hành có quyền đọc.
+
+Để thử phục hồi, tạo schema kiểm thử trống, chọn schema đó trong MySQL và dùng `SOURCE` để nhập bản sao lưu. Đối chiếu số bảng, số đơn, tổng tiền theo đơn vị và khả năng tải ảnh trước khi chấp nhận bản phục hồi. Với cùng một dữ liệu nguồn, có thể so thêm SHA-256 của các tệp lưu trong MySQL.
+
 ## VietQR mô phỏng
 
 Trên schema fixture, chạy lần lượt migration [yêu cầu VietQR](../../sql/pay-02-guest-vietqr.sql), [sự kiện mô phỏng](../../sql/pay-03-simulated-vietqr-events.sql) và [rà soát ngoại lệ](../../sql/pay-04-vietqr-review.sql). Bật `YSHOP_GUEST_VIETQR_MODE=simulated` và đặt `YSHOP_GUEST_VIETQR_SIMULATED_CHECKSUM_KEY` riêng cho fixture với ít nhất 32 byte. Build H5 thử nghiệm với `VITE_GUEST_TABLE_ORDERS_ENABLED=true` và `VITE_GUEST_VIETQR_ENABLED=true`. Bật `VITE_GUEST_VIETQR_ENABLED=true` trong Admin thử nghiệm để mở tab **Ngoại lệ VietQR** cho thu ngân. Giữ backend mô phỏng trên loopback.
@@ -77,6 +83,12 @@ Mẫu thử dùng khổ 50 × 30 mm. Khi có Xprinter, chọn đúng máy và kh
 ## Dữ liệu thử nghiệm cho quán Việt Nam
 
 1. Tạo schema mới `yshop-drink-vn-fixture` với bộ ký tự `utf8mb4`. Nhập [seed gốc](../../sql/yixiang-drink-open.sql) vào schema mới, sau đó nhập [fixture Việt Nam](../../sql/vn-local-fixture.sql). Seed gốc tái tạo bảng, vì vậy hãy dùng schema vừa tạo cho lần nhập này.
+
+   Seed đã bỏ log, phiên đăng nhập và dữ liệu gửi tin từ hệ cũ. SMTP mẫu được vô hiệu hóa, cấu hình S3 phụ cần thông tin riêng nếu dùng. Xem [kiểm kê kết nối bên thứ ba](../../sql/sec-01-external-inventory.md).
+
+   Những ảnh mẫu có nội dung sẵn trong MySQL dùng đường dẫn tương đối `/admin-api/infra/file/4/get/...`. Admin chạy qua Vite chuyển tiếp đường dẫn này tới `VITE_BASE_URL`. Khi triển khai bản tĩnh, chuyển tiếp cùng đường dẫn tới backend trên tên miền của Admin và H5. Đặt URL công khai trong cấu hình kho tệp MySQL chính để các lần tải ảnh mới trả về địa chỉ đúng. Giữ đường dẫn công khai này dành cho tài nguyên như ảnh món và ảnh chi nhánh.
+
+   Có thể nhập thêm [thông báo mẫu tiếng Việt](../../sql/loc-02-vn-demo-notices.sql). Script chỉ cập nhật ba thông báo gốc trong schema fixture nếu tiêu đề và nội dung vẫn khớp dữ liệu mẫu.
 2. Để giữ môi trường mặc định, chạy thêm JAR ở cổng `48082` và Redis database `13`. Đặt thông tin đăng nhập MySQL theo môi trường local của bạn.
 
    ```powershell

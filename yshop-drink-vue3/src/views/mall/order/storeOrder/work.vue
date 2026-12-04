@@ -57,7 +57,7 @@
  <ContentWrap>
 
      <el-row :gutter="24">
-       <el-col :span="6" v-for="(order,k) in list" :key="k">
+       <el-col :xs="24" :sm="12" :lg="8" :xl="6" v-for="(order,k) in list" :key="k">
          <div >
            <el-card class="box-card">
              <template #header>
@@ -68,7 +68,7 @@
              <div>Số nhận món · {{ order.numberId }}</div>
              <div>Giờ đặt đơn · {{ formatDate(order.createTime) }}</div>
              <div>Giờ lấy món · {{ formatDate(order.getTime) }}</div>
-             <div>Hình thức · {{ order.orderType == 'takeout' ? 'Giao hàng' : 'Tự đến lấy' }}</div>
+             <div>Hình thức · {{ formatOrderType(order.orderType) }}</div>
              <div>  
                <el-button
                  type="primary"
@@ -116,6 +116,7 @@ import GuestDeskOrders from './GuestDeskOrders.vue'
 import GuestLabelQueue from './GuestLabelQueue.vue'
 import { checkPermi } from '@/utils/permission'
 import { formatDate } from '@/utils/formatTime'
+import { formatOrderType } from './presentation'
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 

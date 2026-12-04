@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.product.controller.admin.storeproductrule.vo;
 
+import co.yixiang.yshop.framework.excel.core.convert.JsonConvert;
 import com.alibaba.fastjson.JSONArray;
 import lombok.*;
 
@@ -15,16 +16,16 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 public class StoreProductRuleExcelVO {
 
-    @ExcelProperty("id")
+    @ExcelProperty("ID quy tắc")
     private Integer id;
 
-    @ExcelProperty("规格名称")
+    @ExcelProperty("Tên tùy chọn")
     private String ruleName;
 
-    @ExcelProperty("规格值")
+    @ExcelProperty(value = "Giá trị tùy chọn", converter = JsonConvert.class)
     private JSONArray ruleValue;
 
-    @ExcelProperty("创建时间")
+    @ExcelProperty("Ngày tạo")
     private LocalDateTime createTime;
 
 }

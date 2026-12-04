@@ -8,25 +8,25 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="规格名称" prop="ruleName">
+      <el-form-item label="Tên bộ tùy chọn" prop="ruleName">
         <el-input
           v-model="queryParams.ruleName"
-          placeholder="请输入规格名称"
+          placeholder="Nhập tên bộ tùy chọn"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['shop:store-product-rule:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm mới
         </el-button>
       </el-form-item>
     </el-form>
@@ -36,8 +36,8 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="规格名称" align="center" prop="ruleName" />
-      <el-table-column label="规格值" align="center" prop="ruleValue" >
+      <el-table-column label="Tên bộ tùy chọn" align="center" prop="ruleName" />
+      <el-table-column label="Giá trị tùy chọn" align="center" prop="ruleValue" >
         <template #default="scope">
             <div v-for="(item,index) in scope.row.ruleValue" :key="index">
               {{ item.value }} : {{ item.detail.join(',')}}
@@ -45,12 +45,12 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -58,7 +58,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['shop:store-product-rule:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -66,7 +66,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['shop:store-product-rule:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -100,7 +100,7 @@ const queryParams = reactive({
   pageSize: 10,
   ruleName: null
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref() // Tìm kiếm的表单
 const exportLoading = ref(false) // 导出的加载中
 
 /** 查询列表 */
@@ -154,7 +154,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await StoreProductRuleApi.exportStoreProductRule(queryParams)
-    download.excel(data, '商品规则值(规格).xls')
+    download.excel(data, 'quy-tac-tuy-chon.xls')
   } catch {
   } finally {
     exportLoading.value = false

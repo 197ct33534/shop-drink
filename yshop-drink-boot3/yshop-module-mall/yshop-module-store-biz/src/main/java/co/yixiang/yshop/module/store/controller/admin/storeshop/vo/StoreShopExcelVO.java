@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.store.controller.admin.storeshop.vo;
 
+import co.yixiang.yshop.framework.excel.core.convert.JsonConvert;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
@@ -20,61 +21,61 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 public class StoreShopExcelVO {
 
-    @ExcelProperty("id")
+    @ExcelProperty("ID chi nhánh")
     private Long id;
 
-    @ExcelProperty("店铺名称")
+    @ExcelProperty("Tên chi nhánh")
     private String name;
 
-    @ExcelProperty("店铺电话")
+    @ExcelProperty("Điện thoại chi nhánh")
     private String mobile;
 
-    @ExcelProperty("图片")
+    @ExcelProperty("Ảnh đại diện")
     private String image;
 
-    @ExcelProperty("多张图片")
+    @ExcelProperty(value = "Ảnh chi nhánh", converter = JsonConvert.class)
     private List<String> images;
 
-    @ExcelProperty("详细地址")
+    @ExcelProperty("Địa chỉ chi tiết")
     private String address;
 
-    @ExcelProperty("地图定位地址")
+    @ExcelProperty("Địa chỉ trên bản đồ")
     private String addressMap;
 
-    @ExcelProperty("经度")
+    @ExcelProperty("Kinh độ")
     private String lng;
 
-    @ExcelProperty("纬度")
+    @ExcelProperty("Vĩ độ")
     private String lat;
 
-    @ExcelProperty("外卖配送距离,单位为千米。0表示不送外卖")
+    @ExcelProperty("Bán kính giao hàng (km, 0: Không giao)")
     private Integer distance;
 
-    @ExcelProperty("起送价钱")
+    @ExcelProperty("Giá trị đơn tối thiểu")
     private BigDecimal minPrice;
 
-    @ExcelProperty("配送价格")
+    @ExcelProperty("Phí giao hàng")
     private BigDecimal deliveryPrice;
 
-    @ExcelProperty("公告")
+    @ExcelProperty("Thông báo")
     private String notice;
 
-    @ExcelProperty("是否营业:0=否,1=是")
+    @ExcelProperty("Hoạt động (0: Không, 1: Có)")
     private Integer status;
 
-    @ExcelProperty("管理员id")
+    @ExcelProperty(value = "ID người quản lý", converter = JsonConvert.class)
     private List<String> adminId;
 
-    @ExcelProperty("打印机id")
+    @ExcelProperty("ID máy in")
     private String uniprintId;
 
-    @ExcelProperty("添加时间")
+    @ExcelProperty("Ngày tạo")
     private LocalDateTime createTime;
 
-    @ExcelProperty("营业开始时间")
+    @ExcelProperty("Giờ mở cửa")
     private Date startTime;
 
-    @ExcelProperty("营业结束时间")
+    @ExcelProperty("Giờ đóng cửa")
     private Date endTime;
 
 }

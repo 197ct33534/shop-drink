@@ -42,35 +42,14 @@ const getSvgClass = computed(() => {
   return `iconify ${svgClass}`
 })
 
-const updateIcon = async (icon: string) => {
-  if (unref(isLocal)) return
-
+watchPostEffect(() => {
   const el = unref(elRef)
-  if (!el) return
+  const icon = props.icon
+  if (!el || unref(isLocal)) return
 
-  await nextTick()
-
-  if (!icon) return
-
-  const svg = Iconify.renderSVG(icon, {})
-  if (svg) {
-    el.textContent = ''
-    el.appendChild(svg)
-  } else {
-    const span = document.createElement('span')
-    span.className = 'iconify'
-    span.dataset.icon = icon
-    el.textContent = ''
-    el.appendChild(span)
-  }
-}
-
-watch(
-  () => props.icon,
-  (icon: string) => {
-    updateIcon(icon)
-  }
-)
+  const svg = icon && (Iconify.renderSVG(icon, {}) || Iconify.renderSVG('ep:menu', {}))
+  el.replaceChildren(...(svg ? [svg] : []))
+})
 </script>
 
 <template>
@@ -79,8 +58,6 @@ watch(
       <use :xlink:href="symbolId" />
     </svg>
 
-    <span v-else ref="elRef" :class="$attrs.class" :style="getIconifyStyle">
-      <span :class="getSvgClass" :data-icon="symbolId"></span>
-    </span>
+    <span v-else ref="elRef" :class="[$attrs.class, svgClass]" :style="getIconifyStyle"></span>
   </ElIcon>
 </template>

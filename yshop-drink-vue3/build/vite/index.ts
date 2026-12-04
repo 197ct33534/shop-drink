@@ -29,7 +29,17 @@ export function createVitePlugins(transformTopLevelAwait = true) {
     VueJsx(),
     UnoCSS(),
     progress(),
-    PurgeIcons(),
+    PurgeIcons({
+      iconifyImportName: '@iconify/iconify/dist/iconify.without-api',
+      // Admin menu icons come from the API and cannot be inferred from Vue templates.
+      included: [
+        'ep:add-location', 'ep:bell-filled', 'ep:briefcase', 'ep:brush', 'ep:camera-filled',
+        'ep:chat-dot-round', 'ep:collection', 'ep:dessert', 'ep:discount', 'ep:document-copy',
+        'ep:expand', 'ep:fold', 'ep:help', 'ep:list', 'ep:menu', 'ep:message', 'ep:money',
+        'ep:operation', 'ep:printer', 'ep:scale-to-original', 'ep:setting', 'ep:shopping-cart',
+        'ep:shopping-cart-full', 'ep:user', 'ep:user-filled'
+      ]
+    }),
     ElementPlus({}),
     AutoImport({
       include: [

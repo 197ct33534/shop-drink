@@ -8,7 +8,6 @@ import co.yixiang.yshop.framework.common.enums.ShopCommonEnum;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.framework.mybatis.core.query.LambdaQueryWrapperX;
 import co.yixiang.yshop.framework.mybatis.core.mapper.BaseMapperX;
-import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import co.yixiang.yshop.module.order.dal.dataobject.storeorder.StoreOrderDO;
 import co.yixiang.yshop.module.order.enums.AdminOrderStatusEnum;
 import co.yixiang.yshop.module.order.enums.OrderLogEnum;
@@ -28,13 +27,10 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface StoreOrderMapper extends BaseMapperX<StoreOrderDO> {
 
-    default PageResult<StoreOrderDO> selectPage(StoreOrderPageReqVO reqVO) {
+    default PageResult<StoreOrderDO> selectPage(StoreOrderPageReqVO reqVO, Long shopId) {
         LambdaQueryWrapperX<StoreOrderDO> wrapper = new LambdaQueryWrapperX();
-        Long shopId = SecurityFrameworkUtils.getLoginUser().getShopId();
-        if(shopId > 0) {
-            wrapper.eq(StoreOrderDO::getShopId,shopId);
-        }
-        wrapper.eqIfPresent(StoreOrderDO::getOrderId, reqVO.getOrderId())
+        wrapper.eqIfPresent(StoreOrderDO::getShopId, shopId)
+                .eqIfPresent(StoreOrderDO::getOrderId, reqVO.getOrderId())
                 .eqIfPresent(StoreOrderDO::getNumberId, reqVO.getNumberId())
                 .eqIfPresent(StoreOrderDO::getShopId, reqVO.getShopId())
                 .likeIfPresent(StoreOrderDO::getRealName, reqVO.getRealName())
@@ -111,8 +107,9 @@ public interface StoreOrderMapper extends BaseMapperX<StoreOrderDO> {
         return selectPage(reqVO, wrapper);
     }
 
-    default List<StoreOrderDO> selectList(StoreOrderExportReqVO reqVO) {
+    default List<StoreOrderDO> selectList(StoreOrderExportReqVO reqVO, Long shopId) {
         return selectList(new LambdaQueryWrapperX<StoreOrderDO>()
+                .eqIfPresent(StoreOrderDO::getShopId, shopId)
                 .eqIfPresent(StoreOrderDO::getOrderId, reqVO.getOrderId())
                 .likeIfPresent(StoreOrderDO::getRealName, reqVO.getRealName())
                 .eqIfPresent(StoreOrderDO::getUserPhone, reqVO.getUserPhone())

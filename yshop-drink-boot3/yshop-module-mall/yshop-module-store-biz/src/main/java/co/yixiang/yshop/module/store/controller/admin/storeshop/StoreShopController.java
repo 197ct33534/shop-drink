@@ -101,7 +101,7 @@ public class StoreShopController {
         List<StoreShopDO> list = shopService.getShopList(exportReqVO);
         // 导出 Excel
         List<StoreShopExcelVO> datas = StoreShopConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "门店管理.xls", "数据", StoreShopExcelVO.class, datas);
+        ExcelUtils.write(response, "danh-sach-chi-nhanh.xls", "Chi nhánh", StoreShopExcelVO.class, datas);
     }
 
 }

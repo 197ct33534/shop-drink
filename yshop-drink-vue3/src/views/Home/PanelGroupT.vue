@@ -5,7 +5,7 @@
           <el-card :bordered="false">
             <router-link :to="{ path: '/mall/product/store-product' }">
                <Icon icon="ep:goods" style="color: #69c0ff" :size="35" />
-              <p>商品管理</p>
+              <p>Sản phẩm</p>
             </router-link>
           </el-card>
         </el-col>
@@ -13,7 +13,7 @@
           <el-card :bordered="false">
             <router-link :to="{ path: '/mall/member/user' }">
               <Icon icon="ep:user" style="color: #95de64" :size="35" />
-              <p>会员管理</p>
+              <p>Thành viên</p>
             </router-link>
           </el-card>
         </el-col>
@@ -21,7 +21,7 @@
           <el-card :bordered="false">
             <router-link :to="{ path: '/mall/order/store-order' }">
               <Icon icon="ep:list" style="color: #ff9c6e" :size="35" />
-              <p>订单管理</p>
+              <p>Đơn hàng</p>
             </router-link>
           </el-card>
         </el-col>
@@ -29,7 +29,7 @@
           <el-card :bordered="false">
             <router-link :to="{ path: '/mall/coupons' }">
               <Icon icon="ep:ticket" style="color: #b37feb" :size="35" />
-              <p>优惠券管理</p>
+              <p>Phiếu giảm giá</p>
             </router-link>
           </el-card>
         </el-col>
@@ -37,7 +37,7 @@
           <el-card :bordered="false">
             <router-link :to="{ path: '/shop/web-print' }">
                <Icon icon="ep:postcard" style="color: #ffd666" :size="35" />
-              <p>打印机管理</p>
+              <p>Máy in</p>
             </router-link>
           </el-card>
         </el-col>
@@ -45,7 +45,7 @@
           <el-card :bordered="false">
             <router-link :to="{ path: '/mall/shop' }" >
                <Icon icon="ep:notebook" style="color: #5cdbd3" :size="35" />
-              <p>门店管理</p>
+              <p>Chi nhánh</p>
             </router-link>
           </el-card>
         </el-col>
@@ -53,7 +53,7 @@
           <el-card :bordered="false">
             <router-link :to="{ path: '/pay/merchant-details' }">
               <Icon icon="ep:money" style="color: #ff85c0" :size="35" />
-              <p>支付管理</p>
+              <p>Thanh toán</p>
             </router-link>
           </el-card>
         </el-col>
@@ -61,7 +61,7 @@
           <el-card :bordered="false">
             <router-link :to="{ path: '/message/wechat-template' }">
               <Icon icon="ep:message" style="color: #ffc069" :size="35" />
-              <p>消息管理</p>
+              <p>Tin nhắn</p>
             </router-link>
           </el-card>
         </el-col>

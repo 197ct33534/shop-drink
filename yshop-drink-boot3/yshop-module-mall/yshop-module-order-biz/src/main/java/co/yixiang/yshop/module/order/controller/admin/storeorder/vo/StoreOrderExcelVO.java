@@ -31,157 +31,157 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 public class StoreOrderExcelVO {
 
-    @ExcelProperty("订单ID")
+    @ExcelProperty("ID đơn hàng")
     private Long id;
 
-    @ExcelProperty("订单号")
+    @ExcelProperty("Mã đơn hàng")
     private String orderId;
 
-    @ExcelProperty("额外订单号")
+    @ExcelProperty("Mã đơn bổ sung")
     private String extendOrderId;
 
-    @ExcelProperty("用户id")
+    @ExcelProperty("ID khách hàng")
     private Long uid;
 
-    @ExcelProperty("用户姓名")
+    @ExcelProperty("Tên khách hàng")
     private String realName;
 
-    @ExcelProperty("用户电话")
+    @ExcelProperty("Điện thoại khách hàng")
     private String userPhone;
 
-    @ExcelProperty("详细地址")
+    @ExcelProperty("Địa chỉ chi tiết")
     private String userAddress;
 
-    @ExcelProperty("购物车id")
+    @ExcelProperty("ID giỏ hàng")
     private String cartId;
 
-    @ExcelProperty("运费金额")
+    @ExcelProperty("Cước vận chuyển")
     private BigDecimal freightPrice;
 
-    @ExcelProperty("订单商品总数")
+    @ExcelProperty("Tổng số món")
     private Integer totalNum;
 
-    @ExcelProperty("订单总价")
+    @ExcelProperty("Tổng tiền đơn hàng")
     private BigDecimal totalPrice;
 
-    @ExcelProperty("邮费")
+    @ExcelProperty("Phí giao hàng")
     private BigDecimal totalPostage;
 
-    @ExcelProperty("实际支付金额")
+    @ExcelProperty("Số tiền phải trả")
     private BigDecimal payPrice;
 
-    @ExcelProperty("支付邮费")
+    @ExcelProperty("Phí giao hàng phải trả")
     private BigDecimal payPostage;
 
-    @ExcelProperty("抵扣金额")
+    @ExcelProperty("Số tiền khấu trừ")
     private BigDecimal deductionPrice;
 
-    @ExcelProperty("优惠券id")
+    @ExcelProperty("ID phiếu ưu đãi")
     private Integer couponId;
 
-    @ExcelProperty("优惠券金额")
+    @ExcelProperty("Giá trị phiếu ưu đãi")
     private BigDecimal couponPrice;
 
-    @ExcelProperty("支付状态")
+    @ExcelProperty("Trạng thái thanh toán")
     private Integer paid;
 
-    @ExcelProperty("支付时间")
+    @ExcelProperty("Thời điểm thanh toán")
     private LocalDateTime payTime;
 
-    @ExcelProperty("支付方式")
+    @ExcelProperty("Phương thức thanh toán")
     private String payType;
 
-    @ExcelProperty("订单状态（-1 : 申请退款 -2 : 退货成功 0：待发货；1：待收货；2：已收货；3：已完成；-1：已退款）")
+    @ExcelProperty("Trạng thái đơn hàng (mã)")
     private Integer status;
 
-    @ExcelProperty("0 未退款 1 申请中 2 已退款")
+    @ExcelProperty("Trạng thái hoàn tiền (0: Chưa hoàn, 1: Đang yêu cầu, 2: Đã hoàn)")
     private Integer refundStatus;
 
-    @ExcelProperty("退款图片")
+    @ExcelProperty("Ảnh yêu cầu hoàn tiền")
     private String refundReasonWapImg;
 
-    @ExcelProperty("退款用户说明")
+    @ExcelProperty("Giải trình của khách hàng")
     private String refundReasonWapExplain;
 
-    @ExcelProperty("退款时间")
+    @ExcelProperty("Thời điểm hoàn tiền")
     private LocalDateTime refundReasonTime;
 
-    @ExcelProperty("前台退款原因")
+    @ExcelProperty("Lý do yêu cầu hoàn tiền")
     private String refundReasonWap;
 
-    @ExcelProperty("不退款的理由")
+    @ExcelProperty("Lý do từ chối hoàn tiền")
     private String refundReason;
 
-    @ExcelProperty("退款金额")
+    @ExcelProperty("Số tiền hoàn")
     private BigDecimal refundPrice;
 
-    @ExcelProperty("快递公司编号")
+    @ExcelProperty("Mã hãng vận chuyển")
     private String deliverySn;
 
-    @ExcelProperty("快递名称/送货人姓名")
+    @ExcelProperty("Hãng vận chuyển hoặc người giao hàng")
     private String deliveryName;
 
-    @ExcelProperty("发货类型")
+    @ExcelProperty("Hình thức giao hàng")
     private String deliveryType;
 
-    @ExcelProperty("快递单号/手机号")
+    @ExcelProperty("Mã vận đơn hoặc số điện thoại")
     private String deliveryId;
 
-    @ExcelProperty("消费赚取积分")
+    @ExcelProperty("Điểm tích lũy")
     private BigDecimal gainIntegral;
 
-    @ExcelProperty("使用积分")
+    @ExcelProperty("Điểm đã dùng")
     private BigDecimal useIntegral;
 
-    @ExcelProperty("实际支付积分")
+    @ExcelProperty("Điểm thực trả")
     private BigDecimal payIntegral;
 
-    @ExcelProperty("给用户退了多少积分")
+    @ExcelProperty("Điểm đã hoàn")
     private BigDecimal backIntegral;
 
-    @ExcelProperty("备注")
+    @ExcelProperty("Ghi chú")
     private String mark;
 
-    @ExcelProperty("唯一id(md5加密)类似id")
+    @ExcelProperty("Mã định danh duy nhất (MD5)")
     private String unique;
 
-    @ExcelProperty("管理员备注")
+    @ExcelProperty("Ghi chú quản trị")
     private String remark;
 
-    @ExcelProperty("商户ID")
+    @ExcelProperty("ID đơn vị bán")
     private Integer merId;
 
-    @ExcelProperty("拼团产品id0一般产品")
+    @ExcelProperty("ID sản phẩm mua chung (0: Sản phẩm thường)")
     private Long combinationId;
 
-    @ExcelProperty("拼团id 0没有拼团")
+    @ExcelProperty("ID nhóm mua chung (0: Không mua chung)")
     private Long pinkId;
 
-    @ExcelProperty("成本价")
+    @ExcelProperty("Giá vốn")
     private BigDecimal cost;
 
-    @ExcelProperty("秒杀产品ID")
+    @ExcelProperty("ID sản phẩm giảm giá nhanh")
     private Long seckillId;
 
-    @ExcelProperty("砍价id")
+    @ExcelProperty("ID lượt trả giá")
     private Integer bargainId;
 
-    @ExcelProperty("核销码")
+    @ExcelProperty("Mã xác nhận")
     private String verifyCode;
 
-    @ExcelProperty("门店id")
+    @ExcelProperty("ID chi nhánh")
     private Integer storeId;
 
-    @ExcelProperty("配送方式 1=快递 ，2=门店自提")
+    @ExcelProperty("Cách giao (1: Chuyển phát, 2: Nhận tại chi nhánh)")
     private Integer shippingType;
 
-    @ExcelProperty("支付渠道(0微信公众号1微信小程序)")
+    @ExcelProperty("Kênh thanh toán (0: WeChat Official Account, 1: WeChat Mini Program)")
     private Integer isChannel;
 
-    @ExcelProperty("系统删除")
+    @ExcelProperty("Đã xóa trong hệ thống")
     private Integer isSystemDel;
 
-    @ExcelProperty("添加时间")
+    @ExcelProperty("Ngày tạo")
     private LocalDateTime createTime;
 
 }

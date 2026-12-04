@@ -10,8 +10,8 @@
     >
         <el-row :gutter="20">
           <el-col class="mb15">
-            <el-form-item label="规格名称" prop="ruleName">
-              <el-input v-model="formData.ruleName" placeholder="请输入规格名称" />
+            <el-form-item label="Tên bộ tùy chọn" prop="ruleName">
+              <el-input v-model="formData.ruleName" placeholder="Nhập tên bộ tùy chọn" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -26,36 +26,36 @@
                :key="indexn" @close="handleRemove2(item.detail,indexn)">
                 {{ j }}
               </el-tag>
-               <el-input placeholder="请输入属性名称" v-model="item.detail.attrsVal"
+               <el-input placeholder="Nhập giá trị tùy chọn" v-model="item.detail.attrsVal"
                         style="width: 170px">
-                <template #append><el-button type="primary" @click="createAttr(item.detail.attrsVal,index)">添加</el-button></template>
+                <template #append><el-button type="primary" @click="createAttr(item.detail.attrsVal,index)">Thêm</el-button></template>
               </el-input>
             </div>
           </el-form-item>
         </el-row>
         <el-row :gutter="20" v-if="isBtn" >
            <el-col :span="9" class="mr15">
-            <el-form-item label="规格：">
-              <el-input placeholder="请输入规格" v-model="attrsName"/>
+            <el-form-item label="Nhóm tùy chọn">
+              <el-input placeholder="Nhập tên nhóm tùy chọn" v-model="attrsName"/>
             </el-form-item>
           </el-col>
           <el-col :span="9" class="mr20">
-            <el-form-item label="规格值：">
-              <el-input v-model="attrsVal" placeholder="请输入规格值"/>
+            <el-form-item label="Giá trị">
+              <el-input v-model="attrsVal" placeholder="Nhập giá trị tùy chọn"/>
             </el-form-item>
           </el-col>
           <el-col :span="2">
-            <el-button type="primary" @click="createAttrName">确定</el-button>
+            <el-button type="primary" @click="createAttrName">Xác nhận</el-button>
           </el-col>
           <el-col :span="2">
-            <el-button @click="offAttrName">取消</el-button>
+            <el-button @click="offAttrName">Hủy</el-button>
           </el-col>
         </el-row>
-    <el-button type="primary"  @click="addBtn" v-if="!isBtn" class="ml95 mt10">添加新规格</el-button>
+    <el-button type="primary"  @click="addBtn" v-if="!isBtn" class="ml95 mt10">Thêm nhóm tùy chọn</el-button>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -72,15 +72,15 @@ const attrsVal = ref('')
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formType = ref('') // 表单的类型：create - Thêm mới；update - 修改
 const formData = ref({
   id: 0,
   ruleName: '',
   ruleValue: []
 })
 const formRules = reactive({
-  ruleName: [{ required: true, message: '规格名称不能为空', trigger: 'blur' }],
-  ruleValue: [{ required: true, message: '规格值不能为空', trigger: 'blur' }]
+  ruleName: [{ required: true, message: 'Nhập tên bộ tùy chọn', trigger: 'blur' }],
+  ruleValue: [{ required: true, message: 'Thêm giá trị tùy chọn', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 
@@ -103,7 +103,7 @@ const open = async (type: string, id?: number) => {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success']) // 定义 success 事件，用于Thao tác成功后的回调
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return

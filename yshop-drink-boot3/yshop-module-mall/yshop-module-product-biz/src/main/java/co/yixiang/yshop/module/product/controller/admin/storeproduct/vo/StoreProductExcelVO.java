@@ -14,31 +14,31 @@ import java.time.LocalDateTime;
 @Data
 public class StoreProductExcelVO {
 
-    @ExcelProperty("商品id")
+    @ExcelProperty("ID món")
     private Long id;
 
-    @ExcelProperty("商品图片")
+    @ExcelProperty("Ảnh món")
     private String image;
 
-    @ExcelProperty("商品名称")
+    @ExcelProperty("Tên món")
     private String storeName;
 
-    @ExcelProperty("商品价格")
+    @ExcelProperty("Giá bán")
     private BigDecimal price;
 
-    @ExcelProperty("单位名")
+    @ExcelProperty("Đơn vị tính")
     private String unitName;
 
-    @ExcelProperty("销量")
+    @ExcelProperty("Đã bán")
     private Integer sales;
 
-    @ExcelProperty("库存")
+    @ExcelProperty("Tồn kho")
     private Integer stock;
 
-    @ExcelProperty("添加时间")
+    @ExcelProperty("Ngày tạo")
     private LocalDateTime createTime;
 
-    @ExcelProperty("是否包邮")
+    @ExcelProperty("Miễn phí giao hàng")
     private Integer isPostage;
 
 }

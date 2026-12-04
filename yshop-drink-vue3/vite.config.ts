@@ -14,6 +14,9 @@ function pathResolve(dir: string) {
 // https://vitejs.dev/config/
 export default ({ command, mode }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, root)
+  const assetProxy = /^https?:\/\//i.test(env.VITE_BASE_URL)
+    ? { '/admin-api/infra/file/': { target: env.VITE_BASE_URL, changeOrigin: true } }
+    : undefined
   const modernBuild = command === 'build' && env.VITE_BUILD_MODERN === 'true'
   const dropDebugger = env.VITE_DROP_DEBUGGER === 'true'
   const dropConsole = env.VITE_DROP_CONSOLE === 'true'
@@ -28,16 +31,9 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
       port: Number(env.VITE_PORT), // 端口号
       host: "0.0.0.0",
       open: env.VITE_OPEN === 'true',
-      // 本地跨域代理. 目前注释的原因：暂时没有用途，server 端已经支持跨域
-      // proxy: {
-      //   ['/admin-api']: {
-      //     target: env.VITE_BASE_URL,
-      //     ws: false,
-      //     changeOrigin: true,
-      //     rewrite: (path) => path.replace(new RegExp(`^/admin-api`), ''),
-      //   },
-      // },
+      proxy: assetProxy
     },
+    preview: { proxy: assetProxy },
     // 项目使用的vite插件。 单独提取到build/vite/plugin中管理
     plugins: createVitePlugins(!modernBuild),
     esbuild: modernBuild ? { drop: esbuildDrop } : undefined,

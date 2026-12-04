@@ -6,16 +6,16 @@
           <el-card :bordered="false" dis-hover :padding="12">
             <template #header>
               <div  class="acea-row row-between-wrapper">
-                <span>会员总数</span>
-                <el-tag type="success">全平台</el-tag>
+                <span>Tổng số thành viên</span>
+                <el-tag type="success">Toàn hệ thống</el-tag>
               </div>
             </template>
             <div class="content" v-if="count">
               <span class="content-number spBlock mb15"><count-to :start-val="0" :end-val="count.userCount" :duration="2600" class="card-panel-num" /></span>
               <el-divider />
               <div class="acea-row row-between-wrapper">
-                <span class="content-time">今日订单数</span>
-                <span>{{ count.todayCount }} 单</span>
+                <span class="content-time">Đơn hôm nay</span>
+                <span>{{ count.todayCount }} đơn</span>
               </div>
             </div>
           </el-card>
@@ -24,16 +24,16 @@
           <el-card :bordered="false" dis-hover :padding="12">
             <template #header>
               <div class="acea-row row-between-wrapper">
-                <span>订单总数</span>
-                <el-tag type="success">全平台</el-tag>
+                <span>Tổng số đơn</span>
+                <el-tag type="success">Toàn hệ thống</el-tag>
               </div>
             </template>
             <div class="content" v-if="count">
               <span class="content-number spBlock mb15"><count-to :start-val="0" :end-val="count.orderCount" :duration="3000" class="card-panel-num" /></span>
               <el-divider />
               <div class="acea-row row-between-wrapper">
-                <span class="content-time">昨日订单数</span>
-                <span>{{ count.proCount }} 单</span>
+                <span class="content-time">Đơn hôm qua</span>
+                <span>{{ count.proCount }} đơn</span>
               </div>
             </div>
           </el-card>
@@ -42,16 +42,16 @@
           <el-card :bordered="false" dis-hover :padding="12">
             <template #header>
               <div  class="acea-row row-between-wrapper">
-                <span>总金额</span>
-                <el-tag type="success">全平台</el-tag>
+                <span>Tổng tiền</span>
+                <el-tag type="success">Toàn hệ thống</el-tag>
               </div>
             </template>
             <div class="content" v-if="count">
               <span class="content-number spBlock mb15"><count-to :start-val="0" :end-val="count.priceCount" :duration="3200" class="card-panel-num" /></span>
               <el-divider />
               <div class="acea-row row-between-wrapper">
-                <span class="content-time">近七天订单数</span>
-                <span>{{ count.lastWeekCount }} 单</span>
+                <span class="content-time">Đơn trong 7 ngày qua</span>
+                <span>{{ count.lastWeekCount }} đơn</span>
               </div>
             </div>
           </el-card>
@@ -60,16 +60,16 @@
           <el-card :bordered="false" dis-hover :padding="12">
             <template #header>
               <div class="acea-row row-between-wrapper">
-                <span>商品总数</span>
-                <el-tag type="success">全平台</el-tag>
+                <span>Tổng số sản phẩm</span>
+                <el-tag type="success">Toàn hệ thống</el-tag>
               </div>
             </template>
             <div class="content" v-if="count">
               <span class="content-number spBlock mb15"><count-to :start-val="0" :end-val="count.goodsCount" :duration="3600" class="card-panel-num" /></span>
               <el-divider />
               <div class="acea-row row-between-wrapper">
-                <span class="content-time">本月订单数</span>
-                <span>{{ count.monthCount }} 单</span>
+                <span class="content-time">Đơn trong tháng</span>
+                <span>{{ count.monthCount }} đơn</span>
               </div>
             </div>
           </el-card>
@@ -91,7 +91,7 @@
               <img :src="avatar" alt="" class="w-35px h-35px rounded-[50%] mr-20px" />
               <div>
                 <div class="text-14px">
-                    {{ item.type == 1 ? '通知' : '公告' }} : {{ item.title }}
+                    {{ item.type == 1 ? 'Thông báo' : 'Tin chung' }} : {{ item.title }}
                 </div>
                 <div class="mt-15px text-12px text-gray-400">
                   {{ formatTime(item.createTime, 'yyyy-MM-dd') }}

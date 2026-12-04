@@ -8,11 +8,11 @@
       v-loading="formLoading"
     >
     <el-tabs v-model="activeName" type="border-card" @tab-click="handleClick">
-      <el-tab-pane label="基本信息" name="one">
-        <el-form-item label="展示店铺" prop="shopId">
+      <el-tab-pane label="Thông tin chung" name="one">
+        <el-form-item label="Chi nhánh bán" prop="shopId">
           <el-select
             v-model="formValidate.shopId"
-            placeholder="选择店铺"
+            placeholder="Chọn chi nhánh"
             @change="selectShop"
           >
             <el-option
@@ -23,13 +23,13 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="商品名称" prop="store_name">
-          <el-input v-model="formValidate.store_name" class="input-width" placeholder="请输入商品名称" />
+        <el-form-item label="Tên món" prop="store_name">
+          <el-input v-model="formValidate.store_name" class="input-width" placeholder="Nhập tên món" />
         </el-form-item>
-         <el-form-item label="商品分类" prop="cate_id">
+         <el-form-item label="Danh mục món" prop="cate_id">
           <el-select
             v-model="formValidate.cate_id"
-            placeholder="选择分类"
+            placeholder="Chọn danh mục"
             @change="selectShop"
           >
             <el-option
@@ -40,11 +40,11 @@
             />
           </el-select>
         </el-form-item>
-         <el-form-item label="关键字" prop="keyword">
-          <el-input v-model="formValidate.keyword" class="input-width" placeholder="请输入关键字" />
+         <el-form-item label="Từ khóa" prop="keyword">
+          <el-input v-model="formValidate.keyword" class="input-width" placeholder="Nhập từ khóa" />
         </el-form-item>
-         <el-form-item label="单位名" prop="unit_name">
-          <el-input v-model="formValidate.unit_name" class="input-width" placeholder="请输入单位名" />
+         <el-form-item label="Đơn vị bán" prop="unit_name">
+          <el-input v-model="formValidate.unit_name" class="input-width" placeholder="Nhập đơn vị bán" />
         </el-form-item>
         <el-form-item :label="priceLabel('Giá bán')" prop="price">
           <el-input v-model="formValidate.price" class="input-width" placeholder="Nhập giá bán" :inputmode="currency === 'VND' ? 'numeric' : 'decimal'" />
@@ -52,41 +52,41 @@
         <el-form-item :label="priceLabel('Giá niêm yết')" prop="otPrice">
           <el-input v-model="formValidate.otPrice" class="input-width" placeholder="Nhập giá niêm yết" :inputmode="currency === 'VND' ? 'numeric' : 'decimal'" />
         </el-form-item>
-         <el-form-item label="库存" prop="stock">
-          <el-input v-model="formValidate.stock" class="input-width" placeholder="请输入库存" />
+         <el-form-item label="Tồn kho" prop="stock">
+          <el-input v-model="formValidate.stock" class="input-width" placeholder="Nhập số lượng tồn" />
         </el-form-item>
-        <el-form-item label="封面图" prop="image">
+        <el-form-item label="Ảnh đại diện" prop="image">
           <Materials v-model="formValidate.image" num="1" type="image" />
         </el-form-item>
-       <el-form-item label="轮播图" prop="slider_image">
+       <el-form-item label="Ảnh trưng bày" prop="slider_image">
         <Materials v-model="formValidate.slider_image" num="5" type="image" />
         </el-form-item>
-        <el-form-item label="商品状态" prop="is_show">
+        <el-form-item label="Trạng thái bán" prop="is_show">
           <el-radio-group v-model="formValidate.is_show">
-            <el-radio :label="1">上架</el-radio>
-            <el-radio :label="0">下架</el-radio>
+            <el-radio :label="1">Đang bán</el-radio>
+            <el-radio :label="0">Ngừng bán</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="商品简介" prop="store_info">
-          <el-input type="textarea" rows="5"  v-model="formValidate.store_info" placeholder="请输入商品简介" />
+        <el-form-item label="Mô tả ngắn" prop="store_info">
+          <el-input type="textarea" rows="5"  v-model="formValidate.store_info" placeholder="Nhập mô tả ngắn" />
         </el-form-item>
       </el-tab-pane>
-      <el-tab-pane label="商品规格" name="two">
-        <el-form-item label="商品规格" prop="spec_type">
+      <el-tab-pane label="Tùy chọn món" name="two">
+        <el-form-item label="Tùy chọn món" prop="spec_type">
           <el-radio-group v-model="formValidate.spec_type" @change="changeSpec">
-            <el-radio :label="0">单规格</el-radio>
-            <el-radio :label="1">多规格</el-radio>
+            <el-radio :label="0">Một SKU</el-radio>
+            <el-radio :label="1">Nhiều SKU</el-radio>
           </el-radio-group>
         </el-form-item>
            <!-- 多规格添加-->
           <el-col :span="24" v-if="formValidate.spec_type === 1" class="noForm">
             <el-col :span="24">
-              <el-form-item label="选择规格：" prop="">
+              <el-form-item label="Bộ tùy chọn" prop="">
                 <div  class="acea-row row-middle">
                   <el-select v-model="formValidate.selectRule" >
                     <el-option v-for="(item, index) in ruleList" :value="item.ruleName" :key="index">{{ item.ruleName }}</el-option>
                   </el-select>
-                  <el-button type="primary" class="mr20" @click="confirm">确认</el-button>
+                  <el-button type="primary" class="mr20" @click="confirm">Áp dụng</el-button>
                 </div>
               </el-form-item>
             </el-col>
@@ -98,10 +98,10 @@
                   </div>
                   <div class="rulesBox">
                     <el-tag type="dot" closable color="primary" v-for="(j, indexn) in item.detail" :key="indexn" :name="j" class="mr20" @close="handleRemove2(item.detail,indexn)">{{j}}</el-tag>
-                    <el-input placeholder="请输入属性名称" v-model="item.detail.attrsVal"
+                    <el-input placeholder="Nhập giá trị tùy chọn" v-model="item.detail.attrsVal"
                               style="width: 150px">
                       <template #append>
-                        <el-button  type="primary" @click="createAttr(item.detail.attrsVal,index)">添加</el-button>
+                        <el-button  type="primary" @click="createAttr(item.detail.attrsVal,index)">Thêm</el-button>
                       </template>
                     </el-input>
                   </div>
@@ -110,25 +110,25 @@
             </el-col>
             <el-col :span="24" v-if="createBnt">
               <el-form-item>
-                <el-button type="primary" icon="md-add" @click="addBtn" class="mr15">添加新规格</el-button>
-                <el-button type="success" @click="generate">立即生成</el-button>
+                <el-button type="primary" icon="md-add" @click="addBtn" class="mr15">Thêm nhóm tùy chọn</el-button>
+                <el-button type="success" @click="generate">Tạo các SKU</el-button>
               </el-form-item>
             </el-col>
             <el-col :span="24" v-if="showIput">
               <el-col  :xl="6" :lg="9" :md="10" :sm="24" :xs="24" >
-                <el-form-item label="规格：">
-                  <el-input  placeholder="请输入规格" v-model="formDynamic.attrsName"  />
+                <el-form-item label="Nhóm tùy chọn">
+                  <el-input  placeholder="Nhập tên nhóm tùy chọn" v-model="formDynamic.attrsName"  />
                 </el-form-item>
               </el-col>
               <el-col  :xl="6" :lg="9" :md="10" :sm="24" :xs="24">
-                <el-form-item label="规格值：">
-                  <el-input v-model="formDynamic.attrsVal" placeholder="请输入规格值"  />
+                <el-form-item label="Giá trị">
+                  <el-input v-model="formDynamic.attrsVal" placeholder="Nhập giá trị tùy chọn"  />
                 </el-form-item>
               </el-col>
               <el-col :xl="6" :lg="5" :md="10" :sm="24" :xs="24" >
 
-                  <el-button type="primary" @click="createAttrName">确定</el-button>
-                  <el-button type="danger" @click="offAttrName" >取消</el-button>
+                  <el-button type="primary" @click="createAttrName">Xác nhận</el-button>
+                  <el-button type="danger" @click="offAttrName" >Hủy</el-button>
 
               </el-col>
             </el-col>
@@ -136,7 +136,7 @@
             <el-col :xl="24" :lg="24" :md="24" :sm="24" :xs="24" v-if="manyFormValidate.length">
               <!-- 多规格表格-->
               <el-col :span="24">
-                <el-form-item label="商品属性：" class="labeltop">
+                <el-form-item label="Các tổ hợp tùy chọn" class="labeltop">
                   <el-table :data="manyFormValidate" size="small" style="width: 90%;">
                     <el-table-column type="myindex" v-for="(item,index) in formValidate.header" :key="index" :label="item.title" :property="item.slot" align="center">
                       <template #default="scope">
@@ -148,7 +148,7 @@
                          {{ scope.row[item.slot] }}
                         </div>
                         <div v-else-if="item.slot == 'action'" align="center" >
-                          <a align="center">无</a>
+                          <a align="center">Chưa có ảnh</a>
                         </div>
                         <div v-else align="center">
                           <el-input  v-model="scope.row[item.slot]" align="center" />
@@ -165,7 +165,7 @@
           <el-col :xl="23" :lg="24" :md="24" :sm="24" :xs="24" v-if="formValidate.spec_type === 0">
             <el-form-item >
               <el-table :data="oneFormValidate"  size="small" style="width: 90%;">
-                <el-table-column prop="pic" label="图片" align="center">
+                <el-table-column prop="pic" label="Ảnh" align="center">
                   <template #default="scope">
                     <Materials v-model="scope.row.pic" num="1" type="image" :width="60" :height="60" />
                   </template>
@@ -185,22 +185,22 @@
                     <el-input type="text" v-model="scope.row.ot_price"/>
                   </template>
                 </el-table-column>
-                <el-table-column prop="stock" label="库存" align="center">
+                <el-table-column prop="stock" label="Tồn kho" align="center">
                   <template #default="scope">
                     <el-input type="text" v-model="scope.row.stock" maxlength="7"/>
                   </template>
                 </el-table-column>
-                <el-table-column prop="bar_code" label="商品编号" align="center">
+                <el-table-column prop="bar_code" label="Mã vạch" align="center">
                   <template #default="scope">
                     <el-input type="text" v-model="scope.row.bar_code"/>
                   </template>
                 </el-table-column>
-                <el-table-column prop="weight" label="重量（KG）" align="center">
+                <el-table-column prop="weight" label="Khối lượng (kg)" align="center">
                   <template #default="scope">
                     <el-input type="text" v-model="scope.row.weight"/>
                   </template>
                 </el-table-column>
-                <el-table-column prop="volume" label="体积(m³)" align="center">
+                <el-table-column prop="volume" label="Thể tích (m³)" align="center">
                   <template #default="scope">
                     <el-input type="text" v-model="scope.row.volume"/>
                   </template>
@@ -214,23 +214,23 @@
             </el-form-item>
           </el-col>
       </el-tab-pane>
-      <el-tab-pane label="商品详情" name="three"> 
-        <el-form-item label="产品描述">
+      <el-tab-pane label="Chi tiết món" name="three">
+        <el-form-item label="Mô tả món">
            <vue-ueditor-wrap v-model="formValidate.description" :config="myConfig" @before-init="addCustomDialog"    style="width: 90%;" />
         </el-form-item>
       </el-tab-pane>
-      <el-tab-pane label="营销设置" name="four">
-        <el-form-item label="获得积分" prop="give_integral">
-          <el-input v-model="formValidate.give_integral" class="input-width" placeholder="请输入获得积分" />
+      <el-tab-pane label="Khuyến mãi" name="four">
+        <el-form-item label="Điểm thưởng" prop="give_integral">
+          <el-input v-model="formValidate.give_integral" class="input-width" placeholder="Nhập số điểm thưởng" />
         </el-form-item>
       </el-tab-pane>
     </el-tabs>
     </el-form>
     <template #footer>
-      <el-button v-if="activeName !== 'one'" @click="upTab">上一步</el-button>
-      <el-button type="primary"  v-if="activeName !== 'four'" @click="downTab">下一步</el-button>
-      <el-button v-if="activeName == 'four'" @click="submitForm" type="primary" :disabled="formLoading">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button v-if="activeName !== 'one'" @click="upTab">Quay lại</el-button>
+      <el-button type="primary"  v-if="activeName !== 'four'" @click="downTab">Tiếp tục</el-button>
+      <el-button v-if="activeName == 'four'" @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -248,7 +248,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formType = ref('') // 表单的类型：create - Thêm mới；update - 修改
 const formData = ref({
   id: undefined,
   image: undefined,
@@ -355,12 +355,12 @@ const oneFormValidate = ref([
 ])
 
 const formRules = reactive({
-  shopId: [{ required: true, message: '请选择店铺', trigger: 'blur' }],
-  image: [{ required: true, message: '商品图片不能为空', trigger: 'blur' }],
-  slider_image: [{ required: true, message: '轮播图不能为空', trigger: 'blur' }],
-  store_name: [{ required: true, message: '商品名称不能为空', trigger: 'blur' }],
-  cate_id: [{ required: true, message: '分类id不能为空', trigger: 'blur' }],
-  price: [{ required: true, message: '商品价格不能为空', trigger: 'blur' }]
+  shopId: [{ required: true, message: 'Chọn chi nhánh', trigger: 'blur' }],
+  image: [{ required: true, message: 'Chọn ảnh món', trigger: 'blur' }],
+  slider_image: [{ required: true, message: 'Chọn ảnh trưng bày', trigger: 'blur' }],
+  store_name: [{ required: true, message: 'Nhập tên món', trigger: 'blur' }],
+  cate_id: [{ required: true, message: 'Chọn danh mục', trigger: 'blur' }],
+  price: [{ required: true, message: 'Nhập giá bán', trigger: 'blur' }]
 })
 const ruleList = ref([])
 const attrs = ref([])
@@ -397,7 +397,7 @@ const formRef = ref() // 表单 Ref
 const categoryTree = ref<any[]>([]) // 分类树
 
 const myConfig = reactive( {
-      autoHeightEnabled: false, // 编辑器不自动被内容撑高
+      autoHeightEnabled: false, // Sửa器不自动被内容撑高
       initialFrameHeight: 500, // 初始容器高度
       initialFrameWidth: '100%', // 初始容器宽度
       UEDITOR_HOME_URL: '/UEditor/',
@@ -509,7 +509,7 @@ const getList = async () => {
 }
 
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success']) // 定义 success 事件，用于Thao tác成功后的回调
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return 
@@ -787,7 +787,7 @@ const generate = () => {
   StoreProductApi.isFormatAttr(formValidate.value.id, { attrs: attrs.value }).then(res => {
     manyFormValidate.value = res.value;
     let headerdel = {
-      title: '操作',
+      title: 'Thao tác',
       slot: 'action',
       fixed: 'right',
       width: 220
@@ -823,14 +823,14 @@ const addCustomDialog  = () => {
           iframeUrl: '/yshop/materia/index',
           editor: editor,
           name: uiName,
-          title: '上传图片',
+          title: 'Tải ảnh lên',
           cssRules: 'width:1200px;height:650px;padding:20px;'
         });
         this.dialog = dialog;
 
         var btn = new window.UE.ui.Button({
           name: 'dialog-button',
-          title: '上传图片',
+          title: 'Tải ảnh lên',
           cssRules: `background-image: url(../../../assets/imgs/icons.png);background-position: -726px -77px;`,
           onclick: function () {
             dialog.render();
@@ -849,7 +849,7 @@ const changeSpec = () => {
 const confirm = () => {
   createBnt.value = true;
   if (formValidate.value.selectRule.trim().length <= 0) {
-    message.error('请选择属性')
+    message.error('Chọn thuộc tính')
   }
   ruleList.value.forEach(function (item, index) {
      console.log(index)
@@ -889,7 +889,7 @@ const createAttrName = () =>{
     showIput.value = false;
     createBnt.value = true;
   } else {
-     message.warning('请添加完整的规格！')
+     message.warning('Thêm đầy đủ nhóm và giá trị tùy chọn')
   }
 }
 // 添加属性
@@ -902,7 +902,7 @@ const createAttr = (num, idx) => {
       return item
     }, [])
   } else {
-    message.warning('请添加属性！')
+    message.warning('Thêm ít nhất một tùy chọn')
   }
 }
 // 取消

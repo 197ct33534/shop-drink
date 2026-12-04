@@ -7,23 +7,23 @@
       label-width="150px"
       v-loading="formLoading"
     >
-      <el-form-item label="店铺名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入店铺名称" />
+      <el-form-item label="Tên chi nhánh" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập Tên chi nhánh" />
       </el-form-item>
-      <el-form-item label="店铺电话" prop="mobile">
-        <el-input v-model="formData.mobile" placeholder="请输入店铺电话" />
+      <el-form-item label="Số điện thoại" prop="mobile">
+        <el-input v-model="formData.mobile" placeholder="Nhập Số điện thoại" />
       </el-form-item>
-      <el-form-item label="门店头像" prop="image">
+      <el-form-item label="Ảnh đại diện" prop="image">
           <Materials v-model="formData.image" num="1" type="image" />
       </el-form-item>
-      <el-form-item label="门店组图" prop="images">
+      <el-form-item label="Ảnh chi nhánh" prop="images">
         <Materials v-model="formData.images" num="5" type="image" />
       </el-form-item>
-      <el-form-item label="营业开始时间" prop="startTime">
-        <el-time-picker v-model="formData.startTime" placeholder="选择营业开始时间" />
+      <el-form-item label="Giờ mở cửa" prop="startTime">
+        <el-time-picker v-model="formData.startTime" placeholder="Chọn Giờ mở cửa" />
       </el-form-item>
-      <el-form-item label="营业结束时间" prop="endTime">
-        <el-time-picker v-model="formData.endTime" placeholder="选择营业结束时间" />
+      <el-form-item label="Giờ đóng cửa" prop="endTime">
+        <el-time-picker v-model="formData.endTime" placeholder="Chọn Giờ đóng cửa" />
       </el-form-item>
       <el-form-item v-if="mapEnabled" label="Chọn vị trí trên bản đồ" prop="addressMap">
         <el-button @click="openForm"  type="primary">Chọn vị trí</el-button>
@@ -37,26 +37,26 @@
       <el-form-item label="Vĩ độ" prop="lat">
         <el-input v-model="formData.lat" placeholder="Nhập vĩ độ" />
       </el-form-item>
-      <el-form-item label="详细地址" prop="address">
-        <el-input v-model="formData.address" placeholder="请输入详细地址" />
+      <el-form-item label="Địa chỉ" prop="address">
+        <el-input v-model="formData.address" placeholder="Nhập Địa chỉ" />
       </el-form-item>
-      <el-form-item label="外卖配送距离/千米" prop="distance">
-        <el-input v-model="formData.distance" placeholder="请输入外卖配送距离,单位为千米。0表示不送外卖" />
+      <el-form-item label="Bán kính giao hàng (km)" prop="distance">
+        <el-input v-model="formData.distance" placeholder="Nhập bán kính giao hàng (km), 0 nếu không giao" />
       </el-form-item>
-      <el-form-item label="起送价钱" prop="minPrice">
-        <el-input v-model="formData.minPrice" placeholder="请输入起送价钱" />
+      <el-form-item label="Đơn tối thiểu" prop="minPrice">
+        <el-input v-model="formData.minPrice" placeholder="Nhập Đơn tối thiểu" />
       </el-form-item>
-      <el-form-item label="配送价格" prop="deliveryPrice">
-        <el-input v-model="formData.deliveryPrice" placeholder="请输入配送价格" />
+      <el-form-item label="Phí giao hàng" prop="deliveryPrice">
+        <el-input v-model="formData.deliveryPrice" placeholder="Nhập Phí giao hàng" />
       </el-form-item>
-      <el-form-item label="公告" prop="notice">
-        <el-input type="textarea" rows="5"  v-model="formData.notice" placeholder="请输入公告" />
+      <el-form-item label="Thông báo" prop="notice">
+        <el-input type="textarea" rows="5"  v-model="formData.notice" placeholder="Nhập Thông báo" />
       </el-form-item>
-      <el-form-item label="绑定管理员" prop="adminId" v-if ='isShow'>
+      <el-form-item label="Người quản lý" prop="adminId" v-if ='isShow'>
         <el-select
           v-model="formData.adminId"
           multiple
-          placeholder="选择用户"
+          placeholder="Chọn tài khoản"
         >
           <el-option
             v-for="item in adminUsers"
@@ -65,20 +65,20 @@
             :value="item.id"
           />
         </el-select>
-        <div style="color: red;">绑定管理员用于分店管理</div>
+        <div style="color: red;">Tài khoản được chọn sẽ quản lý chi nhánh này</div>
       </el-form-item>
-      <el-form-item label="是否营业" prop="status">
+      <el-form-item label="Hoạt động" prop="status">
         <el-radio-group v-model="formData.status">
-          <el-radio :label="1">是</el-radio>
-          <el-radio :label="0">否</el-radio>
+          <el-radio :label="1">Có</el-radio>
+          <el-radio :label="0">Không</el-radio>
         </el-radio-group>
       </el-form-item>
 
      
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
   <MyMap v-if="mapEnabled" ref="formRef1" @mapConfirm="mapConfirm" />
@@ -99,7 +99,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formType = ref('') // 表单的类型：create - Thêm mới；update - 修改
 const formData = ref({
   id: undefined,
   name: undefined,
@@ -121,22 +121,22 @@ const formData = ref({
   endTime: undefined
 })
 const formRules = reactive({
-  name: [{ required: true, message: '店铺名称不能为空', trigger: 'blur' }],
-  mobile: [{ required: true, message: '店铺电话不能为空', trigger: 'blur' }],
-  image: [{ required: true, message: '图片不能为空', trigger: 'blur' }],
-  images: [{ required: true, message: '多张图片不能为空', trigger: 'blur' }],
-  address: [{ required: true, message: '详细地址不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: 'Tên chi nhánh là bắt buộc', trigger: 'blur' }],
+  mobile: [{ required: true, message: 'Số điện thoại là bắt buộc', trigger: 'blur' }],
+  image: [{ required: true, message: 'Thêm ảnh đại diện', trigger: 'blur' }],
+  images: [{ required: true, message: 'Thêm ảnh chi nhánh', trigger: 'blur' }],
+  address: [{ required: true, message: 'Địa chỉ là bắt buộc', trigger: 'blur' }],
   addressMap: [{ required: true, message: 'Nhập địa chỉ định vị', trigger: 'blur' }],
   lng: [{ required: true, message: 'Nhập kinh độ', trigger: 'blur' }],
   lat: [{ required: true, message: 'Nhập vĩ độ', trigger: 'blur' }],
-  distance: [{ required: true, message: '外卖配送距离,单位为千米。0表示不送外卖不能为空', trigger: 'blur' }],
-  minPrice: [{ required: true, message: '起送价钱不能为空', trigger: 'blur' }],
-  deliveryPrice: [{ required: true, message: '配送价格不能为空', trigger: 'blur' }],
-  notice: [{ required: true, message: '公告不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '是否营业:0=否,1=是不能为空', trigger: 'blur' }],
-  adminId: [{ required: true, message: '管理员id不能为空', trigger: 'blur' }],
-  startTime: [{ required: true, message: '营业开始时间不能为空', trigger: 'blur' }],
-  endTime: [{ required: true, message: '营业结束时间不能为空', trigger: 'blur' }]
+  distance: [{ required: true, message: 'Nhập bán kính giao hàng. Nhập 0 nếu không giao hàng', trigger: 'blur' }],
+  minPrice: [{ required: true, message: 'Đơn tối thiểu là bắt buộc', trigger: 'blur' }],
+  deliveryPrice: [{ required: true, message: 'Phí giao hàng là bắt buộc', trigger: 'blur' }],
+  notice: [{ required: true, message: 'Thông báo là bắt buộc', trigger: 'blur' }],
+  status: [{ required: true, message: 'Chọn trạng thái hoạt động', trigger: 'blur' }],
+  adminId: [{ required: true, message: 'Chọn người quản lý', trigger: 'blur' }],
+  startTime: [{ required: true, message: 'Giờ mở cửa là bắt buộc', trigger: 'blur' }],
+  endTime: [{ required: true, message: 'Giờ đóng cửa là bắt buộc', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 
@@ -169,7 +169,7 @@ const open = async (type: string, id?: number) => {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success']) // 定义 success 事件，用于Đã cập nhật trạng thái bán后的回调
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return
