@@ -1,9 +1,9 @@
 <template>
   <ContentWrap>
      <el-tabs v-model="activeName"  @tab-click="handleClick">
-      <el-tab-pane label="全部" name=""/>
-      <el-tab-pane label="微信小程序" name="routine"/>
-      <el-tab-pane label="公众号" name="wechat"/>
+      <el-tab-pane label="Tất cả" name=""/>
+      <el-tab-pane label="WeChat Mini Program" name="routine"/>
+      <el-tab-pane label="Tài khoản WeChat chính thức" name="wechat"/>
       <el-tab-pane label="H5" name="h5"/>
     </el-tabs>
     <!-- 搜索工作栏 -->
@@ -12,42 +12,42 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="auto"
     >
-      <el-form-item label="用户昵称" prop="nickname">
+      <el-form-item label="Biệt danh" prop="nickname">
         <el-input
           v-model="queryParams.nickname"
-          placeholder="请输入用户昵称"
+          placeholder="Nhập biệt danh"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="手机号码" prop="phone">
+      <el-form-item label="Số điện thoại" prop="phone">
         <el-input
           v-model="queryParams.phone"
-          placeholder="请输入手机号码"
+          placeholder="Nhập số điện thoại"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="添加时间" prop="createTime">
+      <el-form-item label="Ngày tạo" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Từ ngày"
+          end-placeholder="Đến ngày"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button type="primary" @click="openForm('create')" v-hasPermi="['member:user:create']">
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm thành viên
         </el-button>
       </el-form-item>
     </el-form>
@@ -57,29 +57,29 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="用户昵称" align="center" prop="nickname" />
-      <el-table-column label="用户头像" align="center" prop="avatar">
+      <el-table-column label="Biệt danh" align="center" prop="nickname" />
+      <el-table-column label="Ảnh đại diện" align="center" prop="avatar">
         <template #default="scope">
         <el-image style="width: 50px; height: 50px" :src="scope.row.avatar" />
         </template>
       </el-table-column>
-      <el-table-column label="手机号码" align="center" prop="mobile" />
+      <el-table-column label="Số điện thoại" align="center" prop="mobile" />
       <el-table-column
-        label="添加时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="用户余额" align="center" prop="nowMoney" />
-      <el-table-column label="用户登陆类型" align="center" prop="loginType">
+      <el-table-column label="Số dư" align="center" prop="nowMoney" />
+      <el-table-column label="Kênh đăng nhập" align="center" prop="loginType">
         <template #default="scope">
-          <span v-if="scope.row.loginType == 'routine'">小程序</span>
-          <span v-else-if="scope.row.loginType == 'wechat'">公众号</span>
+          <span v-if="scope.row.loginType == 'routine'">WeChat Mini Program</span>
+          <span v-else-if="scope.row.loginType == 'wechat'">Tài khoản WeChat chính thức</span>
           <span v-else-if="scope.row.loginType == 'h5'">H5</span>
-          <span v-else>未知</span>
+          <span v-else>Không rõ</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <div class="flex justify-center items-center">
             <el-button
@@ -88,14 +88,14 @@
               @click="openForm('userDetail', scope.row.id)"
               v-hasPermi="['member:user:update']"
             >
-              详情
+              Chi tiết
             </el-button>
             <el-dropdown>
-              <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+              <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> Thêm thao tác</el-button>
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item @click="openForm('update', scope.row.id)">编辑</el-dropdown-item>
-                  <el-dropdown-item @click="openForm('yue', scope.row.id)">积分余额</el-dropdown-item>
+                  <el-dropdown-item @click="openForm('update', scope.row.id)">Sửa</el-dropdown-item>
+                  <el-dropdown-item @click="openForm('yue', scope.row.id)">Điểm và số dư</el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -200,7 +200,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await UserApi.exportUser(queryParams)
-    download.excel(data, '用户.xls')
+    download.excel(data, 'thanh-vien.xls')
   } catch {
   } finally {
     exportLoading.value = false

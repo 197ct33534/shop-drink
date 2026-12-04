@@ -5,21 +5,21 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="80px"
+      label-width="auto"
     >
-      <el-form-item label="参数分类" prop="category">
-        <el-input v-model="formData.category" placeholder="请输入参数分类" />
+      <el-form-item label="Nhóm cấu hình" prop="category">
+        <el-input v-model="formData.category" placeholder="Nhập nhóm cấu hình" />
       </el-form-item>
-      <el-form-item label="参数名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入参数名称" />
+      <el-form-item label="Tên tham số" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên tham số" />
       </el-form-item>
-      <el-form-item label="参数键名" prop="key">
-        <el-input v-model="formData.key" placeholder="请输入参数键名" />
+      <el-form-item label="Khóa cấu hình" prop="key">
+        <el-input v-model="formData.key" placeholder="Nhập khóa cấu hình" />
       </el-form-item>
-      <el-form-item label="参数键值" prop="value">
-        <el-input v-model="formData.value" placeholder="请输入参数键值" />
+      <el-form-item label="Giá trị" prop="value">
+        <el-input v-model="formData.value" placeholder="Nhập giá trị" />
       </el-form-item>
-      <el-form-item label="是否可见" prop="visible">
+      <el-form-item label="Hiển thị" prop="visible">
         <el-radio-group v-model="formData.visible">
           <el-radio
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
@@ -30,13 +30,13 @@
           </el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入内容" type="textarea" />
+      <el-form-item label="Ghi chú" prop="remark">
+        <el-input v-model="formData.remark" placeholder="Nhập ghi chú" type="textarea" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -63,11 +63,11 @@ const formData = ref({
   remark: ''
 })
 const formRules = reactive({
-  category: [{ required: true, message: '参数分类不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '参数名称不能为空', trigger: 'blur' }],
-  key: [{ required: true, message: '参数键名不能为空', trigger: 'blur' }],
-  value: [{ required: true, message: '参数键值不能为空', trigger: 'blur' }],
-  visible: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }]
+  category: [{ required: true, message: 'Nhập nhóm cấu hình', trigger: 'blur' }],
+  name: [{ required: true, message: 'Nhập tên tham số', trigger: 'blur' }],
+  key: [{ required: true, message: 'Nhập khóa cấu hình', trigger: 'blur' }],
+  value: [{ required: true, message: 'Nhập giá trị', trigger: 'blur' }],
+  visible: [{ required: true, message: 'Chọn trạng thái hiển thị', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 
@@ -94,7 +94,7 @@ const emit = defineEmits(['success']) // 定义 success 事件，用于操作成
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 提交请求
   formLoading.value = true

@@ -7,28 +7,28 @@
       label-width="150px"
       v-loading="formLoading"
     >
-      <el-form-item label="收货人姓名" prop="realName">
-        <el-input v-model="formData.realName" placeholder="请输入收货人姓名" />
+      <el-form-item label="Tên người nhận" prop="realName">
+        <el-input v-model="formData.realName" placeholder="Nhập tên người nhận" />
       </el-form-item>
-      <el-form-item label="收货人电话" prop="phone">
-        <el-input v-model="formData.phone" placeholder="请输入收货人电话" />
+      <el-form-item label="Số điện thoại" prop="phone">
+        <el-input v-model="formData.phone" placeholder="Nhập số điện thoại" />
       </el-form-item>
-      <el-form-item label="收货人地址" prop="address">
-        <el-input v-model="formData.address" placeholder="请输入收货人所在省" />
+      <el-form-item label="Địa chỉ" prop="address">
+        <el-input v-model="formData.address" placeholder="Nhập địa chỉ người nhận" />
       </el-form-item>
-      <el-form-item label="收货人详细地址" prop="detail">
-        <el-input v-model="formData.detail" placeholder="请输入收货人详细地址" />
+      <el-form-item label="Địa chỉ chi tiết" prop="detail">
+        <el-input v-model="formData.detail" placeholder="Nhập địa chỉ chi tiết" />
       </el-form-item>
-      <el-form-item label="是否默认" prop="isDefault">
+      <el-form-item label="Địa chỉ mặc định" prop="isDefault">
          <el-radio-group v-model="formData.isDefault">
-            <el-radio :label="1">是</el-radio>
-            <el-radio :label="0">否</el-radio>
+            <el-radio :label="1">Có</el-radio>
+            <el-radio :label="0">Không</el-radio>
           </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -59,11 +59,11 @@ const formData = ref({
   address: ''
 })
 const formRules = reactive({
-  realName: [{ required: true, message: '收货人姓名不能为空', trigger: 'blur' }],
-  phone: [{ required: true, message: '收货人电话不能为空', trigger: 'blur' }],
-  address: [{ required: true, message: '收货人地址不能为空', trigger: 'blur' }],
-  detail: [{ required: true, message: '收货人详细地址不能为空', trigger: 'blur' }],
-  isDefault: [{ required: true, message: '是否默认不能为空', trigger: 'blur' }]
+  realName: [{ required: true, message: 'Nhập tên người nhận', trigger: 'blur' }],
+  phone: [{ required: true, message: 'Nhập số điện thoại', trigger: 'blur' }],
+  address: [{ required: true, message: 'Nhập địa chỉ', trigger: 'blur' }],
+  detail: [{ required: true, message: 'Nhập địa chỉ chi tiết', trigger: 'blur' }],
+  isDefault: [{ required: true, message: 'Chọn trạng thái mặc định', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

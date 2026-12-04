@@ -7,46 +7,46 @@
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择类型">
-          <el-option label="选择类型" value="" />
-          <el-option label="页面" value="pages" />
-          <el-option label="跳转小程" value="miniprogram" />
-          <el-option label="内容" value="content" />
-          <el-option label="电话" value="call" />
+      <el-form-item label="Loại dịch vụ" prop="type">
+        <el-select v-model="formData.type" placeholder="Chọn loại dịch vụ">
+          <el-option label="Chọn loại dịch vụ" value="" />
+          <el-option label="Trang" value="pages" />
+          <el-option label="Mở Mini App" value="miniprogram" />
+          <el-option label="Nội dung" value="content" />
+          <el-option label="Điện thoại" value="call" />
         </el-select>
       </el-form-item>
-      <el-form-item label="标题" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入标题" />
+      <el-form-item label="Tiêu đề" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tiêu đề" />
       </el-form-item>
-      <el-form-item label="图标" prop="image">
+      <el-form-item label="Biểu tượng" prop="image">
           <Materials v-model="formData.image" num="1" type="image" />
       </el-form-item>
-      <el-form-item label="小程序app_id" prop="appId">
-        <el-input v-model="formData.appId" placeholder="请输入小程序app_id" />
+      <el-form-item label="ID Mini App" prop="appId">
+        <el-input v-model="formData.appId" placeholder="Nhập ID Mini App" />
       </el-form-item>
-      <el-form-item label="页面路径" prop="pages">
-        <el-input v-model="formData.pages" placeholder="请输入页面路径" />
+      <el-form-item label="Đường dẫn trang" prop="pages">
+        <el-input v-model="formData.pages" placeholder="Nhập đường dẫn trang" />
       </el-form-item>
-      <el-form-item label="内容">
+      <el-form-item label="Nội dung">
         <Editor v-model="formData.content" height="150px" />
       </el-form-item>
-      <el-form-item label="电话" prop="phone">
-        <el-input v-model="formData.phone" placeholder="请输入电话" />
+      <el-form-item label="Điện thoại" prop="phone">
+        <el-input v-model="formData.phone" placeholder="Nhập số điện thoại" />
       </el-form-item>
-      <el-form-item label="权重" prop="weigh">
-        <el-input v-model="formData.weigh" placeholder="请输入权重" />
+      <el-form-item label="Thứ tự hiển thị" prop="weigh">
+        <el-input v-model="formData.weigh" placeholder="Nhập thứ tự hiển thị" />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-radio-group v-model="formData.status">
-          <el-radio :label="1">上架</el-radio>
-          <el-radio :label="0">下架</el-radio>
+          <el-radio :label="1">Hiển thị</el-radio>
+          <el-radio :label="0">Ẩn</el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -74,9 +74,9 @@ const formData = ref({
   status: 1
 })
 const formRules = reactive({
-  type: [{ required: true, message: '类型不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
-  image: [{ required: true, message: '图标不能为空', trigger: 'blur' }]
+  type: [{ required: true, message: 'Chọn loại dịch vụ', trigger: 'blur' }],
+  name: [{ required: true, message: 'Nhập tiêu đề', trigger: 'blur' }],
+  image: [{ required: true, message: 'Chọn biểu tượng', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

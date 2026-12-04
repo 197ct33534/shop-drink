@@ -6,36 +6,36 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="auto"
     >
-      <el-form-item label="分类名称" prop="name">
+      <el-form-item label="Tên danh mục" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入分类名称"
+          placeholder="Nhập tên danh mục"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="店铺名称" prop="shopName">
+      <el-form-item label="Chi nhánh" prop="shopName">
         <el-input
           v-model="queryParams.shopName"
-          placeholder="请输入分类名称"
+          placeholder="Nhập tên chi nhánh"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['product:category:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm danh mục
         </el-button>
       </el-form-item>
     </el-form>
@@ -44,22 +44,24 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list" row-key="id" default-expand-all>
-      <el-table-column label="分类名称" prop="name" sortable />
-      <el-table-column label="所属门店" prop="shopName" sortable />
-      <el-table-column label="分类排序" align="center" prop="sort" />
-      <el-table-column label="开启状态" align="center" prop="status">
+      <el-table-column label="Tên danh mục" prop="name" sortable />
+      <el-table-column label="Chi nhánh" prop="shopName" sortable />
+      <el-table-column label="Thứ tự hiển thị" align="center" prop="sort" />
+      <el-table-column label="Trạng thái" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <el-tag v-if="scope.row.status === CommonStatusEnum.ENABLE" type="success">Bật</el-tag>
+          <el-tag v-else-if="scope.row.status === CommonStatusEnum.DISABLE" type="info">Tắt</el-tag>
+          <dict-tag v-else :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -67,7 +69,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['product:category:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -75,7 +77,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['product:category:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -87,6 +89,7 @@
 </template>
 <script setup lang="ts" name="ProductCategory">
 import { DICT_TYPE } from '@/utils/dict'
+import { CommonStatusEnum } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'
 import { dateFormatter } from '@/utils/formatTime'
 import * as ProductCategoryApi from '@/api/mall/product/category'

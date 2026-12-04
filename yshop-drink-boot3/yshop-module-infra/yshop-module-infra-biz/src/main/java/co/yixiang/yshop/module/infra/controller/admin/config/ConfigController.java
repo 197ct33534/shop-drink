@@ -2,7 +2,6 @@ package co.yixiang.yshop.module.infra.controller.admin.config;
 
 import co.yixiang.yshop.framework.apilog.core.annotation.ApiAccessLog;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
-import co.yixiang.yshop.framework.common.pojo.PageParam;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.framework.excel.core.util.ExcelUtils;
 import co.yixiang.yshop.module.infra.controller.admin.config.vo.*;
@@ -96,10 +95,9 @@ public class ConfigController {
     @ApiAccessLog(operateType = EXPORT)
     public void exportConfig(@Valid ConfigPageReqVO exportReqVO,
                              HttpServletResponse response) throws IOException {
-        exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<ConfigDO> list = configService.getConfigPage(exportReqVO).getList();
+        List<ConfigDO> list = configService.getConfigListForExport(exportReqVO);
         // 输出
-        ExcelUtils.write(response, "参数配置.xls", "数据", ConfigRespVO.class,
+        ExcelUtils.write(response, "cau-hinh-tham-so.xlsx", "Cấu hình tham số", ConfigRespVO.class,
                 ConfigConvert.INSTANCE.convertList(list));
     }
 

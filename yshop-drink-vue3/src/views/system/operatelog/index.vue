@@ -8,11 +8,11 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="操作人" prop="userId">
+      <el-form-item label="Người thực hiện" prop="userId">
         <el-select
           v-model="queryParams.userId"
           multiple
-          placeholder="请输入操作人员"
+          placeholder="Chọn người thực hiện"
           class="!w-240px"
         >
           <el-option
@@ -23,56 +23,56 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="操作模块" prop="type">
+      <el-form-item label="Nhóm thao tác" prop="type">
         <el-input
           v-model="queryParams.type"
-          placeholder="请输入操作模块"
+          placeholder="Nhập nhóm thao tác"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="操作模块" prop="subType">
+      <el-form-item label="Nhóm thao tác" prop="subType">
         <el-input
           v-model="queryParams.subType"
-          placeholder="请输入操作模块"
+          placeholder="Nhập nhóm thao tác"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="操作内容" prop="action">
+      <el-form-item label="Nội dung thao tác" prop="action">
         <el-input
           v-model="queryParams.action"
-          placeholder="请输入操作名"
+          placeholder="Nhập tên thao tác"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="操作时间" prop="createTime">
+      <el-form-item label="Thời điểm thao tác" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Từ ngày"
+          end-placeholder="Đến ngày"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-220px"
         />
       </el-form-item>
-      <el-form-item label="业务编号" prop="bizId">
+      <el-form-item label="Mã nghiệp vụ" prop="bizId">
         <el-input
           v-model="queryParams.bizId"
-          placeholder="请输入业务编号"
+          placeholder="Nhập mã nghiệp vụ"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="success"
           plain
@@ -80,7 +80,7 @@
           :loading="exportLoading"
           v-hasPermi="['infra:operate-log:export']"
         >
-          <Icon icon="ep:download" class="mr-5px" /> 导出
+          <Icon icon="ep:download" class="mr-5px" /> Xuất Excel
         </el-button>
       </el-form-item>
     </el-form>
@@ -89,21 +89,21 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="日志编号" align="center" prop="id" width="100" />
-      <el-table-column label="操作人" align="center" prop="userName" width="120" />
-      <el-table-column label="操作模块" align="center" prop="type" width="120" />
-      <el-table-column label="操作名" align="center" prop="subType" width="160" />
-      <el-table-column label="操作内容" align="center" prop="action" />
+      <el-table-column label="Mã nhật ký" align="center" prop="id" width="100" />
+      <el-table-column label="Người thực hiện" align="center" prop="userName" width="120" />
+      <el-table-column label="Nhóm thao tác" align="center" prop="type" width="120" />
+      <el-table-column label="Tên thao tác" align="center" prop="subType" width="160" />
+      <el-table-column label="Nội dung thao tác" align="center" prop="action" />
       <el-table-column
-        label="操作时间"
+        label="Thời điểm thao tác"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="业务编号" align="center" prop="bizId" width="120" />
+      <el-table-column label="Mã nghiệp vụ" align="center" prop="bizId" width="120" />
       <el-table-column label="IP" align="center" prop="userIp" width="120" />
-      <el-table-column label="操作" align="center" fixed="right" width="60">
+      <el-table-column label="Thao tác" align="center" fixed="right" width="60">
         <template #default="scope">
           <el-button
             link
@@ -111,7 +111,7 @@
             @click="openDetail(scope.row)"
             v-hasPermi="['infra:operate-log:query']"
           >
-            详情
+            Chi tiết
           </el-button>
         </template>
       </el-table-column>
@@ -194,7 +194,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await OperateLogApi.exportOperateLog(queryParams)
-    download.excel(data, '操作日志.xls')
+    download.excel(data, 'nhat-ky-thao-tac.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

@@ -1,6 +1,6 @@
 <template>
   <div class="head-container">
-    <el-input v-model="deptName" class="mb-20px" clearable placeholder="请输入分类名称">
+    <el-input v-model="deptName" class="mb-20px" clearable placeholder="Nhập tên danh mục">
       <template #prefix>
         <Icon icon="ep:search" />
       </template>

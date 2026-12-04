@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 public class OperateLogRespVO implements VO {
 
     @Schema(description = "日志编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("日志编号")
+    @ExcelProperty("ID nhật ký")
     private Long id;
 
     @Schema(description = "链路追踪编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "89aca178-a370-411c-ae02-3f0d672be4ab")
@@ -28,19 +28,19 @@ public class OperateLogRespVO implements VO {
     @Trans(type = TransType.SIMPLE, target = AdminUserDO.class, fields = "nickname", ref = "userName")
     private Long userId;
     @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @ExcelProperty("操作人")
+    @ExcelProperty("Người thao tác")
     private String userName;
 
     @Schema(description = "操作模块类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "订单")
-    @ExcelProperty("操作模块类型")
+    @ExcelProperty("Nhóm thao tác")
     private String type;
 
     @Schema(description = "操作名", requiredMode = Schema.RequiredMode.REQUIRED, example = "创建订单")
-    @ExcelProperty("操作名")
+    @ExcelProperty("Tên thao tác")
     private String subType;
 
     @Schema(description = "操作模块业务编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty("操作模块业务编号")
+    @ExcelProperty("Mã đối tượng")
     private Long bizId;
 
     @Schema(description = "操作明细", example = "修改编号为 1 的用户信息，将性别从男改成女，将姓名从yshop改成源码。")

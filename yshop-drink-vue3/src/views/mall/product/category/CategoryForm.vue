@@ -4,13 +4,13 @@
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="80px"
+      label-width="auto"
       v-loading="formLoading"
     >
-      <el-form-item label="展示店铺" prop="shopId">
+      <el-form-item label="Chi nhánh" prop="shopId">
         <el-select
           v-model="formData.shopId"
-          placeholder="选择店铺"
+          placeholder="Chọn chi nhánh"
         >
           <el-option
             v-for="item in shopList"
@@ -20,44 +20,47 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="分类名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入分类名称" />
+      <el-form-item label="Tên danh mục" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên danh mục" />
       </el-form-item>
-      <el-form-item label="分类图片" prop="picUrl">
+      <el-form-item label="Ảnh danh mục" prop="picUrl">
         <Materials v-model="formData.picUrl" num="1" type="image" />
       </el-form-item>
-      <el-form-item label="分类排序" prop="sort">
+      <el-form-item label="Thứ tự hiển thị" prop="sort">
         <el-input-number v-model="formData.sort" controls-position="right" :min="0" />
       </el-form-item>
-      <el-form-item label="开启状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-radio-group v-model="formData.status">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
-            {{ dict.label }}
+            {{ statusLabels[dict.value] ?? dict.label }}
           </el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="分类描述">
-        <el-input v-model="formData.description" type="textarea" placeholder="请输入分类描述" />
+      <el-form-item label="Mô tả">
+        <el-input v-model="formData.description" type="textarea" placeholder="Nhập mô tả danh mục" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
 <script setup lang="ts" name="ProductCategory">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-// import { handleTree } from '@/utils/tree'
 import * as ProductCategoryApi from '@/api/mall/product/category'
 import * as ShopApi from '@/api/mall/store/shop'
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
+const statusLabels: Record<number, string> = {
+  [CommonStatusEnum.ENABLE]: 'Bật',
+  [CommonStatusEnum.DISABLE]: 'Tắt'
+}
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
@@ -72,21 +75,18 @@ const formData = ref({
   description: ''
 })
 const formRules = reactive({
-  shopId: [{ required: true, message: '请选择店铺', trigger: 'blur' }],
-  //parentId: [{ required: true, message: '请选择上级分类', trigger: 'blur' }],
-  name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
-  //picUrl: [{ required: true, message: '分类图片不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '分类排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }]
+  shopId: [{ required: true, message: 'Chọn chi nhánh', trigger: 'blur' }],
+  name: [{ required: true, message: 'Nhập tên danh mục', trigger: 'blur' }],
+  sort: [{ required: true, message: 'Nhập thứ tự hiển thị', trigger: 'blur' }],
+  status: [{ required: true, message: 'Chọn trạng thái', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-// const categoryTree = ref<any[]>([]) // 分类树
 const shopList = ref([])
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  dialogTitle.value = type === 'create' ? 'Thêm danh mục' : 'Sửa danh mục'
   formType.value = type
   getList()
   resetForm()
@@ -99,8 +99,6 @@ const open = async (type: string, id?: number) => {
       formLoading.value = false
     }
   }
-  // 获得分类树
-  await getTree()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -117,8 +115,8 @@ const getList = async () => {
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 const submitForm = async () => {
   // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
+  if (!formRef.value) return
+  const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 提交请求
   formLoading.value = true

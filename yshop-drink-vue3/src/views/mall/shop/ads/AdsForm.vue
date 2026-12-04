@@ -8,14 +8,14 @@
       v-loading="formLoading"
     >
   
-      <el-form-item label="展示店铺" prop="shopId">
+      <el-form-item label="Chi nhánh hiển thị" prop="shopId">
         <el-select
           v-model="formData.shopId"
-          placeholder="选择店铺"
+          placeholder="Chọn chi nhánh"
         >
          <el-option
             :key="0"
-            label="全部"
+            label="Tất cả"
             :value="0"
           />
           <el-option
@@ -26,22 +26,22 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="图片" prop="image">
+      <el-form-item label="Ảnh quảng cáo" prop="image">
           <Materials v-model="formData.image" num="1" type="image" />
       </el-form-item>
-      <el-form-item label="权重" prop="weigh">
-        <el-input v-model="formData.weigh" placeholder="请输入权重" />
+      <el-form-item label="Thứ tự hiển thị" prop="weigh">
+        <el-input v-model="formData.weigh" placeholder="Nhập thứ tự hiển thị" />
       </el-form-item>
-      <el-form-item label="是否可用" prop="isSwitch">
+      <el-form-item label="Trạng thái" prop="isSwitch">
         <el-radio-group v-model="formData.isSwitch">
-          <el-radio :label="1">是</el-radio>
-          <el-radio :label="0">否</el-radio>
+          <el-radio :label="1">Bật</el-radio>
+          <el-radio :label="0">Tắt</el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -55,7 +55,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formType = ref('') // 表单的类型：create - Thêm ảnh；update - 修改
 const formData = ref({
   id: undefined,
   image: undefined,
@@ -64,9 +64,9 @@ const formData = ref({
   shopId: 0
 })
 const formRules = reactive({
-  image: [{ required: true, message: '图片不能为空', trigger: 'blur' }],
-  weigh: [{ required: true, message: '权重不能为空', trigger: 'blur' }],
-  shopId: [{ required: true, message: '请选择店铺', trigger: 'blur' }]
+  image: [{ required: true, message: 'Chọn ảnh quảng cáo', trigger: 'blur' }],
+  weigh: [{ required: true, message: 'Nhập thứ tự hiển thị', trigger: 'blur' }],
+  shopId: [{ required: true, message: 'Chọn chi nhánh', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const shopList = ref([])
@@ -92,7 +92,7 @@ const open = async (type: string, id?: number) => {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success']) // 定义 success 事件，用于Thao tác成功后的回调
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return
@@ -110,7 +110,7 @@ const submitForm = async () => {
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
-    // 发送操作成功的事件
+    // 发送Thao tác成功的事件
     emit('success')
   } finally {
     formLoading.value = false
@@ -128,7 +128,7 @@ const getList = async () => {
 }
 
 
-/** 重置表单 */
+/** Đặt lại表单 */
 const resetForm = () => {
   formData.value = {
     id: undefined,

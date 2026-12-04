@@ -1,9 +1,6 @@
 package co.yixiang.yshop.module.score.controller.admin.scoreproduct.vo;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
-import java.time.LocalDateTime;
+import lombok.Data;
 import java.time.LocalDateTime;
 
 import com.alibaba.excel.annotation.ExcelProperty;
@@ -16,37 +13,37 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 public class ScoreProductExcelVO {
 
-    @ExcelProperty("id")
+    @ExcelProperty("ID")
     private Long id;
 
-    @ExcelProperty("产品标题")
+    @ExcelProperty("Tên quà đổi điểm")
     private String title;
 
-    @ExcelProperty("主图")
+    @ExcelProperty("Ảnh chính")
     private String image;
 
-    @ExcelProperty("组图")
-    private List<String> images;
+    @ExcelProperty("Bộ ảnh")
+    private String images;
 
-    @ExcelProperty("详情")
+    @ExcelProperty("Mô tả chi tiết")
     private String desc;
 
-    @ExcelProperty("消耗积分")
+    @ExcelProperty("Điểm cần đổi")
     private Integer score;
 
-    @ExcelProperty("权重")
+    @ExcelProperty("Thứ tự hiển thị")
     private Integer weigh;
 
-    @ExcelProperty("库存")
+    @ExcelProperty("Tồn kho")
     private Integer stock;
 
-    @ExcelProperty("销售量")
+    @ExcelProperty("Số lượng đã đổi")
     private Integer sales;
 
-    @ExcelProperty("是否上架:0=否,1=是")
+    @ExcelProperty("Đang mở đổi (0 = Không, 1 = Có)")
     private Integer isSwitch;
 
-    @ExcelProperty("添加时间")
+    @ExcelProperty("Ngày tạo")
     private LocalDateTime createTime;
 
 }

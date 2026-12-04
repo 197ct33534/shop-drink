@@ -4,49 +4,49 @@
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="100px"
+      label-width="auto"
       v-loading="formLoading"
     >
-      <el-form-item label="用户账户" prop="username">
-        <el-input v-model="formData.username" placeholder="请输入用户账户" />
+      <el-form-item label="Tài khoản" prop="username">
+        <el-input v-model="formData.username" placeholder="Nhập tài khoản" />
       </el-form-item>
-      <el-form-item label="用户昵称" prop="nickname">
-        <el-input v-model="formData.nickname" placeholder="请输入用户昵称" />
+      <el-form-item label="Biệt danh" prop="nickname">
+        <el-input v-model="formData.nickname" placeholder="Nhập biệt danh" />
       </el-form-item>
-      <el-form-item label="手机号码" prop="mobile">
-        <el-input v-model="formData.mobile" placeholder="请输入手机号码" />
+      <el-form-item label="Số điện thoại" prop="mobile">
+        <el-input v-model="formData.mobile" placeholder="Nhập số điện thoại" />
       </el-form-item>
-      <el-form-item label="真实姓名" prop="realName">
-        <el-input v-model="formData.realName" placeholder="请输入真实姓名" />
+      <el-form-item label="Họ tên" prop="realName">
+        <el-input v-model="formData.realName" placeholder="Nhập họ tên" />
       </el-form-item>
-      <el-form-item label="生日" prop="birthday">
-        <el-input v-model="formData.birthday" placeholder="请输入生日" />
+      <el-form-item label="Ngày sinh" prop="birthday">
+        <el-input v-model="formData.birthday" placeholder="Nhập ngày sinh" />
       </el-form-item>
-      <el-form-item label="用户备注" prop="mark">
-        <el-input v-model="formData.mark" placeholder="请输入用户备注" />
+      <el-form-item label="Ghi chú" prop="mark">
+        <el-input v-model="formData.mark" placeholder="Nhập ghi chú" />
       </el-form-item>
-      <el-form-item label="用户余额" prop="nowMoney">
-        <el-input v-model="formData.nowMoney" placeholder="请输入用户余额" />
+      <el-form-item label="Số dư" prop="nowMoney">
+        <el-input v-model="formData.nowMoney" placeholder="Nhập số dư" />
       </el-form-item>
-      <el-form-item label="佣金金额" prop="brokeragePrice">
-        <el-input v-model="formData.brokeragePrice" placeholder="请输入佣金金额" />
+      <el-form-item label="Hoa hồng" prop="brokeragePrice">
+        <el-input v-model="formData.brokeragePrice" placeholder="Nhập hoa hồng" />
       </el-form-item>
-      <el-form-item label="用户积分" prop="integral">
-        <el-input v-model="formData.integral" placeholder="请输入用户剩余积分" />
+      <el-form-item label="Điểm tích lũy" prop="integral">
+        <el-input v-model="formData.integral" placeholder="Nhập điểm còn lại" />
       </el-form-item>
       <!-- <el-form-item label="等级" prop="level">
-        <el-input v-model="formData.level" placeholder="请输入等级" />
+        <el-input v-model="formData.level" placeholder="Nhập hạng" />
       </el-form-item> -->
       <!-- <el-form-item label="是否为推广员" prop="isPromoter">
-        <el-input v-model="formData.isPromoter" placeholder="请输入是否为推广员" />
+        <el-input v-model="formData.isPromoter" placeholder="Nhập trạng thái giới thiệu" />
       </el-form-item> -->
-      <el-form-item label="详细地址" prop="addres">
-        <el-input v-model="formData.addres" placeholder="请输入详细地址" />
+      <el-form-item label="Địa chỉ chi tiết" prop="addres">
+        <el-input v-model="formData.addres" placeholder="Nhập địa chỉ chi tiết" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -93,9 +93,9 @@ const formData = ref({
   wxProfile: undefined
 })
 const formRules = reactive({
-  username: [{ required: true, message: '用户账户不能为空', trigger: 'blur' }],
-  nickname: [{ required: true, message: '用户昵称不能为空', trigger: 'blur' }],
-  mobile: [{ required: true, message: '佣手机号码不能为空', trigger: 'blur' }]
+  username: [{ required: true, message: 'Nhập tài khoản', trigger: 'blur' }],
+  nickname: [{ required: true, message: 'Nhập biệt danh', trigger: 'blur' }],
+  mobile: [{ required: true, message: 'Nhập số điện thoại', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

@@ -33,6 +33,16 @@ Xem [hướng dẫn chạy với Laragon](yshop-drink-boot3/script/docker/Docker
 
 Trước khi chọn nhà cung cấp cho quán, thử địa chỉ đầy đủ, địa chỉ trong hẻm, địa chỉ thiếu số nhà và địa chỉ dùng tên phường cũ hoặc mới. Dùng tọa độ giao đã biết để kiểm tra kết quả. Thử thêm tuyến ngay trong, đúng tại và ngay ngoài giới hạn giao của chi nhánh, cùng trường hợp không tìm được tuyến. Phần giao hàng hiện chưa gọi nhà cung cấp bản đồ mới.
 
+### Tài khoản thành viên (ACC-01)
+
+Giai đoạn chạy thử trên Laragon giữ luồng đặt món và xem biên nhận dành cho khách vãng lai. Lịch sử theo tài khoản và tích điểm chỉ mở khi triển khai xác thực thành viên. Khi triển khai, ưu tiên SMS OTP cho số Việt Nam được chuẩn hóa về `+84`, với bộ gửi mô phỏng trên Laragon. Quyền xem biên nhận hiện dựa vào thông tin bí mật lưu trên thiết bị đã đặt. Nếu bổ sung nhận lại đơn cũ, yêu cầu đồng thời tài khoản đã xác thực và quyền xem biên nhận, chỉ gắn đơn đã giao và đã thanh toán một lần, đồng thời ghi điểm một lần.
+
+### Đánh giá Zalo Mini App
+
+H5 tiếp tục là kênh thử nghiệm. Khi làm Mini App, dùng lại API thực đơn, báo giá, tạo đơn và tra cứu biên nhận, cùng logic SKU và định dạng VND. Phần riêng của Zalo gồm đọc mã bàn từ liên kết mở app, gọi API qua HTTPS và lưu biên nhận trên thiết bị bằng cơ chế lưu trữ của Zalo. Backend vẫn tính tổng tiền và xác nhận trạng thái thanh toán.
+
+Laragon kiểm tra được hợp đồng API qua H5. Để thử trong ứng dụng Zalo cần App ID, thiết bị chạy Zalo và máy chủ HTTPS mà thiết bị truy cập được. Đăng ký phương thức COD hoặc chuyển khoản qua Checkout SDK khi thử thanh toán trong Mini App. [Tài liệu Zalo Mini App](https://docs.zaloplatforms.com/docs/MA/intro/intro/terminology) · [Cấu hình phương thức thanh toán](https://docs.zaloplatforms.com/docs/MA/checkoutSdk/integration-process/overview/setting)
+
 ## Giấy phép
 
 Dự án giữ giấy phép [MIT](LICENSE) và ghi nhận tác giả yshop.

@@ -6,30 +6,30 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="auto"
     >
-      <el-form-item label="参数名称" prop="name">
+      <el-form-item label="Tên tham số" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入参数名称"
+          placeholder="Nhập tên tham số"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="参数键名" prop="key">
+      <el-form-item label="Khóa cấu hình" prop="key">
         <el-input
           v-model="queryParams.key"
-          placeholder="请输入参数键名"
+          placeholder="Nhập khóa cấu hình"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="系统内置" prop="type">
+      <el-form-item label="Cấu hình hệ thống" prop="type">
         <el-select
           v-model="queryParams.type"
-          placeholder="请选择系统内置"
+          placeholder="Chọn loại cấu hình"
           clearable
           class="!w-240px"
         >
@@ -41,27 +41,27 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="Ngày tạo" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Từ ngày"
+          end-placeholder="Đến ngày"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['infra:config:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm tham số
         </el-button>
         <el-button
           type="success"
@@ -70,7 +70,7 @@
           :loading="exportLoading"
           v-hasPermi="['infra:config:export']"
         >
-          <Icon icon="ep:download" class="mr-5px" /> 导出
+          <Icon icon="ep:download" class="mr-5px" /> Xuất Excel
         </el-button>
       </el-form-item>
     </el-form>
@@ -79,30 +79,30 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="参数主键" align="center" prop="id" />
-      <el-table-column label="参数分类" align="center" prop="category" />
-      <el-table-column label="参数名称" align="center" prop="name" :show-overflow-tooltip="true" />
-      <el-table-column label="参数键名" align="center" prop="key" :show-overflow-tooltip="true" />
-      <el-table-column label="参数键值" align="center" prop="value" />
-      <el-table-column label="是否可见" align="center" prop="visible">
+      <el-table-column label="ID tham số" align="center" prop="id" />
+      <el-table-column label="Nhóm cấu hình" align="center" prop="category" />
+      <el-table-column label="Tên tham số" align="center" prop="name" :show-overflow-tooltip="true" />
+      <el-table-column label="Khóa cấu hình" align="center" prop="key" :show-overflow-tooltip="true" />
+      <el-table-column label="Giá trị" align="center" prop="value" />
+      <el-table-column label="Hiển thị" align="center" prop="visible">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.visible" />
         </template>
       </el-table-column>
-      <el-table-column label="系统内置" align="center" prop="type">
+      <el-table-column label="Cấu hình hệ thống" align="center" prop="type">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_CONFIG_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
+      <el-table-column label="Ghi chú" align="center" prop="remark" :show-overflow-tooltip="true" />
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -110,7 +110,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['infra:config:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -118,7 +118,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['infra:config:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -212,7 +212,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await ConfigApi.exportConfig(queryParams)
-    download.excel(data, '参数配置.xls')
+    download.excel(data, 'cau-hinh-tham-so.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

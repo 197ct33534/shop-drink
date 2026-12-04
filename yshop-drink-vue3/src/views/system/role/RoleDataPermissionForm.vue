@@ -1,13 +1,13 @@
 <template>
-  <Dialog v-model="dialogVisible" title="菜单权限" width="800">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
-      <el-form-item label="角色名称">
+  <Dialog v-model="dialogVisible" title="Quyền dữ liệu" width="800">
+    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="auto">
+      <el-form-item label="Tên vai trò">
         <el-tag>{{ formData.name }}</el-tag>
       </el-form-item>
-      <el-form-item label="角色标识">
+      <el-form-item label="Mã vai trò">
         <el-tag>{{ formData.code }}</el-tag>
       </el-form-item>
-      <el-form-item label="权限范围">
+      <el-form-item label="Phạm vi quyền">
         <el-select v-model="formData.dataScope">
           <el-option
             v-for="item in getIntDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE)"
@@ -20,29 +20,29 @@
     </el-form>
     <el-form-item
       v-if="formData.dataScope === SystemDataScopeEnum.DEPT_CUSTOM"
-      label="权限范围"
+      label="Phạm vi quyền"
       style="display: flex"
     >
       <el-card class="card" shadow="never">
         <template #header>
-          全选/全不选:
+          Chọn hoặc bỏ chọn tất cả
           <el-switch
             v-model="treeNodeAll"
-            active-text="是"
-            inactive-text="否"
+            active-text="Có"
+            inactive-text="Không"
             inline-prompt
             @change="handleCheckedTreeNodeAll()"
           />
-          全部展开/折叠:
+          Mở rộng hoặc thu gọn tất cả
           <el-switch
             v-model="deptExpand"
-            active-text="展开"
-            inactive-text="折叠"
+            active-text="Mở rộng"
+            inactive-text="Thu gọn"
             inline-prompt
             @change="handleCheckedTreeExpand"
           />
-          父子联动(选中父节点，自动选择子节点):
-          <el-switch v-model="checkStrictly" active-text="是" inactive-text="否" inline-prompt />
+          Tự chọn đơn vị con khi chọn đơn vị cha
+          <el-switch v-model="checkStrictly" active-text="Có" inactive-text="Không" inline-prompt />
         </template>
         <el-tree
           ref="treeRef"
@@ -50,15 +50,15 @@
           :data="deptOptions"
           :props="defaultProps"
           default-expand-all
-          empty-text="加载中，请稍后"
+          empty-text="Đang tải dữ liệu"
           node-key="id"
           show-checkbox
         />
       </el-card>
     </el-form-item>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>

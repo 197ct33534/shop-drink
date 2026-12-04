@@ -1,28 +1,28 @@
 <template>
-  <Dialog v-model="dialogVisible" title="菜单权限">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
-      <el-form-item label="角色名称">
+  <Dialog v-model="dialogVisible" title="Quyền menu">
+    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="auto">
+      <el-form-item label="Tên vai trò">
         <el-tag>{{ formData.name }}</el-tag>
       </el-form-item>
-      <el-form-item label="角色标识">
+      <el-form-item label="Mã vai trò">
         <el-tag>{{ formData.code }}</el-tag>
       </el-form-item>
-      <el-form-item label="菜单权限">
+      <el-form-item label="Quyền menu">
         <el-card class="cardHeight">
           <template #header>
-            全选/全不选:
+            Chọn hoặc bỏ chọn tất cả
             <el-switch
               v-model="treeNodeAll"
-              active-text="是"
-              inactive-text="否"
+              active-text="Có"
+              inactive-text="Không"
               inline-prompt
               @change="handleCheckedTreeNodeAll"
             />
-            全部展开/折叠:
+            Mở rộng hoặc thu gọn tất cả
             <el-switch
               v-model="menuExpand"
-              active-text="展开"
-              inactive-text="折叠"
+              active-text="Mở rộng"
+              inactive-text="Thu gọn"
               inline-prompt
               @change="handleCheckedTreeExpand"
             />
@@ -31,7 +31,7 @@
             ref="treeRef"
             :data="menuOptions"
             :props="defaultProps"
-            empty-text="加载中，请稍候"
+            empty-text="Đang tải dữ liệu"
             node-key="id"
             show-checkbox
           />
@@ -39,8 +39,8 @@
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>

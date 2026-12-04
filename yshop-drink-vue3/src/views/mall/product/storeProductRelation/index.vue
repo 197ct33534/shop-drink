@@ -8,18 +8,18 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户昵称" prop="nickname">
+      <el-form-item label="Biệt danh" prop="nickname">
         <el-input
           v-model="queryParams.nickname"
-          placeholder="请输入用户昵称"
+          placeholder="Nhập biệt danh khách hàng"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -28,15 +28,15 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="用户昵称" align="center" prop="nickname" />
-      <el-table-column label="商品名称" align="center" prop="storeName" />
+      <el-table-column label="Biệt danh" align="center" prop="nickname" />
+      <el-table-column label="Tên sản phẩm" align="center" prop="storeName" />
       <el-table-column
-        label="添加时间"
+        label="Ngày thêm"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -44,7 +44,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['product:store-product-relation:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>

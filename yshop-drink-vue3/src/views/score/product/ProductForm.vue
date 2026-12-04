@@ -7,37 +7,37 @@
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="产品标题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入产品标题" />
+      <el-form-item label="Tên quà" prop="title">
+        <el-input v-model="formData.title" placeholder="Nhập tên quà" />
       </el-form-item>
-      <el-form-item label="主图" prop="image">
+      <el-form-item label="Ảnh chính" prop="image">
           <Materials v-model="formData.image" num="1" type="image" />
       </el-form-item>
-      <el-form-item label="组图" prop="images">
+      <el-form-item label="Bộ ảnh" prop="images">
         <Materials v-model="formData.images" num="5" type="image" />
       </el-form-item>
-      <el-form-item label="详情" prop="desc">
+      <el-form-item label="Chi tiết" prop="desc">
         <vue-ueditor-wrap v-model="formData.desc" :config="myConfig" @before-init="addCustomDialog"    style="width: 90%;" />
       </el-form-item>
-      <el-form-item label="消耗积分" prop="score">
-        <el-input v-model="formData.score" placeholder="请输入消耗积分" />
+      <el-form-item label="Điểm cần đổi" prop="score">
+        <el-input v-model="formData.score" placeholder="Nhập số điểm cần đổi" />
       </el-form-item>
-      <el-form-item label="库存" prop="stock">
-        <el-input v-model="formData.stock" placeholder="请输入库存" />
+      <el-form-item label="Tồn kho" prop="stock">
+        <el-input v-model="formData.stock" placeholder="Nhập tồn kho" />
       </el-form-item>
-      <el-form-item label="权重" prop="weigh">
-        <el-input v-model="formData.weigh" placeholder="请输入权重" />
+      <el-form-item label="Thứ tự hiển thị" prop="weigh">
+        <el-input v-model="formData.weigh" placeholder="Nhập thứ tự hiển thị" />
       </el-form-item>
-      <el-form-item label="是否上架" prop="isSwitch">
+      <el-form-item label="Trạng thái" prop="isSwitch">
         <el-radio-group v-model="formData.isSwitch">
-          <el-radio :label="1">上架</el-radio>
-          <el-radio :label="0">下架</el-radio>
+          <el-radio :label="1">Hiển thị</el-radio>
+          <el-radio :label="0">Ẩn</el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -64,12 +64,12 @@ const formData = ref({
   switch: undefined
 })
 const formRules = reactive({
-  title: [{ required: true, message: '产品标题不能为空', trigger: 'blur' }],
-  image: [{ required: true, message: '主图不能为空', trigger: 'blur' }],
-  images: [{ required: true, message: '组图不能为空', trigger: 'blur' }],
-  desc: [{ required: true, message: '详情不能为空', trigger: 'blur' }],
-  score: [{ required: true, message: '消耗积分不能为空', trigger: 'blur' }],
-  stock: [{ required: true, message: '库存不能为空', trigger: 'blur' }]
+  title: [{ required: true, message: 'Nhập tên quà', trigger: 'blur' }],
+  image: [{ required: true, message: 'Chọn ảnh chính', trigger: 'blur' }],
+  images: [{ required: true, message: 'Chọn bộ ảnh', trigger: 'blur' }],
+  desc: [{ required: true, message: 'Nhập mô tả', trigger: 'blur' }],
+  score: [{ required: true, message: 'Nhập số điểm cần đổi', trigger: 'blur' }],
+  stock: [{ required: true, message: 'Nhập tồn kho', trigger: 'blur' }]
 })
 const myConfig = reactive( {
       autoHeightEnabled: false, // 编辑器不自动被内容撑高
@@ -183,14 +183,14 @@ const addCustomDialog  = () => {
           iframeUrl: '/yshop/materia/index',
           editor: editor,
           name: uiName,
-          title: '上传图片',
+          title: 'Tải ảnh lên',
           cssRules: 'width:1200px;height:650px;padding:20px;'
         });
         this.dialog = dialog;
 
         var btn = new window.UE.ui.Button({
           name: 'dialog-button',
-          title: '上传图片',
+          title: 'Tải ảnh lên',
           cssRules: `background-image: url(../../../assets/imgs/icons.png);background-position: -726px -77px;`,
           onclick: function () {
             dialog.render();

@@ -1,21 +1,21 @@
 <template>
   <el-table :data="socialUsers" :show-header="false">
-    <el-table-column fixed="left" title="序号" type="seq" width="60" />
-    <el-table-column align="left" label="社交平台" width="120">
+    <el-table-column fixed="left" title="STT" type="seq" width="60" />
+    <el-table-column align="left" label="Nền tảng" width="165">
       <template #default="{ row }">
         <img :src="row.img" alt="" class="h-5 align-middle" />
         <p class="mr-5">{{ row.title }}</p>
       </template>
     </el-table-column>
-    <el-table-column align="center" label="操作">
+    <el-table-column align="center" label="Thao tác">
       <template #default="{ row }">
         <template v-if="row.openid">
-          已绑定
-          <XTextButton class="mr-5" title="(解绑)" type="primary" @click="unbind(row)" />
+          Đã liên kết
+          <XTextButton class="mr-5" title="Hủy liên kết" type="primary" @click="unbind(row)" />
         </template>
         <template v-else>
-          未绑定
-          <XTextButton class="mr-5" title="(绑定)" type="primary" @click="bind(row)" />
+          Chưa liên kết
+          <XTextButton class="mr-5" title="Liên kết" type="primary" @click="bind(row)" />
         </template>
       </template>
     </el-table-column>
@@ -64,7 +64,7 @@ const bindSocial = () => {
     return
   }
   socialBind(type, code, state).then(() => {
-    message.success('绑定成功')
+    message.success('Đã liên kết tài khoản')
     emit('update:activeName', 'userSocial')
   })
 }
@@ -88,7 +88,7 @@ const unbind = async (row) => {
   if (res) {
     row.openid = undefined
   }
-  message.success('解绑成功')
+  message.success('Đã hủy liên kết tài khoản')
 }
 
 onMounted(async () => {

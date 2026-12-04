@@ -8,24 +8,24 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="岗位名称" prop="name">
+      <el-form-item label="Tên vị trí" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入岗位名称"
+          placeholder="Nhập tên vị trí"
           clearable
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="岗位编码" prop="code">
+      <el-form-item label="Mã vị trí" prop="code">
         <el-input
           v-model="queryParams.code"
-          placeholder="请输入岗位编码"
+          placeholder="Nhập mã vị trí"
           clearable
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
+      <el-form-item label="Trạng thái" prop="status">
+        <el-select v-model="queryParams.status" placeholder="Chọn trạng thái" clearable>
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
@@ -35,15 +35,15 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['system:post:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm vị trí
         </el-button>
         <el-button
           type="success"
@@ -52,7 +52,7 @@
           :loading="exportLoading"
           v-hasPermi="['system:post:export']"
         >
-          <Icon icon="ep:download" class="mr-5px" /> 导出
+          <Icon icon="ep:download" class="mr-5px" /> Xuất Excel
         </el-button>
       </el-form-item>
     </el-form>
@@ -61,24 +61,24 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="岗位编号" align="center" prop="id" />
-      <el-table-column label="岗位名称" align="center" prop="name" />
-      <el-table-column label="岗位编码" align="center" prop="code" />
-      <el-table-column label="岗位顺序" align="center" prop="sort" />
-      <el-table-column label="岗位备注" align="center" prop="remark" />
-      <el-table-column label="状态" align="center" prop="status">
+      <el-table-column label="ID" align="center" prop="id" />
+      <el-table-column label="Tên vị trí" align="center" prop="name" />
+      <el-table-column label="Mã vị trí" align="center" prop="code" />
+      <el-table-column label="Thứ tự hiển thị" align="center" prop="sort" />
+      <el-table-column label="Ghi chú" align="center" prop="remark" />
+      <el-table-column label="Trạng thái" align="center" prop="status">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -187,7 +187,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await PostApi.exportPost(queryParams)
-    download.excel(data, '岗位列表.xls')
+    download.excel(data, 'vi-tri-cong-viec.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

@@ -1,43 +1,43 @@
 <template>
  <el-drawer v-model="drawer" :title="dialogTitle" size="40%">
     <div>
-      <el-descriptions title="收货信息" :column="2">
-        <el-descriptions-item label="用户昵称">{{ nickname }}</el-descriptions-item>
-        <el-descriptions-item label="收货人">{{ DetailData.customerName }}</el-descriptions-item>
-        <el-descriptions-item label="联系电话">{{ DetailData.customerPhone }}</el-descriptions-item>
-        <el-descriptions-item label="收货地址">{{ DetailData.customerAddress }}</el-descriptions-item>
+      <el-descriptions title="Thông tin nhận hàng" :column="2">
+        <el-descriptions-item label="Tên hiển thị">{{ nickname }}</el-descriptions-item>
+        <el-descriptions-item label="Người nhận">{{ DetailData.customerName }}</el-descriptions-item>
+        <el-descriptions-item label="Số điện thoại">{{ DetailData.customerPhone }}</el-descriptions-item>
+        <el-descriptions-item label="Địa chỉ nhận hàng">{{ DetailData.customerAddress }}</el-descriptions-item>
       </el-descriptions>
-      <el-descriptions title="商品明细" :column="2">
-        <el-descriptions-item label="商品图片">
+      <el-descriptions title="Chi tiết quà" :column="2">
+        <el-descriptions-item label="Ảnh quà">
           <el-image style="width: 40px; height: 40px" :src="product.image" :fit="fit" />
         </el-descriptions-item>
-        <el-descriptions-item label="商品名称">{{ product.title }}</el-descriptions-item>
-        <el-descriptions-item label="商品价格">{{ product.score }}积分</el-descriptions-item>
+        <el-descriptions-item label="Tên quà">{{ product.title }}</el-descriptions-item>
+        <el-descriptions-item label="Điểm cần đổi">{{ product.score }} điểm</el-descriptions-item>
       </el-descriptions>
-      <el-descriptions title="订单信息" :column="2">
-        <el-descriptions-item label="订单号">{{ DetailData.orderId }}</el-descriptions-item>
-        <el-descriptions-item label="数量">{{ DetailData.number }}</el-descriptions-item>
-        <el-descriptions-item label="花费积分">{{ DetailData.totalScore }}</el-descriptions-item>
-        <el-descriptions-item label="是否支付">
-           <span v-if="DetailData.havePaid == 0" style="color:#F56C6C">否</span>
-           <span v-if="DetailData.havePaid == 1" style="color:#409EFF">是</span>
+      <el-descriptions title="Thông tin đơn" :column="2">
+        <el-descriptions-item label="Mã đơn">{{ DetailData.orderId }}</el-descriptions-item>
+        <el-descriptions-item label="Số lượng">{{ DetailData.number }}</el-descriptions-item>
+        <el-descriptions-item label="Điểm đã dùng">{{ DetailData.totalScore }}</el-descriptions-item>
+        <el-descriptions-item label="Đã trừ điểm">
+           <span v-if="DetailData.havePaid == 0" style="color:#F56C6C">Chưa</span>
+           <span v-if="DetailData.havePaid == 1" style="color:#409EFF">Rồi</span>
         </el-descriptions-item>
-        <el-descriptions-item label="是否发货">
-           <span v-if="DetailData.haveDelivered == 0" style="color:#F56C6C">否</span>
-           <span v-if="DetailData.haveDelivered == 1" style="color:#409EFF">是</span>
+        <el-descriptions-item label="Đã gửi hàng">
+           <span v-if="DetailData.haveDelivered == 0" style="color:#F56C6C">Chưa</span>
+           <span v-if="DetailData.haveDelivered == 1" style="color:#409EFF">Rồi</span>
         </el-descriptions-item>
-        <el-descriptions-item label="是否收货">
-           <span v-if="DetailData.haveReceived == 0" style="color:#F56C6C">否</span>
-           <span v-if="DetailData.haveReceived == 1" style="color:#409EFF">是</span>
+        <el-descriptions-item label="Đã nhận hàng">
+           <span v-if="DetailData.haveReceived == 0" style="color:#F56C6C">Chưa</span>
+           <span v-if="DetailData.haveReceived == 1" style="color:#409EFF">Rồi</span>
         </el-descriptions-item>
         <el-descriptions-item label="ip">{{ DetailData.ip }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ formatDate(DetailData.createTime)}}</el-descriptions-item>
+        <el-descriptions-item label="Ngày tạo">{{ formatDate(DetailData.createTime)}}</el-descriptions-item>
       </el-descriptions>
-      <el-descriptions title="物流信息" :column="2">
-        <el-descriptions-item label="快递公司">{{ DetailData.expressCompany }}</el-descriptions-item>
-        <el-descriptions-item label="快递单号">
+      <el-descriptions title="Thông tin vận chuyển" :column="2">
+        <el-descriptions-item label="Đơn vị vận chuyển">{{ DetailData.expressCompany }}</el-descriptions-item>
+        <el-descriptions-item label="Mã vận đơn">
           {{ DetailData.expressNumber }} 
-          <el-button type="primary" @click="getLogistic(DetailData.expressSn,DetailData.expressNumber)">物流追踪</el-button>
+          <el-button type="primary" @click="getLogistic(DetailData.expressSn,DetailData.expressNumber)">Tra cứu vận đơn</el-button>
         </el-descriptions-item>
       </el-descriptions>
       <el-timeline>

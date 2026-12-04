@@ -16,19 +16,19 @@ import java.time.LocalDateTime;
 public class DictTypeRespVO {
 
     @Schema(description = "字典类型编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("字典主键")
+    @ExcelProperty("ID từ điển")
     private Long id;
 
     @Schema(description = "字典名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "性别")
-    @ExcelProperty("字典名称")
+    @ExcelProperty("Tên từ điển")
     private String name;
 
     @Schema(description = "字典类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "sys_common_sex")
-    @ExcelProperty("字典类型")
+    @ExcelProperty("Mã loại từ điển")
     private String type;
 
     @Schema(description = "状态，参见 CommonStatusEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "状态", converter = DictConvert.class)
+    @ExcelProperty(value = "Trạng thái", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 

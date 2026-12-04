@@ -15,7 +15,7 @@
           @click="openForm('create')"
           v-hasPermi="['pay:merchant-details:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm cấu hình
         </el-button>
       </el-form-item>
     </el-form>
@@ -25,21 +25,21 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="detailsId" />
-      <el-table-column label="支付类型(支付渠道)" align="center" prop="payType" />
-      <el-table-column label="应用id" align="center" prop="appid" />
-      <el-table-column label="商户id" align="center" prop="mchId" />
-      <el-table-column label="异步回调地址" align="center" prop="notifyUrl" />
-      <el-table-column label="同步回调地址" align="center" prop="returnUrl" />
-      <el-table-column label="签名方式" align="center" prop="signType" />
-      <el-table-column label="是否为测试环境" align="center" prop="isTest" />
+      <el-table-column label="Kênh thanh toán" align="center" prop="payType" />
+      <el-table-column label="ID ứng dụng" align="center" prop="appid" />
+      <el-table-column label="ID đơn vị thanh toán" align="center" prop="mchId" />
+      <el-table-column label="URL webhook" align="center" prop="notifyUrl" />
+      <el-table-column label="URL chuyển hướng" align="center" prop="returnUrl" />
+      <el-table-column label="Thuật toán ký" align="center" prop="signType" />
+      <el-table-column label="Môi trường thử nghiệm" align="center" prop="isTest" />
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
         width="120"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -47,7 +47,7 @@
             @click="openForm('update', scope.row.detailsId)"
             v-hasPermi="['pay:merchant-details:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -55,7 +55,7 @@
             @click="handleDelete(scope.row.detailsId)"
             v-hasPermi="['pay:merchant-details:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>

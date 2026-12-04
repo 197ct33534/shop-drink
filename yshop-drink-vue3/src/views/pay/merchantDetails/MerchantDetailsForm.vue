@@ -7,84 +7,84 @@
       label-width="150px"
       v-loading="formLoading"
     >
-      <el-form-item label="支付类型(支付渠道)" prop="payType">
+      <el-form-item label="Kênh thanh toán" prop="payType">
         <el-select v-model="formData.payType">
-          <el-option label="支付宝支付" value="aliPay" />
-          <el-option label="微信支付" value="wxPay" />
+          <el-option label="Alipay" value="aliPay" />
+          <el-option label="WeChat Pay" value="wxPay" />
         </el-select>
       </el-form-item>
-      <el-form-item label="支付id" prop="detailsId">
+      <el-form-item label="Mã cấu hình" prop="detailsId">
         <el-select v-model="formData.detailsId">
           <!-- <el-option  :value="tenantId" /> -->
-          <el-option label="微信支付小程序" :value="'wx_miniapp'" />
-          <el-option label="微信支付公众号" :value="'wx_wechat'" />
-          <el-option label="微信支付H5" :value="'wx_h5'" />
-          <el-option label="支付宝H5" :value="'ali_h5'" />
+          <el-option label="WeChat Pay Mini Program" :value="'wx_miniapp'" />
+          <el-option label="WeChat Pay Official Account" :value="'wx_wechat'" />
+          <el-option label="WeChat Pay H5" :value="'wx_h5'" />
+          <el-option label="Alipay H5" :value="'ali_h5'" />
         </el-select>
       </el-form-item>
       <!-- <el-form-item label="支付id" prop="detailsId">
-        <el-input v-model="formData.detailsId" placeholder="请输入支付id" />
+        <el-input v-model="formData.detailsId" placeholder="Nhập Mã cấu hình" />
       </el-form-item> -->
-      <el-form-item label="应用id" prop="appid">
-        <el-input v-model="formData.appid" placeholder="请输入应用id" />
+      <el-form-item label="ID ứng dụng" prop="appid">
+        <el-input v-model="formData.appid" placeholder="Nhập ID ứng dụng" />
       </el-form-item>
-      <el-form-item label="微信商户id" prop="mchId">
-        <el-input v-model="formData.mchId" placeholder="请输入微信商户id" />
+      <el-form-item label="ID đơn vị WeChat Pay" prop="mchId">
+        <el-input v-model="formData.mchId" placeholder="Nhập ID đơn vị WeChat Pay" />
       </el-form-item>
-      <el-form-item label="支付宝商户id" prop="seller">
-        <el-input v-model="formData.seller" placeholder="请输入支付宝商户id" />
+      <el-form-item label="ID đơn vị Alipay" prop="seller">
+        <el-input v-model="formData.seller" placeholder="Nhập ID đơn vị Alipay" />
       </el-form-item>
-      <el-form-item label="证书存储类型" prop="certStoreType">
-        <el-select v-model="formData.certStoreType" placeholder="请选择类型" clearable>
+      <el-form-item label="Cách lưu chứng chỉ" prop="certStoreType">
+        <el-select v-model="formData.certStoreType" placeholder="Chọn cách lưu chứng chỉ" clearable>
           <el-option label="PATH" value="PATH" />
           <el-option label="STR" value="STR" />
           <el-option label="INPUT_STREAM" value="INPUT_STREAM" />
           <el-option label="CLASS_PATH" value="CLASS_PATH" />
           <el-option label="URL" value="URL" />
         </el-select>
-        <div style="color: red;">注意：需要证书的选择不需要不选择</div>
+        <div style="color: red;">Chọn cách lưu nếu kênh yêu cầu chứng chỉ.</div>
       </el-form-item>
-      <el-form-item label="私钥或私钥证书" prop="keyPrivate">
-        <el-input v-model="formData.keyPrivate" placeholder="请输入私钥或私钥证书" />
+      <el-form-item label="Khóa riêng hoặc chứng chỉ khóa riêng" prop="keyPrivate">
+        <el-input v-model="formData.keyPrivate" placeholder="Nhập Khóa riêng hoặc chứng chỉ khóa riêng" />
       </el-form-item>
-      <el-form-item label="公钥或公钥证书" prop="keyPublic">
-        <el-input v-model="formData.keyPublic" placeholder="请输入公钥或公钥证书" />
+      <el-form-item label="Khóa công khai hoặc chứng chỉ khóa công khai" prop="keyPublic">
+        <el-input v-model="formData.keyPublic" placeholder="Nhập Khóa công khai hoặc chứng chỉ khóa công khai" />
       </el-form-item>
-      <el-form-item label="key证书" prop="keyCert">
-        <el-input v-model="formData.keyCert" placeholder="请输入key证书,附加证书使用，如SSL证书，或者银联根级证书方面" />
+      <el-form-item label="Chứng chỉ bổ sung" prop="keyCert">
+        <el-input v-model="formData.keyCert" placeholder="Nhập chứng chỉ bổ sung nếu kênh yêu cầu" />
       </el-form-item>
-      <el-form-item label="证书的密码" prop="keyCertPwd">
-        <el-input v-model="formData.keyCertPwd" placeholder="请输入私钥证书或key证书的密码" />
+      <el-form-item label="Mật khẩu chứng chỉ" prop="keyCertPwd">
+        <el-input v-model="formData.keyCertPwd" placeholder="Nhập mật khẩu chứng chỉ" />
       </el-form-item>
-      <el-form-item label="异步回调地址" prop="notifyUrl">
-        <el-input v-model="formData.notifyUrl" placeholder="请输入异步回调" />
+      <el-form-item label="URL webhook" prop="notifyUrl">
+        <el-input v-model="formData.notifyUrl" placeholder="Nhập URL webhook" />
       </el-form-item>
-      <el-form-item label="同步回调地址" prop="returnUrl">
-        <el-input v-model="formData.returnUrl" placeholder="请输入同步回调地址，大部分用于付款成功后页面转跳" />
+      <el-form-item label="URL chuyển hướng" prop="returnUrl">
+        <el-input v-model="formData.returnUrl" placeholder="Nhập URL chuyển hướng sau khi thanh toán" />
       </el-form-item>
-      <el-form-item label="签名方式" prop="signType">
-        <el-select v-model="formData.signType" placeholder="请选择签名方式MD5,RSA等等">
+      <el-form-item label="Thuật toán ký" prop="signType">
+        <el-select v-model="formData.signType" placeholder="Chọn thuật toán ký">
           <el-option label="RSA" value="RSA" />
           <el-option label="RSA2" value="RSA2" />
           <el-option label="MD5" value="MD5" />
         </el-select>
       </el-form-item>
-      <el-form-item label="子appid" prop="subAppId">
-        <el-input v-model="formData.subAppId" placeholder="请输入子appid" />
+      <el-form-item label="ID ứng dụng con" prop="subAppId">
+        <el-input v-model="formData.subAppId" placeholder="Nhập ID ứng dụng con" />
       </el-form-item>
-      <el-form-item label="子商户id" prop="subMchId">
-        <el-input v-model="formData.subMchId" placeholder="请输入子商户id" />
+      <el-form-item label="ID đơn vị thanh toán phụ" prop="subMchId">
+        <el-input v-model="formData.subMchId" placeholder="Nhập ID đơn vị thanh toán phụ" />
       </el-form-item>
-      <el-form-item label="是否为测试环境" prop="isTest">
+      <el-form-item label="Môi trường thử nghiệm" prop="isTest">
         <el-radio-group v-model="formData.isTest">
-          <el-radio :label="1">是</el-radio>
-          <el-radio :label="0">否</el-radio>
+          <el-radio :label="1">Có</el-radio>
+          <el-radio :label="0">Không</el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -123,11 +123,11 @@ const formData = ref({
   isTest: undefined
 })
 const formRules = reactive({
-  payType: [{ required: true, message: '支付类型(支付渠道)不能为空', trigger: 'change' }],
-  detailsId: [{ required: true, message: '支付id不能为空', trigger: 'change' }],
-  appid: [{ required: true, message: '应用id不能为空', trigger: 'change' }],
-  signType: [{ required: true, message: '签名方式不能为空', trigger: 'change' }],
-  notifyUrl: [{ required: true, message: '异步回调地址不能为空', trigger: 'blur' }]
+  payType: [{ required: true, message: 'Chọn hoặc nhập Kênh thanh toán', trigger: 'change' }],
+  detailsId: [{ required: true, message: 'Chọn hoặc nhập Mã cấu hình', trigger: 'change' }],
+  appid: [{ required: true, message: 'Chọn hoặc nhập ID ứng dụng', trigger: 'change' }],
+  signType: [{ required: true, message: 'Chọn hoặc nhập Thuật toán ký', trigger: 'change' }],
+  notifyUrl: [{ required: true, message: 'Chọn hoặc nhập URL webhook', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

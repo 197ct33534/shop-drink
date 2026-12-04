@@ -6,32 +6,32 @@
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
-      label-width="68px"
+      label-width="auto"
     >
-      <el-form-item label="字典名称" prop="name">
+      <el-form-item label="Tên từ điển" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
           clearable
-          placeholder="请输入字典名称"
+          placeholder="Nhập tên từ điển"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="字典类型" prop="type">
+      <el-form-item label="Mã loại từ điển" prop="type">
         <el-input
           v-model="queryParams.type"
           class="!w-240px"
           clearable
-          placeholder="请输入字典类型"
+          placeholder="Nhập mã loại từ điển"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-select
           v-model="queryParams.status"
           class="!w-240px"
           clearable
-          placeholder="请选择字典状态"
+          placeholder="Chọn trạng thái"
         >
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
@@ -41,13 +41,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="Ngày tạo" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
-          end-placeholder="结束日期"
-          start-placeholder="开始日期"
+          end-placeholder="Đến ngày"
+          start-placeholder="Từ ngày"
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
@@ -55,11 +55,11 @@
       <el-form-item>
         <el-button @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
-          搜索
+          Tìm kiếm
         </el-button>
         <el-button @click="resetQuery">
           <Icon class="mr-5px" icon="ep:refresh" />
-          重置
+          Đặt lại
         </el-button>
         <el-button
           v-hasPermi="['system:dict:create']"
@@ -68,7 +68,7 @@
           @click="openForm('create')"
         >
           <Icon class="mr-5px" icon="ep:plus" />
-          新增
+          Thêm
         </el-button>
         <el-button
           v-hasPermi="['system:dict:export']"
@@ -78,7 +78,7 @@
           @click="handleExport"
         >
           <Icon class="mr-5px" icon="ep:download" />
-          导出
+          Xuất Excel
         </el-button>
       </el-form-item>
     </el-form>
@@ -87,23 +87,23 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="字典编号" prop="id" />
-      <el-table-column align="center" label="字典名称" prop="name" show-overflow-tooltip />
-      <el-table-column align="center" label="字典类型" prop="type" width="300" />
-      <el-table-column align="center" label="状态" prop="status">
+      <el-table-column align="center" label="ID từ điển" prop="id" />
+      <el-table-column align="center" label="Tên từ điển" prop="name" show-overflow-tooltip />
+      <el-table-column align="center" label="Mã loại từ điển" prop="type" width="300" />
+      <el-table-column align="center" label="Trạng thái" prop="status">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column align="center" label="备注" prop="remark" />
+      <el-table-column align="center" label="Ghi chú" prop="remark" />
       <el-table-column
         :formatter="dateFormatter"
         align="center"
-        label="创建时间"
+        label="Ngày tạo"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="操作">
+      <el-table-column align="center" label="Thao tác">
         <template #default="scope">
           <el-button
             v-hasPermi="['system:dict:update']"
@@ -111,10 +111,10 @@
             type="primary"
             @click="openForm('update', scope.row.id)"
           >
-            修改
+            Sửa
           </el-button>
           <router-link :to="'/dict/type/data/' + scope.row.type">
-            <el-button link type="primary">数据</el-button>
+            <el-button link type="primary">Dữ liệu</el-button>
           </router-link>
           <el-button
             v-hasPermi="['system:dict:delete']"
@@ -122,7 +122,7 @@
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -217,7 +217,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await DictTypeApi.exportDictType(queryParams)
-    download.excel(data, '字典类型.xls')
+    download.excel(data, 'loai-tu-dien.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

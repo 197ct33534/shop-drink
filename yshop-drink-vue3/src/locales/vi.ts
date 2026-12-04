@@ -152,6 +152,14 @@ export default {
     工作台: 'Quầy pha chế',
     用户中心: 'Khách hàng',
     用户管理: 'Người dùng',
+    角色管理: 'Vai trò',
+    菜单管理: 'Menu hệ thống',
+    部门管理: 'Phòng ban',
+    岗位管理: 'Vị trí công việc',
+    字典管理: 'Từ điển',
+    审计日志: 'Nhật ký kiểm toán',
+    操作日志: 'Nhật ký thao tác',
+    登录日志: 'Nhật ký đăng nhập',
     优惠券管理: 'Mã ưu đãi'
   },
   captcha: {
@@ -205,6 +213,44 @@ export default {
     typeUpdate: 'Sửa loại danh mục',
     dataCreate: 'Thêm mục danh mục',
     dataUpdate: 'Sửa mục danh mục'
+  },
+  profile: {
+    user: {
+      title: 'Hồ sơ cá nhân',
+      username: 'Tên đăng nhập',
+      nickname: 'Tên hiển thị',
+      mobile: 'Số điện thoại',
+      email: 'Email',
+      dept: 'Phòng ban',
+      posts: 'Vị trí công việc',
+      roles: 'Vai trò',
+      sex: 'Giới tính',
+      man: 'Nam',
+      woman: 'Nữ',
+      createTime: 'Ngày tạo'
+    },
+    info: {
+      title: 'Cài đặt tài khoản',
+      basicInfo: 'Thông tin cơ bản',
+      resetPwd: 'Đổi mật khẩu',
+      userSocial: 'Tài khoản liên kết'
+    },
+    rules: {
+      nickname: 'Nhập tên hiển thị',
+      mail: 'Nhập email',
+      truemail: 'Nhập địa chỉ email hợp lệ',
+      phone: 'Nhập số điện thoại',
+      truephone: 'Nhập số điện thoại hợp lệ'
+    },
+    password: {
+      oldPassword: 'Mật khẩu hiện tại',
+      newPassword: 'Mật khẩu mới',
+      confirmPassword: 'Xác nhận mật khẩu',
+      oldPwdMsg: 'Nhập mật khẩu hiện tại',
+      newPwdMsg: 'Nhập mật khẩu mới',
+      cfPwdMsg: 'Nhập lại mật khẩu mới',
+      diffPwd: 'Mật khẩu xác nhận không khớp'
+    }
   },
   sys: {
     ...en.sys,

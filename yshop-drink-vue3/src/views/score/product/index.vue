@@ -8,25 +8,25 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="产品标题" prop="title">
+      <el-form-item label="Tên quà" prop="title">
         <el-input
           v-model="queryParams.title"
-          placeholder="请输入产品标题"
+          placeholder="Nhập tên quà"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['score:product:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm quà
         </el-button>
       </el-form-item>
     </el-form>
@@ -36,30 +36,30 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="产品标题" align="center" prop="title" />
-      <el-table-column label="主图" align="center" prop="image" >
+      <el-table-column label="Tên quà" align="center" prop="title" />
+      <el-table-column label="Ảnh chính" align="center" prop="image" >
         <template #default="scope">
           <el-image style="width: 100px; height: 100px" :src="scope.row.image"  />
         </template>
       </el-table-column>
-      <el-table-column label="消耗积分" align="center" prop="score" />
-      <el-table-column label="权重" align="center" prop="weigh" />
-      <el-table-column label="库存" align="center" prop="stock" />
-      <el-table-column label="销售量" align="center" prop="sales" />
-      <el-table-column label="是否上架" align="center" prop="isSwitch">
+      <el-table-column label="Điểm cần đổi" align="center" prop="score" />
+      <el-table-column label="Thứ tự hiển thị" align="center" prop="weigh" />
+      <el-table-column label="Tồn kho" align="center" prop="stock" />
+      <el-table-column label="Lượt đổi" align="center" prop="sales" />
+      <el-table-column label="Trạng thái" align="center" prop="isSwitch">
         <template #default="scope">
-          <span v-if="scope.row.isSwitch == 1">上架</span>
-          <span v-else>下架</span>
+          <span v-if="scope.row.isSwitch == 1">Hiển thị</span>
+          <span v-else>Ẩn</span>
          </template>
       </el-table-column>
       <el-table-column
-        label="添加时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
         width="170"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="150">
+      <el-table-column label="Thao tác" align="center" fixed="right" width="150">
         <template #default="scope">
           <el-button
             link
@@ -67,7 +67,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['score:product:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -75,7 +75,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['score:product:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -172,7 +172,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await ProductApi.exportProduct(queryParams)
-    download.excel(data, '积分产品.xls')
+    download.excel(data, 'qua-doi-diem.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

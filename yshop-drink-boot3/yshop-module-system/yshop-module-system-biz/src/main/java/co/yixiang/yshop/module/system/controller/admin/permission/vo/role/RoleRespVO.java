@@ -18,24 +18,24 @@ import java.util.Set;
 public class RoleRespVO {
 
     @Schema(description = "角色编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty("角色序号")
+    @ExcelProperty("ID vai trò")
     private Long id;
 
     @Schema(description = "角色名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "管理员")
-    @ExcelProperty("角色名称")
+    @ExcelProperty("Tên vai trò")
     private String name;
 
     @Schema(description = "角色标志", requiredMode = Schema.RequiredMode.REQUIRED, example = "admin")
     @NotBlank(message = "角色标志不能为空")
-    @ExcelProperty("角色标志")
+    @ExcelProperty("Mã vai trò")
     private String code;
 
     @Schema(description = "显示顺序", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("角色排序")
+    @ExcelProperty("Thứ tự hiển thị")
     private Integer sort;
 
     @Schema(description = "状态，参见 CommonStatusEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "角色状态", converter = DictConvert.class)
+    @ExcelProperty(value = "Trạng thái", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 
@@ -46,7 +46,7 @@ public class RoleRespVO {
     private String remark;
 
     @Schema(description = "数据范围，参见 DataScopeEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty("数据范围")
+    @ExcelProperty("Phạm vi dữ liệu")
     private Integer dataScope;
 
     @Schema(description = "数据范围(指定部门数组)", example = "1")

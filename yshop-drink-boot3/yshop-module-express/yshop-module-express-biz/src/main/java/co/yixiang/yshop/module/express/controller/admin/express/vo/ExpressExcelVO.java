@@ -13,19 +13,19 @@ import java.time.LocalDateTime;
 @Data
 public class ExpressExcelVO {
 
-    @ExcelProperty("快递公司id")
+    @ExcelProperty("ID đơn vị vận chuyển")
     private Integer id;
 
-    @ExcelProperty("快递公司简称")
+    @ExcelProperty("Tên viết tắt")
     private String code;
 
-    @ExcelProperty("快递公司全称")
+    @ExcelProperty("Tên đầy đủ")
     private String name;
 
-    @ExcelProperty("排序")
+    @ExcelProperty("Thứ tự hiển thị")
     private Integer sort;
 
-    @ExcelProperty("添加时间")
+    @ExcelProperty("Ngày tạo")
     private LocalDateTime createTime;
 
 }

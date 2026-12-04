@@ -16,11 +16,11 @@ import java.time.LocalDateTime;
 public class LoginLogRespVO {
 
     @Schema(description = "日志编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("日志主键")
+    @ExcelProperty("ID nhật ký")
     private Long id;
 
     @Schema(description = "日志类型，参见 LoginLogTypeEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "日志类型", converter = DictConvert.class)
+    @ExcelProperty(value = "Loại đăng nhập", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.LOGIN_TYPE)
     private Integer logType;
 
@@ -34,24 +34,24 @@ public class LoginLogRespVO {
     private String traceId;
 
     @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @ExcelProperty("用户账号")
+    @ExcelProperty("Tên đăng nhập")
     private String username;
 
     @Schema(description = "登录结果，参见 LoginResultEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "登录结果", converter = DictConvert.class)
+    @ExcelProperty(value = "Kết quả", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.LOGIN_RESULT)
     private Integer result;
 
     @Schema(description = "用户 IP", requiredMode = Schema.RequiredMode.REQUIRED, example = "127.0.0.1")
-    @ExcelProperty("登录 IP")
+    @ExcelProperty("IP đăng nhập")
     private String userIp;
 
     @Schema(description = "浏览器 UserAgent", example = "Mozilla/5.0")
-    @ExcelProperty("浏览器 UA")
+    @ExcelProperty("Trình duyệt (UA)")
     private String userAgent;
 
     @Schema(description = "登录时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("登录时间")
+    @ExcelProperty("Giờ đăng nhập")
     private LocalDateTime createTime;
 
 }

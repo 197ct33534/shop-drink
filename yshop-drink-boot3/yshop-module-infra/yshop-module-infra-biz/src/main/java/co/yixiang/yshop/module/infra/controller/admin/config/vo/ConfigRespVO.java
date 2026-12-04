@@ -16,41 +16,41 @@ import java.time.LocalDateTime;
 public class ConfigRespVO {
 
     @Schema(description = "参数配置序号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("参数配置序号")
+    @ExcelProperty("ID tham số")
     private Long id;
 
     @Schema(description = "参数分类", requiredMode = Schema.RequiredMode.REQUIRED, example = "biz")
-    @ExcelProperty("参数分类")
+    @ExcelProperty("Nhóm cấu hình")
     private String category;
 
     @Schema(description = "参数名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "数据库名")
-    @ExcelProperty("参数名称")
+    @ExcelProperty("Tên tham số")
     private String name;
 
     @Schema(description = "参数键名", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop.db.username")
-    @ExcelProperty("参数键名")
+    @ExcelProperty("Khóa cấu hình")
     private String key;
 
     @Schema(description = "参数键值", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("参数键值")
+    @ExcelProperty("Giá trị")
     private String value;
 
     @Schema(description = "参数类型，参见 SysConfigTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "参数类型", converter = DictConvert.class)
+    @ExcelProperty(value = "Loại cấu hình", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.CONFIG_TYPE)
     private Integer type;
 
     @Schema(description = "是否可见", requiredMode = Schema.RequiredMode.REQUIRED, example = "true")
-    @ExcelProperty(value = "是否可见", converter = DictConvert.class)
+    @ExcelProperty(value = "Hiển thị", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.BOOLEAN_STRING)
     private Boolean visible;
 
     @Schema(description = "备注", example = "备注一下很帅气！")
-    @ExcelProperty("备注")
+    @ExcelProperty("Ghi chú")
     private String remark;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED, example = "时间戳格式")
-    @ExcelProperty("创建时间")
+    @ExcelProperty("Ngày tạo")
     private LocalDateTime createTime;
 
 }

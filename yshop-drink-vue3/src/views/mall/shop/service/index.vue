@@ -8,20 +8,20 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="标题" prop="name">
+      <el-form-item label="Tiêu đề" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入标题"
+          placeholder="Nhập tiêu đề"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button type="primary" @click="openForm('create')" v-hasPermi="['shop:service:create']">
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm dịch vụ
         </el-button>
       </el-form-item>
     </el-form>
@@ -31,38 +31,38 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="标题" align="center" prop="name" />
-      <el-table-column label="图标" align="center" prop="image">
+      <el-table-column label="Tiêu đề" align="center" prop="name" />
+      <el-table-column label="Biểu tượng" align="center" prop="image">
         <template #default="scope">
           <el-image style="width: 100px; height: 100px" :src="scope.row.image"  />
         </template>
       </el-table-column>
-      <el-table-column label="类型" align="center" prop="type">
+      <el-table-column label="Loại dịch vụ" align="center" prop="type">
         <template #default="scope">
-         <span v-if="scope.row.type == 'pages'">页面</span>
-         <span v-if="scope.row.type == 'miniprogram'">跳转小程序</span>
-         <span v-if="scope.row.type == 'call'">电话</span>
-         <span v-if="scope.row.type == 'content'">内容</span>
-         <span v-else>无</span>
+         <span v-if="scope.row.type == 'pages'">Trang</span>
+         <span v-else-if="scope.row.type == 'miniprogram'">Mở Mini App</span>
+         <span v-else-if="scope.row.type == 'call'">Điện thoại</span>
+         <span v-else-if="scope.row.type == 'content'">Nội dung</span>
+         <span v-else>Chưa xác định</span>
         </template>
       </el-table-column>
-      <el-table-column label="页面路径" align="center" prop="pages" />
-      <el-table-column label="电话" align="center" prop="phone" />
-      <el-table-column label="权重" align="center" prop="weigh" />
-      <el-table-column label="状态" align="center" prop="status">
+      <el-table-column label="Đường dẫn trang" align="center" prop="pages" />
+      <el-table-column label="Điện thoại" align="center" prop="phone" />
+      <el-table-column label="Thứ tự hiển thị" align="center" prop="weigh" />
+      <el-table-column label="Trạng thái" align="center" prop="status">
         <template #default="scope">
-         <span v-if="scope.row.status == 1">上架</span>
-         <span v-else>下架</span>
+         <span v-if="scope.row.status == 1">Hiển thị</span>
+         <span v-else>Ẩn</span>
         </template>
       </el-table-column>
       <el-table-column
-        label="添加时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
         width="170"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="150">
+      <el-table-column label="Thao tác" align="center" fixed="right" width="150">
         <template #default="scope">
           <el-button
             link
@@ -70,7 +70,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['shop:service:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -78,7 +78,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['shop:service:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -176,7 +176,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await ServiceApi.exportService(queryParams)
-    download.excel(data, '我的服务.xls')
+    download.excel(data, 'dich-vu.xls')
   } catch {
   } finally {
     exportLoading.value = false

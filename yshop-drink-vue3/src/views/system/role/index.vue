@@ -6,28 +6,28 @@
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
-      label-width="68px"
+      label-width="auto"
     >
-      <el-form-item label="角色名称" prop="name">
+      <el-form-item label="Tên vai trò" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
           clearable
-          placeholder="请输入角色名称"
+          placeholder="Nhập tên vai trò"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="角色标识" prop="code">
+      <el-form-item label="Mã vai trò" prop="code">
         <el-input
           v-model="queryParams.code"
           class="!w-240px"
           clearable
-          placeholder="请输入角色标识"
+          placeholder="Nhập mã vai trò"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" class="!w-240px" clearable placeholder="请选择状态">
+      <el-form-item label="Trạng thái" prop="status">
+        <el-select v-model="queryParams.status" class="!w-240px" clearable placeholder="Chọn trạng thái">
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
@@ -36,13 +36,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="Ngày tạo" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
-          end-placeholder="结束日期"
-          start-placeholder="开始日期"
+          end-placeholder="Đến ngày"
+          start-placeholder="Từ ngày"
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
@@ -50,11 +50,11 @@
       <el-form-item>
         <el-button @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
-          搜索
+          Tìm kiếm
         </el-button>
         <el-button @click="resetQuery">
           <Icon class="mr-5px" icon="ep:refresh" />
-          重置
+          Đặt lại
         </el-button>
         <el-button
           v-hasPermi="['system:role:create']"
@@ -63,7 +63,7 @@
           @click="openForm('create')"
         >
           <Icon class="mr-5px" icon="ep:plus" />
-          新增
+          Thêm vai trò
         </el-button>
         <el-button
           v-hasPermi="['system:role:export']"
@@ -73,7 +73,7 @@
           @click="handleExport"
         >
           <Icon class="mr-5px" icon="ep:download" />
-          导出
+          Xuất Excel
         </el-button>
       </el-form-item>
     </el-form>
@@ -82,17 +82,17 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="角色编号" prop="id" />
-      <el-table-column align="center" label="角色名称" prop="name" />
-      <el-table-column label="角色类型" align="center" prop="type">
+      <el-table-column align="center" label="ID vai trò" prop="id" />
+      <el-table-column align="center" label="Tên vai trò" prop="name" />
+      <el-table-column label="Loại vai trò" align="center" prop="type">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SYSTEM_ROLE_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
-      <el-table-column align="center" label="角色标识" prop="code" />
-      <el-table-column align="center" label="显示顺序" prop="sort" />
-      <el-table-column align="center" label="备注" prop="remark" />
-      <el-table-column align="center" label="状态" prop="status">
+      <el-table-column align="center" label="Mã vai trò" prop="code" />
+      <el-table-column align="center" label="Thứ tự hiển thị" prop="sort" />
+      <el-table-column align="center" label="Ghi chú" prop="remark" />
+      <el-table-column align="center" label="Trạng thái" prop="status">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
@@ -100,11 +100,11 @@
       <el-table-column
         :formatter="dateFormatter"
         align="center"
-        label="创建时间"
+        label="Ngày tạo"
         prop="createTime"
         width="180"
       />
-      <el-table-column :width="300" align="center" label="操作">
+      <el-table-column :width="300" align="center" label="Thao tác">
         <template #default="scope">
           <el-button
             v-hasPermi="['system:role:update']"
@@ -112,27 +112,27 @@
             type="primary"
             @click="openForm('update', scope.row.id)"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             v-hasPermi="['system:permission:assign-role-menu']"
             link
             preIcon="ep:basketball"
-            title="菜单权限"
+            title="Quyền menu"
             type="primary"
             @click="openAssignMenuForm(scope.row)"
           >
-            菜单权限
+            Quyền menu
           </el-button>
           <el-button
             v-hasPermi="['system:permission:assign-role-data-scope']"
             link
             preIcon="ep:coin"
-            title="数据权限"
+            title="Quyền dữ liệu"
             type="primary"
             @click="openDataPermissionForm(scope.row)"
           >
-            数据权限
+            Quyền dữ liệu
           </el-button>
           <el-button
             v-hasPermi="['system:role:delete']"
@@ -140,7 +140,7 @@
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -252,7 +252,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await RoleApi.exportRole(queryParams)
-    download.excel(data, '角色列表.xls')
+    download.excel(data, 'danh-sach-vai-tro.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

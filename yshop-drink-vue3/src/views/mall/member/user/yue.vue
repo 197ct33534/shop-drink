@@ -4,32 +4,32 @@
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="100px"
+      label-width="auto"
       v-loading="formLoading"
     >
-      <el-form-item label="修改余额">
+      <el-form-item label="Điều chỉnh số dư">
           <el-radio-group v-model="formData.ptype">
-            <el-radio :label="1">增加</el-radio>
-            <el-radio :label="2">减少</el-radio>
+            <el-radio :label="1">Tăng</el-radio>
+            <el-radio :label="2">Giảm</el-radio>
           </el-radio-group>
       </el-form-item>
-      <el-form-item label="余额">
-        <el-input v-model="formData.money" style="width: 370px;" placeholder="请输入余额" />
+      <el-form-item label="Số dư">
+        <el-input v-model="formData.money" style="width: 370px;" placeholder="Nhập số dư" />
       </el-form-item>
-      <el-form-item label="修改积分">
+      <el-form-item label="Điều chỉnh điểm">
         <el-radio-group v-model="formData.itype">
-            <el-radio :label="1">增加</el-radio>
-            <el-radio :label="2">减少</el-radio>
+            <el-radio :label="1">Tăng</el-radio>
+            <el-radio :label="2">Giảm</el-radio>
          </el-radio-group>
       </el-form-item>
-      <el-form-item label="积分">
-        <el-input v-model="formData.integral" style="width: 370px;"  placeholder="请输入积分" />
+      <el-form-item label="Điểm tích lũy">
+        <el-input v-model="formData.integral" style="width: 370px;"  placeholder="Nhập điểm tích lũy" />
       </el-form-item>
     </el-form>
       
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -51,8 +51,8 @@ const formData = ref({
   integral: undefined
 })
 const formRules = reactive({
-  money: [{ required: true, message: '金额不能为空', trigger: 'blur' }],
-  integral: [{ required: true, message: '积分不能为空', trigger: 'blur' }]
+  money: [{ required: true, message: 'Nhập số tiền', trigger: 'blur' }],
+  integral: [{ required: true, message: 'Nhập điểm tích lũy', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

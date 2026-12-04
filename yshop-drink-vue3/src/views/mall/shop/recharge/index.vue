@@ -8,25 +8,25 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="标题" prop="name">
+      <el-form-item label="Tên gói nạp" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入标题"
+          placeholder="Nhập tên gói nạp"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['shop:recharge:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm gói
         </el-button>
       </el-form-item>
     </el-form>
@@ -36,24 +36,24 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="标题" align="center" prop="name" />
-      <el-table-column label="销量" align="center" prop="sales" />
-      <el-table-column label="价值" align="center" prop="value" />
-      <el-table-column label="权重" align="center" prop="weigh" />
-      <el-table-column label="状态" align="center" prop="status">
+      <el-table-column label="Tên gói nạp" align="center" prop="name" />
+      <el-table-column label="Đã bán" align="center" prop="sales" />
+      <el-table-column label="Số dư được cộng" align="center" prop="value" />
+      <el-table-column label="Thứ tự hiển thị" align="center" prop="weigh" />
+      <el-table-column label="Trạng thái" align="center" prop="status">
         <template #default="scope">
-         <span v-if="scope.row.status == 1">显示</span>
-         <span v-else>隐藏</span>
+         <span v-if="scope.row.status == 1">Hiển thị</span>
+         <span v-else>Ẩn</span>
         </template>
       </el-table-column>
-      <el-table-column label="销售价" align="center" prop="sellPrice" />
+      <el-table-column label="Giá bán" align="center" prop="sellPrice" />
       <el-table-column
-        label="添加时间"
+        label="Ngày thêm"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -61,7 +61,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['shop:recharge:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -69,7 +69,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['shop:recharge:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -163,7 +163,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await RechargeApi.exportRecharge(queryParams)
-    download.excel(data, '充值金额管理.xls')
+    download.excel(data, 'goi-nap-tien.xls')
   } catch {
   } finally {
     exportLoading.value = false

@@ -5,27 +5,27 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="80px"
+      label-width="auto"
     >
-      <el-form-item label="上级部门" prop="parentId">
+      <el-form-item label="Phòng ban cấp trên" prop="parentId">
         <el-tree-select
           v-model="formData.parentId"
           :data="deptTree"
           :props="defaultProps"
           check-strictly
           default-expand-all
-          placeholder="请选择上级部门"
+          placeholder="Chọn phòng ban cấp trên"
           value-key="deptId"
         />
       </el-form-item>
-      <el-form-item label="部门名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入部门名称" />
+      <el-form-item label="Tên phòng ban" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên phòng ban" />
       </el-form-item>
-      <el-form-item label="显示排序" prop="sort">
+      <el-form-item label="Thứ tự hiển thị" prop="sort">
         <el-input-number v-model="formData.sort" :min="0" controls-position="right" />
       </el-form-item>
-      <el-form-item label="负责人" prop="leaderUserId">
-        <el-select v-model="formData.leaderUserId" clearable placeholder="请输入负责人">
+      <el-form-item label="Người phụ trách" prop="leaderUserId">
+        <el-select v-model="formData.leaderUserId" clearable placeholder="Chọn người phụ trách">
           <el-option
             v-for="item in userList"
             :key="item.id"
@@ -34,14 +34,14 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="联系电话" prop="phone">
-        <el-input v-model="formData.phone" maxlength="11" placeholder="请输入联系电话" />
+      <el-form-item label="Số điện thoại" prop="phone">
+        <el-input v-model="formData.phone" maxlength="11" placeholder="Nhập số điện thoại" />
       </el-form-item>
-      <el-form-item label="邮箱" prop="email">
-        <el-input v-model="formData.email" maxlength="50" placeholder="请输入邮箱" />
+      <el-form-item label="Email" prop="email">
+        <el-input v-model="formData.email" maxlength="50" placeholder="Nhập email" />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="formData.status" clearable placeholder="请选择状态">
+      <el-form-item label="Trạng thái" prop="status">
+        <el-select v-model="formData.status" clearable placeholder="Chọn trạng thái">
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
@@ -52,8 +52,8 @@
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button type="primary" @click="submitForm">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -86,14 +86,14 @@ const formData = ref({
   status: CommonStatusEnum.ENABLE
 })
 const formRules = reactive<FormRules>({
-  parentId: [{ required: true, message: '上级部门不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '部门名称不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
+  parentId: [{ required: true, message: 'Chọn phòng ban cấp trên', trigger: 'blur' }],
+  name: [{ required: true, message: 'Nhập tên phòng ban', trigger: 'blur' }],
+  sort: [{ required: true, message: 'Nhập thứ tự hiển thị', trigger: 'blur' }],
+  email: [{ type: 'email', message: 'Nhập địa chỉ email hợp lệ', trigger: ['blur', 'change'] }],
   phone: [
-    { pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: '请输入正确的手机号码', trigger: 'blur' }
+    { pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: 'Nhập số điện thoại hợp lệ', trigger: 'blur' }
   ],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+  status: [{ required: true, message: 'Chọn trạng thái', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const deptTree = ref() // 树形结构
@@ -167,7 +167,7 @@ const resetForm = () => {
 const getTree = async () => {
   deptTree.value = []
   const data = await DeptApi.getSimpleDeptList()
-  let dept: Tree = { id: 0, name: '顶级部门', children: [] }
+  let dept: Tree = { id: 0, name: 'Cấp cao nhất', children: [] }
   dept.children = handleTree(data)
   deptTree.value.push(dept)
 }

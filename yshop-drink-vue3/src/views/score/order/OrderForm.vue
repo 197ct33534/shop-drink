@@ -7,19 +7,19 @@
       label-width="100px"
       v-loading="formLoading"
     >
-    <el-form-item label="选择类型" prop="orderType">
+    <el-form-item label="Thao tác" prop="orderType">
          <el-radio-group model-value="send">
-          <el-radio label="send" >发货</el-radio>
+          <el-radio label="send" >Gửi hàng</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="发货类型" prop="deliveryType">
+      <el-form-item label="Cách nhập vận đơn" prop="deliveryType">
          <el-radio-group model-value="normal">
-          <el-radio label="normal">手动填写</el-radio>
+          <el-radio label="normal">Nhập thủ công</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="快递公司" prop="expressSn">
-          <el-select v-model="formData.expressSn" placeholder="选择快递公司" @change="selectExpress" >
-            <el-option label="选择快递公司" value="" />
+      <el-form-item label="Đơn vị vận chuyển" prop="expressSn">
+          <el-select v-model="formData.expressSn" placeholder="Chọn đơn vị vận chuyển" @change="selectExpress" >
+            <el-option label="Chọn đơn vị vận chuyển" value="" />
             <el-option
               v-for="item in express"
               :key="item.code"
@@ -28,13 +28,13 @@
             />
           </el-select>
       </el-form-item>
-      <el-form-item label="快递单号" prop="expressNumber">
-        <el-input v-model="formData.expressNumber" placeholder="请输入快递单号" class="input-width" />
+      <el-form-item label="Mã vận đơn" prop="expressNumber">
+        <el-input v-model="formData.expressNumber" placeholder="Nhập mã vận đơn" class="input-width" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -70,8 +70,8 @@ const formData = ref({
 })
 const express = ref([])
 const formRules = reactive({
-  expressSn: [{ required: true, message: '请选择快递公司', trigger: 'blur' }],
-  expressNumber: [{ required: true, message: '快递单号不能为空', trigger: 'blur' }]
+  expressSn: [{ required: true, message: 'Chọn đơn vị vận chuyển', trigger: 'blur' }],
+  expressNumber: [{ required: true, message: 'Nhập mã vận đơn', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

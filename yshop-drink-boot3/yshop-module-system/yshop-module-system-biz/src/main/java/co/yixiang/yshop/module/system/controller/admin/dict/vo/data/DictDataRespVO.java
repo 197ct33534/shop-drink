@@ -16,27 +16,27 @@ import java.time.LocalDateTime;
 public class DictDataRespVO {
 
     @Schema(description = "字典数据编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("字典编码")
+    @ExcelProperty("ID mục")
     private Long id;
 
     @Schema(description = "显示顺序", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("字典排序")
+    @ExcelProperty("Thứ tự hiển thị")
     private Integer sort;
 
     @Schema(description = "字典标签", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @ExcelProperty("字典标签")
+    @ExcelProperty("Nhãn")
     private String label;
 
     @Schema(description = "字典值", requiredMode = Schema.RequiredMode.REQUIRED, example = "yixiang.co")
-    @ExcelProperty("字典键值")
+    @ExcelProperty("Giá trị")
     private String value;
 
     @Schema(description = "字典类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "sys_common_sex")
-    @ExcelProperty("字典类型")
+    @ExcelProperty("Mã loại từ điển")
     private String dictType;
 
     @Schema(description = "状态,见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "状态", converter = DictConvert.class)
+    @ExcelProperty(value = "Trạng thái", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 

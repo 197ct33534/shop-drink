@@ -8,24 +8,24 @@
       v-loading="formLoading"
     >
       <el-form-item label="appId" prop="eBusinessID">
-        <el-input v-model="formData.ebusinessID" placeholder="请输入快递鸟appId" />
+        <el-input v-model="formData.ebusinessID" placeholder="Nhập App ID của Kdniao" />
       </el-form-item>
       <el-form-item label="appKey" prop="apiKey">
-        <el-input v-model="formData.apiKey" type="password" placeholder="请输入快递鸟appKey" />
+        <el-input v-model="formData.apiKey" type="password" placeholder="Nhập khóa API của Kdniao" />
       </el-form-item>
-      <el-form-item label="是否收费套餐" prop="isFree">
+      <el-form-item label="Gói trả phí" prop="isFree">
         <el-radio-group v-model="formData.isFree">
-          <el-radio :label="false">是</el-radio>
-          <el-radio :label="true">否</el-radio>
+          <el-radio :label="false">Có</el-radio>
+          <el-radio :label="true">Không</el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item label=" " prop="">
-        <el-button @click="submitForm" type="primary">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button @click="submitForm" type="primary">Lưu</el-button>
+        <el-button @click="dialogVisible = false">Hủy</el-button>
       </el-form-item>
       <el-form-item label=" " prop="">
-        <span><span style="color: red;">yshop-pro系统使用的第三方快递鸟api实现了快递查询，注册地址请点击，</span>
-          <a href="http://www.kdniao.com/reg?from=cbb-yx " style="color:blue">我注册！</a></span>
+        <span><span style="color: red;">Hệ thống dùng API Kdniao để tra cứu vận đơn. Đăng ký tại</span>
+          <a href="http://www.kdniao.com/reg?from=cbb-yx " style="color:blue">Kdniao</a></span>
       </el-form-item>
     </el-form>
     </div>
@@ -47,8 +47,8 @@ const formData = ref({
 
 })
 const formRules = reactive({
-  appId: [{ required: true, message: '快递鸟appId不能为空', trigger: 'blur' }],
-  appKey: [{ required: true, message: '快递鸟appKey不能为空', trigger: 'blur' }]
+  appId: [{ required: true, message: 'Nhập App ID của Kdniao', trigger: 'blur' }],
+  appKey: [{ required: true, message: 'Nhập khóa API của Kdniao', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

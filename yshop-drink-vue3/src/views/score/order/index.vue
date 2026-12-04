@@ -1,14 +1,14 @@
 <template>
   <ContentWrap>
     <el-tabs v-model="activeName">
-      <el-tab-pane label="全部订单" name="first"/>
+      <el-tab-pane label="Tất cả đơn đổi điểm" name="first"/>
     </el-tabs>
-    <el-form-item label="订单状态：" >
+    <el-form-item label="Trạng thái đơn" >
       <el-radio-group v-model="orderStatus" size="large"  fill="#DC143C" @change="queryOrderStatus">
-        <el-radio-button label="-1">全部</el-radio-button>
-        <el-radio-button label="0">待发货</el-radio-button>
-        <el-radio-button label="1">待收货</el-radio-button>
-        <el-radio-button label="2">已完成</el-radio-button>
+        <el-radio-button label="-1">Tất cả</el-radio-button>
+        <el-radio-button label="0">Chờ gửi hàng</el-radio-button>
+        <el-radio-button label="1">Chờ nhận hàng</el-radio-button>
+        <el-radio-button label="2">Đã hoàn tất</el-radio-button>
       </el-radio-group>
     </el-form-item>
     <!-- 搜索工作栏 -->
@@ -19,28 +19,28 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户名" prop="userId">
+      <el-form-item label="Người dùng" prop="userId">
         <el-input
           v-model="queryParams.customerPhone"
-          placeholder="请输入电话"
+          placeholder="Nhập số điện thoại"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
 
-      <el-form-item label="订单号" prop="number">
+      <el-form-item label="Mã đơn" prop="number">
         <el-input
           v-model="queryParams.orderId"
-          placeholder="请输入订单号"
+          placeholder="Nhập mã đơn"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -49,51 +49,51 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="订单号" align="center" prop="orderId" width="190" />
-      <el-table-column label="用户id|昵称" align="center" prop="uid" width="150">
+      <el-table-column label="Mã đơn" align="center" prop="orderId" width="190" />
+      <el-table-column label="ID / Tên hiển thị" align="center" prop="uid" width="150">
         <template #default="scope">
           <span>{{ scope.row.uid }}|{{ scope.row.userRespVO ? scope.row.userRespVO.nickname : '--' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="商品信息" align="center" prop="productId" width="350">
+      <el-table-column label="Thông tin quà" align="center" prop="productId" width="350">
         <template #default="scope">
           <div class="tabBox">
               <div class="tabBox_img">
                   <img :src="scope.row.scoreProductRespVO.image" />
               </div>
               <span class="tabBox_tit">{{ scope.row.scoreProductRespVO.title }}</span>
-              <span class="tabBox_pice">{{ '积分'+ scope.row.scoreProductRespVO.score + ' x '+ scope.row.number}}</span>
+              <span class="tabBox_pice">{{ scope.row.scoreProductRespVO.score }} điểm × {{ scope.row.number }}</span>
           </div>
         </template>
       </el-table-column>
       <!-- <el-table-column label="数量" align="center" prop="number" /> -->
-      <el-table-column label="总消耗积分" align="center" prop="totalScore" />
-      <el-table-column label="是否支付" align="center" prop="havePaid">
+      <el-table-column label="Tổng điểm đã dùng" align="center" prop="totalScore" />
+      <el-table-column label="Đã trừ điểm" align="center" prop="havePaid">
         <template #default="scope">
-           <span v-if="scope.row.havePaid == 0" style="color:#F56C6C">否</span>
-           <span v-if="scope.row.havePaid == 1" style="color:#409EFF">是</span>
+           <span v-if="scope.row.havePaid == 0" style="color:#F56C6C">Chưa</span>
+           <span v-if="scope.row.havePaid == 1" style="color:#409EFF">Rồi</span>
         </template>
       </el-table-column>
-      <el-table-column label="是否发货" align="center" prop="haveDelivered">
+      <el-table-column label="Đã gửi hàng" align="center" prop="haveDelivered">
         <template #default="scope">
-           <span v-if="scope.row.haveDelivered == 0" style="color:#F56C6C">否</span>
-           <span v-if="scope.row.haveDelivered == 1" style="color:#409EFF">是</span>
+           <span v-if="scope.row.haveDelivered == 0" style="color:#F56C6C">Chưa</span>
+           <span v-if="scope.row.haveDelivered == 1" style="color:#409EFF">Rồi</span>
         </template>
       </el-table-column>
-      <el-table-column label="是否收货" align="center" prop="haveReceived">
+      <el-table-column label="Đã nhận hàng" align="center" prop="haveReceived">
         <template #default="scope">
-           <span v-if="scope.row.haveReceived == 0" style="color:#F56C6C">否</span>
-           <span v-if="scope.row.haveReceived == 1" style="color:#409EFF">是</span>
+           <span v-if="scope.row.haveReceived == 0" style="color:#F56C6C">Chưa</span>
+           <span v-if="scope.row.haveReceived == 1" style="color:#409EFF">Rồi</span>
         </template>
       </el-table-column>
       <el-table-column
-        label="添加时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
         width="170"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="150">
+      <el-table-column label="Thao tác" align="center" fixed="right" width="150">
         <template #default="scope">
           <div class="flex justify-center items-center">
           <el-button
@@ -103,15 +103,15 @@
             v-if = "scope.row.haveDelivered == 0 && scope.row.havePaid == 1"
             v-hasPermi="['score:order:update']"
           >
-            发货
+            Gửi hàng
           </el-button>
           <el-dropdown>
-            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> Thêm thao tác</el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="openForm('orderDetail', scope.row.id)">订单详情</el-dropdown-item>
-                <el-dropdown-item @click="handleDelete(scope.row.id)">删除订单</el-dropdown-item>
-                <el-dropdown-item v-if = "scope.row.haveDelivered == 1 && scope.row.haveReceived == 0" @click="handleTake(scope.row.id)">后台收货</el-dropdown-item>
+                <el-dropdown-item @click="openForm('orderDetail', scope.row.id)">Chi tiết đơn</el-dropdown-item>
+                <el-dropdown-item @click="handleDelete(scope.row.id)">Xóa đơn</el-dropdown-item>
+                <el-dropdown-item v-if = "scope.row.haveDelivered == 1 && scope.row.haveReceived == 0" @click="handleTake(scope.row.id)">Xác nhận đã nhận</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -220,7 +220,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await OrderApi.exportOrder(queryParams)
-    download.excel(data, '积分商城订单.xls')
+    download.excel(data, 'don-doi-diem.xlsx')
   } catch {
   } finally {
     exportLoading.value = false
@@ -231,7 +231,7 @@ const handleExport = async () => {
 const handleTake = async (id: number) => {
   try {
     // 删除的二次确认
-    await message.confirm('修改收货状态')
+    await message.confirm('Xác nhận khách đã nhận hàng?')
     // 发起删除
     await OrderApi.takeStoreOrder(id)
     message.success(t('common.updateSuccess'))

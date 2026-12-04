@@ -92,7 +92,7 @@ public class ScoreProductController {
         List<ScoreProductDO> list = productService.getProductList(exportReqVO);
         // 导出 Excel
         List<ScoreProductExcelVO> datas = ScoreProductConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "积分产品.xls", "数据", ScoreProductExcelVO.class, datas);
+        ExcelUtils.write(response, "qua-doi-diem.xlsx", "Dữ liệu", ScoreProductExcelVO.class, datas);
     }
 
 }

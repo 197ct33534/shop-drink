@@ -84,7 +84,7 @@ public class ScoreOrderController {
         List<ScoreOrderDO> list = orderService.getOrderList(exportReqVO);
         // 导出 Excel
         List<ScoreOrderExcelVO> datas = ScoreOrderConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "积分商城订单.xls", "数据", ScoreOrderExcelVO.class, datas);
+        ExcelUtils.write(response, "don-doi-diem.xlsx", "Dữ liệu", ScoreOrderExcelVO.class, datas);
     }
 
     @GetMapping("/take")

@@ -16,55 +16,55 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 public class ScoreOrderExcelVO {
 
-    @ExcelProperty("id")
+    @ExcelProperty("ID")
     private Long id;
 
-    @ExcelProperty("用户id")
+    @ExcelProperty("ID người dùng")
     private Integer userId;
 
-    @ExcelProperty("商品id")
+    @ExcelProperty("ID quà đổi điểm")
     private Integer productId;
 
-    @ExcelProperty("数量")
+    @ExcelProperty("Số lượng")
     private Integer number;
 
-    @ExcelProperty("单个商品积分")
+    @ExcelProperty("Điểm mỗi sản phẩm")
     private Integer score;
 
-    @ExcelProperty("总消耗积分")
+    @ExcelProperty("Tổng điểm đã dùng")
     private Integer totalScore;
 
-    @ExcelProperty("下单ip")
+    @ExcelProperty("IP đặt đơn")
     private String ip;
 
-    @ExcelProperty("快递编号")
+    @ExcelProperty("Mã vận đơn")
     private String expressNumber;
 
-    @ExcelProperty("快递公司")
+    @ExcelProperty("Đơn vị vận chuyển")
     private String expressCompany;
 
-    @ExcelProperty("收货名称")
+    @ExcelProperty("Tên người nhận")
     private String customerName;
 
-    @ExcelProperty("收货电话")
+    @ExcelProperty("Số điện thoại người nhận")
     private String customerPhone;
 
-    @ExcelProperty("收货地址")
+    @ExcelProperty("Địa chỉ giao")
     private String customerAddress;
 
-    @ExcelProperty("订单状态:0=取消订单,1=正常啊")
+    @ExcelProperty("Trạng thái (0 = Đã hủy, 1 = Bình thường)")
     private Boolean status;
 
-    @ExcelProperty("已支付:0=否")
+    @ExcelProperty("Đã thanh toán (0 = Không)")
     private Integer havePaid;
 
-    @ExcelProperty("已发货:0=否")
+    @ExcelProperty("Đã gửi hàng (0 = Không)")
     private Integer haveDelivered;
 
-    @ExcelProperty("已收货:0=否")
+    @ExcelProperty("Đã nhận hàng (0 = Không)")
     private Integer haveReceived;
 
-    @ExcelProperty("添加时间")
+    @ExcelProperty("Ngày tạo")
     private LocalDateTime createTime;
 
 }

@@ -6,29 +6,29 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="auto"
     >
-      <el-form-item label="姓名" prop="realName">
+      <el-form-item label="Họ tên" prop="realName">
         <el-input
           v-model="queryParams.realName"
-          placeholder="请输入收货人姓名"
+          placeholder="Nhập tên người nhận"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="电话" prop="phone">
+      <el-form-item label="Điện thoại" prop="phone">
         <el-input
           v-model="queryParams.phone"
-          placeholder="请输入收货人电话"
+          placeholder="Nhập số điện thoại"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -37,24 +37,24 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="收货人姓名" align="center" prop="realName" />
-      <el-table-column label="收货人电话" align="center" prop="phone" />
-      <el-table-column label="收货人地址" align="center" prop="address" />
-      <el-table-column label="收货人详细地址" align="center" prop="detail" />
-      <el-table-column label="是否默认" align="center" prop="isDefault">
+      <el-table-column label="Tên người nhận" align="center" prop="realName" />
+      <el-table-column label="Số điện thoại" align="center" prop="phone" />
+      <el-table-column label="Địa chỉ" align="center" prop="address" />
+      <el-table-column label="Địa chỉ chi tiết" align="center" prop="detail" />
+      <el-table-column label="Địa chỉ mặc định" align="center" prop="isDefault">
         <template #default="scope">
-         <span v-if="scope.row.isDefault == 1">是</span>
-         <span v-else>否</span>
+         <span v-if="scope.row.isDefault == 1">Có</span>
+         <span v-else>Không</span>
         </template>
       </el-table-column>
       <el-table-column
-        label="添加时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="150">
+      <el-table-column label="Thao tác" align="center" fixed="right" width="150">
         <template #default="scope">
           <el-button
             link
@@ -62,7 +62,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['member:user-address:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -70,7 +70,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['member:user-address:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>

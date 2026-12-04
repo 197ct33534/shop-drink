@@ -8,21 +8,21 @@
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="菜单名称" prop="name">
+      <el-form-item label="Tên menu" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
           clearable
-          placeholder="请输入菜单名称"
+          placeholder="Nhập tên menu"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-select
           v-model="queryParams.status"
           class="!w-240px"
           clearable
-          placeholder="请选择菜单状态"
+          placeholder="Chọn trạng thái menu"
         >
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
@@ -35,11 +35,11 @@
       <el-form-item>
         <el-button @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
-          搜索
+          Tìm kiếm
         </el-button>
         <el-button @click="resetQuery">
           <Icon class="mr-5px" icon="ep:refresh" />
-          重置
+          Đặt lại
         </el-button>
         <el-button
           v-hasPermi="['system:menu:create']"
@@ -48,15 +48,15 @@
           @click="openForm('create')"
         >
           <Icon class="mr-5px" icon="ep:plus" />
-          新增
+          Thêm menu
         </el-button>
         <el-button plain type="danger" @click="toggleExpandAll">
           <Icon class="mr-5px" icon="ep:sort" />
-          展开/折叠
+          Mở rộng / thu gọn
         </el-button>
         <el-button plain @click="refreshMenu">
           <Icon class="mr-5px" icon="ep:refresh" />
-          刷新菜单缓存
+          Làm mới menu
         </el-button>
       </el-form-item>
     </el-form>
@@ -71,22 +71,22 @@
       :default-expand-all="isExpandAll"
       row-key="id"
     >
-      <el-table-column :show-overflow-tooltip="true" label="菜单名称" prop="name" width="250" />
-      <el-table-column align="center" label="图标" prop="icon" width="100">
+      <el-table-column :show-overflow-tooltip="true" label="Tên menu" prop="name" width="250" />
+      <el-table-column align="center" label="Biểu tượng" prop="icon" width="100">
         <template #default="scope">
           <Icon :icon="scope.row.icon" />
         </template>
       </el-table-column>
-      <el-table-column label="排序" prop="sort" width="60" />
-      <el-table-column :show-overflow-tooltip="true" label="权限标识" prop="permission" />
-      <el-table-column :show-overflow-tooltip="true" label="组件路径" prop="component" />
-      <el-table-column :show-overflow-tooltip="true" label="组件名称" prop="componentName" />
-      <el-table-column label="状态" prop="status" width="80">
+      <el-table-column label="Thứ tự" prop="sort" width="60" />
+      <el-table-column :show-overflow-tooltip="true" label="Mã quyền" prop="permission" />
+      <el-table-column :show-overflow-tooltip="true" label="Đường dẫn thành phần" prop="component" />
+      <el-table-column :show-overflow-tooltip="true" label="Tên thành phần" prop="componentName" />
+      <el-table-column label="Trạng thái" prop="status" width="80">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column align="center" label="操作">
+      <el-table-column align="center" label="Thao tác">
         <template #default="scope">
           <el-button
             v-hasPermi="['system:menu:update']"
@@ -94,7 +94,7 @@
             type="primary"
             @click="openForm('update', scope.row.id)"
           >
-            修改
+            Sửa
           </el-button>
           <el-button
             v-hasPermi="['system:menu:create']"
@@ -102,7 +102,7 @@
             type="primary"
             @click="openForm('create', undefined, scope.row.id)"
           >
-            新增
+            Thêm menu
           </el-button>
           <el-button
             v-hasPermi="['system:menu:delete']"
@@ -110,7 +110,7 @@
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -183,7 +183,7 @@ const toggleExpandAll = () => {
 /** 刷新菜单缓存按钮操作 */
 const refreshMenu = async () => {
   try {
-    await message.confirm('即将更新缓存刷新浏览器！', '刷新菜单缓存')
+    await message.confirm('Làm mới dữ liệu menu và tải lại trang?', 'Làm mới menu')
     // 清空，从而触发刷新
     wsCache.delete(CACHE_KEY.USER)
     wsCache.delete(CACHE_KEY.ROLE_ROUTERS)

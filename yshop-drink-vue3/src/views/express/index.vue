@@ -8,34 +8,34 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公司编码" prop="code">
+      <el-form-item label="Mã đơn vị" prop="code">
         <el-input
           v-model="queryParams.code"
-          placeholder="请输入快递公司编码"
+          placeholder="Nhập mã đơn vị vận chuyển"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="公司全称" prop="name">
+      <el-form-item label="Tên đơn vị" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入快递公司全称"
+          placeholder="Nhập tên đơn vị vận chuyển"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['order:express:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm đơn vị
         </el-button>
         <el-button
           type="success"
@@ -44,7 +44,7 @@
           :loading="exportLoading"
           v-hasPermi="['order:express:export']"
         >
-          <Icon icon="ep:download" class="mr-5px" /> 导出
+          <Icon icon="ep:download" class="mr-5px" /> Xuất Excel
         </el-button>
       </el-form-item>
     </el-form>
@@ -54,16 +54,16 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="快递公司编码" align="center" prop="code" />
-      <el-table-column label="快递公司全称" align="center" prop="name" />
-      <el-table-column label="排序" align="center" prop="sort" />
+      <el-table-column label="Mã đơn vị vận chuyển" align="center" prop="code" />
+      <el-table-column label="Tên đơn vị vận chuyển" align="center" prop="name" />
+      <el-table-column label="Thứ tự hiển thị" align="center" prop="sort" />
       <el-table-column
-        label="添加时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -71,7 +71,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['order:express:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -79,7 +79,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['order:express:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -168,7 +168,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await ExpressApi.exportExpress(queryParams)
-    download.excel(data, '快递公司.xls')
+    download.excel(data, 'don-vi-van-chuyen.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

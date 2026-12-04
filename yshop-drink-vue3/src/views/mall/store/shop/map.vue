@@ -17,7 +17,7 @@
       <bm-marker :position="{lng: center.lng, lat: center.lat}" :dragging="true" animation="BMAP_ANIMATION_BOUNCE" />
       <bm-control :offset="{width: '10px', height: '10px'}">
         <bm-auto-complete v-model="keyword" :sug-style="{zIndex: 999999}">
-          <el-input v-model="keyword" type="text" placeholder="请输入地名关键字" clearable />
+          <el-input v-model="keyword" type="text" placeholder="Nhập tên địa điểm" clearable />
         </bm-auto-complete>
       </bm-control>
       <bm-geolocation anchor="BMAP_ANCHOR_BOTTOM_RIGHT" show-address-bar auto-location />
@@ -25,8 +25,8 @@
     </baidu-map>
 
     <template #footer>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button icon="el-icon-place" type="primary" @click="confirm">确 定</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
+      <el-button icon="el-icon-place" type="primary" @click="confirm">Lưu</el-button>
     </template>
   </Dialog>
 </template>
@@ -42,8 +42,8 @@ const center = ref({ lng: 116.404, lat: 39.915 })
 const choosedLocation = ref({ point: {}, address: '',province: '', city: '', district: '', addr: '' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('地图选择') // 弹窗的标题
-const keyword = ref('')// 地区搜索的信息
+const dialogTitle = ref('Chọn vị trí trên bản đồ')
+const keyword = ref('')
 
 
 /** 打开弹窗 */
@@ -60,7 +60,6 @@ const onBaiduMapReady = (e) => {
     const geolocation = new BMap.value.Geolocation()
     // 通过 getCurrentPosition() 方法：获取当前的位置信息
     geolocation.getCurrentPosition(res => {
-      console.log('返回详细地址和经纬度', res)
       if(res){
         const { lng, lat } = res.point
         const { province, city, district, street, street_number } = res.address
@@ -88,7 +87,6 @@ const getClickInfo = (e) => {
     // getLocation() 类--利用坐标获取地址的详细信息
     // getPoint() 类--获取位置对应的坐标
     geoCoder.getLocation(e.point, function(res) {
-      console.log('获取经纬度', e.point, '获取详细地址', res)
       const addrComponent = res.addressComponents
       const surroundingPois = res.surroundingPois
       const province = addrComponent.province
@@ -96,7 +94,6 @@ const getClickInfo = (e) => {
       const district = addrComponent.district
       const point = e.point
       const address =  res.address
-      console.log('获取经纬度1', point, '获取详细地址1', address)
       let addr = addrComponent.street
       if (surroundingPois.length > 0 && surroundingPois[0].title) {
         if (addr) {
@@ -124,9 +121,8 @@ const syncCenterAndZoom = (e) => {
  */
 const emit = defineEmits(['mapConfirm']) 
 const confirm = () => {
-  console.log('choosedLocation.value', choosedLocation.value.address)
   if(choosedLocation.value.address == '') {
-    return message.error('请选择定位地址')
+    return message.error('Chọn vị trí trên bản đồ')
   }
   dialogVisible.value = false
     // 发送操作成功的事件

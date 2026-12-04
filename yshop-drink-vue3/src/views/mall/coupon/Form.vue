@@ -7,10 +7,10 @@
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="展示店铺" prop="shopId">
+      <el-form-item label="Chi nhánh áp dụng" prop="shopId">
         <el-select
           v-model="formData.shopId"
-          placeholder="选择店铺"
+          placeholder="Chọn chi nhánh"
         >
           <el-option
             v-for="item in shopList"
@@ -20,66 +20,66 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="可用类型" prop="type">
+      <el-form-item label="Hình thức áp dụng" prop="type">
         <el-radio-group v-model="formData.type">
-          <el-radio :label="0">通用</el-radio>
-          <el-radio :label="1">自取</el-radio>
-          <el-radio :label="2">外卖</el-radio>
+          <el-radio :label="0">Mọi hình thức</el-radio>
+          <el-radio :label="1">Tự đến lấy</el-radio>
+          <el-radio :label="2">Giao hàng</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="兑换码" prop="exchangeCode">
-        <el-input v-model="formData.exchangeCode" placeholder="请输入兑换码" />
+      <el-form-item label="Mã đổi" prop="exchangeCode">
+        <el-input v-model="formData.exchangeCode" placeholder="Nhập mã đổi" />
       </el-form-item>
-      <el-form-item label="图片" prop="image">
+      <el-form-item label="Hình ảnh" prop="image">
           <Materials v-model="formData.image" num="1" type="image" />
       </el-form-item>
-      <el-form-item label="优惠券名称" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入优惠券名称" />
+      <el-form-item label="Tên mã giảm giá" prop="title">
+        <el-input v-model="formData.title" placeholder="Nhập tên mã giảm giá" />
       </el-form-item>
-      <el-form-item label="消费多少可用" prop="least">
-        <el-input v-model="formData.least" placeholder="请输入消费多少可用" />
+      <el-form-item label="Giá trị đơn tối thiểu" prop="least">
+        <el-input v-model="formData.least" placeholder="Nhập giá trị đơn tối thiểu" />
       </el-form-item>
-      <el-form-item label="优惠券金额" prop="value">
-        <el-input v-model="formData.value" placeholder="请输入优惠券金额" />
+      <el-form-item label="Mức giảm" prop="value">
+        <el-input v-model="formData.value" placeholder="Nhập mức giảm" />
       </el-form-item>
-      <el-form-item label="开始时间" prop="startTime">
+      <el-form-item label="Bắt đầu" prop="startTime">
         <el-date-picker
           v-model="formData.startTime"
           type="date"
           value-format="x"
-          placeholder="选择开始时间"
+          placeholder="Chọn thời gian bắt đầu"
         />
       </el-form-item>
-      <el-form-item label="结束时间" prop="endTime">
+      <el-form-item label="Kết thúc" prop="endTime">
         <el-date-picker
           v-model="formData.endTime"
           type="date"
           value-format="x"
-          placeholder="选择结束时间"
+          placeholder="Chọn thời gian kết thúc"
         />
       </el-form-item>
-      <el-form-item label="发行数量" prop="distribute">
-        <el-input v-model="formData.distribute" placeholder="请输入发行数量" />
+      <el-form-item label="Số lượng phát hành" prop="distribute">
+        <el-input v-model="formData.distribute" placeholder="Nhập số lượng phát hành" />
       </el-form-item>
-      <el-form-item label="所需积分" prop="score">
-        <el-input v-model="formData.score" placeholder="请输入所需积分" />
+      <el-form-item label="Điểm cần đổi" prop="score">
+        <el-input v-model="formData.score" placeholder="Nhập số điểm cần đổi" />
       </el-form-item>
-      <el-form-item label="限领数量" prop="limit">
-        <el-input v-model="formData.limit" placeholder="请输入限领数量" />
+      <el-form-item label="Giới hạn mỗi khách" prop="limit">
+        <el-input v-model="formData.limit" placeholder="Nhập giới hạn mỗi khách" />
       </el-form-item>
-      <el-form-item label="使用说明" prop="instructions">
-        <el-input type="textarea" rows="5"  v-model="formData.instructions" placeholder="请输入使用说明" />
+      <el-form-item label="Hướng dẫn sử dụng" prop="instructions">
+        <el-input type="textarea" rows="5"  v-model="formData.instructions" placeholder="Nhập hướng dẫn sử dụng" />
       </el-form-item>
-      <el-form-item label="是否上架" prop="isSwitch">
+      <el-form-item label="Trạng thái hiển thị" prop="isSwitch">
         <el-radio-group v-model="formData.isSwitch">
-          <el-radio :label="1">是</el-radio>
-          <el-radio :label="0">否</el-radio>
+          <el-radio :label="1">Hiển thị</el-radio>
+          <el-radio :label="0">Ẩn</el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -116,16 +116,16 @@ const formData = ref({
 })
 const shopList = ref([])
 const formRules = reactive({
-  shopId: [{ required: true, message: '店铺id,0表示通用不能为空', trigger: 'blur' }],
-  title: [{ required: true, message: '优惠券名称不能为空', trigger: 'blur' }],
-  least: [{ required: true, message: '消费多少可用不能为空', trigger: 'blur' }],
-  value: [{ required: true, message: '优惠券金额不能为空', trigger: 'blur' }],
-  startTime: [{ required: true, message: '开始时间不能为空', trigger: 'blur' }],
-  endTime: [{ required: true, message: '结束时间不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '可用类型不能为空', trigger: 'blur' }],
-  distribute: [{ required: true, message: '发行数量不能为空', trigger: 'blur' }],
-  limit: [{ required: true, message: '限领数量不能为空', trigger: 'blur' }],
-  instructions: [{ required: true, message: '使用说明不能为空', trigger: 'blur' }]
+  shopId: [{ required: true, message: 'Chọn chi nhánh áp dụng mã', trigger: 'blur' }],
+  title: [{ required: true, message: 'Nhập tên mã giảm giá', trigger: 'blur' }],
+  least: [{ required: true, message: 'Nhập giá trị đơn tối thiểu', trigger: 'blur' }],
+  value: [{ required: true, message: 'Nhập mức giảm', trigger: 'blur' }],
+  startTime: [{ required: true, message: 'Chọn thời gian bắt đầu', trigger: 'blur' }],
+  endTime: [{ required: true, message: 'Chọn thời gian kết thúc', trigger: 'blur' }],
+  type: [{ required: true, message: 'Chọn hình thức áp dụng', trigger: 'blur' }],
+  distribute: [{ required: true, message: 'Nhập số lượng phát hành', trigger: 'blur' }],
+  limit: [{ required: true, message: 'Nhập giới hạn mỗi khách', trigger: 'blur' }],
+  instructions: [{ required: true, message: 'Nhập hướng dẫn sử dụng', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

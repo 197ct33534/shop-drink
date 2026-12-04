@@ -8,29 +8,29 @@
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="店铺名称" prop="shopName">
+      <el-form-item label="Tên chi nhánh" prop="shopName">
         <el-input
           v-model="queryParams.shopName"
-          placeholder="请输入店铺名称"
+          placeholder="Nhập tên chi nhánh"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="优惠券名称" prop="title">
+      <el-form-item label="Tên mã giảm giá" prop="title">
         <el-input
           v-model="queryParams.title"
-          placeholder="请输入优惠券名称"
+          placeholder="Nhập tên mã giảm giá"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button type="primary" @click="openForm('create')" v-hasPermi="['coupon::create']">
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm mã
         </el-button>
       </el-form-item>
     </el-form>
@@ -40,50 +40,50 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="可用店铺" align="center" prop="shopName"  width="150" />
-      <el-table-column label="优惠券名称" align="center" prop="title"  width="150" />
-      <el-table-column label="是否上架" align="center" prop="isSwitch">
+      <el-table-column label="Chi nhánh áp dụng" align="center" prop="shopName"  width="150" />
+      <el-table-column label="Tên mã giảm giá" align="center" prop="title"  width="150" />
+      <el-table-column label="Trạng thái hiển thị" align="center" prop="isSwitch">
         <template #default="scope">
-          <span v-if="scope.row.isSwitch == 1">上架</span>
-          <span v-else>下架</span>
+          <span v-if="scope.row.isSwitch == 1">Đang hiển thị</span>
+          <span v-else>Đã ẩn</span>
          </template>
       </el-table-column>
-      <el-table-column label="消费多少可用" align="center" prop="least"  width="150" />
-      <el-table-column label="优惠券金额" align="center" prop="value"  width="150"/>
-      <el-table-column label="可用类型" align="center" prop="type">
+      <el-table-column label="Giá trị đơn tối thiểu" align="center" prop="least"  width="150" />
+      <el-table-column label="Mức giảm" align="center" prop="value"  width="150"/>
+      <el-table-column label="Hình thức áp dụng" align="center" prop="type">
         <template #default="scope">
-          <span v-if="scope.row.type == 1">自取</span>
-          <span v-else-if="scope.row.type == 2">外卖</span>
-          <span v-else>通用</span>
+          <span v-if="scope.row.type == 1">Tự đến lấy</span>
+          <span v-else-if="scope.row.type == 2">Giao hàng</span>
+          <span v-else>Mọi hình thức</span>
          </template>
       </el-table-column>
-      <el-table-column label="兑换码" align="center" prop="exchangeCode" />
-      <el-table-column label="已领" align="center" prop="receive" />
-      <el-table-column label="发行数量" align="center" prop="distribute" />
-      <el-table-column label="限领数量" align="center" prop="limit" />
+      <el-table-column label="Mã đổi" align="center" prop="exchangeCode" />
+      <el-table-column label="Đã nhận" align="center" prop="receive" />
+      <el-table-column label="Số lượng phát hành" align="center" prop="distribute" />
+      <el-table-column label="Giới hạn mỗi khách" align="center" prop="limit" />
       <el-table-column
-        label="开始时间"
+        label="Bắt đầu"
         align="center"
         prop="startTime"
         :formatter="dateFormatter"
         width="170"
       />
       <el-table-column
-        label="结束时间"
+        label="Kết thúc"
         align="center"
         prop="endTime"
         :formatter="dateFormatter"
         width="170"
       />
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
         width="170"
       />
 
-      <el-table-column label="操作" align="center" fixed="right" width="150">
+      <el-table-column label="Thao tác" align="center" fixed="right" width="150">
         <template #default="scope">
           <el-button
             link
@@ -91,7 +91,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['coupon::update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -99,7 +99,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['coupon::delete']"
           >
-            删除
+            Xóa
           </el-button>
           <el-button
             link
@@ -107,7 +107,7 @@
             @click="openForm('couponRecord', scope.row.id)"
             v-hasPermi="['coupon::delete']"
           >
-            领取记录
+            Lịch sử nhận mã
           </el-button>
         </template>
       </el-table-column>
@@ -220,7 +220,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await Api.exportCoupon(queryParams)
-    download.excel(data, '优惠券.xls')
+    download.excel(data, 'Ma-giam-gia.xls')
   } catch {
   } finally {
     exportLoading.value = false

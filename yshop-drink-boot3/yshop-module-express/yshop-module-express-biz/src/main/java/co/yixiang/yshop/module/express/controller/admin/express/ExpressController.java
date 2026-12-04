@@ -97,7 +97,7 @@ public class ExpressController {
         List<ExpressDO> list = expressService.getExpressList(exportReqVO);
         // 导出 Excel
         List<ExpressExcelVO> datas = ExpressConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "快递公司.xls", "数据", ExpressExcelVO.class, datas);
+        ExcelUtils.write(response, "don-vi-van-chuyen.xlsx", "Dữ liệu", ExpressExcelVO.class, datas);
     }
 
     @GetMapping("/set")

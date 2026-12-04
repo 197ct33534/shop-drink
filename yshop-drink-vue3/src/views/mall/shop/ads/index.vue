@@ -1,6 +1,6 @@
 <template>
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- Bộ lọc -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -8,20 +8,20 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="店铺名称" prop="shopId">
+      <el-form-item label="Chi nhánh" prop="shopName">
         <el-input
           v-model="queryParams.shopName"
-          placeholder="请输入店铺名称"
+          placeholder="Nhập tên chi nhánh"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button type="primary" @click="openForm('create')" v-hasPermi="['shop:ads:create']">
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm ảnh
         </el-button>
       </el-form-item>
     </el-form>
@@ -31,26 +31,26 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="图片" align="center" prop="image">
+      <el-table-column label="Ảnh quảng cáo" align="center" prop="image">
         <template #default="scope">
           <el-image style="width: 100px; height: 100px" :src="scope.row.image"  />
         </template>
       </el-table-column>
-      <el-table-column label="是否可用" align="center" prop="isSwitch">
+      <el-table-column label="Trạng thái" align="center" prop="isSwitch">
         <template #default="scope">
-         <span v-if="scope.row.isSwitch == 1">是</span>
-         <span v-else>否</span>
+         <span v-if="scope.row.isSwitch == 1">Bật</span>
+         <span v-else>Tắt</span>
         </template>
       </el-table-column>
-      <el-table-column label="权重" align="center" prop="weigh" />
-      <el-table-column label="展示店铺" align="center" prop="shopName" />
+      <el-table-column label="Thứ tự hiển thị" align="center" prop="weigh" />
+      <el-table-column label="Chi nhánh hiển thị" align="center" prop="shopName" />
       <el-table-column
-        label="添加时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -58,7 +58,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['shop:ads:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -66,7 +66,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['shop:ads:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -100,7 +100,7 @@ const queryParams = reactive({
   pageSize: 10,
   shopName: null
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref() // Tìm kiếm的表单
 const exportLoading = ref(false) // 导出的加载中
 
 /** 查询列表 */
@@ -115,30 +115,30 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/** Tìm kiếm按钮Thao tác */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/** Đặt lại按钮Thao tác */
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
 }
 
-/** 添加/修改操作 */
+/** 添加/修改Thao tác */
 const formRef = ref()
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
-/** 删除按钮操作 */
+/** Xóa按钮Thao tác */
 const handleDelete = async (id: number) => {
   try {
-    // 删除的二次确认
+    // Xóa的二次确认
     await message.delConfirm()
-    // 发起删除
+    // 发起Xóa
     await AdsApi.deleteAds(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
@@ -146,7 +146,7 @@ const handleDelete = async (id: number) => {
   } catch {}
 }
 
-/** 导出按钮操作 */
+/** 导出按钮Thao tác */
 const handleExport = async () => {
   try {
     // 导出的二次确认
@@ -154,7 +154,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await AdsApi.exportAds(queryParams)
-    download.excel(data, '广告图管理.xls')
+    download.excel(data, 'anh-quang-cao.xls')
   } catch {
   } finally {
     exportLoading.value = false

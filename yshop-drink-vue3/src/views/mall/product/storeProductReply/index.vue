@@ -8,18 +8,18 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户昵称" prop="nickname">
+      <el-form-item label="Biệt danh" prop="nickname">
         <el-input
           v-model="queryParams.nickname"
-          placeholder="请输入昵称"
+          placeholder="Nhập biệt danh khách hàng"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -27,26 +27,26 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="评论ID" align="center" prop="id" />
-      <el-table-column label="用户昵称" align="center" prop="nickname" />
-      <el-table-column label="用户头像" align="center" prop="avatar" />
-      <el-table-column label="商品分数" align="center" prop="productScore" />
-      <el-table-column label="服务分数" align="center" prop="serviceScore" />
-      <el-table-column label="评论内容" align="center" prop="comment" />
+      <el-table-column label="Mã đánh giá" align="center" prop="id" />
+      <el-table-column label="Biệt danh" align="center" prop="nickname" />
+      <el-table-column label="Ảnh đại diện" align="center" prop="avatar" />
+      <el-table-column label="Điểm sản phẩm" align="center" prop="productScore" />
+      <el-table-column label="Điểm dịch vụ" align="center" prop="serviceScore" />
+      <el-table-column label="Nội dung đánh giá" align="center" prop="comment" />
       <el-table-column
-        label="评论时间"
+        label="Thời gian đánh giá"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="管理员回复内容" align="center" prop="merchantReplyContent" />
+      <el-table-column label="Phản hồi của cửa hàng" align="center" prop="merchantReplyContent" />
       <el-table-column
-        label="管理员回复时间"
+        label="Thời gian phản hồi"
         align="center"
         prop="merchantReplyTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -54,7 +54,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['product:store-product-reply:update']"
           >
-            回复
+            Phản hồi
           </el-button>
           <el-button
             link
@@ -62,7 +62,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['product:store-product-reply:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>

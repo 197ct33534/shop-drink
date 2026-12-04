@@ -7,6 +7,8 @@ import co.yixiang.yshop.module.infra.dal.dataobject.config.ConfigDO;
 
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 /**
  * 参数配置 Service 接口
  *
@@ -59,5 +61,7 @@ public interface ConfigService {
      * @return 分页列表
      */
     PageResult<ConfigDO> getConfigPage(@Valid ConfigPageReqVO reqVO);
+
+    List<ConfigDO> getConfigListForExport(@Valid ConfigPageReqVO reqVO);
 
 }

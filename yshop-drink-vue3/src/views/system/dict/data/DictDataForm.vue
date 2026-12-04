@@ -5,25 +5,25 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="80px"
+      label-width="auto"
     >
-      <el-form-item label="字典类型" prop="type">
+      <el-form-item label="Mã loại từ điển" prop="type">
         <el-input
           v-model="formData.dictType"
           :disabled="typeof formData.id !== 'undefined'"
-          placeholder="请输入参数名称"
+          placeholder="Nhập mã loại từ điển"
         />
       </el-form-item>
-      <el-form-item label="数据标签" prop="label">
-        <el-input v-model="formData.label" placeholder="请输入数据标签" />
+      <el-form-item label="Nhãn" prop="label">
+        <el-input v-model="formData.label" placeholder="Nhập nhãn" />
       </el-form-item>
-      <el-form-item label="数据键值" prop="value">
-        <el-input v-model="formData.value" placeholder="请输入数据键值" />
+      <el-form-item label="Giá trị" prop="value">
+        <el-input v-model="formData.value" placeholder="Nhập giá trị" />
       </el-form-item>
-      <el-form-item label="显示排序" prop="sort">
+      <el-form-item label="Thứ tự hiển thị" prop="sort">
         <el-input-number v-model="formData.sort" :min="0" controls-position="right" />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-radio-group v-model="formData.status">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
@@ -34,7 +34,7 @@
           </el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="颜色类型" prop="colorType">
+      <el-form-item label="Kiểu màu" prop="colorType">
         <el-select v-model="formData.colorType">
           <el-option
             v-for="item in colorTypeOptions"
@@ -45,15 +45,15 @@
         </el-select>
       </el-form-item>
       <el-form-item label="CSS Class" prop="cssClass">
-        <el-input v-model="formData.cssClass" placeholder="请输入 CSS Class" />
+        <el-input v-model="formData.cssClass" placeholder="Nhập lớp CSS" />
       </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入内容" type="textarea" />
+      <el-form-item label="Ghi chú" prop="remark">
+        <el-input v-model="formData.remark" placeholder="Nhập ghi chú" type="textarea" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -83,10 +83,10 @@ const formData = ref({
   remark: ''
 })
 const formRules = reactive({
-  label: [{ required: true, message: '数据标签不能为空', trigger: 'blur' }],
-  value: [{ required: true, message: '数据键值不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '数据顺序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
+  label: [{ required: true, message: 'Nhập nhãn', trigger: 'blur' }],
+  value: [{ required: true, message: 'Nhập giá trị', trigger: 'blur' }],
+  sort: [{ required: true, message: 'Nhập thứ tự hiển thị', trigger: 'blur' }],
+  status: [{ required: true, message: 'Chọn trạng thái', trigger: 'change' }]
 })
 const formRef = ref() // 表单 Ref
 
@@ -94,27 +94,27 @@ const formRef = ref() // 表单 Ref
 const colorTypeOptions = readonly([
   {
     value: 'default',
-    label: '默认'
+    label: 'Mặc định'
   },
   {
     value: 'primary',
-    label: '主要'
+    label: 'Chính'
   },
   {
     value: 'success',
-    label: '成功'
+    label: 'Thành công'
   },
   {
     value: 'info',
-    label: '信息'
+    label: 'Thông tin'
   },
   {
     value: 'warning',
-    label: '警告'
+    label: 'Cảnh báo'
   },
   {
     value: 'danger',
-    label: '危险'
+    label: 'Nguy hiểm'
   }
 ])
 
@@ -144,7 +144,7 @@ const emit = defineEmits(['success']) // 定义 success 事件，用于操作成
 const submitForm = async () => {
   // 校验表单
   if (!formRef) return
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 提交请求
   formLoading.value = true

@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.infra.service.config;
 
+import co.yixiang.yshop.framework.common.pojo.PageParam;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.module.infra.controller.admin.config.vo.ConfigPageReqVO;
 import co.yixiang.yshop.module.infra.controller.admin.config.vo.ConfigSaveReqVO;
@@ -13,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
+
+import java.util.List;
 
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static co.yixiang.yshop.module.infra.enums.ErrorCodeConstants.*;
@@ -77,6 +80,12 @@ public class ConfigServiceImpl implements ConfigService {
     @Override
     public PageResult<ConfigDO> getConfigPage(ConfigPageReqVO pageReqVO) {
         return configMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public List<ConfigDO> getConfigListForExport(ConfigPageReqVO reqVO) {
+        reqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        return configMapper.selectPage(reqVO).getList();
     }
 
     @VisibleForTesting

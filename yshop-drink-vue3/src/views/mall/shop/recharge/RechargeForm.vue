@@ -7,29 +7,29 @@
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="标题" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入标题" />
+      <el-form-item label="Tên gói nạp" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên gói nạp" />
       </el-form-item>
-      <el-form-item label="价值" prop="value">
-        <el-input v-model="formData.value" placeholder="请输入价值" />
+      <el-form-item label="Số dư được cộng" prop="value">
+        <el-input v-model="formData.value" placeholder="Nhập số dư được cộng" />
       </el-form-item>
-      <el-form-item label="销售价" prop="sellPrice">
-        <el-input v-model="formData.sellPrice" placeholder="请输入销售价" />
+      <el-form-item label="Giá bán" prop="sellPrice">
+        <el-input v-model="formData.sellPrice" placeholder="Nhập giá bán" />
       </el-form-item>
-      <el-form-item label="权重" prop="weigh">
-        <el-input v-model="formData.weigh" placeholder="请输入权重" />
+      <el-form-item label="Thứ tự hiển thị" prop="weigh">
+        <el-input v-model="formData.weigh" placeholder="Nhập thứ tự hiển thị" />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-radio-group v-model="formData.status">
-          <el-radio :label="1">显示</el-radio>
-          <el-radio :label="0">隐藏</el-radio>
+          <el-radio :label="1">Hiển thị</el-radio>
+          <el-radio :label="0">Ẩn</el-radio>
         </el-radio-group>
       </el-form-item>
     
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -53,9 +53,9 @@ const formData = ref({
   sellPrice: undefined
 })
 const formRules = reactive({
-  name: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
-  value: [{ required: true, message: '价值不能为空', trigger: 'blur' }],
-  sellPrice: [{ required: true, message: '销售价不能为空', trigger: 'blur' }]
+  name: [{ required: true, message: 'Nhập tên gói nạp', trigger: 'blur' }],
+  value: [{ required: true, message: 'Nhập số dư được cộng', trigger: 'blur' }],
+  sellPrice: [{ required: true, message: 'Nhập giá bán', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

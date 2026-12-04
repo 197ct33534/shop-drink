@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" title="上传文件">
+  <Dialog v-model="dialogVisible" title="Tải tệp lên">
     <el-upload
       ref="uploadRef"
       v-model:file-list="fileList"
@@ -17,16 +17,16 @@
       drag
     >
       <i class="el-icon-upload"></i>
-      <div class="el-upload__text"> 将文件拖到此处，或 <em>点击上传</em></div>
+      <div class="el-upload__text"> Kéo tệp vào đây hoặc <em>bấm để chọn tệp</em></div>
       <template #tip>
         <div class="el-upload__tip" style="color: red">
-          提示：仅允许导入 jpg、png、gif 格式文件！
+          Định dạng hỗ trợ gồm JPG, PNG và GIF.
         </div>
       </template>
     </el-upload>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitFileForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitFileForm">Tải lên</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -61,7 +61,7 @@ const handleFileChange = (file) => {
 /** 提交表单 */
 const submitFileForm = () => {
   if (fileList.value.length == 0) {
-    message.error('请上传文件')
+    message.error('Chọn tệp cần tải lên.')
     return
   }
   unref(uploadRef)?.submit()
@@ -81,7 +81,7 @@ const submitFormSuccess = () => {
 
 /** 上传错误提示 */
 const submitFormError = (): void => {
-  message.error('上传失败，请您重新上传！')
+  message.error('Tải tệp thất bại. Vui lòng thử lại.')
   formLoading.value = false
 }
 
@@ -94,6 +94,6 @@ const resetForm = () => {
 
 /** 文件数超出提示 */
 const handleExceed = (): void => {
-  message.error('最多只能上传一个文件！')
+  message.error('Chỉ có thể tải lên một tệp mỗi lần.')
 }
 </script>

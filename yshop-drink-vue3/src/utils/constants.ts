@@ -51,13 +51,13 @@ export const SystemDataScopeEnum = {
  */
 export const SystemUserSocialTypeEnum = {
   DINGTALK: {
-    title: '钉钉',
+    title: 'DingTalk',
     type: 20,
     source: 'dingtalk',
     img: 'https://s1.ax1x.com/2022/05/22/OzMDRs.png'
   },
   WECHAT_ENTERPRISE: {
-    title: '企业微信',
+    title: 'WeCom',
     type: 30,
     source: 'wechat_enterprise',
     img: 'https://s1.ax1x.com/2022/05/22/OzMrzn.png'

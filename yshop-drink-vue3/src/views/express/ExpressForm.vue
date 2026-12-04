@@ -7,19 +7,19 @@
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="快递公司编号" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入快递公司编号" />
+      <el-form-item label="Mã đơn vị vận chuyển" prop="code">
+        <el-input v-model="formData.code" placeholder="Nhập mã đơn vị vận chuyển" />
       </el-form-item>
-      <el-form-item label="快递公司全称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入快递公司全称" />
+      <el-form-item label="Tên đơn vị vận chuyển" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên đơn vị vận chuyển" />
       </el-form-item>
-      <el-form-item label="排序" prop="sort">
-        <el-input v-model="formData.sort" placeholder="请输入排序" />
+      <el-form-item label="Thứ tự hiển thị" prop="sort">
+        <el-input v-model="formData.sort" placeholder="Nhập thứ tự hiển thị" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -40,9 +40,9 @@ const formData = ref({
   sort: undefined
 })
 const formRules = reactive({
-  code: [{ required: true, message: '快递公司简称不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '快递公司全称不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
+  code: [{ required: true, message: 'Nhập mã đơn vị vận chuyển', trigger: 'blur' }],
+  name: [{ required: true, message: 'Nhập tên đơn vị vận chuyển', trigger: 'blur' }],
+  sort: [{ required: true, message: 'Nhập thứ tự hiển thị', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 
