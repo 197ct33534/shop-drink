@@ -24,6 +24,7 @@ Xem [hướng dẫn chạy với Laragon](yshop-drink-boot3/script/docker/Docker
 ## Tiếp theo
 
 - Tích hợp môi trường thật của payOS cho VietQR động. Cần kênh nhận tiền đã xác thực của quán, webhook HTTPS và kiểm tra một giao dịch thật trước khi mở cho khách. [Môi trường thử payOS](https://payos.vn/docs/moi-truong-test/)
+- Sau đợt chạy thử tại quán, đánh giá nhu cầu MoMo và ZaloPay từ các yêu cầu thanh toán của khách. Chỉ mở từng ví sau khi kiểm tra một giao dịch thành công, đối soát và hoàn tiền.
 - In thử trên Xprinter thực tế khi có thiết bị.
 - Tiếp tục Việt hóa màn hình còn lại, chuyển tài nguyên mẫu và kiểm tra giao hàng theo địa chỉ thật khi có khóa API Goong.
 

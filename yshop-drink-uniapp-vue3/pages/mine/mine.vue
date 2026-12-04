@@ -22,7 +22,7 @@
 								<view class="text-truncate">{{ member.nickname }}</view>
 								<view class="iconfont iconarrow-right line-height-100"></view>
 							</view>
-							<view v-else class="font-size-lg font-weight-bold" @tap="login">游客</view>
+							<view v-else class="font-size-lg font-weight-bold" @tap="login">Khách</view>
 						</view>
 					</view>
 					<!-- user grid begin -->
@@ -31,25 +31,25 @@
 							<view class="value font-size-extra-lg font-weight-bold text-color-base">
 								{{ isLogin ? member.couponCount : 0}}
 							</view>
-							<view class="font-size-sm text-color-assist">优惠券</view>
+							<view class="font-size-sm text-color-assist">Mã giảm giá</view>
 						</view>
 						<view class="mine-user__stat" @tap="serv({type:'pages', pages: '/pages-user/balance/bill?cate=1'})">
 							<view class="value font-size-extra-lg font-weight-bold text-color-base">
 								{{ isLogin ? member.integral : 0 }}
 							</view>
-							<view class="font-size-sm text-color-assist">积分</view>
+							<view class="font-size-sm text-color-assist">Điểm thưởng</view>
 						</view>
 						<view class="mine-user__stat">
 							<view class="value font-size-extra-lg font-weight-bold text-color-base">
 								{{ isLogin ? member.nowMoney : 0 }}
 							</view>
-							<view class="font-size-sm text-color-assist">余额</view>
+							<view class="font-size-sm text-color-assist">Số dư</view>
 						</view>
 						<view class="mine-user__stat" @tap="serv({type:'pages', pages: '/pages-user/balance/bill?cate=0'})">
 							<view class="value font-size-extra-lg font-weight-bold text-color-base">
 								{{ isLogin ? member.sumMoney : 0 }}
 							</view>
-							<view class="font-size-sm text-color-assist">历史消费</view>
+							<view class="font-size-sm text-color-assist">Lịch sử mua hàng</view>
 						</view>
 					</view>
 					<!-- user grid end -->
@@ -59,7 +59,7 @@
 			</view>
 			<!-- service box begin -->
 			<view class="mine-service">
-				<view class="mine-service__title font-size-lg text-color-base font-weight-bold">我的服务</view>
+				<view class="mine-service__title font-size-lg text-color-base font-weight-bold">Dịch vụ</view>
 				<view class="u-m-t-20">
 					<uv-cell-group>
 						<block v-for="(item, index) in services" :key='index'>
@@ -102,7 +102,7 @@ import {
 const main = useMainStore()
 const { member,isLogin } = storeToRefs(main)
 
-const title = ref('个人中心')
+const title = ref('Tài khoản')
 const services = ref([])
 
 const growthValue = computed(() => { 

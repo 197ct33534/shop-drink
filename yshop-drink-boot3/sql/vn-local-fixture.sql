@@ -10,6 +10,12 @@
 USE `yshop-drink-vn-fixture`;
 SET NAMES utf8mb4;
 
+-- Dùng ảnh đại diện mặc định đi kèm Admin thay cho URL của tài khoản mẫu.
+UPDATE system_users
+SET avatar = NULL
+WHERE id = 1 AND tenant_id = 1 AND username = 'admin'
+  AND BINARY avatar = 'https://app2.yixiang.co/avatar/20200705181403641316.png';
+
 CREATE TEMPORARY TABLE fixture_variants (
   sku VARCHAR(128) NOT NULL PRIMARY KEY,
   size VARCHAR(32) NOT NULL,

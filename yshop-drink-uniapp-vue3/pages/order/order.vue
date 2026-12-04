@@ -17,8 +17,8 @@
 							<view class="font-size-lg text-color-base order-item__shop">
 								{{ item.shop.name }}
 							</view>
-							<view class="font-size-sm text-color-assist">取餐号：{{ item.numberId }}</view>
-							<view class="font-size-sm text-color-assist">订单编号：{{ item.orderId }}</view>
+							<view class="font-size-sm text-color-assist">Mã nhận món {{ item.numberId }}</view>
+							<view class="font-size-sm text-color-assist">Mã đơn {{ item.orderId }}</view>
 						</view>
 						<view class="font-size-lg text-color-primary">
 							{{ item.statusDto.title }}
@@ -42,7 +42,7 @@
 								{{formatDateTime(item.createTime) }}
 							</view>
 							<view class="d-flex font-size-sm text-color-base align-items-center">
-								<view class="order-item__summary">共{{ goodsNum(item.cartInfo) }}件商品，实付</view>
+								<view class="order-item__summary">{{ goodsNum(item.cartInfo) }} món · Đã trả</view>
 								<view class="font-size-lg">￥{{ item.payPrice }}</view>
 							</view>
 						</view>
@@ -53,8 +53,8 @@
 								plain
 								size="mini"
 								@tap.stop="receive(item)"
-							>确认收到餐</button>
-							<button class="order-item__btn" plain size="mini" @tap="detail(item.orderId)">订单详情</button>
+							>Đã nhận món</button>
+							<button class="order-item__btn" plain size="mini" @tap="detail(item.orderId)">Chi tiết đơn</button>
 						</view>
 					</view>
 				</list-cell>
@@ -80,26 +80,26 @@ import {
 } from '@/api/order'
 const main = useMainStore()
 const { isLogin } = storeToRefs(main)
-const title = ref('我的订单')
+const title = ref('Đơn hàng của tôi')
 
 const page = ref(1)
 const pageSize = ref(10)
 const orders = ref([])
 const tabList = ref([{
 			type: -1,
-			name: '全部',
+			name: 'Tất cả',
 		}, {
 			type: 0,
-			name: '待支付',
+			name: 'Chờ thanh toán',
 		}, {
 			type: 1,
-			name: '进行中'
+			name: 'Đang xử lý'
 		}, {
 			type: 4,
-			name: '已完成'
+			name: 'Đã hoàn tất'
 		}, {
 			type: -3,
-			name: '退款单'
+			name: 'Hoàn tiền'
 		}]
 )
 const current = ref(0)
@@ -135,7 +135,7 @@ const change = (e) => {
 
 const getOrders = async(isRefresh = false) => {
 	uni.showLoading({
-		title: '加载中'
+		title: 'Đang tải'
 	})
 	if(isRefresh) {
 		orders.value = []
