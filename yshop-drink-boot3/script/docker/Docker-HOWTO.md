@@ -86,6 +86,24 @@ Webhook mô phỏng nhận chữ ký `X-Shop-Drink-Signature` là HMAC-SHA256 d�
 
 Thu ngân ghi chú xử lý trong tab **Ngoại lệ VietQR**. Khoản chuyển cần kiểm tra được tổng hợp riêng trong **Đối soát ca**, cùng khoảng giờ với tiền mặt. Chỉ sự kiện chuyển khoản mô phỏng khớp đơn mới được tính là đã ghi nhận. Ghi chú rà soát không làm thay đổi trạng thái đơn hoặc số tiền đã thu.
 
+## Báo giá giao hàng mô phỏng
+
+Nhập [cấu hình giao hàng của fixture](../../sql/del-02-vn-delivery-fixture.sql) rồi chạy backend với `YSHOP_DELIVERY_MAP_MODE=simulated` và `VND_PILOT_SHOP_IDS=91001`. Gọi `POST /app-api/store/delivery/quote` với `shopId=91001` và `destinationId` là `vn-pilot-in-range` (1.500 m), `vn-pilot-boundary` (3.000 m), `vn-pilot-outside` (3.001 m) hoặc `vn-pilot-unavailable` (không có tuyến). Hạn mức tính theo quãng đường mô phỏng và bao gồm điểm đúng 3.000 m. Phí giao cố định là 15.000 ₫, giá trị đơn tối thiểu là 35.000 ₫.
+
+Để thử tạo đơn, chạy thêm [migration lưu điểm giao](../../sql/del-02-delivery-order.sql) sau migration đơn tại bàn và mở rộng cột tiền. `POST /app-api/store/delivery/orders` nhận `shopId`, `destinationId`, `requestId`, `expectedTotal` và `items`. Backend tính lại giá và lưu địa chỉ mẫu, quãng đường và phí giao cùng các dòng món. Gửi lại cùng `requestId` và nội dung sẽ trả về đơn cũ. Tra cứu qua `POST /app-api/store/delivery/orders/receipt` bằng `orderId` và `requestId`. Điểm giao do fixture xác định; API đặt tại bàn vẫn dùng mã QR của bàn.
+
+### Đặt đơn giao hàng trên H5
+
+Build H5 với `VITE_GUEST_DELIVERY_ENABLED=true` và `VITE_GUEST_TABLE_ORDERS_ENABLED=true`. Mở `/h5/#/pages/table-menu/table-menu?deliveryShopId=91001` trên máy chủ H5 đã cấu hình chuyển tiếp `/app-api/` tới backend thử nghiệm. Chọn món và một điểm giao mẫu, xem phí rồi gửi đơn. Khách có thể mở lại mã và trạng thái đơn trên thiết bị đã đặt.
+
+Với VietQR mô phỏng, áp dụng các migration và cấu hình VietQR ở trên rồi build H5 thêm `VITE_GUEST_VIETQR_ENABLED=true`. Sau khi gửi đơn, khách mở yêu cầu VietQR từ biên nhận. Dùng webhook mô phỏng đã ký để xác nhận chuyển khoản thử.
+
+### Xử lý đơn giao hàng ở quầy
+
+Khởi động Admin với `VITE_GUEST_DELIVERY_ENABLED=true`. Thu ngân mở tab **Đơn giao hàng mô phỏng** trong **Quản lý đơn hàng**. Nhân viên pha chế mở tab cùng tên ở **Quầy pha chế**. Sau khi chọn chi nhánh, quầy xem địa chỉ mẫu, quãng đường, phí giao và tùy chọn từng món. Nhân viên có quyền pha chế cập nhật lần lượt các mốc **Chờ pha chế**, **Đang pha chế**, **Sẵn sàng giao** và **Đã giao**.
+
+Với đơn trả tiền mặt, thu ngân bấm **Ghi nhận thu tiền mặt** sau khi đã nhận đủ tổng tiền gồm phí giao. Khi hủy đơn đã thu tiền mặt, thu ngân hoàn đủ tổng tiền cho khách và nhập lý do hủy. Đơn VietQR mô phỏng đã thanh toán chuyển sang **Chờ đối soát hoàn tiền** khi bị hủy. Báo cáo **Đối soát ca** tổng hợp tiền mặt tại bàn và tiền mặt đơn giao hàng theo cùng chi nhánh và khoảng giờ.
+
 ## Tem từng ly
 
 Chạy [migration hàng đợi tem](../../sql/prn-03-guest-label-queue.sql) và [migration lần in](../../sql/prn-04-guest-label-attempt.sql) theo thứ tự. Bật `YSHOP_GUEST_PRINT_QUEUE_ENABLED=true` trên backend và `VITE_GUEST_PRINT_QUEUE_ENABLED=true` cho Admin. Khi nhân viên bắt đầu pha một đơn mới, hệ thống tạo một tem cho mỗi ly. Mở tab **Tem từng ly** ở quầy pha chế để in từng tem qua hộp thoại của trình duyệt.

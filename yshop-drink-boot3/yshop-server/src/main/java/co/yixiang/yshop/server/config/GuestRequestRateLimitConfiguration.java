@@ -48,12 +48,16 @@ public class GuestRequestRateLimitConfiguration implements WebMvcConfigurer {
             @Value("${YSHOP_GUEST_RATE_CREATE_PER_MINUTE:30}") int create,
             @Value("${YSHOP_GUEST_RATE_RECEIPT_PER_MINUTE:120}") int receipt) {
         this.redis = redis;
-        this.prefix = web.getAppApi().getPrefix() + "/store/table";
+        this.prefix = web.getAppApi().getPrefix() + "/store";
         this.endpoints = List.of(
-                new Endpoint("resolve", "/resolve", "GET", resolve),
-                new Endpoint("quote", "/quote", "POST", quote),
-                new Endpoint("create", "/orders", "POST", create),
-                new Endpoint("receipt", "/orders/receipt", "POST", receipt));
+                new Endpoint("resolve", "/table/resolve", "GET", resolve),
+                new Endpoint("quote", "/table/quote", "POST", quote),
+                new Endpoint("create", "/table/orders", "POST", create),
+                new Endpoint("receipt", "/table/orders/receipt", "POST", receipt),
+                new Endpoint("delivery-quote", "/delivery/quote", "POST", quote),
+                new Endpoint("delivery-create", "/delivery/orders", "POST", create),
+                new Endpoint("delivery-receipt", "/delivery/orders/receipt", "POST", receipt),
+                new Endpoint("delivery-vietqr", "/delivery/orders/vietqr", "POST", create));
     }
 
     @Override

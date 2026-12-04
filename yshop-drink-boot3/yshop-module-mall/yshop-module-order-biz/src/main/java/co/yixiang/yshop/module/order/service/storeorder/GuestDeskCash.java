@@ -32,22 +32,34 @@ public class GuestDeskCash {
 
     @Transactional
     public Capture capture(Long orderId, Long requestedShop, String amount) {
+        return capture(orderId, requestedShop, amount, false);
+    }
+
+    @Transactional
+    public Capture captureDelivery(Long orderId, Long requestedShop, String amount) {
+        return capture(orderId, requestedShop, amount, true);
+    }
+
+    private Capture capture(Long orderId, Long requestedShop, String amount, boolean delivery) {
         Long shopId = guestOrders.requireShop(requestedShop);
         Long actorId = SecurityFrameworkUtils.getLoginUserId();
         if (actorId == null) {
             throw exception(FORBIDDEN);
         }
 
+        String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key IS NOT NULL"
+                : "guest_table_id IS NOT NULL";
         var orders = jdbc.query("""
                 SELECT pay_price, paid, status, refund_status
                 FROM yshop_store_order
-                WHERE id=? AND shop_id=? AND uid=0 AND guest_table_id IS NOT NULL
+                WHERE id=? AND shop_id=? AND uid=0
+                  AND %s
                   AND currency='VND' AND pay_type='cash' AND COALESCE(is_system_del,0)=0
                 FOR UPDATE
-                """, (rs, row) -> new CashOrder(rs.getBigDecimal("pay_price"), rs.getBoolean("paid"),
+                """.formatted(scope), (rs, row) -> new CashOrder(rs.getBigDecimal("pay_price"), rs.getBoolean("paid"),
                 rs.getInt("status"), rs.getInt("refund_status")), orderId, shopId);
         if (orders.isEmpty()) {
-            throw exception(ORDER_UNAVAILABLE);
+            throw exception(delivery ? new ErrorCode(404, "Không tìm thấy đơn giao hàng chờ thu tiền.") : ORDER_UNAVAILABLE);
         }
         var order = orders.get(0);
         var received = new BigDecimal(amount);

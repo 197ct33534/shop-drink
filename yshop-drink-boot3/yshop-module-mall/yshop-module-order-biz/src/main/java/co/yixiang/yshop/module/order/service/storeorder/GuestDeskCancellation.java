@@ -31,6 +31,17 @@ public class GuestDeskCancellation {
     @Transactional
     public Result cancel(Long orderId, Long requestedShop, String reason,
                          String expectedPaymentStatus, String expectedPreparationStatus) {
+        return cancel(orderId, requestedShop, reason, expectedPaymentStatus, expectedPreparationStatus, false);
+    }
+
+    @Transactional
+    public Result cancelDelivery(Long orderId, Long requestedShop, String reason,
+                                 String expectedPaymentStatus, String expectedPreparationStatus) {
+        return cancel(orderId, requestedShop, reason, expectedPaymentStatus, expectedPreparationStatus, true);
+    }
+
+    private Result cancel(Long orderId, Long requestedShop, String reason,
+                          String expectedPaymentStatus, String expectedPreparationStatus, boolean delivery) {
         Long shopId = guestOrders.requireShop(requestedShop);
         Long actorId = SecurityFrameworkUtils.getLoginUserId();
         if (actorId == null) {
@@ -42,16 +53,19 @@ public class GuestDeskCancellation {
         }
 
         // Share the order row lock with preparation and cash capture.
+        String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key IS NOT NULL"
+                + " AND pay_type IN ('cash', 'vietqr_simulated')" : "guest_table_id IS NOT NULL AND pay_type='cash'";
         var orders = jdbc.query("""
-                SELECT status, paid, refund_status
+                SELECT status, paid, refund_status, pay_type
                 FROM yshop_store_order
-                WHERE id=? AND shop_id=? AND uid=0 AND guest_table_id IS NOT NULL
-                  AND currency='VND' AND pay_type='cash' AND COALESCE(is_system_del,0)=0
+                WHERE id=? AND shop_id=? AND uid=0
+                  AND %s
+                  AND currency='VND' AND COALESCE(is_system_del,0)=0
                 FOR UPDATE
-                """, (rs, row) -> new Order(rs.getInt("status"), rs.getBoolean("paid"),
-                rs.getInt("refund_status")), orderId, shopId);
+                """.formatted(scope), (rs, row) -> new Order(rs.getInt("status"), rs.getBoolean("paid"),
+                rs.getInt("refund_status"), rs.getString("pay_type")), orderId, shopId);
         if (orders.isEmpty()) {
-            throw exception(ORDER_UNAVAILABLE);
+            throw exception(delivery ? new ErrorCode(404, "Không tìm thấy đơn giao hàng.") : ORDER_UNAVAILABLE);
         }
         var order = orders.get(0);
         if (order.status() == CANCELED) {
@@ -66,7 +80,9 @@ public class GuestDeskCancellation {
         }
 
         var now = LocalDateTime.now().withNano(0);
-        BigDecimal returned = order.paid() ? refund(orderId, shopId, actorId, now) : BigDecimal.ZERO;
+        boolean refundReview = order.paid() && "vietqr_simulated".equals(order.payType());
+        int refundStatus = refundReview ? 1 : order.paid() ? 2 : 0;
+        BigDecimal returned = refundStatus == 2 ? refund(orderId, shopId, actorId, now) : BigDecimal.ZERO;
         boolean restocked = order.status() == 0 && !order.paid();
         if (restocked) {
             restoreStock(orderId, shopId);
@@ -75,7 +91,7 @@ public class GuestDeskCancellation {
                 UPDATE yshop_store_order
                 SET status=?, refund_status=?, refund_price=?, update_time=?
                 WHERE id=? AND shop_id=? AND status=?
-                """, CANCELED, order.paid() ? 2 : 0, returned, now, orderId, shopId, order.status()) != 1) {
+                """, CANCELED, refundStatus, returned, now, orderId, shopId, order.status()) != 1) {
             throw exception(CANCEL_UNAVAILABLE);
         }
         jdbc.update("""
@@ -83,12 +99,18 @@ public class GuestDeskCancellation {
                     (order_id, actor_id, previous_status, reason, restocked, refunded_amount, canceled_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """, orderId, actorId, order.status(), normalizedReason, restocked, returned, now);
-        return result(orderId, order.paid(), returned, now, normalizedReason);
+        if (delivery) {
+            jdbc.update("""
+                    INSERT INTO yshop_store_order_status (oid, change_type, change_message, change_time)
+                    VALUES (?, ?, ?, ?)
+                    """, orderId, "cancel_delivery", "Đã hủy đơn giao hàng mô phỏng", now);
+        }
+        return result(orderId, refundStatus, returned, now, normalizedReason);
     }
 
     private Result auditResult(Long orderId, String reason) {
         return jdbc.query("""
-                SELECT log.reason, log.refunded_amount, log.canceled_at, orders.paid
+                SELECT log.reason, log.refunded_amount, log.canceled_at, orders.refund_status
                 FROM yshop_store_guest_cancel_log log
                 JOIN yshop_store_order orders ON orders.id=log.order_id
                 WHERE log.order_id=?
@@ -96,7 +118,7 @@ public class GuestDeskCancellation {
             if (!reason.equals(rs.getString("reason"))) {
                 throw exception(CANCEL_UNAVAILABLE);
             }
-            return result(orderId, rs.getBoolean("paid"), rs.getBigDecimal("refunded_amount"),
+            return result(orderId, rs.getInt("refund_status"), rs.getBigDecimal("refunded_amount"),
                     rs.getObject("canceled_at", LocalDateTime.class), reason);
         }, orderId).stream().findFirst().orElseThrow(() -> exception(CANCEL_UNAVAILABLE));
     }
@@ -149,12 +171,17 @@ public class GuestDeskCancellation {
         }
     }
 
-    private static Result result(Long id, boolean paid, BigDecimal returned, LocalDateTime now, String reason) {
-        return new Result(id, "CANCELED", paid ? "REFUNDED" : "UNPAID",
+    private static Result result(Long id, int refundStatus, BigDecimal returned, LocalDateTime now, String reason) {
+        String paymentStatus = switch (refundStatus) {
+            case 2 -> "REFUNDED";
+            case 1 -> "REFUND_REVIEW";
+            default -> "UNPAID";
+        };
+        return new Result(id, "CANCELED", paymentStatus,
                 returned.toBigIntegerExact().toString(), now, reason);
     }
 
-    private record Order(int status, boolean paid, int refundStatus) {}
+    private record Order(int status, boolean paid, int refundStatus, String payType) {}
     private record ReservedLine(Long productId, int quantity, String sku) {}
 
     public record Result(Long id, String preparationStatus, String paymentStatus, String refundedAmount,

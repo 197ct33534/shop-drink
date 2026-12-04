@@ -19,6 +19,7 @@ const paymentLabels = {
   UNPAID: 'Chưa thanh toán',
   PAID: 'Đã thanh toán',
   REFUNDED: 'Đã hoàn tiền',
+  REFUND_REVIEW: 'Đang kiểm tra hoàn tiền',
 }
 
 export function newOrderRequestId() {

@@ -41,3 +41,19 @@ export function createTableOrderVietQr(data, options) {
   return api.post('/store/table/orders/vietqr', data, options)
 }
 
+
+export function quoteGuestDelivery(data, options) {
+  return api.post('/store/delivery/quote', data, options)
+}
+
+export function createGuestDelivery(data, options) {
+  return api.post('/store/delivery/orders', data, options)
+}
+
+export function getGuestDeliveryReceipt(data, options) {
+  return api.post('/store/delivery/orders/receipt', data, options)
+}
+
+export function createGuestDeliveryVietQr(data, options) {
+  return api.post('/store/delivery/orders/vietqr', data, options)
+}

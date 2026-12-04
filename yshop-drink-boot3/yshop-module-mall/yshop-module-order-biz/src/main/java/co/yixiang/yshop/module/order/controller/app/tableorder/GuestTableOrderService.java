@@ -6,6 +6,7 @@ import co.yixiang.yshop.framework.common.util.json.JsonUtils;
 import co.yixiang.yshop.module.order.dal.dataobject.ordernumber.OrderNumberDO;
 import co.yixiang.yshop.module.order.dal.mysql.ordernumber.OrderNumberMapper;
 import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService;
+import co.yixiang.yshop.module.store.service.delivery.DeliveryQuoteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -30,6 +31,9 @@ public class GuestTableOrderService {
     private static final ErrorCode REQUEST_CHANGED = new ErrorCode(409, "Mã yêu cầu đã được dùng cho một danh sách món khác.");
     private static final ErrorCode ORDERING_DISABLED = new ErrorCode(403, "Chi nhánh chưa nhận đơn qua mã QR.");
     private static final ErrorCode RECEIPT_UNAVAILABLE = new ErrorCode(404, "Không tìm thấy đơn hàng.");
+    private static final ErrorCode DELIVERY_UNAVAILABLE = new ErrorCode(404, "Chi nhánh chưa nhận giao hàng.");
+    private static final ErrorCode MINIMUM_ORDER = new ErrorCode(400, "Giá trị món chưa đạt mức tối thiểu để giao hàng.");
+    private static final BigDecimal MAX_TOTAL = BigDecimal.valueOf(999_999_999);
     private static final Pattern ORDER_ID_FORMAT = Pattern.compile("[a-f0-9]{32}");
     private static final Pattern REQUEST_ID_FORMAT = Pattern.compile("[A-Za-z0-9_-]{22,64}");
 
@@ -39,6 +43,7 @@ public class GuestTableOrderService {
     private final JdbcTemplate jdbc;
     private final StoreTableQuoteService quotes;
     private final OrderNumberMapper orderNumbers;
+    private final DeliveryQuoteService deliveryQuotes;
 
     @Transactional
     public CreatedOrder create(AppGuestTableOrderController.CreateRequest request) {
@@ -72,10 +77,7 @@ public class GuestTableOrderService {
         if (!quote.total().equals(request.expectedTotal())) {
             throw exception(STALE_PRICE);
         }
-        quote.items().stream()
-                .sorted(Comparator.comparing(StoreTableQuoteService.QuoteLine::productId)
-                        .thenComparing(StoreTableQuoteService.QuoteLine::sku))
-                .forEach(line -> reserve(quote.shopId(), line));
+        reserve(quote);
 
         String orderId = UUID.randomUUID().toString().replace("-", "");
         var number = OrderNumberDO.builder().orderId(orderId).build();
@@ -95,6 +97,79 @@ public class GuestTableOrderService {
                 amount, amount, number.getId(), now, now, key, digest, tableId) != 1) {
             throw exception(TABLE_UNAVAILABLE);
         }
+        saveSnapshots(orderId, quote, "Đã nhận đơn tại bàn", now);
+        return new CreatedOrder(orderId, number.getId(), "VND", quote.total());
+    }
+
+    @Transactional
+    public CreatedOrder createDelivery(AppGuestDeliveryOrderController.CreateRequest request) {
+        deliveryQuotes.requireSimulated();
+        // Serialize delivery retries and prevent changes to the branch fee/range during order creation.
+        var branches = jdbc.queryForList("SELECT id FROM yshop_store_shop WHERE id=? FOR UPDATE",
+                Long.class, request.shopId());
+        if (branches.isEmpty()) {
+            throw exception(DELIVERY_UNAVAILABLE);
+        }
+        String key = DigestUtil.sha256Hex(request.requestId());
+        String digest = DigestUtil.sha256Hex(JsonUtils.toJsonString(
+                List.of(request.destinationId(), request.expectedTotal(), request.items())));
+        var existing = jdbc.query("""
+                SELECT order_id, number_id, pay_price, guest_request_hash
+                FROM yshop_store_order WHERE shop_id=? AND guest_delivery_request_key=?
+                """, (rs, row) -> {
+            if (!digest.equals(rs.getString("guest_request_hash"))) {
+                throw exception(REQUEST_CHANGED);
+            }
+            return new CreatedOrder(rs.getString("order_id"), rs.getLong("number_id"), "VND",
+                    rs.getBigDecimal("pay_price").toBigIntegerExact().toString());
+        }, request.shopId(), key);
+        if (!existing.isEmpty()) {
+            return existing.get(0);
+        }
+
+        var delivery = deliveryQuotes.quote(request.shopId(), request.destinationId());
+        var quote = quotes.quoteShop(request.shopId(), request.items());
+        var subtotal = new BigDecimal(quote.total());
+        if (subtotal.compareTo(new BigDecimal(delivery.minimumOrderAmount())) < 0) {
+            throw exception(MINIMUM_ORDER);
+        }
+        var fee = new BigDecimal(delivery.deliveryFee());
+        var total = subtotal.add(fee);
+        if (total.compareTo(MAX_TOTAL) > 0 || !total.toPlainString().equals(request.expectedTotal())) {
+            throw exception(STALE_PRICE);
+        }
+        reserve(quote);
+
+        String orderId = UUID.randomUUID().toString().replace("-", "");
+        var number = OrderNumberDO.builder().orderId(orderId).build();
+        orderNumbers.insert(number);
+        var now = LocalDateTime.now();
+        if (jdbc.update("""
+                INSERT INTO yshop_store_order
+                    (order_id, shop_id, shop_name, uid, total_num, total_price, pay_price,
+                     total_postage, pay_postage, user_address, pay_type, order_type, mark, cost,
+                     number_id, create_time, update_time, currency, guest_request_key, guest_request_hash,
+                     guest_delivery_request_key, guest_delivery_destination_id, guest_delivery_distance_meters)
+                SELECT ?, s.id, s.name, 0, ?, ?, ?, ?, ?, ?, 'cash', 'takeout', '', 0,
+                       ?, ?, ?, 'VND', ?, ?, ?, ?, ?
+                FROM yshop_store_shop s WHERE s.id=? AND s.status=1
+                """, orderId, quote.items().stream().mapToInt(StoreTableQuoteService.QuoteLine::quantity).sum(),
+                subtotal, total, fee, fee, delivery.address(), number.getId(), now, now, key, digest, key,
+                delivery.destinationId(), delivery.distanceMeters(), request.shopId()) != 1) {
+            throw exception(DELIVERY_UNAVAILABLE);
+        }
+        saveSnapshots(orderId, quote, "Đã nhận đơn giao hàng mô phỏng", now);
+        return new CreatedOrder(orderId, number.getId(), "VND", total.toPlainString());
+    }
+
+    private void reserve(StoreTableQuoteService.Quote quote) {
+        quote.items().stream()
+                .sorted(Comparator.comparing(StoreTableQuoteService.QuoteLine::productId)
+                        .thenComparing(StoreTableQuoteService.QuoteLine::sku))
+                .forEach(line -> reserve(quote.shopId(), line));
+    }
+
+    private void saveSnapshots(String orderId, StoreTableQuoteService.Quote quote, String message, LocalDateTime now) {
         Long id = jdbc.queryForObject("SELECT id FROM yshop_store_order WHERE order_id=? AND uid=0",
                 Long.class, orderId);
         for (var line : quote.items()) {
@@ -108,8 +183,7 @@ public class GuestTableOrderService {
         jdbc.update("""
                 INSERT INTO yshop_store_order_status (oid, change_type, change_message, change_time)
                 VALUES (?, ?, ?, ?)
-                """, id, "create_order", "Đã nhận đơn tại bàn", now);
-        return new CreatedOrder(orderId, number.getId(), "VND", quote.total());
+                """, id, "create_order", message, now);
     }
 
     private void reserve(Long shopId, StoreTableQuoteService.QuoteLine line) {
@@ -133,11 +207,7 @@ public class GuestTableOrderService {
     }
 
     public OrderReceipt getReceipt(AppGuestTableOrderController.ReceiptRequest request) {
-        if (request.orderId() == null || !ORDER_ID_FORMAT.matcher(request.orderId()).matches()
-                || request.requestId() == null || !REQUEST_ID_FORMAT.matcher(request.requestId()).matches()) {
-            throw exception(RECEIPT_UNAVAILABLE);
-        }
-
+        String key = receiptKey(request);
         return jdbc.query("""
                 SELECT order_id, number_id, guest_table_label, currency, pay_price, status, paid, refund_status
                 FROM yshop_store_order
@@ -148,8 +218,36 @@ public class GuestTableOrderService {
                 rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
                 preparationStatus(rs.getInt("status")),
                 rs.getInt("refund_status") == 2 ? "REFUNDED" : rs.getBoolean("paid") ? "PAID" : "UNPAID"),
-                request.orderId(), DigestUtil.sha256Hex(request.requestId()))
+                request.orderId(), key)
                 .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
+    }
+
+    public DeliveryReceipt getDeliveryReceipt(AppGuestTableOrderController.ReceiptRequest request) {
+        String key = receiptKey(request);
+        return jdbc.query("""
+                SELECT order_id, number_id, currency, total_price, pay_price, pay_postage, pay_type,
+                       user_address, guest_delivery_destination_id, guest_delivery_distance_meters,
+                       status, paid, refund_status
+                FROM yshop_store_order
+                WHERE order_id=? AND uid=0 AND order_type='takeout'
+                  AND guest_delivery_request_key=? AND COALESCE(is_system_del, 0)=0
+                """, (rs, row) -> new DeliveryReceipt(rs.getString("order_id"), rs.getLong("number_id"),
+                rs.getString("currency"), rs.getBigDecimal("total_price").toBigIntegerExact().toString(),
+                rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
+                rs.getBigDecimal("pay_postage").toBigIntegerExact().toString(), rs.getString("user_address"),
+                rs.getString("guest_delivery_destination_id"), rs.getLong("guest_delivery_distance_meters"),
+                preparationStatus(rs.getInt("status")),
+                deliveryPaymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
+                rs.getString("pay_type")), request.orderId(), key)
+                .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
+    }
+
+    private static String receiptKey(AppGuestTableOrderController.ReceiptRequest request) {
+        if (request.orderId() == null || !ORDER_ID_FORMAT.matcher(request.orderId()).matches()
+                || request.requestId() == null || !REQUEST_ID_FORMAT.matcher(request.requestId()).matches()) {
+            throw exception(RECEIPT_UNAVAILABLE);
+        }
+        return DigestUtil.sha256Hex(request.requestId());
     }
 
     public static String preparationStatus(int status) {
@@ -163,8 +261,20 @@ public class GuestTableOrderService {
         };
     }
 
+    public static String deliveryPaymentStatus(boolean paid, int refundStatus) {
+        return switch (refundStatus) {
+            case 2 -> "REFUNDED";
+            case 1 -> "REFUND_REVIEW";
+            default -> paid ? "PAID" : "UNPAID";
+        };
+    }
+
     public record CreatedOrder(String orderId, Long numberId, String currency, String total) {}
 
     public record OrderReceipt(String orderId, Long numberId, String tableLabel, String currency, String total,
                                String preparationStatus, String paymentStatus) {}
+
+    public record DeliveryReceipt(String orderId, Long numberId, String currency, String subtotal, String total,
+                                  String deliveryFee, String address, String destinationId, long distanceMeters,
+                                  String preparationStatus, String paymentStatus, String paymentMethod) {}
 }

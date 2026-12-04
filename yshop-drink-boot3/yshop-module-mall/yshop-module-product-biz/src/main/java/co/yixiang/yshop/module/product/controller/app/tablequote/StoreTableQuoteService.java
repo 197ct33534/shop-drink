@@ -39,7 +39,13 @@ public class StoreTableQuoteService {
     @Transactional(readOnly = true)
     public Quote quote(String token, List<AppStoreTableQuoteController.ItemRequest> items) {
         var table = tableService.resolve(token);
-        long shopId = table.shopId();
+        var branchQuote = quoteShop(table.shopId(), items);
+        return new Quote(table.tableId(), branchQuote.shopId(), branchQuote.currency(),
+                branchQuote.items(), branchQuote.total());
+    }
+
+    @Transactional(readOnly = true)
+    public Quote quoteShop(long shopId, List<AppStoreTableQuoteController.ItemRequest> items) {
         if (shopId > Integer.MAX_VALUE || !"VND".equals(catalogCurrency.forShop((int) shopId))) {
             throw exception(VND_REQUIRED);
         }
@@ -67,7 +73,7 @@ public class StoreTableQuoteService {
             lines.add(new QuoteLine(item.productId(), selection.sku(), item.quantity(), product.getStoreName(),
                     price.toPlainString(), lineTotal.toPlainString()));
         }
-        return new Quote(table.tableId(), table.shopId(), "VND", lines, total.toPlainString());
+        return new Quote(null, shopId, "VND", lines, total.toPlainString());
     }
 
     private PriceSelection priceFor(StoreProductDO product, String sku, int quantity) {

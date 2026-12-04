@@ -8,7 +8,8 @@
     <template v-else>
       <view class="menu-header">
         <text class="branch">{{ shop.name }}</text>
-        <text class="table">Bàn {{ table }}</text>
+        <text v-if="deliveryShopId" class="table">Giao hàng mô phỏng</text>
+        <text v-else class="table">Bàn {{ table }}</text>
         <text v-if="!canSubmitOrder" class="help">Vui lòng gọi nhân viên để đặt món{{ shop.currency === 'VND' ? '' : ' và hỏi giá' }}.</text>
       </view>
       <view v-if="pendingOrder || savedReceipts.length || orderError" class="category" aria-live="polite">
@@ -27,7 +28,13 @@
         </view>
         <view v-if="receipt" class="product-options">
           <text class="item-name">Đơn #{{ receipt.numberId }}</text>
-          <text class="table">Bàn {{ receipt.tableLabel }}</text>
+          <template v-if="deliveryShopId">
+            <text class="table">{{ receipt.address }}</text>
+            <text class="description">Phí giao hàng {{ formatVndPrice(receipt.deliveryFee) }}</text>
+            <text class="description">Khoảng cách giao {{ receipt.distanceMeters }} m</text>
+            <text v-if="receipt.canPay" class="description">Có thể thanh toán tiền mặt khi nhận hàng.</text>
+          </template>
+          <text v-else class="table">Bàn {{ receipt.tableLabel }}</text>
           <text class="item-price">Tổng tiền {{ formatVndPrice(receipt.total) }}</text>
           <text class="description">{{ receipt.preparation }}</text>
           <text class="description">{{ receipt.payment }}</text>
@@ -100,12 +107,18 @@
           <button class="choice" size="mini" :disabled="!!pendingOrder" @tap="removeLine(line.key)">Bỏ món</button>
         </view>
         <template v-if="shop.currency === 'VND'">
-          <button class="choice selected" size="mini" :disabled="quotePending || !!pendingOrder" @tap="loadQuote">
+          <view v-if="deliveryShopId" class="option-buttons">
+            <button v-for="destination in deliveryDestinations" :key="destination.id" class="choice" size="mini"
+              :class="{ selected: destinationId === destination.id }" :aria-pressed="destinationId === destination.id"
+              :disabled="!!pendingOrder" @tap="selectDestination(destination.id)">{{ destination.label }}</button>
+          </view>
+          <button class="choice selected" size="mini" :disabled="quotePending || !!pendingOrder || (deliveryShopId && !destinationId)" @tap="loadQuote">
             {{ quotePending ? 'Đang lấy báo giá…' : 'Xem báo giá' }}
           </button>
           <text v-if="quoteError" class="description" role="alert">{{ quoteError }}</text>
           <view v-if="quote" class="product-options" aria-live="polite">
-            <text class="item-name">Báo giá từ hệ thống</text>
+            <text class="item-name">{{ deliveryShopId ? 'Tạm tính theo món và phí giao mô phỏng' : 'Báo giá từ hệ thống' }}</text>
+            <text v-if="deliveryShopId" class="description">{{ quote.distanceMeters }} m · Phí giao {{ formatVndPrice(quote.deliveryFee) }}</text>
             <view v-for="line in quote.items" :key="line.key" class="menu-item">
               <text>{{ line.name }} × {{ line.quantity }}</text>
               <text class="item-price">{{ formatVndPrice(line.lineTotal) }}</text>
@@ -125,12 +138,21 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { createTableOrder, createTableOrderVietQr, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteTableMenu, resolveTable } from '@/api/goods'
+import { createGuestDelivery, createGuestDeliveryVietQr, createTableOrder, createTableOrderVietQr, getGuestDeliveryReceipt, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteGuestDelivery, quoteTableMenu, resolveTable } from '@/api/goods'
 import { reconcileQuote, vndAmount } from './quote.mjs'
 import { getOptionGroups, resolveSelection } from './sku.mjs'
 import { compactReceipts, guestOrderingEnabled, hasReceiptIdentity, newOrderRequestId, parseReceipt } from './receipt.mjs'
 
 const publicRequest = { login: false, silent: true }
+const deliveryEnabled = import.meta.env.VITE_GUEST_DELIVERY_ENABLED === 'true'
+const deliveryShopId = ref(null)
+const destinationId = ref('')
+const deliveryDestinations = [
+  { id: 'vn-pilot-in-range', label: 'Trong vùng giao' },
+  { id: 'vn-pilot-boundary', label: 'Tại giới hạn giao' },
+  { id: 'vn-pilot-outside', label: 'Ngoài vùng giao' },
+  { id: 'vn-pilot-unavailable', label: 'Tuyến chưa có dữ liệu' },
+]
 const vndFormatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
 const shop = ref(null)
 const table = ref('')
@@ -180,6 +202,12 @@ let token
 
 onLoad((query) => {
   const qrToken = query?.token
+  if (deliveryEnabled && !qrToken && typeof query?.deliveryShopId === 'string' &&
+      /^[1-9][0-9]{0,9}$/.test(query.deliveryShopId) && Number(query.deliveryShopId) <= 2147483647) {
+    deliveryShopId.value = Number(query.deliveryShopId)
+    loadMenu()
+    return
+  }
   if (typeof qrToken !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(qrToken)) {
     error.value = 'Mã QR không hợp lệ. Vui lòng quét lại mã trên bàn.'
     loading.value = false
@@ -257,13 +285,44 @@ function clearQuote() {
   quotePending.value = false
 }
 
+function selectDestination(id) {
+  if (pendingOrder.value) return
+  destinationId.value = id
+  clearQuote()
+}
+
 async function loadQuote() {
-  if (quotePending.value || pendingOrder.value || !confirmedTable || shop.value?.currency !== 'VND' || !draft.value.length) return
+  if (quotePending.value || pendingOrder.value || (!deliveryShopId.value && !confirmedTable?.id) || shop.value?.currency !== 'VND' || !draft.value.length) return
   clearQuote()
   const request = quoteRequest
   const items = draft.value.map(({ productId, sku, quantity }) => ({ productId, sku: sku ?? '', quantity }))
   quotePending.value = true
   try {
+    if (deliveryShopId.value) {
+      const destination = destinationId.value
+      const result = await quoteGuestDelivery({ shopId: deliveryShopId.value, destinationId: destination }, publicRequest)
+      if (request !== quoteRequest) return
+      const deliveryFee = vndAmount(result?.deliveryFee)
+      const minimum = vndAmount(result?.minimumOrderAmount)
+      const subtotal = vndAmount(draft.value.reduce((total, line) => total + line.price * line.quantity, 0))
+      if (result?.simulated !== true || result.currency !== 'VND' || Number(result.shopId) !== deliveryShopId.value ||
+          result.destinationId !== destination || !Number.isSafeInteger(result.distanceMeters) ||
+          result.distanceMeters < 0 || deliveryFee == null || minimum == null || subtotal == null ||
+          draft.value.some(line => line.price == null) || vndAmount(subtotal + deliveryFee) == null) {
+        throw new Error('Invalid delivery quote')
+      }
+      if (subtotal < minimum) {
+        quoteError.value = 'Đơn giao hàng tối thiểu ' + formatVndPrice(minimum) + '.'
+        return
+      }
+      quote.value = {
+        items: draft.value.map(line => ({ ...line, lineTotal: line.price * line.quantity })),
+        total: subtotal + deliveryFee,
+        deliveryFee,
+        distanceMeters: result.distanceMeters,
+      }
+      return
+    }
     const result = await quoteTableMenu({ token, items }, publicRequest)
     if (request !== quoteRequest) return
     const confirmed = reconcileQuote(result, confirmedTable, items)
@@ -272,6 +331,10 @@ async function loadQuote() {
   } catch (failure) {
     if (request === quoteRequest) {
       const code = Number(failure?.data?.code ?? failure?.status)
+      if (deliveryShopId.value) {
+        quoteError.value = code === 409 ? 'Điểm giao nằm ngoài vùng phục vụ.' : 'Không lấy được phí giao hàng. Vui lòng thử lại.'
+        return
+      }
       quoteError.value = code === 404
         ? 'Mã QR này không còn dùng được. Vui lòng hỏi nhân viên.'
         : 'Không lấy được báo giá. Vui lòng kiểm tra lại món hoặc hỏi nhân viên.'
@@ -282,7 +345,9 @@ async function loadQuote() {
 }
 
 function orderStorageKey() {
-  return 'yshop:guest-orders:' + confirmedTable.shopId + ':' + confirmedTable.id
+  return deliveryShopId.value
+    ? 'yshop:guest-delivery:' + deliveryShopId.value
+    : 'yshop:guest-orders:' + confirmedTable.shopId + ':' + confirmedTable.id
 }
 
 function storeOrders(nextPending, nextReceipts) {
@@ -305,7 +370,7 @@ async function restoreOrders() {
 }
 
 async function submitOrder() {
-  if (!canSubmitOrder.value || sendingOrder.value || !confirmedTable) return
+  if (!canSubmitOrder.value || sendingOrder.value || (!deliveryShopId.value && !confirmedTable?.id)) return
   orderError.value = ''
   if (!pendingOrder.value) {
     if (!quote.value || !draft.value.length) return
@@ -313,6 +378,7 @@ async function submitOrder() {
       storeOrders({
         requestId: newOrderRequestId(),
         expectedTotal: String(quote.value.total),
+        ...(deliveryShopId.value ? { destinationId: destinationId.value } : {}),
         at: Date.now(),
         items: draft.value.map(({ productId, sku, quantity }) => ({ productId, sku: sku ?? '', quantity })),
       }, savedReceipts.value)
@@ -325,7 +391,9 @@ async function submitOrder() {
   const { requestId, expectedTotal, items } = pendingOrder.value
   sendingOrder.value = true
   try {
-    const result = await createTableOrder({ token, requestId, expectedTotal, items }, publicRequest)
+    const result = deliveryShopId.value
+      ? await createGuestDelivery({ shopId: deliveryShopId.value, destinationId: pendingOrder.value.destinationId, requestId, expectedTotal, items }, publicRequest)
+      : await createTableOrder({ token, requestId, expectedTotal, items }, publicRequest)
     if (!hasReceiptIdentity(result) || String(result.total) !== expectedTotal) throw new Error('Invalid order response')
     const entry = { requestId, orderId: result.orderId, numberId: result.numberId, at: Date.now() }
     storeOrders(null, compactReceipts([entry, ...savedReceipts.value.filter(saved => saved.orderId !== entry.orderId)]))
@@ -358,8 +426,16 @@ async function loadReceipt({ requestId, orderId }) {
   vietQrError.value = ''
   receiptError.value = ''
   try {
-    const response = await getTableOrderReceipt({ requestId, orderId }, publicRequest)
-    receipt.value = parseReceipt(response, orderId)
+    const response = deliveryShopId.value
+      ? await getGuestDeliveryReceipt({ requestId, orderId }, publicRequest)
+      : await getTableOrderReceipt({ requestId, orderId }, publicRequest)
+    if (deliveryShopId.value && (typeof response?.address !== 'string' || !response.address.trim() ||
+        vndAmount(response.deliveryFee) == null || !Number.isSafeInteger(response.distanceMeters) ||
+        response.distanceMeters < 0)) throw new Error('Invalid delivery receipt')
+    const parsed = parseReceipt(deliveryShopId.value && response ? { ...response, tableLabel: response.address } : response, orderId)
+    receipt.value = deliveryShopId.value && parsed
+      ? { ...parsed, address: response.address, deliveryFee: response.deliveryFee, distanceMeters: response.distanceMeters }
+      : parsed
     if (!receipt.value) throw new Error('Invalid receipt')
     receiptEntry.value = { requestId, orderId }
   } catch {
@@ -386,7 +462,9 @@ async function loadVietQr() {
   vietQrLoading.value = true
   vietQrError.value = ''
   try {
-    const data = await createTableOrderVietQr(entry, publicRequest)
+    const data = deliveryShopId.value
+      ? await createGuestDeliveryVietQr(entry, publicRequest)
+      : await createTableOrderVietQr(entry, publicRequest)
     const reference = String(data?.orderCode ?? '')
     if (data?.currency !== 'VND' || data.status !== 'PENDING' || vndAmount(data.amount) !== total ||
         !/^\d{1,16}$/.test(reference) || typeof data.simulated !== 'boolean') throw new Error('Invalid VietQR response')
@@ -411,12 +489,14 @@ async function loadMenu() {
   canRetry.value = false
 
   try {
-    const resolved = await resolveTable(token, publicRequest)
-    const shopId = Number(resolved?.shopId)
+    const resolved = deliveryShopId.value
+      ? null
+      : await resolveTable(token, publicRequest)
+    const shopId = deliveryShopId.value || Number(resolved?.shopId)
     const tableId = Number(resolved?.tableId)
     if (!Number.isSafeInteger(shopId) || shopId <= 0 || shopId > 2147483647 ||
-        !Number.isSafeInteger(tableId) || tableId <= 0 ||
-        typeof resolved?.label !== 'string' || !resolved.label.trim()) {
+        (!deliveryShopId.value && (!Number.isSafeInteger(tableId) || tableId <= 0 ||
+        typeof resolved?.label !== 'string' || !resolved.label.trim()))) {
       throw new Error('Invalid table response')
     }
     const branch = await getShop(shopId, publicRequest)
@@ -427,8 +507,8 @@ async function loadMenu() {
     const menu = await menuGoods({ shopId }, publicRequest)
     if (!Array.isArray(menu)) throw new Error('Invalid menu response')
     shop.value = branch
-    confirmedTable = { id: tableId, shopId }
-    table.value = resolved.label
+    confirmedTable = deliveryShopId.value ? null : { id: tableId, shopId }
+    table.value = resolved?.label || ''
     categories.value = menu
       .filter(category => category.goodsList?.length > 0)
       .map(category => ({
@@ -442,7 +522,7 @@ async function loadMenu() {
   } catch (failure) {
     const unavailable = Number(failure?.data?.code ?? failure?.status) === 404
     error.value = unavailable
-      ? 'Mã QR này không còn dùng được. Vui lòng hỏi nhân viên.'
+      ? (deliveryShopId.value ? 'Chi nhánh này chưa có thực đơn giao hàng.' : 'Mã QR này không còn dùng được. Vui lòng hỏi nhân viên.')
       : 'Không tải được thực đơn. Vui lòng thử lại.'
     canRetry.value = !unavailable
   } finally {

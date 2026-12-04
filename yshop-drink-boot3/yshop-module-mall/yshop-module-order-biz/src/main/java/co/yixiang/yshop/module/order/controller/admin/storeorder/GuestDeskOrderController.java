@@ -90,10 +90,23 @@ public class GuestDeskOrderController {
         return success(query.history(request.getShopId(), request.getTableId(), request));
     }
 
+    @GetMapping("/guest-delivery-history")
+    @PreAuthorize("@ss.hasPermission('order:store-order:query')")
+    public CommonResult<PageResult<GuestDeskOrderQuery.DeliveryOrder>> deliveryHistory(
+            @RequestParam(required = false) @Positive Long shopId, @Valid PageParam page) {
+        return success(query.deliveryHistory(shopId, page));
+    }
+
     @PutMapping("/guest-prepare")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-prepare')")
     public CommonResult<GuestDeskPreparation.Result> prepare(@RequestBody @Valid PrepareOrder request) {
         return success(preparation.advance(request.id(), request.shopId(), request.preparationStatus()));
+    }
+
+    @PutMapping("/guest-delivery-prepare")
+    @PreAuthorize("@ss.hasPermission('order:store-order:guest-prepare')")
+    public CommonResult<GuestDeskPreparation.Result> prepareDelivery(@RequestBody @Valid PrepareOrder request) {
+        return success(preparation.advanceDelivery(request.id(), request.shopId(), request.preparationStatus()));
     }
 
     public record PrepareOrder(@NotNull @Positive Long id, @Positive Long shopId,
@@ -103,6 +116,12 @@ public class GuestDeskOrderController {
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
     public CommonResult<GuestDeskCash.Capture> captureCash(@RequestBody @Valid CaptureCash request) {
         return success(cash.capture(request.id(), request.shopId(), request.amount()));
+    }
+
+    @PutMapping("/guest-delivery-cash")
+    @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
+    public CommonResult<GuestDeskCash.Capture> captureDeliveryCash(@RequestBody @Valid CaptureCash request) {
+        return success(cash.captureDelivery(request.id(), request.shopId(), request.amount()));
     }
 
     @GetMapping("/guest-cash-shift")
@@ -121,6 +140,13 @@ public class GuestDeskOrderController {
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cancel')")
     public CommonResult<GuestDeskCancellation.Result> cancel(@RequestBody @Valid CancelOrder request) {
         return success(cancellation.cancel(request.id(), request.shopId(), request.reason(),
+                request.expectedPaymentStatus(), request.expectedPreparationStatus()));
+    }
+
+    @PutMapping("/guest-delivery-cancel")
+    @PreAuthorize("@ss.hasPermission('order:store-order:guest-cancel')")
+    public CommonResult<GuestDeskCancellation.Result> cancelDelivery(@RequestBody @Valid CancelOrder request) {
+        return success(cancellation.cancelDelivery(request.id(), request.shopId(), request.reason(),
                 request.expectedPaymentStatus(), request.expectedPreparationStatus()));
     }
 

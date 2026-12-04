@@ -9,6 +9,7 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 - Quầy nhận đơn, cập nhật pha chế, thu tiền mặt, hủy, hoàn đủ và đối soát ca theo giờ Việt Nam.
 - H5 hiển thị yêu cầu chuyển khoản mô phỏng theo số tiền đã lưu. Backend kiểm tra chữ ký, chống ghi trùng và đưa giao dịch lệch vào danh sách rà soát. Admin đối soát tiền mặt và VietQR mô phỏng riêng.
 - Quầy tạo một tem cho mỗi ly từ thông tin món đã lưu. Đã kiểm tra mẫu tem 50 × 30 mm bằng PDF và luồng in lại bằng Chrome. Chờ Xprinter thật để chốt model, khổ tem, tiếng Việt và lệch giấy.
+- Đơn giao hàng dùng điểm giao mẫu, lưu địa chỉ, quãng đường và phí tại thời điểm đặt. Quầy có thể thu tiền mặt hoặc ghi nhận VietQR mô phỏng. Khi hủy đơn đã thanh toán, tiền mặt được ghi hoàn đủ và VietQR mô phỏng chuyển sang chờ đối soát.
 
 ## Chạy local
 
@@ -24,7 +25,7 @@ Xem [hướng dẫn chạy với Laragon](yshop-drink-boot3/script/docker/Docker
 
 - Tích hợp môi trường thật của payOS cho VietQR động. Cần kênh nhận tiền đã xác thực của quán, webhook HTTPS và kiểm tra một giao dịch thật trước khi mở cho khách. [Môi trường thử payOS](https://payos.vn/docs/moi-truong-test/)
 - In thử trên Xprinter thực tế khi có thiết bị.
-- Tiếp tục Việt hóa màn hình còn lại, chuyển tài nguyên mẫu và xây luồng giao hàng theo địa chỉ Việt Nam.
+- Tiếp tục Việt hóa màn hình còn lại, chuyển tài nguyên mẫu và kiểm tra giao hàng theo địa chỉ thật khi có khóa API Goong.
 
 ### Thử bản đồ giao hàng
 

@@ -16,9 +16,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTableOrderService.deliveryPaymentStatus;
 import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTableOrderService.preparationStatus;
 
 @Service
@@ -54,14 +56,53 @@ public class GuestDeskOrderQuery {
         return orders(requestedShop, tableId, page, "", " ORDER BY id DESC");
     }
 
+    public PageResult<DeliveryOrder> deliveryHistory(Long requestedShop, PageParam page) {
+        Long shopId = requireShop(requestedShop);
+        String where = """
+                FROM yshop_store_order
+                WHERE shop_id=? AND uid=0 AND order_type='takeout' AND guest_delivery_request_key IS NOT NULL
+                  AND currency='VND' AND COALESCE(is_system_del,0)=0
+                """;
+        Long count = jdbc.queryForObject("SELECT COUNT(*) " + where, Long.class, shopId);
+        var orders = jdbc.query("""
+                SELECT id, order_id, number_id, shop_id, currency, pay_price, status, paid, refund_status,
+                       create_time, user_address, guest_delivery_distance_meters, pay_postage, pay_type
+                """ + where + " ORDER BY id DESC LIMIT ? OFFSET ?", (rs, row) -> new DeliveryOrder(
+                rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), rs.getLong("shop_id"),
+                rs.getString("currency"), rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
+                preparationStatus(rs.getInt("status")),
+                deliveryPaymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
+                rs.getObject("create_time", LocalDateTime.class), rs.getString("user_address"),
+                rs.getLong("guest_delivery_distance_meters"), rs.getBigDecimal("pay_postage").toBigIntegerExact().toString(),
+                rs.getString("pay_type"), new ArrayList<>()), shopId, page.getPageSize(),
+                (page.getPageNo() - 1L) * page.getPageSize());
+        var itemsByOrder = new HashMap<Long, List<QueueItem>>();
+        orders.forEach(order -> itemsByOrder.put(order.id(), order.items()));
+        loadItems(itemsByOrder);
+        return new PageResult<>(orders, count);
+    }
+
     public PageResult<QueuedGuestOrder> queue(Long requestedShop, Long tableId, PageParam page) {
         var active = orders(requestedShop, tableId, page, " AND status IN (0, 1, 2)", " ORDER BY id");
         if (active.getList().isEmpty()) {
             return PageResult.empty(active.getTotal());
         }
-        var orderIds = active.getList().stream().map(UnpaidGuestOrder::id).toArray();
-        var placeholders = String.join(",", Collections.nCopies(orderIds.length, "?"));
         var itemsByOrder = new HashMap<Long, List<QueueItem>>();
+        active.getList().forEach(order -> itemsByOrder.put(order.id(), new ArrayList<>()));
+        loadItems(itemsByOrder);
+        var rows = active.getList().stream().map(order -> new QueuedGuestOrder(
+                order.id(), order.orderId(), order.numberId(), order.shopId(), order.tableId(), order.tableLabel(),
+                order.currency(), order.total(), order.preparationStatus(), order.paymentStatus(), order.createTime(),
+                itemsByOrder.get(order.id()))).toList();
+        return new PageResult<>(rows, active.getTotal());
+    }
+
+    private void loadItems(Map<Long, List<QueueItem>> itemsByOrder) {
+        if (itemsByOrder.isEmpty()) {
+            return;
+        }
+        var orderIds = itemsByOrder.keySet().toArray();
+        var placeholders = String.join(",", Collections.nCopies(orderIds.length, "?"));
         jdbc.query("""
                 SELECT oid, title, number, price, cart_info
                 FROM yshop_store_order_cart_info
@@ -72,14 +113,8 @@ public class GuestDeskOrderQuery {
             var options = sku.isEmpty() ? List.<String>of() : List.of(sku.split(",", -1));
             var item = new QueueItem(rs.getString("title"), rs.getInt("number"), sku, options,
                     rs.getBigDecimal("price").toBigIntegerExact().toString());
-            itemsByOrder.computeIfAbsent(rs.getLong("oid"), id -> new ArrayList<>()).add(item);
+            itemsByOrder.get(rs.getLong("oid")).add(item);
         }, orderIds);
-
-        var rows = active.getList().stream().map(order -> new QueuedGuestOrder(
-                order.id(), order.orderId(), order.numberId(), order.shopId(), order.tableId(), order.tableLabel(),
-                order.currency(), order.total(), order.preparationStatus(), order.paymentStatus(), order.createTime(),
-                itemsByOrder.getOrDefault(order.id(), List.of()))).toList();
-        return new PageResult<>(rows, active.getTotal());
     }
 
     private PageResult<UnpaidGuestOrder> orders(Long requestedShop, Long tableId, PageParam page,
@@ -141,6 +176,11 @@ public class GuestDeskOrderQuery {
 
     public record ShopChoice(Long id, String name) {}
     public record TableChoice(Long id, String label, boolean enabled) {}
+
+    public record DeliveryOrder(Long id, String orderId, Long numberId, Long shopId,
+                                String currency, String total, String preparationStatus, String paymentStatus,
+                                LocalDateTime createTime, String address, long distanceMeters, String deliveryFee,
+                                String paymentMethod, List<QueueItem> items) {}
     public record UnpaidGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,
                                    String paymentStatus, LocalDateTime createTime) {}

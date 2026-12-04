@@ -32,6 +32,15 @@ public class GuestTableVietQrService {
 
     @Transactional
     public PaymentRequest create(AppGuestTableOrderController.ReceiptRequest request) {
+        return create(request, false);
+    }
+
+    @Transactional
+    public PaymentRequest createDelivery(AppGuestTableOrderController.ReceiptRequest request) {
+        return create(request, true);
+    }
+
+    private PaymentRequest create(AppGuestTableOrderController.ReceiptRequest request, boolean delivery) {
         if (!"simulated".equals(mode)) {
             throw exception(DISABLED);
         }
@@ -40,15 +49,19 @@ public class GuestTableVietQrService {
             throw exception(NOT_FOUND);
         }
 
+        String requestKey = DigestUtil.sha256Hex(request.requestId());
+        String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key=?"
+                : "guest_table_id IS NOT NULL AND guest_request_key=?";
         var orders = jdbc.query("""
                 SELECT id, shop_id, pay_price, paid, status
                 FROM yshop_store_order
-                WHERE order_id=? AND guest_request_key=? AND uid=0 AND guest_table_id IS NOT NULL
+                WHERE order_id=? AND uid=0
+                  AND %s
                   AND currency='VND' AND COALESCE(is_system_del,0)=0
                 FOR UPDATE
-                """, (rs, row) -> new Order(rs.getLong("id"), rs.getLong("shop_id"),
+                """.formatted(scope), (rs, row) -> new Order(rs.getLong("id"), rs.getLong("shop_id"),
                 rs.getBigDecimal("pay_price"), rs.getBoolean("paid"), rs.getInt("status")),
-                request.orderId(), DigestUtil.sha256Hex(request.requestId()));
+                request.orderId(), requestKey);
         if (orders.isEmpty()) {
             throw exception(NOT_FOUND);
         }

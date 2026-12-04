@@ -2,11 +2,13 @@
   <ContentWrap>
    <el-tabs v-model="activeName" @tab-change="handleTabChange">
      <el-tab-pane label="Hàng chờ tại bàn" name="guest-queue" />
+     <el-tab-pane v-if="canViewDelivery" label="Đơn giao hàng mô phỏng" name="guest-delivery" />
      <el-tab-pane v-if="canPrintGuestLabels" label="Tem từng ly" name="guest-labels" />
      <el-tab-pane label="Đơn thông thường" name="regular" />
    </el-tabs>
  </ContentWrap>
  <GuestDeskOrders v-if="activeName === 'guest-queue'" queue />
+ <GuestDeliveryOrders v-else-if="activeName === 'guest-delivery' && canViewDelivery" />
  <GuestLabelQueue v-else-if="activeName === 'guest-labels' && canPrintGuestLabels" />
  <template v-else>
  <ContentWrap>
@@ -113,6 +115,7 @@ import StoreOrderRemark from './StoreOrderRemark.vue'
 import OrderDetail from './OrderDetail.vue'
 import OrderRecord from './OrderRecord.vue'
 import GuestDeskOrders from './GuestDeskOrders.vue'
+import GuestDeliveryOrders from './GuestDeliveryOrders.vue'
 import GuestLabelQueue from './GuestLabelQueue.vue'
 import { checkPermi } from '@/utils/permission'
 import { formatDate } from '@/utils/formatTime'
@@ -139,6 +142,9 @@ const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
 const activeName = ref('guest-queue')
+const canViewDelivery = computed(() =>
+  import.meta.env.VITE_GUEST_DELIVERY_ENABLED === 'true' && checkPermi(['order:store-order:guest-prepare'])
+)
 const canPrintGuestLabels = computed(() =>
   import.meta.env.VITE_GUEST_PRINT_QUEUE_ENABLED === 'true' &&
   checkPermi(['order:store-order:guest-prepare'])

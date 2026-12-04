@@ -1,0 +1,29 @@
+import request from '@/config/axios'
+import type { GuestDeskOrder, GuestPaymentStatus, GuestPreparationStatus } from './guest'
+
+export interface GuestDeliveryOrder extends Omit<GuestDeskOrder, 'tableId' | 'tableLabel' | 'paymentStatus'> {
+  address: string
+  distanceMeters: number
+  deliveryFee: string
+  paymentMethod: 'cash' | 'vietqr_simulated'
+  paymentStatus: GuestPaymentStatus | 'REFUND_REVIEW'
+}
+
+const route = '/order/store-order/guest-delivery'
+
+export const getGuestDeliveryOrders = (params: { shopId: number; pageNo: number; pageSize: number }) =>
+  request.get<{ list: GuestDeliveryOrder[]; total: number }>({ url: route + '-history', params })
+
+export const confirmDeliveryCash = (id: number, shopId: number, amount: string) =>
+  request.put({ url: route + '-cash', data: { id, shopId, amount } })
+
+export const setDeliveryPreparation = (id: number, shopId: number, preparationStatus: GuestPreparationStatus) =>
+  request.put({ url: route + '-prepare', data: { id, shopId, preparationStatus } })
+
+export const cancelDeliveryOrder = (data: {
+  id: number
+  shopId: number
+  reason: string
+  expectedPaymentStatus: 'UNPAID' | 'PAID'
+  expectedPreparationStatus: GuestPreparationStatus
+}) => request.put({ url: route + '-cancel', data })

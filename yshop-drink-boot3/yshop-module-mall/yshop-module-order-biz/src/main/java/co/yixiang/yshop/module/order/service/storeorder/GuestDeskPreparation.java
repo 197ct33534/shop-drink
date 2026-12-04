@@ -24,19 +24,31 @@ public class GuestDeskPreparation {
 
     @Transactional
     public Result advance(Long id, Long requestedShop, State next) {
+        return advance(id, requestedShop, next, false);
+    }
+
+    @Transactional
+    public Result advanceDelivery(Long id, Long requestedShop, State next) {
+        return advance(id, requestedShop, next, true);
+    }
+
+    private Result advance(Long id, Long requestedShop, State next, boolean delivery) {
         Long shopId = guestOrders.requireShop(requestedShop);
         Long actorId = SecurityFrameworkUtils.getLoginUserId();
         if (actorId == null) {
             throw exception(FORBIDDEN);
         }
+        String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key IS NOT NULL"
+                : "guest_table_id IS NOT NULL";
         var states = jdbc.queryForList("""
                 SELECT status FROM yshop_store_order
-                WHERE id=? AND shop_id=? AND uid=0 AND guest_table_id IS NOT NULL
+                WHERE id=? AND shop_id=? AND uid=0
+                  AND %s
                   AND COALESCE(is_system_del,0)=0
                 FOR UPDATE
-                """, Integer.class, id, shopId);
+                """.formatted(scope), Integer.class, id, shopId);
         if (states.isEmpty()) {
-            throw exception(ORDER_UNAVAILABLE);
+            throw exception(delivery ? new ErrorCode(404, "Không tìm thấy đơn giao hàng.") : ORDER_UNAVAILABLE);
         }
 
         int previous = states.get(0);
@@ -58,7 +70,7 @@ public class GuestDeskPreparation {
                 INSERT INTO yshop_store_guest_prep_log (order_id, actor_id, previous_status, next_status, changed_at)
                 VALUES (?, ?, ?, ?, ?)
                 """, id, actorId, previous, next.code, now);
-        if (previous == State.PENDING.code && next == State.PREPARING) {
+        if (!delivery && previous == State.PENDING.code && next == State.PREPARING) {
             labelQueue.enqueue(id, shopId, now);
         }
         return new Result(id, next);
