@@ -4,6 +4,8 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 
 ## Đã kiểm tra trên Laragon
 
+- **TIME-01 hoàn tất.** Theo giờ Việt Nam, khoản thu lúc 23:59:59 và khoản thu lúc 00:00:00 thuộc hai ngày khác nhau trong API đối soát ca và file Excel lọc theo ngày thu. Excel lọc theo ngày tạo vẫn gom hai đơn được tạo cùng ngày.
+
 - H5 tiếng Việt mở từ QR bàn, hỗ trợ khách vãng lai chọn size, đường, đá, topping và số lượng. Đã kiểm tra đủ 16 tổ hợp SKU trên món mẫu.
 - Khách xem mã và trạng thái đơn trên thiết bị đã đặt. Yêu cầu gửi lại dùng cùng mã để tránh tạo đơn trùng.
 - Quầy nhận đơn, cập nhật pha chế, thu tiền mặt, hủy, hoàn đủ và đối soát ca theo giờ Việt Nam.

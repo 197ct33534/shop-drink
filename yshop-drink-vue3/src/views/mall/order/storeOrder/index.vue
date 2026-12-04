@@ -84,7 +84,7 @@
           type="daterange"
           start-placeholder="Từ ngày"
           end-placeholder="Đến ngày"
-          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+          :default-time="[new Date(2000, 0, 1, 0, 0, 0), new Date(2000, 0, 1, 23, 59, 59)]"
           class="!w-240px"
         />
       </el-form-item>
