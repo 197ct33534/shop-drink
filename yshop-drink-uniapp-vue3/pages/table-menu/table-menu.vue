@@ -5,22 +5,22 @@
       <text>{{ error }}</text>
       <button v-if="canRetry" class="retry" size="mini" @tap="loadMenu">Thử lại</button>
     </view>
-    <template v-else>
-      <view class="menu-header">
+    <template v-if="!loading">
+      <view v-if="!error" class="menu-header">
         <text class="branch">{{ shop.name }}</text>
         <text v-if="deliveryShopId" class="table">Giao hàng mô phỏng</text>
         <text v-else class="table">Bàn {{ table }}</text>
         <text v-if="!canSubmitOrder" class="help">Vui lòng gọi nhân viên để đặt món{{ shop.currency === 'VND' ? '' : ' và hỏi giá' }}.</text>
       </view>
-      <view v-if="pendingOrder || savedReceipts.length || orderError" class="category" aria-live="polite">
+      <view v-if="savedReceipts.length || (!error && (pendingOrder || orderError))" class="category" aria-live="polite">
         <text class="category-name">Đơn của bạn</text>
-        <template v-if="pendingOrder">
+        <template v-if="!error && pendingOrder">
           <text class="help">Đang chờ xác nhận đơn trước. Thử lại yêu cầu này để tránh gửi trùng.</text>
           <button v-if="canSubmitOrder" class="choice selected" size="mini" :disabled="sendingOrder" @tap="submitOrder">
             {{ sendingOrder ? 'Đang gửi đơn…' : 'Thử lại đơn đang chờ' }}
           </button>
         </template>
-        <text v-if="orderError" class="description" role="alert">{{ orderError }}</text>
+        <text v-if="!error && orderError" class="description" role="alert">{{ orderError }}</text>
         <view v-for="entry in savedReceipts" :key="entry.orderId" class="menu-item">
           <button class="choice" size="mini" :disabled="receiptLoading" @tap="loadReceipt(entry)">
             Xem đơn #{{ entry.numberId }}
@@ -42,7 +42,7 @@
           <text class="item-price">Tổng tiền {{ formatVndPrice(receipt.total) }}</text>
           <text class="description">{{ receipt.preparation }}</text>
           <text class="description">{{ receipt.payment }}</text>
-          <template v-if="vietQrEnabled && receipt.canPay && vndAmount(receipt.total) > 0">
+          <template v-if="!error && vietQrEnabled && receipt.canPay && vndAmount(receipt.total) > 0">
             <button v-if="!vietQr" class="choice" size="mini" :disabled="vietQrLoading" @tap="loadVietQr">
               {{ vietQrLoading ? 'Đang lấy mã…' : 'Thanh toán VietQR' }}
             </button>
@@ -62,8 +62,8 @@
         </view>
         <text v-if="receiptError" class="description" role="alert">{{ receiptError }}</text>
       </view>
-      <view v-if="categories.length === 0" class="message">Chi nhánh chưa có món trong thực đơn.</view>
-      <view v-for="category in categories" :key="category.id" class="category">
+      <view v-if="!error && categories.length === 0" class="message">Chi nhánh chưa có món trong thực đơn.</view>
+      <view v-for="category in error ? [] : categories" :key="category.id" class="category">
         <text class="category-name">{{ category.name }}</text>
         <view v-for="item in category.goodsList" :key="item.id" class="menu-item">
           <text class="item-name">{{ item.storeName }}</text>
@@ -102,7 +102,7 @@
           </view>
         </view>
       </view>
-      <view v-if="draft.length" class="category">
+      <view v-if="!error && draft.length" class="category">
         <text class="category-name">Món đã chọn</text>
         <view v-for="line in draft" :key="line.key" class="menu-item">
           <text class="item-name">{{ line.name }} × {{ line.quantity }}</text>
@@ -154,9 +154,10 @@ import { onLoad } from '@dcloudio/uni-app'
 import { createGuestDelivery, createGuestDeliveryVietQr, createTableOrder, createTableOrderVietQr, getGuestDeliveryReceipt, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteGuestDelivery, quoteTableMenu, resolveTable } from '@/api/goods'
 import { reconcileQuote, vndAmount } from './quote.mjs'
 import { getOptionGroups, resolveSelection } from './sku.mjs'
-import { compactReceipts, guestOrderingEnabled, hasReceiptIdentity, newOrderRequestId, parseReceipt } from './receipt.mjs'
+import { compactReceiptLinks, compactReceipts, guestOrderingEnabled, hasReceiptIdentity, newOrderRequestId, parseReceipt, qrReceiptDigest } from './receipt.mjs'
 
 const publicRequest = { login: false, silent: true }
+const receiptLinksKey = 'yshop:guest-order-links'
 const deliveryEnabled = import.meta.env.VITE_GUEST_DELIVERY_ENABLED === 'true'
 const deliveryShopId = ref(null)
 const destinationId = ref('')
@@ -197,7 +198,7 @@ const vietQrLoading = ref(false)
 const vietQrError = ref('')
 const orderError = ref('')
 const receiptError = ref('')
-const canSubmitOrder = computed(() => guestOrderingEnabled && shop.value?.currency === 'VND')
+const canSubmitOrder = computed(() => guestOrderingEnabled && !error.value && shop.value?.currency === 'VND')
 const groups = computed(() => product.value ? getOptionGroups(product.value) : [])
 const allSelected = computed(() => selections.value.length === groups.value.length && selections.value.every(Boolean))
 const selection = computed(() => product.value ? resolveSelection(product.value, groups.value, selections.value) : null)
@@ -214,6 +215,7 @@ let productRequest = 0
 let quoteRequest = 0
 let confirmedTable
 let token
+let receiptDigest
 
 onLoad((query) => {
   const qrToken = query?.token
@@ -230,6 +232,7 @@ onLoad((query) => {
   }
 
   token = qrToken
+  receiptDigest = qrReceiptDigest(token).catch(() => null)
   loadMenu()
 })
 
@@ -376,9 +379,39 @@ function orderStorageKey() {
 }
 
 function storeOrders(nextPending, nextReceipts) {
-  uni.setStorageSync(orderStorageKey(), { pending: nextPending, receipts: nextReceipts })
+  const key = orderStorageKey()
+  uni.setStorageSync(key, { pending: nextPending, receipts: nextReceipts })
   pendingOrder.value = nextPending
   savedReceipts.value = nextReceipts
+  if (receiptDigest && nextReceipts.length) {
+    const at = Math.max(...nextReceipts.map(entry => entry.at))
+    void rememberReceiptLink(key, at)
+  }
+}
+
+async function rememberReceiptLink(key, at) {
+  try {
+    const digest = await receiptDigest
+    if (!digest) return
+    const links = compactReceiptLinks(uni.getStorageSync(receiptLinksKey))
+    uni.setStorageSync(receiptLinksKey, compactReceiptLinks([{ digest, key, at },
+      ...links.filter(link => link.digest !== digest)]))
+  } catch {
+    // The primary receipt was already saved. The shortcut is optional.
+  }
+}
+
+async function restoreUnavailableReceipts() {
+  try {
+    const digest = await receiptDigest
+    if (!digest) return
+    const link = compactReceiptLinks(uni.getStorageSync(receiptLinksKey)).find(entry => entry.digest === digest)
+    if (!link) return
+    savedReceipts.value = compactReceipts(uni.getStorageSync(link.key)?.receipts)
+    if (savedReceipts.value.length) void loadReceipt(savedReceipts.value[0])
+  } catch {
+    // Leave the QR error visible when this device has no usable receipt.
+  }
 }
 
 async function restoreOrders() {
@@ -558,6 +591,7 @@ async function loadMenu() {
       ? (deliveryShopId.value ? 'Chi nhánh này chưa có thực đơn giao hàng.' : 'Mã QR này không còn dùng được. Vui lòng hỏi nhân viên.')
       : 'Không tải được thực đơn. Vui lòng thử lại.'
     canRetry.value = !unavailable
+    await restoreUnavailableReceipts()
   } finally {
     loading.value = false
   }

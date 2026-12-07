@@ -2,6 +2,7 @@ import { vndAmount } from './quote.mjs'
 
 const receiptRetention = 7 * 24 * 60 * 60 * 1000
 const maxReceipts = 10
+const maxReceiptLinks = 20
 const requestIdPattern = /^[a-f0-9]{32}$/
 const orderIdPattern = /^[a-f0-9]{32}$/
 
@@ -59,4 +60,18 @@ export function compactReceipts(entries, now = Date.now()) {
       && Number.isSafeInteger(entry.numberId) && entry.numberId > 0
       && Number.isFinite(entry.at) && now >= entry.at && now - entry.at < receiptRetention)
     .slice(0, maxReceipts)
+}
+
+export async function qrReceiptDigest(token) {
+  if (!globalThis.crypto?.subtle) return null
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+export function compactReceiptLinks(entries, now = Date.now()) {
+  return (Array.isArray(entries) ? entries : [])
+    .filter(entry => entry && typeof entry.digest === 'string' && /^[a-f0-9]{64}$/.test(entry.digest)
+      && typeof entry.key === 'string' && /^yshop:guest-orders:[1-9][0-9]*:[1-9][0-9]*$/.test(entry.key)
+      && Number.isFinite(entry.at) && now >= entry.at && now - entry.at < receiptRetention)
+    .slice(0, maxReceiptLinks)
 }

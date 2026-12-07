@@ -5,6 +5,7 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 ## Đã kiểm tra trên Laragon
 
 - **TIME-01 hoàn tất.** Theo giờ Việt Nam, khoản thu lúc 23:59:59 và khoản thu lúc 00:00:00 thuộc hai ngày khác nhau trong API đối soát ca và file Excel lọc theo ngày thu. Excel lọc theo ngày tạo vẫn gom hai đơn được tạo cùng ngày.
+- **TIME-01/POS-05 đã kiểm tra hoàn tiền khác ngày.** Ca ngày thu ghi 40.000 ₫, ca ngày sau ghi hoàn 40.000 ₫ và thu ròng −40.000 ₫. Excel lọc theo ngày thu vẫn chỉ có đơn ở ngày thu ban đầu.
 - **ENV-04 hoàn tất cho trình duyệt hiện đại.** Bản production Admin build thành công. Chrome mở trang đăng nhập tiếng Việt, gọi API Laragon và tải được menu theo quyền cùng trang Đơn hàng.
 - H5 tiếng Việt mở từ QR bàn, hỗ trợ khách vãng lai chọn size, đường, đá, topping và số lượng. Đã kiểm tra đủ 16 tổ hợp SKU trên món mẫu.
 - Khách xem mã và trạng thái đơn trên thiết bị đã đặt. Yêu cầu gửi lại dùng cùng mã để tránh tạo đơn trùng.
@@ -16,6 +17,7 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 - H5 hiển thị yêu cầu chuyển khoản mô phỏng theo số tiền đã lưu. Backend kiểm tra chữ ký, chống ghi trùng và đưa giao dịch lệch vào danh sách rà soát. Admin đối soát tiền mặt và VietQR mô phỏng riêng.
 - **PRN-04 mô phỏng đã kiểm tra.** Khi mất phản hồi, hàng đợi giữ trạng thái chưa xác nhận kết quả. Hai yêu cầu in lại đồng thời chỉ mở một lượt mới. Khi xác nhận và in lại đến cùng lúc, chỉ một thao tác được chấp nhận. Nếu đã mở lượt in mới, xác nhận lượt cũ bị từ chối.
 - **ORD-04/PRN-04 đã kiểm tra tạo lại PDF tem.** Sau khi đổi tên, tăng giá và ẩn món thử, ba tem tạo lại vẫn giữ đúng mã đơn, bàn, tên món và tùy chọn ban đầu.
+- **QR-01/ORD-04 đã kiểm tra đổi tên bàn thử trong MySQL.** QR vẫn mở đúng bàn. Biên nhận và POS giữ tên cũ cho đơn đã lưu, còn đơn mới dùng tên mới. Admin hiện chưa có thao tác đổi tên bàn.
 - **PRN-05 mô phỏng hoàn tất.** Đơn thử từ hàng đợi Laragon xuất ba tem PDF 50 × 30 mm với hai bộ tùy chọn. Nội dung từng tem khớp dữ liệu đơn đã lưu. Đã kiểm tra luồng in lại bằng Chrome. Chờ Xprinter thật để chốt model, khổ tem, tiếng Việt và canh lề.
 - Đơn giao hàng dùng điểm giao mẫu, lưu địa chỉ, quãng đường và phí tại thời điểm đặt. Quầy có thể thu tiền mặt hoặc ghi nhận VietQR mô phỏng. Khi hủy đơn đã thanh toán, tiền mặt được ghi hoàn đủ và VietQR mô phỏng chuyển sang chờ đối soát.
 - **DEL-03/POS-05 đã kiểm tra đối soát hai chi nhánh.** Với bút toán mẫu, số thu, hoàn và thu ròng của từng chi nhánh khớp MySQL. Thu ngân xem được ca của chi nhánh mình, còn yêu cầu xem ca chi nhánh khác bị từ chối.
