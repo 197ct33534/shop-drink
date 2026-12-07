@@ -4,6 +4,8 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 
 ## Đã kiểm tra trên Laragon
 
+- **LOC-01 · Cấu hình tệp đã Việt hóa.** Chrome đã kiểm tra bộ lọc, mở cấu hình lưu trữ MySQL và hiển thị các trường FTP. Lần kiểm tra không lưu cấu hình hoặc kết nối dịch vụ bên ngoài.
+
 - **TIME-01 hoàn tất.** Theo giờ Việt Nam, khoản thu lúc 23:59:59 và khoản thu lúc 00:00:00 thuộc hai ngày khác nhau trong API đối soát ca và file Excel lọc theo ngày thu. Excel lọc theo ngày tạo vẫn gom hai đơn được tạo cùng ngày.
 - **TIME-01/POS-05 đã kiểm tra hoàn tiền khác ngày.** Ca ngày thu ghi 40.000 ₫, ca ngày sau ghi hoàn 40.000 ₫ và thu ròng −40.000 ₫. Excel lọc theo ngày thu vẫn chỉ có đơn ở ngày thu ban đầu.
 - **ENV-04 hoàn tất cho trình duyệt hiện đại.** Bản production Admin build thành công. Chrome mở trang đăng nhập tiếng Việt, gọi API Laragon và tải được menu theo quyền cùng trang Đơn hàng.

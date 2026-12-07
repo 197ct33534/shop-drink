@@ -24,8 +24,21 @@ export interface NumberDictDataType extends DictDataType {
   value: number
 }
 
+const fileStorageLabels = new Map([
+  ['数据库', 'Cơ sở dữ liệu'],
+  ['本地磁盘', 'Ổ đĩa cục bộ'],
+  ['FTP 服务器', 'Máy chủ FTP'],
+  ['SFTP 服务器', 'Máy chủ SFTP'],
+  ['S3 对象存储', 'Lưu trữ đối tượng S3']
+])
+
 export const getDictOptions = (dictType: string) => {
-  return dictStore.getDictByType(dictType) || []
+  const options = dictStore.getDictByType(dictType) || []
+  if (dictType !== DICT_TYPE.INFRA_FILE_STORAGE) return options
+  return options.map((option: DictDataType) => ({
+    ...option,
+    label: fileStorageLabels.get(option.label) ?? option.label
+  }))
 }
 
 export const getIntDictOptions = (dictType: string): NumberDictDataType[] => {

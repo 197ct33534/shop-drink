@@ -6,21 +6,21 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="auto"
     >
-      <el-form-item label="配置名" prop="name">
+      <el-form-item label="Tên cấu hình" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入配置名"
+          placeholder="Nhập tên cấu hình"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="存储器" prop="storage">
+      <el-form-item label="Loại lưu trữ" prop="storage">
         <el-select
           v-model="queryParams.storage"
-          placeholder="请选择存储器"
+          placeholder="Chọn loại lưu trữ"
           clearable
           class="!w-240px"
         >
@@ -32,27 +32,27 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="Ngày tạo" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Từ ngày"
+          end-placeholder="Đến ngày"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['infra:file-config:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm cấu hình
         </el-button>
       </el-form-item>
     </el-form>
@@ -61,27 +61,29 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="配置名" align="center" prop="name" />
-      <el-table-column label="存储器" align="center" prop="storage">
+      <el-table-column label="Mã" align="center" prop="id" />
+      <el-table-column label="Tên cấu hình" align="center" prop="name" />
+      <el-table-column label="Loại lưu trữ" align="center" prop="storage">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_FILE_STORAGE" :value="scope.row.storage" />
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="主配置" align="center" prop="primary">
+      <el-table-column label="Ghi chú" align="center" prop="remark" />
+      <el-table-column label="Cấu hình chính" align="center" prop="primary">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.master" />
+          <el-tag :type="scope.row.master ? 'danger' : 'info'">
+            {{ scope.row.master ? 'Có' : 'Không' }}
+          </el-tag>
         </template>
       </el-table-column>
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center" width="240px">
+      <el-table-column label="Thao tác" align="center" width="240px">
         <template #default="scope">
           <el-button
             link
@@ -89,7 +91,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['infra:file-config:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -98,16 +100,16 @@
             @click="handleMaster(scope.row.id)"
             v-hasPermi="['infra:file-config:update']"
           >
-            主配置
+            Đặt làm chính
           </el-button>
-          <el-button link type="primary" @click="handleTest(scope.row.id)"> 测试 </el-button>
+          <el-button link type="primary" @click="handleTest(scope.row.id)"> Kiểm tra </el-button>
           <el-button
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['infra:file-config:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -193,7 +195,7 @@ const handleDelete = async (id: number) => {
 /** 主配置按钮操作 */
 const handleMaster = async (id) => {
   try {
-    await message.confirm('是否确认修改配置编号为"' + id + '"的数据项为主配置?')
+    await message.confirm('Đặt cấu hình mã "' + id + '" làm cấu hình chính?')
     await FileConfigApi.updateFileConfigMaster(id)
     message.success(t('common.updateSuccess'))
     await getList()
@@ -204,7 +206,7 @@ const handleMaster = async (id) => {
 const handleTest = async (id) => {
   try {
     const response = await FileConfigApi.testFileConfig(id)
-    message.alert('测试通过，上传文件成功！访问地址：' + response)
+    message.alert('Tải tệp thử thành công. Địa chỉ truy cập ' + response)
   } catch {}
 }
 

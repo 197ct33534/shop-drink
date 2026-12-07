@@ -133,6 +133,8 @@ export default {
   menu: {
     系统管理: 'Quản trị hệ thống',
     基础设施: 'Hạ tầng',
+    文件管理: 'Quản lý tệp',
+    文件配置: 'Cấu hình tệp',
     支付管理: 'Thanh toán',
     公众号管理: 'Tài khoản WeChat',
     快递管理: 'Giao hàng',

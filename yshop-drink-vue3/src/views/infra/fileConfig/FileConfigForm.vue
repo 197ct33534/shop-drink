@@ -5,19 +5,19 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-width="auto"
     >
-      <el-form-item label="配置名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入配置名" />
+      <el-form-item label="Tên cấu hình" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên cấu hình" />
       </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" />
+      <el-form-item label="Ghi chú" prop="remark">
+        <el-input v-model="formData.remark" placeholder="Nhập ghi chú" />
       </el-form-item>
-      <el-form-item label="存储器" prop="storage">
+      <el-form-item label="Loại lưu trữ" prop="storage">
         <el-select
           v-model="formData.storage"
           :disabled="formData.id !== undefined"
-          placeholder="请选择存储器"
+          placeholder="Chọn loại lưu trữ"
         >
           <el-option
             v-for="dict in getDictOptions(DICT_TYPE.INFRA_FILE_STORAGE)"
@@ -31,70 +31,70 @@
       <!-- Local / FTP / SFTP -->
       <el-form-item
         v-if="formData.storage >= 10 && formData.storage <= 12"
-        label="基础路径"
+        label="Đường dẫn gốc"
         prop="config.basePath"
       >
-        <el-input v-model="formData.config.basePath" placeholder="请输入基础路径" />
+        <el-input v-model="formData.config.basePath" placeholder="Nhập đường dẫn gốc" />
       </el-form-item>
       <el-form-item
         v-if="formData.storage >= 11 && formData.storage <= 12"
-        label="主机地址"
+        label="Địa chỉ máy chủ"
         prop="config.host"
       >
-        <el-input v-model="formData.config.host" placeholder="请输入主机地址" />
+        <el-input v-model="formData.config.host" placeholder="Nhập địa chỉ máy chủ" />
       </el-form-item>
       <el-form-item
         v-if="formData.storage >= 11 && formData.storage <= 12"
-        label="主机端口"
+        label="Cổng máy chủ"
         prop="config.port"
       >
-        <el-input-number v-model="formData.config.port" :min="0" placeholder="请输入主机端口" />
+        <el-input-number v-model="formData.config.port" :min="0" placeholder="Nhập cổng máy chủ" />
       </el-form-item>
       <el-form-item
         v-if="formData.storage >= 11 && formData.storage <= 12"
-        label="用户名"
+        label="Tên đăng nhập"
         prop="config.username"
       >
-        <el-input v-model="formData.config.username" placeholder="请输入密码" />
+        <el-input v-model="formData.config.username" placeholder="Nhập tên đăng nhập" />
       </el-form-item>
       <el-form-item
         v-if="formData.storage >= 11 && formData.storage <= 12"
-        label="密码"
+        label="Mật khẩu"
         prop="config.password"
       >
-        <el-input v-model="formData.config.password" placeholder="请输入密码" />
+        <el-input v-model="formData.config.password" placeholder="Nhập mật khẩu" />
       </el-form-item>
-      <el-form-item v-if="formData.storage === 11" label="连接模式" prop="config.mode">
+      <el-form-item v-if="formData.storage === 11" label="Chế độ kết nối" prop="config.mode">
         <el-radio-group v-model="formData.config.mode">
-          <el-radio key="Active" label="Active">主动模式</el-radio>
-          <el-radio key="Passive" label="Passive">被动模式</el-radio>
+          <el-radio key="Active" label="Active">Chủ động</el-radio>
+          <el-radio key="Passive" label="Passive">Thụ động</el-radio>
         </el-radio-group>
       </el-form-item>
       <!-- S3 -->
-      <el-form-item v-if="formData.storage === 20" label="节点地址" prop="config.endpoint">
-        <el-input v-model="formData.config.endpoint" placeholder="请输入节点地址" />
+      <el-form-item v-if="formData.storage === 20" label="Địa chỉ endpoint" prop="config.endpoint">
+        <el-input v-model="formData.config.endpoint" placeholder="Nhập địa chỉ endpoint" />
       </el-form-item>
-      <el-form-item v-if="formData.storage === 20" label="存储 bucket" prop="config.bucket">
-        <el-input v-model="formData.config.bucket" placeholder="请输入 bucket" />
+      <el-form-item v-if="formData.storage === 20" label="Bucket" prop="config.bucket">
+        <el-input v-model="formData.config.bucket" placeholder="Nhập bucket" />
       </el-form-item>
       <el-form-item v-if="formData.storage === 20" label="accessKey" prop="config.accessKey">
-        <el-input v-model="formData.config.accessKey" placeholder="请输入 accessKey" />
+        <el-input v-model="formData.config.accessKey" placeholder="Nhập Access Key" />
       </el-form-item>
       <el-form-item v-if="formData.storage === 20" label="accessSecret" prop="config.accessSecret">
-        <el-input v-model="formData.config.accessSecret" placeholder="请输入 accessSecret" />
+        <el-input v-model="formData.config.accessSecret" placeholder="Nhập Secret Key" />
       </el-form-item>
       <!-- 通用 -->
-      <el-form-item v-if="formData.storage === 20" label="自定义域名">
+      <el-form-item v-if="formData.storage === 20" label="Tên miền tùy chỉnh">
         <!-- 无需参数校验，所以去掉 prop -->
-        <el-input v-model="formData.config.domain" placeholder="请输入自定义域名" />
+        <el-input v-model="formData.config.domain" placeholder="Nhập tên miền tùy chỉnh" />
       </el-form-item>
-      <el-form-item v-else-if="formData.storage" label="自定义域名" prop="config.domain">
-        <el-input v-model="formData.config.domain" placeholder="请输入自定义域名" />
+      <el-form-item v-else-if="formData.storage" label="Tên miền tùy chỉnh" prop="config.domain">
+        <el-input v-model="formData.config.domain" placeholder="Nhập tên miền tùy chỉnh" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -120,20 +120,20 @@ const formData = ref({
   config: {} as FileConfigApi.FileClientConfig
 })
 const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '配置名不能为空', trigger: 'blur' }],
-  storage: [{ required: true, message: '存储器不能为空', trigger: 'change' }],
+  name: [{ required: true, message: 'Nhập tên cấu hình', trigger: 'blur' }],
+  storage: [{ required: true, message: 'Chọn loại lưu trữ', trigger: 'change' }],
   config: {
-    basePath: [{ required: true, message: '基础路径不能为空', trigger: 'blur' }],
-    host: [{ required: true, message: '主机地址不能为空', trigger: 'blur' }],
-    port: [{ required: true, message: '主机端口不能为空', trigger: 'blur' }],
-    username: [{ required: true, message: '用户名不能为空', trigger: 'blur' }],
-    password: [{ required: true, message: '密码不能为空', trigger: 'blur' }],
-    mode: [{ required: true, message: '连接模式不能为空', trigger: 'change' }],
-    endpoint: [{ required: true, message: '节点地址不能为空', trigger: 'blur' }],
-    bucket: [{ required: true, message: '存储 bucket 不能为空', trigger: 'blur' }],
-    accessKey: [{ required: true, message: 'accessKey 不能为空', trigger: 'blur' }],
-    accessSecret: [{ required: true, message: 'accessSecret 不能为空', trigger: 'blur' }],
-    domain: [{ required: true, message: '自定义域名不能为空', trigger: 'blur' }]
+    basePath: [{ required: true, message: 'Nhập đường dẫn gốc', trigger: 'blur' }],
+    host: [{ required: true, message: 'Nhập địa chỉ máy chủ', trigger: 'blur' }],
+    port: [{ required: true, message: 'Nhập cổng máy chủ', trigger: 'blur' }],
+    username: [{ required: true, message: 'Nhập tên đăng nhập', trigger: 'blur' }],
+    password: [{ required: true, message: 'Nhập mật khẩu', trigger: 'blur' }],
+    mode: [{ required: true, message: 'Chọn chế độ kết nối', trigger: 'change' }],
+    endpoint: [{ required: true, message: 'Nhập địa chỉ endpoint', trigger: 'blur' }],
+    bucket: [{ required: true, message: 'Nhập bucket', trigger: 'blur' }],
+    accessKey: [{ required: true, message: 'Nhập Access Key', trigger: 'blur' }],
+    accessSecret: [{ required: true, message: 'Nhập Secret Key', trigger: 'blur' }],
+    domain: [{ required: true, message: 'Nhập tên miền tùy chỉnh', trigger: 'blur' }]
   } as FormRules
 })
 const formRef = ref() // 表单 Ref
