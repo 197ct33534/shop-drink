@@ -12,12 +12,14 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 - **ORD-03/05 đã kiểm tra ca mất phản hồi.** Khi Laragon đã lưu đơn nhưng Chrome mất phản hồi, tải lại H5 và thử lại mở đúng biên nhận cũ. Hệ thống chỉ tạo một đơn và trừ kho một lần.
 - Quầy nhận đơn, cập nhật pha chế, thu tiền mặt, hủy, hoàn đủ và đối soát ca theo giờ Việt Nam.
 - **POS-02 đã kiểm tra qua API trên Laragon.** Hai đơn gửi đồng thời tại cùng bàn xuất hiện riêng trong hàng đợi với đúng SKU, tùy chọn, số lượng và đơn giá. Cập nhật trạng thái một đơn không ảnh hưởng đơn kia. Nhân viên ngoài phạm vi chi nhánh bị từ chối.
+- **POS-04/PRN-03 đã kiểm tra hủy đơn cùng lúc với bắt đầu pha.** Hủy trước trả tồn kho và không tạo tem. Bắt đầu pha trước tạo đúng một tem mỗi ly và từ chối yêu cầu hủy dựa trên trạng thái cũ.
 - H5 hiển thị yêu cầu chuyển khoản mô phỏng theo số tiền đã lưu. Backend kiểm tra chữ ký, chống ghi trùng và đưa giao dịch lệch vào danh sách rà soát. Admin đối soát tiền mặt và VietQR mô phỏng riêng.
 - **PRN-04 mô phỏng đã kiểm tra.** Khi mất phản hồi, hàng đợi giữ trạng thái chưa xác nhận kết quả. Hai yêu cầu in lại đồng thời chỉ mở một lượt mới. Xác nhận lượt cũ bị từ chối.
 - **ORD-04/PRN-04 đã kiểm tra tạo lại PDF tem.** Sau khi đổi tên, tăng giá và ẩn món thử, ba tem tạo lại vẫn giữ đúng mã đơn, bàn, tên món và tùy chọn ban đầu.
 - **PRN-05 mô phỏng hoàn tất.** Đơn thử từ hàng đợi Laragon xuất ba tem PDF 50 × 30 mm với hai bộ tùy chọn. Nội dung từng tem khớp dữ liệu đơn đã lưu. Đã kiểm tra luồng in lại bằng Chrome. Chờ Xprinter thật để chốt model, khổ tem, tiếng Việt và canh lề.
 - Đơn giao hàng dùng điểm giao mẫu, lưu địa chỉ, quãng đường và phí tại thời điểm đặt. Quầy có thể thu tiền mặt hoặc ghi nhận VietQR mô phỏng. Khi hủy đơn đã thanh toán, tiền mặt được ghi hoàn đủ và VietQR mô phỏng chuyển sang chờ đối soát.
 - **DEL-03/POS-05 đã kiểm tra đối soát hai chi nhánh.** Với bút toán mẫu, số thu, hoàn và thu ròng của từng chi nhánh khớp MySQL. Thu ngân xem được ca của chi nhánh mình, còn yêu cầu xem ca chi nhánh khác bị từ chối.
+- **DEL-03 đã kiểm tra hủy đơn cùng lúc với VietQR mô phỏng.** Trong bốn lượt, VietQR được ghi nhận trước và yêu cầu hủy theo trạng thái chưa thanh toán bị từ chối. Khi hủy lại theo trạng thái đã thanh toán, đơn chuyển sang chờ đối soát hoàn tiền và không phát sinh bút toán tiền mặt.
 
 ## Chạy local
 
