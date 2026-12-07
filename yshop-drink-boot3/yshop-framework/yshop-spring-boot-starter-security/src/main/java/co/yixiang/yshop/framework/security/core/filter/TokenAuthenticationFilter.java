@@ -41,8 +41,9 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
     @SuppressWarnings("NullableProblems")
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String token = SecurityFrameworkUtils.obtainAuthorization(request,
-                securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
+        String tokenParameter = securityProperties.getTokenParameterIgnoredPaths().contains(request.getServletPath())
+                ? null : securityProperties.getTokenParameter();
+        String token = SecurityFrameworkUtils.obtainAuthorization(request, securityProperties.getTokenHeader(), tokenParameter);
         if (StrUtil.isNotEmpty(token)) {
             Integer userType = WebFrameworkUtils.getLoginUserType(request);
             try {

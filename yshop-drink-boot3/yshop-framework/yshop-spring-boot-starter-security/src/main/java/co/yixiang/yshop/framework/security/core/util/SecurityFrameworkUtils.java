@@ -34,14 +34,14 @@ public class SecurityFrameworkUtils {
      *
      * @param request 请求
      * @param headerName 认证 Token 对应的 Header 名字
-     * @param parameterName 认证 Token 对应的 Parameter 名字
+     * @param parameterName 认证 Token 对应的 Parameter 名字，为 null 时只读取 Header
      * @return 认证 Token
      */
     public static String obtainAuthorization(HttpServletRequest request,
                                              String headerName, String parameterName) {
         // 1. 获得 Token。优先级：Header > Parameter
         String token = request.getHeader(headerName);
-        if (StrUtil.isEmpty(token)) {
+        if (StrUtil.isEmpty(token) && parameterName != null) {
             token = request.getParameter(parameterName);
         }
         if (!StringUtils.hasText(token)) {

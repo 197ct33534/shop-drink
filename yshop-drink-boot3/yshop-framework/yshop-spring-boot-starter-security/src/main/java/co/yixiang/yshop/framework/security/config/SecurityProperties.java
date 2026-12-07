@@ -27,6 +27,9 @@ public class SecurityProperties {
     @NotEmpty(message = "Token Parameter 不能为空")
     private String tokenParameter = "token";
 
+    /** Exact servlet paths whose request parameters must not supply OAuth tokens. */
+    private List<String> tokenParameterIgnoredPaths = Collections.emptyList();
+
     /**
      * mock 模式的开关
      */
