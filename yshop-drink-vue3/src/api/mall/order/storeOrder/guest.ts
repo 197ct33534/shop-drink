@@ -19,6 +19,7 @@ interface GuestOrderItem {
   quantity: number
   sku: string
   options: string[]
+  note?: string | null
   unitPrice: string
 }
 

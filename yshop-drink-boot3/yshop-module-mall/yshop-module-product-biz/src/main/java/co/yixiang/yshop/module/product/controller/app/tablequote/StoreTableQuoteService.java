@@ -101,7 +101,7 @@ public class StoreTableQuoteService {
                 throw exception(AMOUNT_LIMIT);
             }
             lines.add(new QuoteLine(item.productId(), selection.sku(), item.quantity(), product.getStoreName(),
-                    price.toPlainString(), lineTotal.toPlainString()));
+                    price.toPlainString(), lineTotal.toPlainString(), item.note()));
         }
         return new Quote(null, shopId, "VND", lines, total.toPlainString(), "0", total.toPlainString());
     }
@@ -170,5 +170,6 @@ public class StoreTableQuoteService {
     public record Quote(Long tableId, Long shopId, String currency, List<QuoteLine> items,
                         String subtotal, String discount, String total) {}
 
-    public record QuoteLine(Long productId, String sku, Integer quantity, String name, String unitPrice, String lineTotal) {}
+    public record QuoteLine(Long productId, String sku, Integer quantity, String name, String unitPrice, String lineTotal,
+                            String note) {}
 }

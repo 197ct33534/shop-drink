@@ -13,19 +13,22 @@ export function reconcileQuote(quote, table, requested, usesVoucher = false) {
       Number(quote.shopId) !== table.shopId || !Array.isArray(quote.items) ||
       quote.items.length !== requested.length) return null
 
-  const pending = new Map(requested.map(item => [itemKey(item), item.quantity]))
+  const pending = new Map(requested.map(item => [itemKey(item), item]))
   const items = []
   let total = 0
   for (const line of quote.items) {
     const key = itemKey(line)
     const unitPrice = vndAmount(line.unitPrice)
     const lineTotal = vndAmount(line.lineTotal)
-    if (unitPrice == null || lineTotal == null || !pending.has(key) ||
-        line.quantity !== pending.get(key) || lineTotal !== unitPrice * line.quantity ||
+    const request = pending.get(key)
+    if (unitPrice == null || lineTotal == null || !request ||
+        line.quantity !== request.quantity || (line.note ?? '') !== (request.note ?? '') ||
+        lineTotal !== unitPrice * line.quantity ||
         typeof line.name !== 'string' || !line.name.trim()) return null
     pending.delete(key)
     total += lineTotal
-    items.push({ key, name: line.name, quantity: line.quantity, unitPrice, lineTotal })
+    items.push({ key, name: line.name, quantity: line.quantity, unitPrice, lineTotal,
+      ...(line.note ? { note: line.note } : {}) })
   }
   const payable = vndAmount(quote.total)
   if (pending.size || vndAmount(total) == null || payable == null) return null

@@ -52,6 +52,7 @@
             <li v-for="(item, index) in row.items" :key="index" class="mb-2 last:mb-0">
               <strong>{{ item.quantity }} × {{ item.title }}</strong>
               <div v-if="item.options.length">{{ item.options.join(' · ') }}</div>
+              <div v-if="item.note" class="break-words">Ghi chú: {{ item.note }}</div>
             </li>
           </ul>
         </template>

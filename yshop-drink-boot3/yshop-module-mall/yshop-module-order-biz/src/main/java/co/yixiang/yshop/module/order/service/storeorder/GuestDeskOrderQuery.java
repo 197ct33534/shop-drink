@@ -112,7 +112,7 @@ public class GuestDeskOrderQuery {
             String sku = snapshot != null && snapshot.sku() != null ? snapshot.sku() : "";
             var options = sku.isEmpty() ? List.<String>of() : List.of(sku.split(",", -1));
             var item = new QueueItem(rs.getString("title"), rs.getInt("number"), sku, options,
-                    rs.getBigDecimal("price").toBigIntegerExact().toString());
+                    rs.getBigDecimal("price").toBigIntegerExact().toString(), snapshot == null ? null : snapshot.note());
             itemsByOrder.get(rs.getLong("oid")).add(item);
         }, orderIds);
     }
@@ -189,5 +189,5 @@ public class GuestDeskOrderQuery {
                                    String tableLabel, String currency, String total, String preparationStatus,
                                    String paymentStatus, LocalDateTime createTime, List<QueueItem> items) {}
 
-    public record QueueItem(String title, int quantity, String sku, List<String> options, String unitPrice) {}
+    public record QueueItem(String title, int quantity, String sku, List<String> options, String unitPrice, String note) {}
 }

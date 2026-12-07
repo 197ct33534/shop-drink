@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.product.controller.app.tablequote;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import co.yixiang.yshop.framework.apilog.core.annotation.ApiAccessLog;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import jakarta.annotation.security.PermitAll;
@@ -46,5 +47,18 @@ public class AppStoreTableQuoteController {
     public record ItemRequest(
             @NotNull @Positive Long productId,
             @Size(max = 128) String sku,
-            @NotNull @Positive @Max(999) Integer quantity) {}
+            @NotNull @Positive @Max(999) Integer quantity,
+            @JsonInclude(JsonInclude.Include.NON_NULL)
+            @Size(max = 120, message = "Ghi chú tối đa 120 ký tự.")
+            @Pattern(regexp = "[^\\p{Cc}]*", message = "Ghi chú phải nằm trên một dòng.")
+            String note) {
+        public ItemRequest {
+            if (note != null && note.codePoints().noneMatch(Character::isISOControl)) {
+                note = note.strip();
+                if (note.isEmpty()) {
+                    note = null;
+                }
+            }
+        }
+    }
 }

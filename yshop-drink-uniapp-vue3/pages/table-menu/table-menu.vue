@@ -108,6 +108,12 @@
           <text class="item-name">{{ line.name }} × {{ line.quantity }}</text>
           <text v-if="line.options.length" class="description">{{ line.options.join(' · ') }}</text>
           <text v-if="line.price != null" class="item-price">{{ formatVndPrice(line.price * line.quantity) }}</text>
+          <view v-if="!deliveryShopId && canSubmitOrder" class="product-options">
+            <text class="description">Ghi chú cho dòng món (không bắt buộc)</text>
+            <input v-model="line.note" class="note-input" :aria-label="'Ghi chú cho ' + line.name"
+              placeholder="Nhập ghi chú cho món" :maxlength="maxNoteLength" :disabled="!!pendingOrder"
+              @update:model-value="clearQuote" />
+          </view>
           <button class="choice" size="mini" :disabled="!!pendingOrder" @tap="removeLine(line.key)">Bỏ món</button>
         </view>
         <template v-if="shop.currency === 'VND'">
@@ -130,6 +136,7 @@
             <text v-if="deliveryShopId" class="description">{{ quote.distanceMeters }} m · Phí giao {{ formatVndPrice(quote.deliveryFee) }}</text>
             <view v-for="line in quote.items" :key="line.key" class="menu-item">
               <text>{{ line.name }} × {{ line.quantity }}</text>
+              <text v-if="line.note" class="description">Ghi chú: {{ line.note }}</text>
               <text class="item-price">{{ formatVndPrice(line.lineTotal) }}</text>
             </view>
             <template v-if="quote.discount">
@@ -158,6 +165,7 @@ import { compactReceiptLinks, compactReceipts, guestOrderingEnabled, hasReceiptI
 
 const publicRequest = { login: false, silent: true }
 const receiptLinksKey = 'yshop:guest-order-links'
+const maxNoteLength = 120
 const deliveryEnabled = import.meta.env.VITE_GUEST_DELIVERY_ENABLED === 'true'
 const deliveryShopId = ref(null)
 const destinationId = ref('')
@@ -285,6 +293,7 @@ function addSelection() {
       options: groups.value.map((group, index) => group.label + ': ' + selections.value[index]),
       price: selectedPrice.value,
       quantity: quantity.value,
+      note: '',
     })
   }
   closeProduct()
@@ -311,11 +320,22 @@ function selectDestination(id) {
 
 watch(voucherCode, clearQuote, { flush: 'sync' })
 
+function draftOrderItems() {
+  return draft.value.map(({ productId, sku, quantity, note }) => {
+    const text = !deliveryShopId.value ? note.trim() : ''
+    return { productId, sku: sku ?? '', quantity, ...(text ? { note: text } : {}) }
+  })
+}
+
 async function loadQuote() {
   if (quotePending.value || pendingOrder.value || (!deliveryShopId.value && !confirmedTable?.id) || shop.value?.currency !== 'VND' || !draft.value.length) return
   clearQuote()
   const request = quoteRequest
-  const items = draft.value.map(({ productId, sku, quantity }) => ({ productId, sku: sku ?? '', quantity }))
+  const items = draftOrderItems()
+  if (items.some(({ note }) => note && (note.length > maxNoteLength || /[\x00-\x1f\x7f-\x9f]/.test(note)))) {
+    quoteError.value = 'Ghi chú chỉ dùng văn bản một dòng, tối đa 120 ký tự.'
+    return
+  }
   const code = voucherEnabled && !deliveryShopId.value && canSubmitOrder.value
     ? voucherCode.value.trim().toUpperCase() : ''
   if (code && !/^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(code)) {
@@ -439,7 +459,7 @@ async function submitOrder() {
         ...(deliveryShopId.value ? { destinationId: destinationId.value } : {}),
         ...(quote.value.voucherCode ? { voucherCode: quote.value.voucherCode } : {}),
         at: Date.now(),
-        items: draft.value.map(({ productId, sku, quantity }) => ({ productId, sku: sku ?? '', quantity })),
+        items: draftOrderItems(),
       }, savedReceipts.value)
     } catch {
       orderError.value = 'Không lưu được mã gửi đơn trên trình duyệt. Vui lòng gọi nhân viên.'
@@ -702,7 +722,8 @@ async function loadMenu() {
   background: #286449;
 }
 
-.voucher-input {
+.voucher-input,
+.note-input {
   min-height: 2.75rem;
   padding-inline: 0.625rem;
   border: 1px solid #687b71;
