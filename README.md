@@ -9,6 +9,7 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 - **ENV-04 hoàn tất cho trình duyệt hiện đại.** Bản production Admin build thành công. Chrome mở trang đăng nhập tiếng Việt, gọi API Laragon và tải được menu theo quyền cùng trang Đơn hàng.
 - H5 tiếng Việt mở từ QR bàn, hỗ trợ khách vãng lai chọn size, đường, đá, topping và số lượng. Đã kiểm tra đủ 16 tổ hợp SKU trên món mẫu.
 - Khách xem mã và trạng thái đơn trên thiết bị đã đặt. Yêu cầu gửi lại dùng cùng mã để tránh tạo đơn trùng.
+- **Đã kiểm tra chế độ tắt đặt món.** QR vẫn mở thực đơn và báo giá thường. Khách có thông tin tra cứu đúng vẫn xem được biên nhận cũ. Tạo đơn mới, voucher và VietQR mô phỏng bị chặn, tồn kho giữ nguyên.
 - **ORD-02/03 đã kiểm tra trên Laragon.** Hai khách cùng đặt SKU chỉ còn một ly thì chỉ một đơn được tạo. Gửi lại yêu cầu đã thành công trả đúng đơn cũ, và hủy đơn chưa thu tiền hoàn lại tồn kho.
 - **ORD-03/05 đã kiểm tra ca mất phản hồi.** Khi Laragon đã lưu đơn nhưng Chrome mất phản hồi, tải lại H5 và thử lại mở đúng biên nhận cũ. Hệ thống chỉ tạo một đơn và trừ kho một lần.
 - Quầy nhận đơn, cập nhật pha chế, thu tiền mặt, hủy, hoàn đủ và đối soát ca theo giờ Việt Nam.
@@ -20,6 +21,7 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 - **QR-01/ORD-04 đã kiểm tra đổi tên bàn thử trong MySQL.** QR vẫn mở đúng bàn. Biên nhận và POS giữ tên cũ cho đơn đã lưu, còn đơn mới dùng tên mới. Admin hiện chưa có thao tác đổi tên bàn.
 - **PRN-05 mô phỏng hoàn tất.** Đơn thử từ hàng đợi Laragon xuất ba tem PDF 50 × 30 mm với hai bộ tùy chọn. Nội dung từng tem khớp dữ liệu đơn đã lưu. Đã kiểm tra luồng in lại bằng Chrome. Chờ Xprinter thật để chốt model, khổ tem, tiếng Việt và canh lề.
 - Đơn giao hàng dùng điểm giao mẫu, lưu địa chỉ, quãng đường và phí tại thời điểm đặt. Quầy có thể thu tiền mặt hoặc ghi nhận VietQR mô phỏng. Khi hủy đơn đã thanh toán, tiền mặt được ghi hoàn đủ và VietQR mô phỏng chuyển sang chờ đối soát.
+- **Hồi quy giao hàng H5 sau bản sửa ORD-05 đã đạt.** Chrome từ chối điểm ngoài vùng. Biên nhận ở mốc 3.000 m giữ phí 15.000 ₫ và trạng thái sau khi tải lại. VietQR mô phỏng vẫn mở được, còn trình duyệt khác không thấy biên nhận cũ.
 - **DEL-03/POS-05 đã kiểm tra đối soát hai chi nhánh.** Với bút toán mẫu, số thu, hoàn và thu ròng của từng chi nhánh khớp MySQL. Thu ngân xem được ca của chi nhánh mình, còn yêu cầu xem ca chi nhánh khác bị từ chối.
 - **VND-06 đã kiểm tra khi đổi tỷ lệ voucher.** Khi đổi từ 12,51% xuống 10%, gửi lại nguyên yêu cầu vẫn trả đúng đơn cũ với số phải trả 30.621 ₫. Đơn mới dùng báo giá cũ bị từ chối. Báo giá theo tỷ lệ mới cho số phải trả 31.500 ₫.
 - **DEL-03 đã kiểm tra hủy đơn cùng lúc với VietQR mô phỏng.** Trong bốn lượt, VietQR được ghi nhận trước và yêu cầu hủy theo trạng thái chưa thanh toán bị từ chối. Khi hủy lại theo trạng thái đã thanh toán, đơn chuyển sang chờ đối soát hoàn tiền và không phát sinh bút toán tiền mặt.
