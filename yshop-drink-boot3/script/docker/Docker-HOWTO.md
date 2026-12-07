@@ -148,6 +148,6 @@ Chi nhánh `91001` có món Trà sữa Hồng Trà (`91001`). Giá gốc size M 
 | M | 35.000 ₫ | 40.000 ₫ |
 | L | 40.000 ₫ | 45.000 ₫ |
 
-Mỗi ô gồm bốn biến thể với đường `0%` hoặc `50%` và `Ít đá` hoặc `Không đá`. Hai tùy chọn này giữ nguyên giá, tổng cộng có 16 SKU. Kiểm tra `GET /app-api/product/detail/91001` trên cổng `48082`. Danh sách `productValue` phải đủ 16 SKU và khớp bảng trên. Luồng chọn món UniApp cũ hiện tra đúng 12/16 SKU do thứ tự chuỗi khóa thay đổi theo cách sắp xếp chữ tiếng Việt. Trang QR chỉ hiển thị thực đơn. Xử lý hợp đồng khóa SKU và thử đủ 16 lựa chọn ở **ORD-01**.
+Mỗi ô gồm bốn biến thể với đường `0%` hoặc `50%` và `Ít đá` hoặc `Không đá`. Hai tùy chọn này giữ nguyên giá, tổng cộng có 16 SKU. Kiểm tra `GET /app-api/product/detail/91001` trên cổng `48082`. Danh sách `productValue` phải đủ 16 SKU và khớp bảng trên. Luồng QR H5 đã kiểm tra đủ 16 SKU ở **ORD-01**. Bật cả cấu hình backend và H5 ở phần đặt món tại bàn để thử gửi đơn.
 
 Khi nhập bảng giá cho pilot, dùng schema riêng và chỉ dùng giá VND đã được cửa hàng duyệt. Đối chiếu mỗi tổ hợp cùng giá nguyên theo đồng, tình trạng bán và tồn kho. So số SKU và giá giữa cơ sở dữ liệu và API trước khi thử đặt món. Fixture này vẫn chứa bản sao dữ liệu cũ từ seed, vì vậy giới hạn việc kiểm thử VND ở chi nhánh `91001`. Chỉ bật format VND toàn cục cho môi trường đã phân loại xong dữ liệu tiền.
