@@ -5,12 +5,12 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 ## Đã kiểm tra trên Laragon
 
 - **TIME-01 hoàn tất.** Theo giờ Việt Nam, khoản thu lúc 23:59:59 và khoản thu lúc 00:00:00 thuộc hai ngày khác nhau trong API đối soát ca và file Excel lọc theo ngày thu. Excel lọc theo ngày tạo vẫn gom hai đơn được tạo cùng ngày.
-
+- **ENV-04 hoàn tất cho trình duyệt hiện đại.** Bản production Admin build thành công. Chrome mở trang đăng nhập tiếng Việt, gọi API Laragon và tải được menu theo quyền cùng trang Đơn hàng.
 - H5 tiếng Việt mở từ QR bàn, hỗ trợ khách vãng lai chọn size, đường, đá, topping và số lượng. Đã kiểm tra đủ 16 tổ hợp SKU trên món mẫu.
 - Khách xem mã và trạng thái đơn trên thiết bị đã đặt. Yêu cầu gửi lại dùng cùng mã để tránh tạo đơn trùng.
 - Quầy nhận đơn, cập nhật pha chế, thu tiền mặt, hủy, hoàn đủ và đối soát ca theo giờ Việt Nam.
 - H5 hiển thị yêu cầu chuyển khoản mô phỏng theo số tiền đã lưu. Backend kiểm tra chữ ký, chống ghi trùng và đưa giao dịch lệch vào danh sách rà soát. Admin đối soát tiền mặt và VietQR mô phỏng riêng.
-- Quầy tạo một tem cho mỗi ly từ thông tin món đã lưu. Đã kiểm tra mẫu tem 50 × 30 mm bằng PDF và luồng in lại bằng Chrome. Chờ Xprinter thật để chốt model, khổ tem, tiếng Việt và lệch giấy.
+- **PRN-05 mô phỏng hoàn tất.** Đơn thử từ hàng đợi Laragon xuất ba tem PDF 50 × 30 mm với hai bộ tùy chọn. Nội dung từng tem khớp dữ liệu đơn đã lưu. Đã kiểm tra luồng in lại bằng Chrome. Chờ Xprinter thật để chốt model, khổ tem, tiếng Việt và canh lề.
 - Đơn giao hàng dùng điểm giao mẫu, lưu địa chỉ, quãng đường và phí tại thời điểm đặt. Quầy có thể thu tiền mặt hoặc ghi nhận VietQR mô phỏng. Khi hủy đơn đã thanh toán, tiền mặt được ghi hoàn đủ và VietQR mô phỏng chuyển sang chờ đối soát.
 
 ## Chạy local
