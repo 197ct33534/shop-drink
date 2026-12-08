@@ -7,6 +7,7 @@ import { isNumber } from '@/utils/is'
 import { ElMessage } from 'element-plus'
 import { useLocaleStore } from '@/store/modules/locale'
 import { getAccessToken, getTenantId } from '@/utils/auth'
+import './vi'
 
 defineOptions({ name: 'Editor' })
 
@@ -17,6 +18,12 @@ const localeStore = useLocaleStore()
 const currentLocale = computed(() => localeStore.getCurrentLocale)
 
 i18nChangeLanguage(unref(currentLocale).lang)
+
+const placeholders = {
+  vi: 'Nhập nội dung…',
+  en: 'Enter content…',
+  'zh-CN': '请输入内容...'
+}
 
 const props = defineProps({
   editorId: propTypes.string.def('wangeEditor-1'),
@@ -63,7 +70,7 @@ const handleCreated = (editor: IDomEditor) => {
 const editorConfig = computed((): IEditorConfig => {
   return Object.assign(
     {
-      placeholder: '请输入内容...',
+      placeholder: placeholders[currentLocale.value.lang],
       readOnly: props.readonly,
       customAlert: (s: string, t: string) => {
         switch (t) {
