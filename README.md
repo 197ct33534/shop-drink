@@ -4,6 +4,8 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 
 ## Đã kiểm tra trên Laragon
 
+- **LOC-01 · Khu vực đã Việt hóa.** Chrome tải đủ 31 mục cấp cao và kiểm tra hộp thoại tra cứu IP. Tên địa danh trong dữ liệu gốc được giữ nguyên.
+
 - **LOC-01 · Cấu hình tệp đã Việt hóa.** Chrome đã kiểm tra bộ lọc, mở cấu hình lưu trữ MySQL và hiển thị các trường FTP. Lần kiểm tra không lưu cấu hình hoặc kết nối dịch vụ bên ngoài.
 
 - **TIME-01 hoàn tất.** Theo giờ Việt Nam, khoản thu lúc 23:59:59 và khoản thu lúc 00:00:00 thuộc hai ngày khác nhau trong API đối soát ca và file Excel lọc theo ngày thu. Excel lọc theo ngày tạo vẫn gom hai đơn được tạo cùng ngày.

@@ -2,7 +2,7 @@
   <!-- 操作栏 -->
   <ContentWrap>
     <el-button type="primary" plain @click="openForm()">
-      <Icon icon="ep:plus" class="mr-5px" /> IP 查询
+      <Icon icon="ep:plus" class="mr-5px" /> Tra cứu IP
     </el-button>
   </ContentWrap>
 
@@ -39,14 +39,14 @@ defineOptions({ name: 'SystemArea' })
 const columns: Column[] = [
   {
     dataKey: 'id', // 需要渲染当前列的数据字段。例如说：{id:9527, name:'Mike'}，则填 id
-    title: '编号', // 显示在单元格表头的文本
+    title: 'Mã khu vực', // 显示在单元格表头的文本
     width: 400, // 当前列的宽度，必须设置
     fixed: true, // 是否固定列
     key: 'id' // 树形展开对应的 key
   },
   {
     dataKey: 'name',
-    title: '地名',
+    title: 'Tên khu vực',
     width: 200
   }
 ]

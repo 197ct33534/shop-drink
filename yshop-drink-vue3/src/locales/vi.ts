@@ -159,6 +159,7 @@ export default {
     部门管理: 'Phòng ban',
     岗位管理: 'Vị trí công việc',
     字典管理: 'Từ điển',
+    地区管理: 'Khu vực',
     审计日志: 'Nhật ký kiểm toán',
     操作日志: 'Nhật ký thao tác',
     登录日志: 'Nhật ký đăng nhập',
