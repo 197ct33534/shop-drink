@@ -196,6 +196,8 @@ export default {
     岗位管理: 'Vị trí công việc',
     字典管理: 'Từ điển',
     地区管理: 'Khu vực',
+    文件列表: 'Danh sách tệp',
+    配置管理: 'Cấu hình hệ thống',
     地址管理: 'Địa chỉ thành viên',
     产品管理: 'Quà đổi điểm',
     支付配置: 'Cấu hình kênh thanh toán',

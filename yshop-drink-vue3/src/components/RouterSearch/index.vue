@@ -1,5 +1,5 @@
 <template>
-  <ElDialog v-if="isModal" v-model="showSearch" :show-close="false" title="菜单搜索">
+  <ElDialog v-if="isModal" v-model="showSearch" :show-close="false" title="Tìm kiếm menu">
     <el-select
       filterable
       :reserve-keyword="false"
@@ -40,6 +40,8 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from '@/hooks/web/useI18n'
+
 defineProps({
   isModal: {
     type: Boolean,
@@ -48,26 +50,21 @@ defineProps({
 })
 
 const router = useRouter() // 路由对象
+const { t } = useI18n()
 const showSearch = ref(false) // 是否显示弹框
 const showTopSearch = ref(false) // 是否显示顶部搜索框
 const value: Ref = ref('') // 用户输入的值
 
-const routers = router.getRoutes() // 路由对象
 const options = computed(() => {
-  // 提示选项
-  if (!value.value) {
+  const query = value.value.trim().toLocaleLowerCase()
+  if (!query) {
     return []
   }
-  const list = routers.filter((item: any) => {
-    if (item.meta.title?.indexOf(value.value) > -1 || item.path.indexOf(value.value) > -1) {
-      return true
-    }
-  })
-  return list.map((item) => {
-    return {
-      label: `${item.meta.title}${item.path}`,
-      value: item.path
-    }
+  return router.getRoutes().flatMap(({ meta, path }) => {
+    const title = typeof meta.title === 'string' ? meta.title : ''
+    const translated = t(title)
+    const matches = [title, translated, path].some((text) => text.toLocaleLowerCase().includes(query))
+    return matches ? [{ label: translated ? `${translated} · ${path}` : path, value: path }] : []
   })
 })
 

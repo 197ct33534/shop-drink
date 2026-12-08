@@ -4,6 +4,8 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 
 ## Đã kiểm tra trên Laragon
 
+- **LOC-01 · Tìm kiếm menu tiếng Việt.** Chrome xác nhận có thể tìm bằng nhãn tiếng Việt, tên gốc hoặc đường dẫn. Kết quả hiển thị nhãn tiếng Việt và mở đúng màn.
+
 - **LOC-01 · Chọn từ điển và trình soạn thảo thông báo.** Chrome kiểm tra kéo trường Chọn từ điển vào biểu mẫu, chọn Thành viên trong bản xem trước và xác nhận JSON giữ đúng mã từ điển. Trình soạn thảo hiển thị gợi ý và nhãn công cụ tiếng Việt, nhập được nội dung và hủy mà không lưu.
 
 - **LOC-01 · Thiết kế biểu mẫu, thanh đầu trang, lịch tác vụ và WeChat.** Chrome kiểm tra danh mục thành phần tiếng Việt, bản xem trước và hộp thoại JSON, chuông thông báo, hộp thoại khóa màn hình, mẫu lịch Mỗi giờ và các lựa chọn loại tin nhắn, khớp từ khóa. Chrome với Laragon đã kiểm tra kéo ô văn bản và ô số vào vùng thiết kế, sửa tiêu đề và đổi thứ tự. Bản xem trước và JSON khớp thứ tự và tiêu đề đã chỉnh.
