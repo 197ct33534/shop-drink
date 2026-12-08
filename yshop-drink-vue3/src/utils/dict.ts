@@ -34,6 +34,22 @@ const fileStorageLabels = new Map([
 
 const localizedLabels = new Map([
   ['infra_file_storage', fileStorageLabels],
+  ['mp_auto_reply_request_match', new Map([
+    ['完全匹配', 'Khớp chính xác'],
+    ['半匹配', 'Khớp một phần']
+  ])],
+  ['mp_message_type', new Map([
+    ['文本', 'Văn bản'],
+    ['图片', 'Ảnh'],
+    ['语音', 'Âm thanh'],
+    ['视频', 'Video'],
+    ['小视频', 'Video ngắn'],
+    ['图文', 'Bài viết'],
+    ['音乐', 'Nhạc'],
+    ['地理位置', 'Vị trí'],
+    ['链接', 'Liên kết'],
+    ['事件', 'Sự kiện']
+  ])],
   ['infra_codegen_template_type', new Map([
     ['单表（增删改查）', 'Bảng đơn (CRUD)'], ['树表（增删改查）', 'Bảng cây (CRUD)']
   ])],

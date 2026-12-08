@@ -2,12 +2,12 @@ const selectRule = [
   {
     type: 'select',
     field: 'selectType',
-    title: '选择器类型',
+    title: 'Kiểu ô chọn',
     value: 'select',
     options: [
-      { label: '下拉框', value: 'select' },
-      { label: '单选框', value: 'radio' },
-      { label: '多选框', value: 'checkbox' }
+      { label: 'Danh sách thả xuống', value: 'select' },
+      { label: 'Chọn một', value: 'radio' },
+      { label: 'Chọn nhiều', value: 'checkbox' }
     ],
     // 参考 https://www.form-create.com/v3/guide/control 组件联动，单选框和多选框不需要多选属性
     control: [
@@ -19,72 +19,72 @@ const selectRule = [
       }
     ]
   },
-  { type: 'switch', field: 'multiple', title: '是否多选' },
+  { type: 'switch', field: 'multiple', title: 'Cho phép chọn nhiều' },
   {
     type: 'switch',
     field: 'disabled',
-    title: '是否禁用'
+    title: 'Vô hiệu hóa'
   },
-  { type: 'switch', field: 'clearable', title: '是否可以清空选项' },
+  { type: 'switch', field: 'clearable', title: 'Cho phép xóa giá trị' },
   {
     type: 'switch',
     field: 'collapseTags',
-    title: '多选时是否将选中值按文字的形式展示'
+    title: 'Thu gọn các mục đã chọn'
   },
   {
     type: 'inputNumber',
     field: 'multipleLimit',
-    title: '多选时用户最多可以选择的项目数，为 0 则不限制',
+    title: 'Số mục tối đa có thể chọn. Nhập 0 để bỏ giới hạn',
     props: { min: 0 }
   },
   {
     type: 'input',
     field: 'autocomplete',
-    title: 'autocomplete 属性'
+    title: 'Tự động điền'
   },
-  { type: 'input', field: 'placeholder', title: '占位符' },
+  { type: 'input', field: 'placeholder', title: 'Văn bản gợi ý' },
   {
     type: 'switch',
     field: 'filterable',
-    title: '是否可搜索'
+    title: 'Cho phép tìm kiếm'
   },
-  { type: 'switch', field: 'allowCreate', title: '是否允许用户创建新条目' },
+  { type: 'switch', field: 'allowCreate', title: 'Cho phép tạo mục mới' },
   {
     type: 'input',
     field: 'noMatchText',
-    title: '搜索条件无匹配时显示的文字'
+    title: 'Thông báo không có kết quả phù hợp'
   },
   {
     type: 'switch',
     field: 'remote',
-    title: '其中的选项是否从服务器远程加载'
+    title: 'Tải tùy chọn từ máy chủ'
   },
   {
     type: 'Struct',
     field: 'remoteMethod',
-    title: '自定义远程搜索方法'
+    title: 'Hàm tìm kiếm từ xa'
   },
-  { type: 'input', field: 'noDataText', title: '选项为空时显示的文字' },
+  { type: 'input', field: 'noDataText', title: 'Thông báo khi danh sách rỗng' },
   {
     type: 'switch',
     field: 'reserveKeyword',
-    title: '多选且可搜索时，是否在选中一个选项后保留当前的搜索关键词'
+    title: 'Giữ từ khóa sau khi chọn'
   },
   {
     type: 'switch',
     field: 'defaultFirstOption',
-    title: '在输入框按下回车，选择第一个匹配项'
+    title: 'Nhấn Enter để chọn kết quả đầu tiên'
   },
   {
     type: 'switch',
     field: 'popperAppendToBody',
-    title: '是否将弹出框插入至 body 元素',
+    title: 'Gắn danh sách vào phần tử body',
     value: true
   },
   {
     type: 'switch',
     field: 'automaticDropdown',
-    title: '对于不可搜索的 Select，是否在输入框获得焦点后自动弹出选项菜单'
+    title: 'Tự mở danh sách khi vào ô chọn không có tìm kiếm'
   }
 ]
 
@@ -92,7 +92,7 @@ const apiSelectRule = [
   {
     type: 'input',
     field: 'url',
-    title: 'url 地址',
+    title: 'URL',
     props: {
       placeholder: '/system/user/simple-list'
     }
@@ -100,7 +100,7 @@ const apiSelectRule = [
   {
     type: 'select',
     field: 'method',
-    title: '请求类型',
+    title: 'Phương thức yêu cầu',
     value: 'GET',
     options: [
       { label: 'GET', value: 'GET' },
@@ -115,7 +115,7 @@ const apiSelectRule = [
           {
             type: 'input',
             field: 'data',
-            title: '请求参数 JSON 格式',
+            title: 'Tham số yêu cầu dạng JSON',
             props: {
               autosize: true,
               type: 'textarea',
@@ -129,7 +129,7 @@ const apiSelectRule = [
   {
     type: 'input',
     field: 'labelField',
-    title: 'label 属性',
+    title: 'Trường nhãn',
     props: {
       placeholder: 'nickname'
     }
@@ -137,7 +137,7 @@ const apiSelectRule = [
   {
     type: 'input',
     field: 'valueField',
-    title: 'value 属性',
+    title: 'Trường giá trị',
     props: {
       placeholder: 'id'
     }

@@ -7,7 +7,7 @@ import { selectRule } from '@/components/FormCreate/src/config/selectRule'
  * 字典选择器规则，如果规则使用到动态数据则需要单独配置不能使用 useSelectRule
  */
 export const useDictSelectRule = () => {
-  const label = '字典选择器'
+  const label = 'Chọn từ điển'
   const name = 'DictSelect'
   const dictOptions = ref<{ label: string; value: string }[]>([]) // 字典类型下拉数据
   onMounted(async () => {
@@ -40,19 +40,19 @@ export const useDictSelectRule = () => {
         {
           type: 'select',
           field: 'dictType',
-          title: '字典类型',
+          title: 'Loại từ điển',
           value: '',
           options: dictOptions.value
         },
         {
           type: 'select',
           field: 'dictValueType',
-          title: '字典值类型',
+          title: 'Kiểu giá trị từ điển',
           value: 'str',
           options: [
-            { label: '数字', value: 'int' },
-            { label: '字符串', value: 'str' },
-            { label: '布尔值', value: 'bool' }
+            { label: 'Số', value: 'int' },
+            { label: 'Chuỗi', value: 'str' },
+            { label: 'Đúng hoặc sai', value: 'bool' }
           ]
         },
         ...selectRule

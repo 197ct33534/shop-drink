@@ -3,7 +3,7 @@ export function makeRequiredRule() {
   return {
     type: 'Required',
     field: 'formCreate$required',
-    title: '是否必填'
+    title: 'Bắt buộc'
   }
 }
 
@@ -27,7 +27,7 @@ export function makeOptionsRule(t, to, userOptions) {
   const options = [
     { label: t('props.optionsType.struct'), value: 0 },
     { label: t('props.optionsType.json'), value: 1 },
-    { label: '用户数据', value: 2 }
+    { label: 'Dữ liệu người dùng', value: 2 }
   ]
 
   const control = [

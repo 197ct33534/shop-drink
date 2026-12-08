@@ -100,6 +100,16 @@ export default {
     copySuccess: 'Đã sao chép',
     copyError: 'Không sao chép được'
   },
+  lock: {
+    lockScreen: 'Khóa màn hình',
+    lock: 'Khóa',
+    lockPassword: 'Mật khẩu khóa màn hình',
+    unlock: 'Bấm để mở khóa',
+    backToLogin: 'Về trang đăng nhập',
+    entrySystem: 'Mở khóa',
+    placeholder: 'Nhập mật khẩu khóa màn hình',
+    message: 'Mật khẩu khóa màn hình không đúng'
+  },
   login: {
     welcome: 'Chào mừng bạn đến với yshop',
     message: 'Quản lý cửa hàng và đơn hàng',
@@ -138,6 +148,7 @@ export default {
     'MySQL 监控': 'Giám sát MySQL',
     数据源配置: 'Cấu hình nguồn dữ liệu',
     代码生成: 'Sinh mã',
+    表单构建: 'Thiết kế biểu mẫu',
     修改生成配置: 'Sửa cấu hình sinh mã',
     系统接口: 'Tài liệu API',
     监控平台: 'Nền tảng giám sát',

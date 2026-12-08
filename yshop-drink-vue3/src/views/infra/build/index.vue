@@ -10,7 +10,7 @@
       </el-col>
     </el-row>
     <!-- 表单设计器 -->
-    <FcDesigner ref="designer" height="780px" />
+    <FcDesigner ref="designer" height="780px" :locale="designerVi" />
   </ContentWrap>
 
   <!-- 弹窗：表单预览 -->
@@ -37,6 +37,7 @@ import 'highlight.js/styles/github.css' // 导入代码高亮样式
 import xml from 'highlight.js/lib/languages/java'
 import json from 'highlight.js/lib/languages/json'
 import formCreate from '@form-create/element-ui'
+import designerVi from './designerVi'
 
 defineOptions({ name: 'InfraBuild' })
 
