@@ -5,6 +5,7 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 ## Đã kiểm tra trên Laragon
 
 - **LOC-01 · Tìm kiếm menu tiếng Việt.** Chrome xác nhận tìm được bằng nhãn có dấu hoặc không dấu, tên gốc và đường dẫn. Kết quả hiển thị nhãn tiếng Việt và mở đúng màn. Thu ngân chỉ thấy màn trong phạm vi quyền.
+- **Admin production đã kiểm tra tìm menu trên Laragon.** Trên bản build `78d3907`, quản trị viên tìm được Khu vực bằng chữ có dấu, không dấu và chữ hoa. Thu ngân tìm được màn Đơn hàng theo đường dẫn đã cấp quyền và không thấy màn Khu vực.
 
 - **LOC-01 · Chọn từ điển và trình soạn thảo thông báo.** Chrome kiểm tra kéo trường Chọn từ điển vào biểu mẫu, chọn Thành viên trong bản xem trước và xác nhận JSON giữ đúng mã từ điển. Trình soạn thảo hiển thị gợi ý và nhãn công cụ tiếng Việt, nhập được nội dung và hủy mà không lưu.
 
