@@ -2,6 +2,20 @@
 
 Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/yshop-drink) cho quán trà sữa, cà phê và đồ uống tại Việt Nam. Luồng chính là khách quét QR trên bàn, chọn món và tùy chọn trên điện thoại, gửi đơn cho quầy, rồi thanh toán tại chỗ.
 
+## Dữ liệu mẫu Việt Nam trên Laragon
+
+**Quán mẫu Sài Gòn** (chi nhánh `91001`) có bốn bàn QR và tám món thuộc bốn nhóm. Hai món trà sữa dùng để thử đường, đá và topping. Sáu món còn lại có size M và L, gồm trà đào cam sả, trà vải, cà phê sữa đá, bạc xỉu, matcha latte và ca cao sữa. Giá size M của sáu món từ 32.000 đến 45.000 ₫, size L thêm 5.000 ₫.
+
+Trong Admin, mở danh sách bàn của chi nhánh và lấy mã QR của **Bàn 01** đến **Bàn 04** để đặt thử. Phiếu giảm 5.000 ₫ cho đơn từ 50.000 ₫ và phần thưởng trà sữa 100 điểm được tạo ở trạng thái chưa phát hành.
+
+Để tạo lại bộ mẫu, sao lưu schema fixture đang được Spring sử dụng. Sau khi đã nhập [fixture cơ sở](yshop-drink-boot3/sql/vn-local-fixture.sql), [món hai topping](yshop-drink-boot3/sql/vnd-06-multi-topping-fixture.sql) và các migration QR, đơn hàng, POS, VietQR, tem và giao hàng, chọn schema đó trong MySQL và chạy lần lượt các tệp sau. Dừng nếu có lỗi.
+
+1. [Dọn đơn, khách và bàn kiểm thử đã nhận diện](yshop-drink-boot3/sql/vn-demo-history-cleanup.sql).
+2. [Thay cửa hàng, phiếu giảm giá, phần thưởng và nội dung dịch vụ mẫu](yshop-drink-boot3/sql/vn-business-refresh-fixture.sql).
+3. [Nạp danh mục, món và SKU Việt Nam](yshop-drink-boot3/sql/vn-catalog-refresh-fixture.sql).
+4. [Cập nhật mẫu tùy chọn, địa chỉ quán và danh mục tham chiếu Admin](yshop-drink-boot3/sql/vn-demo-admin-data.sql).
+5. [Tạo bốn bàn với mã QR riêng](yshop-drink-boot3/sql/vn-demo-tables.sql). Chạy lại sẽ giữ nguyên mã QR từng bàn.
+
 ## Đã kiểm tra trên Laragon
 
 - **LOC-01 · Tìm kiếm menu tiếng Việt.** Chrome xác nhận tìm được bằng nhãn có dấu hoặc không dấu, tên gốc và đường dẫn. Kết quả hiển thị nhãn tiếng Việt và mở đúng màn. Thu ngân chỉ thấy màn trong phạm vi quyền.
