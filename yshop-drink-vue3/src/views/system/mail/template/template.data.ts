@@ -19,21 +19,21 @@ export const rules = reactive({
 
 const crudSchemas = reactive<CrudSchema[]>([
   {
-    label: '模板编码',
+    label: 'Mã mẫu',
     field: 'code',
     isSearch: true
   },
   {
-    label: '模板名称',
+    label: 'Tên mẫu',
     field: 'name',
     isSearch: true
   },
   {
-    label: '模板标题',
+    label: 'Tiêu đề mẫu',
     field: 'title'
   },
   {
-    label: '模板内容',
+    label: 'Nội dung mẫu',
     field: 'content',
     form: {
       component: 'Editor',
@@ -44,7 +44,7 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '邮箱账号',
+    label: 'Tài khoản email',
     field: 'accountId',
     width: '200px',
     formatter: (_: Recordable, __: TableColumn, cellValue: number) => {
@@ -73,23 +73,23 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '发送人名称',
+    label: 'Tên người gửi',
     field: 'nickname'
   },
   {
-    label: '开启状态',
+    label: 'Trạng thái',
     field: 'status',
     isSearch: true,
     dictType: DICT_TYPE.COMMON_STATUS,
     dictClass: 'number'
   },
   {
-    label: '备注',
+    label: 'Ghi chú',
     field: 'remark',
     isTable: false
   },
   {
-    label: '创建时间',
+    label: 'Ngày tạo',
     field: 'createTime',
     isForm: false,
     formatter: dateFormatter,
@@ -104,7 +104,7 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '操作',
+    label: 'Thao tác',
     field: 'action',
     isForm: false
   }

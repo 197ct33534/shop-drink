@@ -22,26 +22,26 @@ export const rules = reactive({
 
 const crudSchemas = reactive<CrudSchema[]>([
   {
-    label: '邮箱',
+    label: 'Email',
     field: 'mail',
     isSearch: true
   },
   {
-    label: '用户名',
+    label: 'Tên đăng nhập',
     field: 'username',
     isSearch: true
   },
   {
-    label: '密码',
+    label: 'Mật khẩu',
     field: 'password',
     isTable: false
   },
   {
-    label: 'SMTP 服务器域名',
+    label: 'SMTP Tên máy chủ',
     field: 'host'
   },
   {
-    label: 'SMTP 服务器端口',
+    label: 'SMTP Cổng máy chủ',
     field: 'port',
     form: {
       component: 'InputNumber',
@@ -49,7 +49,7 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '是否开启 SSL',
+    label: 'Bật SSL',
     field: 'sslEnable',
     dictType: DICT_TYPE.INFRA_BOOLEAN_STRING,
     dictClass: 'boolean',
@@ -58,7 +58,7 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '是否开启 STARTTLS',
+    label: 'Bật STARTTLS',
     field: 'starttlsEnable',
     dictType: DICT_TYPE.INFRA_BOOLEAN_STRING,
     dictClass: 'boolean',
@@ -67,7 +67,7 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '创建时间',
+    label: 'Ngày tạo',
     field: 'createTime',
     isForm: false,
     formatter: dateFormatter,
@@ -76,7 +76,7 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '操作',
+    label: 'Thao tác',
     field: 'action',
     isForm: false,
     isDetail: false

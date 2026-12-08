@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="详情">
+  <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="Chi tiết">
     <Descriptions :data="detailData" :schema="allSchemas.detailSchema">
       <!-- 展示 HTML 内容 -->
       <template #templateContent="{ row }">

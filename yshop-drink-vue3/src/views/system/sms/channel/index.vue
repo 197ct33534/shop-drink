@@ -7,16 +7,16 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="短信签名" prop="signature">
+      <el-form-item label="Chữ ký SMS" prop="signature">
         <el-input
           v-model="queryParams.signature"
-          placeholder="请输入短信签名"
+          placeholder="Nhập chữ ký SMS"
           clearable
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="启用状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择启用状态" clearable>
+      <el-form-item label="Trạng thái" prop="status">
+        <el-select v-model="queryParams.status" placeholder="Chọn trạng thái" clearable>
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
@@ -25,26 +25,26 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="Ngày tạo" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Từ ngày"
+          end-placeholder="Đến ngày"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['system:sms-channel:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增</el-button
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm</el-button
         >
       </el-form-item>
     </el-form>
@@ -53,48 +53,48 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="短信签名" align="center" prop="signature" />
-      <el-table-column label="渠道编码" align="center" prop="code">
+      <el-table-column label="Mã" align="center" prop="id" />
+      <el-table-column label="Chữ ký SMS" align="center" prop="signature" />
+      <el-table-column label="Mã kênh" align="center" prop="code">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE" :value="scope.row.code" />
         </template>
       </el-table-column>
-      <el-table-column label="启用状态" align="center" prop="status">
+      <el-table-column label="Trạng thái" align="center" prop="status">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
+      <el-table-column label="Ghi chú" align="center" prop="remark" :show-overflow-tooltip="true" />
       <el-table-column
-        label="短信 API 的账号"
+        label="Tài khoản API SMS"
         align="center"
         prop="apiKey"
         :show-overflow-tooltip="true"
         width="180"
       />
       <el-table-column
-        label="短信 API 的密钥"
+        label="Khóa bí mật API SMS"
         align="center"
         prop="apiSecret"
         :show-overflow-tooltip="true"
         width="180"
       />
       <el-table-column
-        label="短信发送回调 URL"
+        label="URL callback SMS"
         align="center"
         prop="callbackUrl"
         :show-overflow-tooltip="true"
         width="180"
       />
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -102,7 +102,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['system:sms-channel:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -110,7 +110,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['system:sms-channel:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>

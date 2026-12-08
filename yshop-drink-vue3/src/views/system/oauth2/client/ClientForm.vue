@@ -7,22 +7,22 @@
       :rules="formRules"
       label-width="160px"
     >
-      <el-form-item label="客户端编号" prop="secret">
-        <el-input v-model="formData.clientId" placeholder="请输入客户端编号" />
+      <el-form-item label="Mã ứng dụng khách" prop="secret">
+        <el-input v-model="formData.clientId" placeholder="Nhập mã ứng dụng khách" />
       </el-form-item>
-      <el-form-item label="客户端密钥" prop="secret">
-        <el-input v-model="formData.secret" placeholder="请输入客户端密钥" />
+      <el-form-item label="Khóa bí mật ứng dụng" prop="secret">
+        <el-input v-model="formData.secret" placeholder="Nhập khóa bí mật ứng dụng" />
       </el-form-item>
-      <el-form-item label="应用名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入应用名" />
+      <el-form-item label="Tên ứng dụng" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên ứng dụng" />
       </el-form-item>
-      <el-form-item label="应用图标">
+      <el-form-item label="Biểu tượng ứng dụng">
         <UploadImg v-model="formData.logo" :limit="1" />
       </el-form-item>
-      <el-form-item label="应用描述">
-        <el-input v-model="formData.description" placeholder="请输入应用名" type="textarea" />
+      <el-form-item label="Mô tả ứng dụng">
+        <el-input v-model="formData.description" placeholder="Nhập mô tả ứng dụng" type="textarea" />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-radio-group v-model="formData.status">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
@@ -33,18 +33,18 @@
           </el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="访问令牌的有效期" prop="accessTokenValiditySeconds">
-        <el-input-number v-model="formData.accessTokenValiditySeconds" placeholder="单位：秒" />
+      <el-form-item label="Thời hạn token truy cập" prop="accessTokenValiditySeconds">
+        <el-input-number v-model="formData.accessTokenValiditySeconds" placeholder="Đơn vị giây" />
       </el-form-item>
-      <el-form-item label="刷新令牌的有效期" prop="refreshTokenValiditySeconds">
-        <el-input-number v-model="formData.refreshTokenValiditySeconds" placeholder="单位：秒" />
+      <el-form-item label="Thời hạn token làm mới" prop="refreshTokenValiditySeconds">
+        <el-input-number v-model="formData.refreshTokenValiditySeconds" placeholder="Đơn vị giây" />
       </el-form-item>
-      <el-form-item label="授权类型" prop="authorizedGrantTypes">
+      <el-form-item label="Loại cấp quyền" prop="authorizedGrantTypes">
         <el-select
           v-model="formData.authorizedGrantTypes"
           filterable
           multiple
-          placeholder="请输入授权类型"
+          placeholder="Nhập loại cấp quyền"
           style="width: 500px"
         >
           <el-option
@@ -55,36 +55,36 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="授权范围" prop="scopes">
+      <el-form-item label="Phạm vi cấp quyền" prop="scopes">
         <el-select
           v-model="formData.scopes"
           filterable
           multiple
           allow-create
-          placeholder="请输入授权范围"
+          placeholder="Nhập phạm vi cấp quyền"
           style="width: 500px"
         >
           <el-option v-for="scope in formData.scopes" :key="scope" :label="scope" :value="scope" />
         </el-select>
       </el-form-item>
-      <el-form-item label="自动授权范围" prop="autoApproveScopes">
+      <el-form-item label="Phạm vi cấp quyền tự động" prop="autoApproveScopes">
         <el-select
           v-model="formData.autoApproveScopes"
           filterable
           multiple
-          placeholder="请输入授权范围"
+          placeholder="Nhập phạm vi cấp quyền"
           style="width: 500px"
         >
           <el-option v-for="scope in formData.scopes" :key="scope" :label="scope" :value="scope" />
         </el-select>
       </el-form-item>
-      <el-form-item label="可重定向的 URI 地址" prop="redirectUris">
+      <el-form-item label="URI chuyển hướng" prop="redirectUris">
         <el-select
           v-model="formData.redirectUris"
           allow-create
           filterable
           multiple
-          placeholder="请输入可重定向的 URI 地址"
+          placeholder="Nhập URI chuyển hướng"
           style="width: 500px"
         >
           <el-option
@@ -95,13 +95,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="权限" prop="authorities">
+      <el-form-item label="Quyền" prop="authorities">
         <el-select
           v-model="formData.authorities"
           allow-create
           filterable
           multiple
-          placeholder="请输入权限"
+          placeholder="Nhập quyền"
           style="width: 500px"
         >
           <el-option
@@ -112,13 +112,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="资源" prop="resourceIds">
+      <el-form-item label="Tài nguyên" prop="resourceIds">
         <el-select
           v-model="formData.resourceIds"
           allow-create
           filterable
           multiple
-          placeholder="请输入资源"
+          placeholder="Nhập tài nguyên"
           style="width: 500px"
         >
           <el-option
@@ -129,17 +129,17 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="附加信息" prop="additionalInformation">
+      <el-form-item label="Thông tin bổ sung" prop="additionalInformation">
         <el-input
           v-model="formData.additionalInformation"
-          placeholder="请输入附加信息，JSON 格式数据"
+          placeholder="Nhập thông tin bổ sung dạng JSON"
           type="textarea"
         />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Xác nhận</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -176,19 +176,19 @@ const formData = ref({
   additionalInformation: undefined
 })
 const formRules = reactive({
-  clientId: [{ required: true, message: '客户端编号不能为空', trigger: 'blur' }],
-  secret: [{ required: true, message: '客户端密钥不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '应用名不能为空', trigger: 'blur' }],
-  logo: [{ required: true, message: '应用图标不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
+  clientId: [{ required: true, message: 'Nhập mã ứng dụng khách', trigger: 'blur' }],
+  secret: [{ required: true, message: 'Nhập khóa bí mật ứng dụng', trigger: 'blur' }],
+  name: [{ required: true, message: 'Nhập tên ứng dụng', trigger: 'blur' }],
+  logo: [{ required: true, message: 'Chọn biểu tượng ứng dụng', trigger: 'blur' }],
+  status: [{ required: true, message: 'Chọn trạng thái', trigger: 'blur' }],
   accessTokenValiditySeconds: [
-    { required: true, message: '访问令牌的有效期不能为空', trigger: 'blur' }
+    { required: true, message: 'Nhập thời hạn token truy cập', trigger: 'blur' }
   ],
   refreshTokenValiditySeconds: [
-    { required: true, message: '刷新令牌的有效期不能为空', trigger: 'blur' }
+    { required: true, message: 'Nhập thời hạn token làm mới', trigger: 'blur' }
   ],
-  redirectUris: [{ required: true, message: '可重定向的 URI 地址不能为空', trigger: 'blur' }],
-  authorizedGrantTypes: [{ required: true, message: '授权类型不能为空', trigger: 'blur' }]
+  redirectUris: [{ required: true, message: 'Nhập URI chuyển hướng', trigger: 'blur' }],
+  authorizedGrantTypes: [{ required: true, message: 'Chọn loại cấp quyền', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

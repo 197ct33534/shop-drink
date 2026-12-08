@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" title="详情">
+  <Dialog v-model="dialogVisible" title="Chi tiết">
     <Descriptions :data="detailData" :schema="allSchemas.detailSchema" />
   </Dialog>
 </template>

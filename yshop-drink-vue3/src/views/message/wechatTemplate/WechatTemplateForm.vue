@@ -7,33 +7,33 @@
       label-width="100px"
       v-loading="formLoading"
     >
-     <el-form-item label="消息类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择类型">
-          <el-option label="请选消息类型" value="" />
-          <el-option label="模板消息" value="template" />
-          <el-option label="订阅消息" value="subscribe" />
+     <el-form-item label="Loại tin nhắn" prop="type">
+        <el-select v-model="formData.type" placeholder="Chọn loại tin nhắn">
+          <el-option label="Chọn loại tin nhắn" value="" />
+          <el-option label="Tin nhắn theo mẫu" value="template" />
+          <el-option label="Tin nhắn đăng ký" value="subscribe" />
         </el-select>
       </el-form-item>
-      <el-form-item label="模板编号" prop="tempkey">
-        <el-input v-model="formData.tempkey" placeholder="请输入模板编号" />
+      <el-form-item label="Mã mẫu" prop="tempkey">
+        <el-input v-model="formData.tempkey" placeholder="Nhập mã mẫu" />
       </el-form-item>
-      <el-form-item label="模板名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入模板名" />
+      <el-form-item label="Tên mẫu" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên mẫu" />
       </el-form-item>
-      <el-form-item label="模板ID" prop="tempid">
-        <el-input v-model="formData.tempid" placeholder="请输入模板ID" />
+      <el-form-item label="ID mẫu WeChat" prop="tempid">
+        <el-input v-model="formData.tempid" placeholder="Nhập ID mẫu WeChat" />
       </el-form-item>
     
-      <el-form-item label="状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-radio-group v-model="formData.status">
-          <el-radio :label="1">开启</el-radio>
-          <el-radio :label="0">关闭</el-radio>
+          <el-radio :label="1">Bật</el-radio>
+          <el-radio :label="0">Tắt</el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -57,10 +57,10 @@ const formData = ref({
   type: undefined
 })
 const formRules = reactive({
-  tempkey: [{ required: true, message: '模板编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '模板名不能为空', trigger: 'blur' }],
-  tempid: [{ required: true, message: '模板ID不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '消息类型不能为空', trigger: 'blur' }]
+  tempkey: [{ required: true, message: 'Nhập mã mẫu', trigger: 'blur' }],
+  name: [{ required: true, message: 'Nhập tên mẫu', trigger: 'blur' }],
+  tempid: [{ required: true, message: 'Nhập ID mẫu WeChat', trigger: 'blur' }],
+  type: [{ required: true, message: 'Chọn loại tin nhắn', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

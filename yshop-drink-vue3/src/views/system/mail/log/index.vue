@@ -23,7 +23,7 @@
           @click="openDetail(row.id)"
           v-hasPermi="['system:mail-log:query']"
         >
-          详情
+          Chi tiết
         </el-button>
       </template>
     </Table>

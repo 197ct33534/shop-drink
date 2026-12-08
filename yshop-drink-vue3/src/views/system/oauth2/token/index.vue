@@ -8,19 +8,19 @@
       :inline="true"
       label-width="90px"
     >
-      <el-form-item label="用户编号" prop="userId">
+      <el-form-item label="Mã người dùng" prop="userId">
         <el-input
           v-model="queryParams.userId"
-          placeholder="请输入用户编号"
+          placeholder="Nhập mã người dùng"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="用户类型" prop="userType">
+      <el-form-item label="Loại người dùng" prop="userType">
         <el-select
           v-model="queryParams.userType"
-          placeholder="请选择用户类型"
+          placeholder="Chọn loại người dùng"
           clearable
           class="!w-240px"
         >
@@ -32,18 +32,18 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="客户端编号" prop="clientId">
+      <el-form-item label="Mã ứng dụng khách" prop="clientId">
         <el-input
           v-model="queryParams.clientId"
-          placeholder="请输入客户端编号"
+          placeholder="Nhập mã ứng dụng khách"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -51,29 +51,29 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="访问令牌" align="center" prop="accessToken" width="300" />
-      <el-table-column label="刷新令牌" align="center" prop="refreshToken" width="300" />
-      <el-table-column label="用户编号" align="center" prop="userId" />
-      <el-table-column label="用户类型" align="center" prop="userType">
+      <el-table-column label="Token truy cập" align="center" prop="accessToken" width="300" />
+      <el-table-column label="Token làm mới" align="center" prop="refreshToken" width="300" />
+      <el-table-column label="Mã người dùng" align="center" prop="userId" />
+      <el-table-column label="Loại người dùng" align="center" prop="userType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
         </template>
       </el-table-column>
       <el-table-column
-        label="过期时间"
+        label="Hết hạn"
         align="center"
         prop="expiresTime"
         :formatter="dateFormatter"
         width="180"
       />
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -81,7 +81,7 @@
             @click="handleForceLogout(scope.row.accessToken)"
             v-hasPermi="['system:oauth2-token:delete']"
           >
-            强退
+            Buộc đăng xuất
           </el-button>
         </template>
       </el-table-column>
@@ -146,7 +146,7 @@ const resetQuery = () => {
 const handleForceLogout = async (accessToken: string) => {
   try {
     // 删除的二次确认
-    await message.confirm('是否要强制退出用户')
+    await message.confirm('Buộc người dùng đăng xuất?')
     // 发起删除
     await OAuth2AccessTokenApi.deleteAccessToken(accessToken)
     message.success(t('common.success'))

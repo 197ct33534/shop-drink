@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" title="测试">
+  <Dialog v-model="dialogVisible" title="Gửi thử">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -7,32 +7,32 @@
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="模板内容" prop="content">
+      <el-form-item label="Nội dung mẫu" prop="content">
         <el-input
           v-model="formData.content"
-          placeholder="请输入模板内容"
+          placeholder="Nhập nội dung mẫu"
           readonly
           type="textarea"
         />
       </el-form-item>
-      <el-form-item label="手机号" prop="mobile">
-        <el-input v-model="formData.mobile" placeholder="请输入手机号" />
+      <el-form-item label="Số điện thoại" prop="mobile">
+        <el-input v-model="formData.mobile" placeholder="Nhập số điện thoại" />
       </el-form-item>
       <el-form-item
         v-for="param in formData.params"
         :key="param"
-        :label="'参数 {' + param + '}'"
+        :label="'Tham số {' + param + '}'"
         :prop="'templateParams.' + param"
       >
         <el-input
           v-model="formData.templateParams[param]"
-          :placeholder="'请输入 ' + param + ' 参数'"
+          :placeholder="'Nhập tham số ' + param"
         />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Xác nhận</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -55,8 +55,8 @@ const formData = ref({
   templateParams: new Map()
 })
 const formRules = reactive({
-  mobile: [{ required: true, message: '手机不能为空', trigger: 'blur' }],
-  templateCode: [{ required: true, message: '模版编码不能为空', trigger: 'blur' }],
+  mobile: [{ required: true, message: 'Nhập số điện thoại', trigger: 'blur' }],
+  templateCode: [{ required: true, message: 'Nhập mã mẫu', trigger: 'blur' }],
   templateParams: {}
 })
 const formRef = ref() // 表单 Ref
@@ -77,7 +77,7 @@ const open = async (id: number) => {
       return obj
     }, {})
     formRules.templateParams = data.params.reduce((obj, item) => {
-      obj[item] = { required: true, message: '参数 ' + item + ' 不能为空', trigger: 'blur' }
+      obj[item] = { required: true, message: 'Tham số ' + item + ' là trường bắt buộc', trigger: 'blur' }
       return obj
     }, {})
   } finally {
@@ -98,7 +98,7 @@ const submitForm = async () => {
     const data = formData.value as SmsTemplateApi.SendSmsReqVO
     const logId = await SmsTemplateApi.sendSms(data)
     if (logId) {
-      message.success('提交发送成功！发送结果，见发送日志编号：' + logId)
+      message.success('Đã gửi yêu cầu. Xem kết quả trong nhật ký số ' + logId)
     }
     dialogVisible.value = false
   } finally {

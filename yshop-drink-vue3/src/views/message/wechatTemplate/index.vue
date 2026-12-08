@@ -8,25 +8,25 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="模板名" prop="name">
+      <el-form-item label="Tên mẫu" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入模板名"
+          placeholder="Nhập tên mẫu"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['message:wechat-template:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm mẫu
         </el-button>
       </el-form-item>
     </el-form>
@@ -35,24 +35,24 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="模板id" align="center" prop="id" />
-      <el-table-column label="模板编号" align="center" prop="tempkey" />
-      <el-table-column label="模板名" align="center" prop="name" />
-      <el-table-column label="模板ID" align="center" prop="tempid" />
-      <el-table-column label="类型" align="center" prop="type">
+      <el-table-column label="ID bản ghi" align="center" prop="id" />
+      <el-table-column label="Mã mẫu" align="center" prop="tempkey" />
+      <el-table-column label="Tên mẫu" align="center" prop="name" />
+      <el-table-column label="ID mẫu WeChat" align="center" prop="tempid" />
+      <el-table-column label="Loại tin nhắn" align="center" prop="type">
         <template #default="scope">
-           <span v-if="scope.row.type=='template'">模板消息</span>
-           <span v-if="scope.row.type=='subscribe'">订阅消息</span>
+           <span v-if="scope.row.type=='template'">Tin nhắn theo mẫu</span>
+           <span v-if="scope.row.type=='subscribe'">Tin nhắn đăng ký</span>
            <span v-else></span>
         </template>
       </el-table-column>
       <el-table-column
-        label="添加时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -60,7 +60,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['message:wechat-template:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -68,7 +68,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['message:wechat-template:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -162,7 +162,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await WechatTemplateApi.exportWechatTemplate(queryParams)
-    download.excel(data, '微信模板.xls')
+    download.excel(data, 'mau-tin-wechat.xls')
   } catch {
   } finally {
     exportLoading.value = false

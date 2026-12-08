@@ -1,40 +1,40 @@
 <template>
-  <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="详情">
+  <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="Chi tiết">
     <el-descriptions :column="1" border>
-      <el-descriptions-item label="编号" min-width="120">
+      <el-descriptions-item label="Mã" min-width="120">
         {{ detailData.id }}
       </el-descriptions-item>
-      <el-descriptions-item label="用户类型">
+      <el-descriptions-item label="Loại người dùng">
         <dict-tag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
       </el-descriptions-item>
-      <el-descriptions-item label="用户编号">
+      <el-descriptions-item label="Mã người dùng">
         {{ detailData.userId }}
       </el-descriptions-item>
-      <el-descriptions-item label="模版编号">
+      <el-descriptions-item label="Mã mẫu">
         {{ detailData.templateId }}
       </el-descriptions-item>
-      <el-descriptions-item label="模板编码">
+      <el-descriptions-item label="Mã mẫu">
         {{ detailData.templateCode }}
       </el-descriptions-item>
-      <el-descriptions-item label="发送人名称">
+      <el-descriptions-item label="Tên người gửi">
         {{ detailData.templateNickname }}
       </el-descriptions-item>
-      <el-descriptions-item label="模版内容">
+      <el-descriptions-item label="Nội dung mẫu">
         {{ detailData.templateContent }}
       </el-descriptions-item>
-      <el-descriptions-item label="模版参数">
+      <el-descriptions-item label="Tham số mẫu">
         {{ detailData.templateParams }}
       </el-descriptions-item>
-      <el-descriptions-item label="模版类型">
+      <el-descriptions-item label="Loại mẫu">
         <dict-tag :type="DICT_TYPE.SYSTEM_NOTIFY_TEMPLATE_TYPE" :value="detailData.templateType" />
       </el-descriptions-item>
-      <el-descriptions-item label="是否已读">
+      <el-descriptions-item label="Trạng thái đọc">
         <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.readStatus" />
       </el-descriptions-item>
-      <el-descriptions-item label="阅读时间">
+      <el-descriptions-item label="Thời gian đọc">
         {{ formatDate(detailData.readTime) }}
       </el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      <el-descriptions-item label="Ngày tạo">
         {{ formatDate(detailData.createTime) }}
       </el-descriptions-item>
     </el-descriptions>

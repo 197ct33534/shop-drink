@@ -32,12 +32,29 @@ const fileStorageLabels = new Map([
   ['S3 对象存储', 'Lưu trữ đối tượng S3']
 ])
 
+const localizedLabels = new Map([
+  ['infra_file_storage', fileStorageLabels],
+  ['infra_job_status', new Map([
+    ['初始化中', 'Đang khởi tạo'], ['正常', 'Đang hoạt động'], ['暂停', 'Tạm dừng']
+  ])],
+  ['infra_job_log_status', new Map([
+    ['运行中', 'Đang chạy'], ['成功', 'Thành công'], ['失败', 'Thất bại']
+  ])],
+  ['infra_api_error_log_process_status', new Map([
+    ['未处理', 'Chưa xử lý'], ['已处理', 'Đã xử lý'], ['已忽略', 'Đã bỏ qua']
+  ])],
+  ['user_type', new Map([
+    ['会员', 'Thành viên'], ['管理员', 'Quản trị viên']
+  ])]
+])
+
 export const getDictOptions = (dictType: string) => {
   const options = dictStore.getDictByType(dictType) || []
-  if (dictType !== DICT_TYPE.INFRA_FILE_STORAGE) return options
+  const labels = localizedLabels.get(dictType)
+  if (!labels) return options
   return options.map((option: DictDataType) => ({
     ...option,
-    label: fileStorageLabels.get(option.label) ?? option.label
+    label: labels.get(option.label) ?? option.label
   }))
 }
 

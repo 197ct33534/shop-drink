@@ -7,11 +7,11 @@ const accountList = await MailAccountApi.getSimpleMailAccountList()
 
 const crudSchemas = reactive<CrudSchema[]>([
   {
-    label: '编号',
+    label: 'Mã',
     field: 'id'
   },
   {
-    label: '发送时间',
+    label: 'Thời điểm gửi',
     field: 'sendTime',
     formatter: dateFormatter,
     search: {
@@ -28,17 +28,17 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '接收邮箱',
+    label: 'Email nhận',
     field: 'toMail'
   },
   {
-    label: '用户编号',
+    label: 'Mã người dùng',
     field: 'userId',
     isSearch: true,
     isTable: false
   },
   {
-    label: '用户类型',
+    label: 'Loại người dùng',
     field: 'userType',
     dictType: DICT_TYPE.USER_TYPE,
     dictClass: 'number',
@@ -46,28 +46,28 @@ const crudSchemas = reactive<CrudSchema[]>([
     isTable: false
   },
   {
-    label: '邮件标题',
+    label: 'Tiêu đề email',
     field: 'templateTitle'
   },
   {
-    label: '邮件内容',
+    label: 'Nội dung email',
     field: 'templateContent',
     isTable: false
   },
   {
-    label: '邮箱参数',
+    label: 'Tham số email',
     field: 'templateParams',
     isTable: false
   },
   {
-    label: '发送状态',
+    label: 'Trạng thái gửi',
     field: 'sendStatus',
     dictType: DICT_TYPE.SYSTEM_MAIL_SEND_STATUS,
     dictClass: 'string',
     isSearch: true
   },
   {
-    label: '邮箱账号',
+    label: 'Tài khoản email',
     field: 'accountId',
     isTable: false,
     search: {
@@ -83,39 +83,39 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '发送邮箱地址',
+    label: 'Email người gửi',
     field: 'fromMail',
     table: {
-      label: '邮箱账号'
+      label: 'Tài khoản email'
     }
   },
   {
-    label: '模板编号',
+    label: 'Mã mẫu',
     field: 'templateId',
     isSearch: true
   },
   {
-    label: '模板编码',
+    label: 'Mã mẫu',
     field: 'templateCode',
     isTable: false
   },
   {
-    label: '模版发送人名称',
+    label: 'Tên người gửi',
     field: 'templateNickname',
     isTable: false
   },
   {
-    label: '发送返回的消息编号',
+    label: 'Mã thông điệp trả về',
     field: 'sendMessageId',
     isTable: false
   },
   {
-    label: '发送异常',
+    label: 'Lỗi gửi',
     field: 'sendException',
     isTable: false
   },
   {
-    label: '创建时间',
+    label: 'Ngày tạo',
     field: 'createTime',
     isTable: false,
     formatter: dateFormatter,
@@ -124,7 +124,7 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
-    label: '操作',
+    label: 'Thao tác',
     field: 'action',
     isDetail: false
   }

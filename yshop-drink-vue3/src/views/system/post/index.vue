@@ -86,7 +86,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['system:post:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -94,7 +94,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['system:post:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>

@@ -10,7 +10,7 @@
           @click="openForm('create')"
           v-hasPermi="['system:mail-account:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm
         </el-button>
       </template>
     </Search>
@@ -35,7 +35,7 @@
           @click="openForm('update', row.id)"
           v-hasPermi="['system:mail-account:update']"
         >
-          编辑
+          Sửa
         </el-button>
         <el-button
           link
@@ -43,7 +43,7 @@
           @click="openDetail(row.id)"
           v-hasPermi="['system:mail-account:query']"
         >
-          详情
+          Chi tiết
         </el-button>
         <el-button
           link
@@ -51,7 +51,7 @@
           v-hasPermi="['system:mail-account:delete']"
           @click="handleDelete(row.id)"
         >
-          删除
+          Xóa
         </el-button>
       </template>
     </Table>

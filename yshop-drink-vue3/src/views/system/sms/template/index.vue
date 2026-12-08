@@ -8,10 +8,10 @@
       :inline="true"
       label-width="150px"
     >
-      <el-form-item label="短信类型" prop="type">
+      <el-form-item label="Loại SMS" prop="type">
         <el-select
           v-model="queryParams.type"
-          placeholder="请选择短信类型"
+          placeholder="Chọn loại SMS"
           clearable
           class="!w-240px"
         >
@@ -23,10 +23,10 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="开启状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-select
           v-model="queryParams.status"
-          placeholder="请选择开启状态"
+          placeholder="Chọn trạng thái"
           clearable
           class="!w-240px"
         >
@@ -38,28 +38,28 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="模板编码" prop="code">
+      <el-form-item label="Mã mẫu" prop="code">
         <el-input
           v-model="queryParams.code"
-          placeholder="请输入模板编码"
+          placeholder="Nhập mã mẫu"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="短信 API 的模板编号" prop="apiTemplateId">
+      <el-form-item label="Mã mẫu API SMS" prop="apiTemplateId">
         <el-input
           v-model="queryParams.apiTemplateId"
-          placeholder="请输入短信 API 的模板编号"
+          placeholder="Nhập mã mẫu API SMS"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="短信渠道" prop="channelId">
+      <el-form-item label="Kênh SMS" prop="channelId">
         <el-select
           v-model="queryParams.channelId"
-          placeholder="请选择短信渠道"
+          placeholder="Chọn kênh SMS"
           clearable
           class="!w-240px"
         >
@@ -74,27 +74,27 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="Ngày tạo" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           style="width: 240px"
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Từ ngày"
+          end-placeholder="Đến ngày"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['system:sms-template:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" />新增
+          <Icon icon="ep:plus" class="mr-5px" />Thêm
         </el-button>
         <el-button
           type="success"
@@ -103,7 +103,7 @@
           :loading="exportLoading"
           v-hasPermi="['system:sms-template:export']"
         >
-          <Icon icon="ep:download" class="mr-5px" /> 导出
+          <Icon icon="ep:download" class="mr-5px" /> Xuất Excel
         </el-button>
       </el-form-item>
     </el-form>
@@ -113,45 +113,45 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column
-        label="模板编码"
+        label="Mã mẫu"
         align="center"
         prop="code"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
-        label="模板名称"
+        label="Tên mẫu"
         align="center"
         prop="name"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
-        label="模板内容"
+        label="Nội dung mẫu"
         align="center"
         prop="content"
         width="200"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="短信类型" align="center" prop="type">
+      <el-table-column label="Loại SMS" align="center" prop="type">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="80">
+      <el-table-column label="Trạng thái" align="center" prop="status" width="80">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="Ghi chú" align="center" prop="remark" />
       <el-table-column
-        label="短信 API 的模板编号"
+        label="Mã mẫu API SMS"
         align="center"
         prop="apiTemplateId"
         width="200"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="短信渠道" align="center" width="120">
+      <el-table-column label="Kênh SMS" align="center" width="120">
         <template #default="scope">
           <div>
             {{ channelList.find((channel) => channel.id === scope.row.channelId)?.signature }}
@@ -160,13 +160,13 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center" width="210" fixed="right">
+      <el-table-column label="Thao tác" align="center" width="210" fixed="right">
         <template #default="scope">
           <el-button
             link
@@ -174,7 +174,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['system:sms-template:update']"
           >
-            修改
+            Sửa
           </el-button>
           <el-button
             link
@@ -182,7 +182,7 @@
             @click="openSendForm(scope.row.id)"
             v-hasPermi="['system:sms-template:send-sms']"
           >
-            测试
+            Gửi thử
           </el-button>
           <el-button
             link
@@ -190,7 +190,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['system:sms-template:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -298,7 +298,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await SmsTemplateApi.exportSmsTemplate(queryParams)
-    download.excel(data, '短信模板.xls')
+    download.excel(data, 'mau-sms.xls')
   } catch {
   } finally {
     exportLoading.value = false

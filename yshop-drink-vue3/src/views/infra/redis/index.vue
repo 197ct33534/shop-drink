@@ -4,41 +4,41 @@
       <!-- 基本信息 -->
       <el-col :span="24" class="card-box" shadow="hover">
         <el-card>
-          <el-descriptions title="基本信息" :column="6" border>
-            <el-descriptions-item label="Redis版本 :">
+          <el-descriptions title="Thông tin Redis" :column="6" border>
+            <el-descriptions-item label="Phiên bản Redis">
               {{ cache?.info?.redis_version }}
             </el-descriptions-item>
-            <el-descriptions-item label="运行模式 :">
-              {{ cache?.info?.redis_mode == 'standalone' ? '单机' : '集群' }}
+            <el-descriptions-item label="Chế độ chạy">
+              {{ cache?.info?.redis_mode == 'standalone' ? 'Độc lập' : 'Cụm' }}
             </el-descriptions-item>
-            <el-descriptions-item label="端口 :">
+            <el-descriptions-item label="Cổng">
               {{ cache?.info?.tcp_port }}
             </el-descriptions-item>
-            <el-descriptions-item label="客户端数 :">
+            <el-descriptions-item label="Số máy khách">
               {{ cache?.info?.connected_clients }}
             </el-descriptions-item>
-            <el-descriptions-item label="运行时间(天) :">
+            <el-descriptions-item label="Thời gian chạy (ngày)">
               {{ cache?.info?.uptime_in_days }}
             </el-descriptions-item>
-            <el-descriptions-item label="使用内存 :">
+            <el-descriptions-item label="Bộ nhớ đã dùng">
               {{ cache?.info?.used_memory_human }}
             </el-descriptions-item>
-            <el-descriptions-item label="使用CPU :">
+            <el-descriptions-item label="CPU đã dùng">
               {{ cache?.info ? parseFloat(cache?.info?.used_cpu_user_children).toFixed(2) : '' }}
             </el-descriptions-item>
-            <el-descriptions-item label="内存配置 :">
+            <el-descriptions-item label="Bộ nhớ cấu hình">
               {{ cache?.info?.maxmemory_human }}
             </el-descriptions-item>
-            <el-descriptions-item label="AOF是否开启 :">
-              {{ cache?.info?.aof_enabled == '0' ? '否' : '是' }}
+            <el-descriptions-item label="Bật AOF">
+              {{ cache?.info?.aof_enabled == '0' ? 'Không' : 'Có' }}
             </el-descriptions-item>
-            <el-descriptions-item label="RDB是否成功 :">
+            <el-descriptions-item label="Lưu RDB thành công">
               {{ cache?.info?.rdb_last_bgsave_status }}
             </el-descriptions-item>
-            <el-descriptions-item label="Key数量 :">
+            <el-descriptions-item label="Số khóa">
               {{ cache?.dbSize }}
             </el-descriptions-item>
-            <el-descriptions-item label="网络入口/出口 :">
+            <el-descriptions-item label="Lưu lượng vào/ra">
               {{ cache?.info?.instantaneous_input_kbps }}kps/
               {{ cache?.info?.instantaneous_output_kbps }}kps
             </el-descriptions-item>
@@ -75,7 +75,7 @@ const readRedisInfo = async () => {
 const usedmemoryEchartChika = reactive<any>({
   title: {
     // 仪表盘标题。
-    text: '内存使用情况',
+    text: 'Mức sử dụng bộ nhớ',
     left: 'center',
     show: true, // 是否显示标题,默认 true。
     offsetCenter: [0, '20%'], //相对于仪表盘中心的偏移位置，数组第一项是水平方向的偏移，第二项是垂直方向的偏移。可以是绝对的数值，也可以是相对于仪表盘半径的百分比。
@@ -91,7 +91,7 @@ const usedmemoryEchartChika = reactive<any>({
   },
   series: [
     {
-      name: '峰值',
+      name: 'Đỉnh',
       type: 'gauge',
       min: 0,
       max: 50,
@@ -161,7 +161,7 @@ const usedmemoryEchartChika = reactive<any>({
 // 指令使用情况
 const commandStatsRefChika = reactive({
   title: {
-    text: '命令统计',
+    text: 'Thống kê lệnh',
     left: 'center'
   },
   tooltip: {
@@ -181,7 +181,7 @@ const commandStatsRefChika = reactive({
   },
   series: [
     {
-      name: '命令',
+      name: 'Lệnh',
       type: 'pie',
       radius: [20, 120],
       center: ['40%', '60%'],
@@ -247,7 +247,7 @@ const usedMemoryInstance = async () => {
 
     usedmemoryEchartChika.series[0].data[0] = {
       value: cache.value!.info.used_memory_human,
-      name: '内存消耗'
+      name: 'Bộ nhớ đã dùng'
     }
     console.log(cache.value!.info)
     usedmemoryEchartChika.tooltip = {

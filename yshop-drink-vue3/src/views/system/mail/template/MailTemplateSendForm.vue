@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" title="测试">
+  <Dialog v-model="dialogVisible" title="Gửi thử">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -7,27 +7,27 @@
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="模板内容" prop="content">
+      <el-form-item label="Nội dung mẫu" prop="content">
         <Editor :model-value="formData.content" height="150px" readonly />
       </el-form-item>
-      <el-form-item label="收件邮箱" prop="mail">
-        <el-input v-model="formData.mail" placeholder="请输入收件邮箱" />
+      <el-form-item label="Email nhận" prop="mail">
+        <el-input v-model="formData.mail" placeholder="Nhập email nhận" />
       </el-form-item>
       <el-form-item
         v-for="param in formData.params"
         :key="param"
-        :label="'参数 {' + param + '}'"
+        :label="'Tham số {' + param + '}'"
         :prop="'templateParams.' + param"
       >
         <el-input
           v-model="formData.templateParams[param]"
-          :placeholder="'请输入 ' + param + ' 参数'"
+          :placeholder="'Nhập tham số ' + param"
         />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Xác nhận</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -48,8 +48,8 @@ const formData = ref({
   templateParams: new Map()
 })
 const formRules = reactive({
-  mail: [{ required: true, message: '邮箱不能为空', trigger: 'blur' }],
-  templateCode: [{ required: true, message: '模版编号不能为空', trigger: 'blur' }],
+  mail: [{ required: true, message: 'Nhập email', trigger: 'blur' }],
+  templateCode: [{ required: true, message: 'Nhập mã mẫu', trigger: 'blur' }],
   templateParams: {}
 })
 const formRef = ref() // 表单 Ref
@@ -71,7 +71,7 @@ const open = async (id: number) => {
       return obj
     }, {})
     formRules.templateParams = data.params.reduce((obj, item) => {
-      obj[item] = { required: true, message: '参数 ' + item + ' 不能为空', trigger: 'blur' }
+      obj[item] = { required: true, message: 'Tham số ' + item + ' là trường bắt buộc', trigger: 'blur' }
       return obj
     }, {})
   } finally {
@@ -92,7 +92,7 @@ const submitForm = async () => {
     const data = formData.value as MailTemplateApi.MailSendReqVO
     const logId = await MailTemplateApi.sendMail(data)
     if (logId) {
-      message.success('提交发送成功！发送结果，见发送日志编号：' + logId)
+      message.success('Đã gửi yêu cầu. Xem kết quả trong nhật ký số ' + logId)
     }
     dialogVisible.value = false
   } finally {

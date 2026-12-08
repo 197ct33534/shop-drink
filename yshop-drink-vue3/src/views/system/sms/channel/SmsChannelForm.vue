@@ -7,11 +7,11 @@
       :rules="formRules"
       label-width="130px"
     >
-      <el-form-item label="短信签名" prop="signature">
-        <el-input v-model="formData.signature" placeholder="请输入短信签名" />
+      <el-form-item label="Chữ ký SMS" prop="signature">
+        <el-input v-model="formData.signature" placeholder="Nhập chữ ký SMS" />
       </el-form-item>
-      <el-form-item label="渠道编码" prop="code">
-        <el-select v-model="formData.code" clearable placeholder="请选择渠道编码">
+      <el-form-item label="Mã kênh" prop="code">
+        <el-select v-model="formData.code" clearable placeholder="Chọn mã kênh">
           <el-option
             v-for="dict in getStrDictOptions(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE)"
             :key="dict.value"
@@ -20,7 +20,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="启用状态">
+      <el-form-item label="Trạng thái">
         <el-radio-group v-model="formData.status">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
@@ -31,22 +31,22 @@
           </el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" />
+      <el-form-item label="Ghi chú" prop="remark">
+        <el-input v-model="formData.remark" placeholder="Nhập ghi chú" />
       </el-form-item>
-      <el-form-item label="短信 API 的账号" prop="apiKey">
-        <el-input v-model="formData.apiKey" placeholder="请输入短信 API 的账号" />
+      <el-form-item label="Tài khoản API SMS" prop="apiKey">
+        <el-input v-model="formData.apiKey" placeholder="Nhập tài khoản API SMS" />
       </el-form-item>
-      <el-form-item label="短信 API 的密钥" prop="apiSecret">
-        <el-input v-model="formData.apiSecret" placeholder="请输入短信 API 的密钥" />
+      <el-form-item label="Khóa bí mật API SMS" prop="apiSecret">
+        <el-input v-model="formData.apiSecret" placeholder="Nhập khóa bí mật API SMS" />
       </el-form-item>
-      <el-form-item label="短信发送回调 URL" prop="callbackUrl">
-        <el-input v-model="formData.callbackUrl" placeholder="请输入短信发送回调 URL" />
+      <el-form-item label="URL callback SMS" prop="callbackUrl">
+        <el-input v-model="formData.callbackUrl" placeholder="Nhập URL callback SMS" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Xác nhận</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -75,10 +75,10 @@ const formData = ref({
   callbackUrl: ''
 })
 const formRules = reactive({
-  signature: [{ required: true, message: '短信签名不能为空', trigger: 'blur' }],
-  code: [{ required: true, message: '渠道编码不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '启用状态不能为空', trigger: 'blur' }],
-  apiKey: [{ required: true, message: '短信 API 的账号不能为空', trigger: 'blur' }]
+  signature: [{ required: true, message: 'Chữ ký SMS là trường bắt buộc', trigger: 'blur' }],
+  code: [{ required: true, message: 'Mã kênh là trường bắt buộc', trigger: 'blur' }],
+  status: [{ required: true, message: 'Trạng thái là trường bắt buộc', trigger: 'blur' }],
+  apiKey: [{ required: true, message: 'Tài khoản API SMS là trường bắt buộc', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

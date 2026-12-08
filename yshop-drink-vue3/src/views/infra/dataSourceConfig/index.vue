@@ -9,7 +9,7 @@
           @click="openForm('create')"
           v-hasPermi="['infra:data-source-config:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm nguồn dữ liệu
         </el-button>
       </el-form-item>
     </el-form>
@@ -18,18 +18,18 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="主键编号" align="center" prop="id" />
-      <el-table-column label="数据源名称" align="center" prop="name" />
-      <el-table-column label="数据源连接" align="center" prop="url" :show-overflow-tooltip="true" />
-      <el-table-column label="用户名" align="center" prop="username" />
+      <el-table-column label="ID" align="center" prop="id" />
+      <el-table-column label="Tên nguồn dữ liệu" align="center" prop="name" />
+      <el-table-column label="URL kết nối" align="center" prop="url" :show-overflow-tooltip="true" />
+      <el-table-column label="Tên đăng nhập" align="center" prop="username" />
       <el-table-column
-        label="创建时间"
+        label="Thời gian tạo"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -38,7 +38,7 @@
             v-hasPermi="['infra:data-source-config:update']"
             :disabled="scope.row.id === 0"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -47,7 +47,7 @@
             v-hasPermi="['infra:data-source-config:delete']"
             :disabled="scope.row.id === 0"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>

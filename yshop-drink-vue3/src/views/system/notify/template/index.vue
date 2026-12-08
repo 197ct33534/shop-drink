@@ -8,28 +8,28 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="模板名称" prop="name">
+      <el-form-item label="Tên mẫu" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入模板名称"
+          placeholder="Nhập tên mẫu"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="模板编号" prop="code">
+      <el-form-item label="Mã mẫu" prop="code">
         <el-input
           v-model="queryParams.code"
-          placeholder="请输入模版编码"
+          placeholder="Nhập mã mẫu"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
+      <el-form-item label="Trạng thái" prop="status">
         <el-select
           v-model="queryParams.status"
-          placeholder="请选择开启状态"
+          placeholder="Chọn trạng thái"
           clearable
           class="!w-240px"
         >
@@ -41,27 +41,27 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="Ngày tạo" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Từ ngày"
+          end-placeholder="Đến ngày"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> Đặt lại</el-button>
         <el-button
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['system:notify-template:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" />新增
+          <Icon icon="ep:plus" class="mr-5px" />Thêm
         </el-button>
       </el-form-item>
     </el-form>
@@ -71,46 +71,46 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column
-        label="模板编码"
+        label="Mã mẫu"
         align="center"
         prop="code"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
-        label="模板名称"
+        label="Tên mẫu"
         align="center"
         prop="name"
         width="120"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="类型" align="center" prop="type">
+      <el-table-column label="Loại" align="center" prop="type">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SYSTEM_NOTIFY_TEMPLATE_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
-      <el-table-column label="发送人名称" align="center" prop="nickname" />
+      <el-table-column label="Tên người gửi" align="center" prop="nickname" />
       <el-table-column
-        label="模板内容"
+        label="Nội dung mẫu"
         align="center"
         prop="content"
         width="200"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="开启状态" align="center" prop="status" width="80">
+      <el-table-column label="Trạng thái" align="center" prop="status" width="80">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="Ghi chú" align="center" prop="remark" />
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center" width="210" fixed="right">
+      <el-table-column label="Thao tác" align="center" width="210" fixed="right">
         <template #default="scope">
           <el-button
             link
@@ -118,7 +118,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['system:notify-template:update']"
           >
-            修改
+            Sửa
           </el-button>
           <el-button
             link
@@ -126,7 +126,7 @@
             @click="openSendForm(scope.row)"
             v-hasPermi="['system:notify-template:send-notify']"
           >
-            测试
+            Gửi thử
           </el-button>
           <el-button
             link
@@ -134,7 +134,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['system:notify-template:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -214,7 +214,7 @@ const handleDelete = async (id: number) => {
     await message.delConfirm()
     // 发起删除
     await NotifyTemplateApi.deleteNotifyTemplate(id)
-    message.success('删除成功')
+    message.success('Đã xóa')
     // 刷新列表
     await getList()
   } catch {}
