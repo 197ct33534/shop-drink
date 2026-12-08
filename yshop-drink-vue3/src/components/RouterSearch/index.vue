@@ -55,15 +55,19 @@ const showSearch = ref(false) // 是否显示弹框
 const showTopSearch = ref(false) // 是否显示顶部搜索框
 const value: Ref = ref('') // 用户输入的值
 
+function normalizeSearch(text: string) {
+  return text.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
+}
+
 const options = computed(() => {
-  const query = value.value.trim().toLocaleLowerCase()
+  const query = normalizeSearch(value.value.trim())
   if (!query) {
     return []
   }
   return router.getRoutes().flatMap(({ meta, path }) => {
     const title = typeof meta.title === 'string' ? meta.title : ''
     const translated = t(title)
-    const matches = [title, translated, path].some((text) => text.toLocaleLowerCase().includes(query))
+    const matches = [title, translated, path].some((text) => normalizeSearch(text).includes(query))
     return matches ? [{ label: translated ? `${translated} · ${path}` : path, value: path }] : []
   })
 })
