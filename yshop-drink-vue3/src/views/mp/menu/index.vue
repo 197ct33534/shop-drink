@@ -2,7 +2,7 @@
   <!-- 搜索工作栏 -->
   <ContentWrap>
     <el-form class="-mb-15px" ref="queryFormRef" :inline="true" label-width="68px">
-      <el-form-item label="公众号" prop="accountId">
+      <el-form-item label="Tài khoản WeChat" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
       </el-form-item>
     </el-form>
@@ -27,10 +27,10 @@
         </div>
         <div class="save_div">
           <el-button class="save_btn" type="success" @click="onSave" v-hasPermi="['mp:menu:save']"
-            >保存并发布菜单</el-button
+            >Lưu và đăng menu</el-button
           >
           <el-button class="save_btn" type="danger" @click="onClear" v-hasPermi="['mp:menu:delete']"
-            >清空菜单</el-button
+            >Xóa toàn bộ menu</el-button
           >
         </div>
       </div>
@@ -45,7 +45,7 @@
       </div>
       <!-- 一进页面就显示的默认页面，当点击左边按钮的时候，就不显示了-->
       <div v-else class="right">
-        <p>请选择菜单配置</p>
+        <p>Chọn mục menu cần cấu hình</p>
       </div>
     </div>
   </ContentWrap>
@@ -201,7 +201,7 @@ const subMenuClicked = (child: Menu, x: number, y: number) => {
 // 删除当前菜单
 const onDeleteMenu = async () => {
   try {
-    await message.confirm('确定要删除吗?')
+    await message.confirm('Xác nhận xóa?')
     if (tempSelfObj.value.grand === Level.Parent) {
       // 一级菜单的删除方法
       menuList.value.splice(tempSelfObj.value.x, 1)
@@ -210,7 +210,7 @@ const onDeleteMenu = async () => {
       menuList.value[tempSelfObj.value.x].children?.splice(tempSelfObj.value.y, 1)
     }
     // 提示
-    message.notifySuccess('删除成功')
+    message.notifySuccess('Đã xóa')
 
     // 处理菜单的选中
     activeMenu.value = {}
@@ -222,11 +222,11 @@ const onDeleteMenu = async () => {
 // ======================== 菜单编辑 ========================
 const onSave = async () => {
   try {
-    await message.confirm('确定要保存吗?')
+    await message.confirm('Lưu thay đổi?')
     loading.value = true
     await MpMenuApi.saveMenu(accountId.value, menuListToBackend())
     getList()
-    message.notifySuccess('发布成功')
+    message.notifySuccess('Đã đăng')
   } finally {
     loading.value = false
   }
@@ -234,11 +234,11 @@ const onSave = async () => {
 
 const onClear = async () => {
   try {
-    await message.confirm('确定要删除吗?')
+    await message.confirm('Xác nhận xóa?')
     loading.value = true
     await MpMenuApi.deleteMenu(accountId.value)
     handleQuery()
-    message.notifySuccess('清空成功')
+    message.notifySuccess('Đã xóa toàn bộ')
   } finally {
     loading.value = false
   }

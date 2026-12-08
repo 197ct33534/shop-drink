@@ -1,8 +1,8 @@
 <template>
   <div>
     <el-row>
-      <el-input v-model="reply.title" class="input-margin-bottom" placeholder="请输入标题" />
-      <el-input class="input-margin-bottom" v-model="reply.description" placeholder="请输入描述" />
+      <el-input v-model="reply.title" class="input-margin-bottom" placeholder="Nhập tiêu đề" />
+      <el-input class="input-margin-bottom" v-model="reply.description" placeholder="Nhập mô tả" />
       <el-row class="ope-row" justify="center">
         <WxVideoPlayer v-if="reply.url" :url="reply.url" />
       </el-row>
@@ -11,10 +11,10 @@
           <!-- 选择素材 -->
           <el-col :span="12">
             <el-button type="success" @click="showDialog = true">
-              素材库选择 <Icon icon="ep:circle-check" />
+              Chọn từ thư viện <Icon icon="ep:circle-check" />
             </el-button>
             <el-dialog
-              title="选择视频"
+              title="Chọn video"
               v-model="showDialog"
               width="90%"
               append-to-body
@@ -39,7 +39,7 @@
               :before-upload="beforeVideoUpload"
               :on-success="onUploadSuccess"
             >
-              <el-button type="primary">新建视频 <Icon icon="ep:upload" /></el-button>
+              <el-button type="primary">Thêm video <Icon icon="ep:upload" /></el-button>
             </el-upload>
           </el-col>
         </el-row>
@@ -85,7 +85,7 @@ const beforeVideoUpload = (rawFile: UploadRawFile) => useBeforeUpload(UploadType
 
 const onUploadSuccess = (res: any) => {
   if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
+    message.error('Lỗi tải lên: ' + res.msg)
     return false
   }
 

@@ -3,9 +3,9 @@
     <el-row>
       <el-col>
         <div class="float-right mb-2">
-          <el-button size="small" type="primary" @click="showJson">生成 JSON</el-button>
-          <el-button size="small" type="success" @click="showOption">生成 Options</el-button>
-          <el-button size="small" type="danger" @click="showTemplate">生成组件</el-button>
+          <el-button size="small" type="primary" @click="showJson">Tạo JSON</el-button>
+          <el-button size="small" type="success" @click="showOption">Tạo cấu hình</el-button>
+          <el-button size="small" type="danger" @click="showTemplate">Tạo thành phần</el-button>
         </div>
       </el-col>
     </el-row>
@@ -58,21 +58,21 @@ const openModel = (title: string) => {
 
 /** 生成 JSON */
 const showJson = () => {
-  openModel('生成 JSON')
+  openModel('Tạo JSON')
   formType.value = 0
   formData.value = designer.value.getRule()
 }
 
 /** 生成 Options */
 const showOption = () => {
-  openModel('生成 Options')
+  openModel('Tạo cấu hình')
   formType.value = 1
   formData.value = designer.value.getOption()
 }
 
 /** 生成组件 */
 const showTemplate = () => {
-  openModel('生成组件')
+  openModel('Tạo thành phần')
   formType.value = 2
   formData.value = makeTemplate()
 }

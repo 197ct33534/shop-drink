@@ -8,30 +8,30 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
+      <el-form-item label="Tài khoản WeChat" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
       </el-form-item>
-      <el-form-item label="用户标识" prop="openid">
+      <el-form-item label="Mã người dùng" prop="openid">
         <el-input
           v-model="queryParams.openid"
-          placeholder="请输入用户标识"
+          placeholder="Nhập mã người dùng"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="昵称" prop="nickname">
+      <el-form-item label="Tên hiển thị" prop="nickname">
         <el-input
           v-model="queryParams.nickname"
-          placeholder="请输入昵称"
+          placeholder="Nhập tên hiển thị"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"> <Icon icon="ep:search" />搜索 </el-button>
-        <el-button @click="resetQuery"> <Icon icon="ep:refresh" />重置 </el-button>
+        <el-button @click="handleQuery"> <Icon icon="ep:search" />Tìm kiếm </el-button>
+        <el-button @click="resetQuery"> <Icon icon="ep:refresh" />Đặt lại </el-button>
         <el-button
           type="success"
           plain
@@ -39,7 +39,7 @@
           v-hasPermi="['mp:user:sync']"
           :disabled="queryParams.accountId === 0"
         >
-          <Icon icon="ep:refresh" class="mr-5px" /> 同步
+          <Icon icon="ep:refresh" class="mr-5px" /> Đồng bộ
         </el-button>
       </el-form-item>
     </el-form>
@@ -48,31 +48,31 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="用户标识" align="center" prop="openid" width="260" />
-      <el-table-column label="昵称" align="center" prop="nickname" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="标签" align="center" prop="tagIds" width="200">
+      <el-table-column label="Mã" align="center" prop="id" />
+      <el-table-column label="Mã người dùng" align="center" prop="openid" width="260" />
+      <el-table-column label="Tên hiển thị" align="center" prop="nickname" />
+      <el-table-column label="Ghi chú" align="center" prop="remark" />
+      <el-table-column label="Nhãn" align="center" prop="tagIds" width="200">
         <template #default="scope">
           <span v-for="(tagId, index) in scope.row.tagIds" :key="index">
             <el-tag>{{ tagList.find((tag) => tag.tagId === tagId)?.name }} </el-tag>&nbsp;
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="订阅状态" align="center" prop="subscribeStatus">
+      <el-table-column label="Trạng thái theo dõi" align="center" prop="subscribeStatus">
         <template #default="scope">
-          <el-tag v-if="scope.row.subscribeStatus === 0" type="success">已订阅</el-tag>
-          <el-tag v-else type="danger">未订阅</el-tag>
+          <el-tag v-if="scope.row.subscribeStatus === 0" type="success">Đang theo dõi</el-tag>
+          <el-tag v-else type="danger">Chưa theo dõi</el-tag>
         </template>
       </el-table-column>
       <el-table-column
-        label="订阅时间"
+        label="Ngày theo dõi"
         align="center"
         prop="subscribeTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             type="primary"
@@ -80,7 +80,7 @@
             @click="openForm(scope.row.id)"
             v-hasPermi="['mp:user:update']"
           >
-            修改
+            Sửa
           </el-button>
         </template>
       </el-table-column>
@@ -165,9 +165,9 @@ const openForm = (id: number) => {
 /** 同步标签 */
 const handleSync = async () => {
   try {
-    await message.confirm('是否确认同步粉丝？')
+    await message.confirm('Đồng bộ người theo dõi?')
     await MpUserApi.syncUser(queryParams.accountId)
-    message.success('开始从微信公众号同步粉丝信息，同步需要一段时间，建议稍后再查询')
+    message.success('Đang đồng bộ người theo dõi từ WeChat. Hãy kiểm tra lại sau.')
     await getList()
   } catch {}
 }

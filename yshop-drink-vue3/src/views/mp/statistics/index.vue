@@ -2,7 +2,7 @@
   <!-- 搜索工作栏 -->
   <ContentWrap>
     <el-form class="-mb-15px" ref="queryForm" :inline="true" label-width="68px">
-      <el-form-item label="公众号" prop="accountId">
+      <el-form-item label="Tài khoản WeChat" prop="accountId">
         <el-select v-model="accountId" @change="getSummary" class="!w-240px">
           <el-option
             v-for="item in accountList"
@@ -12,12 +12,12 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="时间范围" prop="dateRange">
+      <el-form-item label="Khoảng thời gian" prop="dateRange">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Từ ngày"
+          end-placeholder="Đến ngày"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           @change="getSummary"
           class="!w-240px"
@@ -33,7 +33,7 @@
         <el-card>
           <template #header>
             <div>
-              <span>用户增减数据</span>
+              <span>Biến động người theo dõi</span>
             </div>
           </template>
           <Echart :options="userSummaryOption" :height="420" />
@@ -43,7 +43,7 @@
         <el-card>
           <template #header>
             <div>
-              <span>累计用户数据</span>
+              <span>Tổng người theo dõi</span>
             </div>
           </template>
           <Echart :options="userCumulateOption" :height="420" />
@@ -53,7 +53,7 @@
         <el-card>
           <template #header>
             <div>
-              <span>消息概况数据</span>
+              <span>Tổng quan tin nhắn</span>
             </div>
           </template>
           <Echart :options="upstreamMessageOption" :height="420" />
@@ -63,7 +63,7 @@
         <el-card>
           <template #header>
             <div>
-              <span>接口分析数据</span>
+              <span>Thống kê API</span>
             </div>
           </template>
           <Echart :options="interfaceSummaryOption" :height="420" />
@@ -95,7 +95,7 @@ const xAxisDate = ref([] as any[]) // X 轴的日期范围
 const userSummaryOption = reactive({
   color: ['#67C23A', '#E5323E'],
   legend: {
-    data: ['新增用户', '取消关注的用户']
+    data: ['Người theo dõi mới', 'Người bỏ theo dõi']
   },
   tooltip: {},
   xAxis: {
@@ -106,7 +106,7 @@ const userSummaryOption = reactive({
   },
   series: [
     {
-      name: '新增用户',
+      name: 'Người theo dõi mới',
       type: 'bar',
       label: {
         show: true
@@ -115,7 +115,7 @@ const userSummaryOption = reactive({
       data: [] as any[] // 新增用户的数据
     },
     {
-      name: '取消关注的用户',
+      name: 'Người bỏ theo dõi',
       type: 'bar',
       label: {
         show: true
@@ -127,7 +127,7 @@ const userSummaryOption = reactive({
 // 累计用户数据图表配置项
 const userCumulateOption = reactive({
   legend: {
-    data: ['累计用户量']
+    data: ['Tổng người theo dõi']
   },
   xAxis: {
     type: 'category',
@@ -138,7 +138,7 @@ const userCumulateOption = reactive({
   },
   series: [
     {
-      name: '累计用户量',
+      name: 'Tổng người theo dõi',
       data: [] as any[], // 累计用户量的数据
       type: 'line',
       smooth: true,
@@ -152,7 +152,7 @@ const userCumulateOption = reactive({
 const upstreamMessageOption = reactive({
   color: ['#67C23A', '#E5323E'],
   legend: {
-    data: ['用户发送人数', '用户发送条数']
+    data: ['Số người gửi tin', 'Số tin đã gửi']
   },
   tooltip: {},
   xAxis: {
@@ -163,7 +163,7 @@ const upstreamMessageOption = reactive({
   },
   series: [
     {
-      name: '用户发送人数',
+      name: 'Số người gửi tin',
       type: 'line',
       smooth: true,
       label: {
@@ -172,7 +172,7 @@ const upstreamMessageOption = reactive({
       data: [] as any[] // 用户发送人数的数据
     },
     {
-      name: '用户发送条数',
+      name: 'Số tin đã gửi',
       type: 'line',
       smooth: true,
       label: {
@@ -186,7 +186,7 @@ const upstreamMessageOption = reactive({
 const interfaceSummaryOption = reactive({
   color: ['#67C23A', '#E5323E', '#E6A23C', '#409EFF'],
   legend: {
-    data: ['被动回复用户消息的次数', '失败次数', '最大耗时', '总耗时']
+    data: ['Số lượt tự phản hồi', 'Số lượt thất bại', 'Thời lượng tối đa', 'Tổng thời lượng']
   },
   tooltip: {},
   xAxis: {
@@ -195,7 +195,7 @@ const interfaceSummaryOption = reactive({
   yAxis: {},
   series: [
     {
-      name: '被动回复用户消息的次数',
+      name: 'Số lượt tự phản hồi',
       type: 'bar',
       label: {
         show: true
@@ -204,7 +204,7 @@ const interfaceSummaryOption = reactive({
       data: [] as any[] // 被动回复用户消息的次数的数据
     },
     {
-      name: '失败次数',
+      name: 'Số lượt thất bại',
       type: 'bar',
       label: {
         show: true
@@ -212,7 +212,7 @@ const interfaceSummaryOption = reactive({
       data: [] as any[] // 失败次数的数据
     },
     {
-      name: '最大耗时',
+      name: 'Thời lượng tối đa',
       type: 'bar',
       label: {
         show: true
@@ -220,7 +220,7 @@ const interfaceSummaryOption = reactive({
       data: [] as any[] // 最大耗时的数据
     },
     {
-      name: '总耗时',
+      name: 'Tổng thời lượng',
       type: 'bar',
       label: {
         show: true
@@ -243,12 +243,12 @@ const getAccountList = async () => {
 const getSummary = () => {
   // 如果没有选中公众号账号，则进行提示。
   if (!accountId) {
-    message.error('未选中公众号，无法统计数据')
+    message.error('Chọn tài khoản WeChat để xem thống kê')
     return false
   }
   // 必须选择 7 天内，因为公众号有时间跨度限制为 7
   if (betweenDay(dateRange.value[0], dateRange.value[1]) >= 7) {
-    message.error('时间间隔 7 天以内，请重新选择')
+    message.error('Chọn khoảng thời gian tối đa 7 ngày')
     return false
   }
   // 清空横坐标日期

@@ -7,13 +7,13 @@
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="标签名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入标签名称" />
+      <el-form-item label="Tên nhãn" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên nhãn" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -35,7 +35,7 @@ const formData = ref({
   name: ''
 })
 const formRules: FormRules = {
-  name: [{ required: true, message: '请输入标签名称', trigger: 'blur' }]
+  name: [{ required: true, message: 'Nhập Tên nhãn', trigger: 'blur' }]
 }
 const formRef = ref<FormInstance | null>(null) // 表单 Ref
 

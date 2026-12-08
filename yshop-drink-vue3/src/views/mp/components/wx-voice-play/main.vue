@@ -14,10 +14,10 @@
     <el-icon>
       <Icon v-if="playing !== true" icon="ep:video-play" :size="32" />
       <Icon v-else icon="ep:video-pause" :size="32" />
-      <span class="amr-duration" v-if="duration">{{ duration }} 秒</span>
+      <span class="amr-duration" v-if="duration">{{ duration }} giây</span>
     </el-icon>
     <div v-if="content">
-      <el-tag type="success" size="small">语音识别</el-tag>
+      <el-tag type="success" size="small">Nhận dạng giọng nói</el-tag>
       {{ content }}
     </div>
   </div>

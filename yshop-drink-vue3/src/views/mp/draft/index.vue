@@ -8,7 +8,7 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
+      <el-form-item label="Tài khoản WeChat" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
       </el-form-item>
       <el-form-item>
@@ -19,7 +19,7 @@
           v-hasPermi="['mp:draft:create']"
           :disabled="accountId === 0"
         >
-          <Icon icon="ep:plus" />新增
+          <Icon icon="ep:plus" />Thêm
         </el-button>
       </el-form-item>
     </el-form>
@@ -45,7 +45,7 @@
 
   <!-- 添加或修改草稿对话框 -->
   <el-dialog
-    :title="isCreating ? '新建图文' : '修改图文'"
+    :title="isCreating ? 'Thêm bài viết' : 'Sửa bài viết'"
     width="80%"
     v-model="showDialog"
     :before-close="onBeforeDialogClose"
@@ -53,8 +53,8 @@
   >
     <NewsForm v-model="newsList" v-loading="isSubmitting" :is-creating="isCreating" />
     <template #footer>
-      <el-button @click="showDialog = false">取 消</el-button>
-      <el-button type="primary" @click="onSubmitNewsItem">提 交</el-button>
+      <el-button @click="showDialog = false">Hủy</el-button>
+      <el-button type="primary" @click="onSubmitNewsItem">Lưu</el-button>
     </template>
   </el-dialog>
 </template>
@@ -106,7 +106,7 @@ const onAccountChanged = (id: number) => {
 // 关闭弹窗
 const onBeforeDialogClose = async (onDone: () => {}) => {
   try {
-    await message.confirm('修改内容可能还未保存，确定关闭吗?')
+    await message.confirm('Thay đổi có thể chưa được lưu. Đóng biểu mẫu?')
     onDone()
   } catch {}
 }
@@ -153,10 +153,10 @@ const onSubmitNewsItem = async () => {
   try {
     if (isCreating.value) {
       await MpDraftApi.createDraft(accountId.value, newsList.value)
-      message.notifySuccess('新增成功')
+      message.notifySuccess('Đã thêm')
     } else {
       await MpDraftApi.updateDraft(accountId.value, mediaId.value, newsList.value)
-      message.notifySuccess('更新成功')
+      message.notifySuccess('Đã cập nhật')
     }
   } finally {
     showDialog.value = false
@@ -169,13 +169,13 @@ const onSubmitNewsItem = async () => {
 const onPublish = async (item: Article) => {
   const mediaId = item.mediaId
   const content =
-    '你正在通过发布的方式发表内容。 发布不占用群发次数，一天可多次发布。' +
-    '已发布内容不会推送给用户，也不会展示在公众号主页中。 ' +
-    '发布后，你可以前往发表记录获取链接，也可以将发布内容添加到自定义菜单、自动回复、话题和页面模板中。'
+    'Đăng bài không tính vào hạn mức gửi hàng loạt. Có thể đăng nhiều lần mỗi ngày.' +
+    'Bài đã đăng không được đẩy tới người theo dõi và không hiện trên trang chủ tài khoản WeChat. ' +
+    'Sau khi đăng, lấy liên kết từ lịch sử xuất bản hoặc thêm bài vào menu, phản hồi tự động, chủ đề và mẫu trang.'
   try {
     await message.confirm(content)
     await MpFreePublishApi.submitFreePublish(accountId.value, mediaId)
-    message.notifySuccess('发布成功')
+    message.notifySuccess('Đã đăng')
     await getList()
   } catch {}
 }
@@ -184,9 +184,9 @@ const onPublish = async (item: Article) => {
 const onDelete = async (item: Article) => {
   const mediaId = item.mediaId
   try {
-    await message.confirm('此操作将永久删除该草稿, 是否继续?')
+    await message.confirm('Xóa vĩnh viễn bản nháp này?')
     await MpDraftApi.deleteDraft(accountId.value, mediaId)
-    message.notifySuccess('删除成功')
+    message.notifySuccess('Đã xóa')
     await getList()
   } catch {}
 }

@@ -83,7 +83,7 @@ const menuList = computed<Menu[]>({
 const addMenu = () => {
   const index = menuList.value.length
   const menu = {
-    name: '菜单名称',
+    name: 'Tên mục menu',
     children: [],
     reply: {
       // 用于存储回复内容
@@ -99,7 +99,7 @@ const addMenu = () => {
 const addSubMenu = (i: number, parent: any) => {
   const subMenuKeyLength = parent.children.length // 获取二级菜单key长度
   const addButton = {
-    name: '子菜单名称',
+    name: 'Tên mục con',
     reply: {
       // 用于存储回复内容
       type: 'text',

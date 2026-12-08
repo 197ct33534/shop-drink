@@ -13,10 +13,10 @@
       <!-- 选择素材 -->
       <el-col :span="12" class="col-select">
         <el-button type="success" @click="showDialog = true">
-          素材库选择<Icon icon="ep:circle-check" />
+          Chọn từ thư viện<Icon icon="ep:circle-check" />
         </el-button>
         <el-dialog
-          title="选择语音"
+          title="Chọn âm thanh"
           v-model="showDialog"
           width="90%"
           append-to-body
@@ -41,10 +41,10 @@
           :before-upload="beforeVoiceUpload"
           :on-success="onUploadSuccess"
         >
-          <el-button type="primary">点击上传</el-button>
+          <el-button type="primary">Tải lên</el-button>
           <template #tip>
             <div class="el-upload__tip">
-              格式支持 mp3/wma/wav/amr，文件大小不超过 2M，播放长度不超过 60s
+              Hỗ trợ MP3, WMA, WAV và AMR, tối đa 2 MB và 60 giây
             </div>
           </template>
         </el-upload>
@@ -88,7 +88,7 @@ const beforeVoiceUpload = (rawFile: UploadRawFile) => useBeforeUpload(UploadType
 
 const onUploadSuccess = (res: any) => {
   if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
+    message.error('Lỗi tải lên: ' + res.msg)
     return false
   }
 

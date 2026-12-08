@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" title="修改">
+  <Dialog v-model="dialogVisible" title="Sửa">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -7,14 +7,14 @@
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="昵称" prop="nickname">
-        <el-input v-model="formData.nickname" placeholder="请输入昵称" />
+      <el-form-item label="Tên hiển thị" prop="nickname">
+        <el-input v-model="formData.nickname" placeholder="Nhập tên hiển thị" />
       </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" />
+      <el-form-item label="Ghi chú" prop="remark">
+        <el-input v-model="formData.remark" placeholder="Nhập ghi chú" />
       </el-form-item>
-      <el-form-item label="标签" prop="tagIds">
-        <el-select v-model="formData.tagIds" clearable multiple placeholder="请选择标签">
+      <el-form-item label="Nhãn" prop="tagIds">
+        <el-select v-model="formData.tagIds" clearable multiple placeholder="Chọn nhãn">
           <el-option
             v-for="item in tagList"
             :key="item.tagId"
@@ -25,8 +25,8 @@
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>

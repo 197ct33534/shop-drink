@@ -8,7 +8,7 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
+      <el-form-item label="Tài khoản WeChat" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
       </el-form-item>
       <el-form-item>
@@ -19,7 +19,7 @@
           v-hasPermi="['mp:tag:create']"
           :disabled="queryParams.accountId === 0"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm
         </el-button>
         <el-button
           type="success"
@@ -28,7 +28,7 @@
           v-hasPermi="['mp:tag:sync']"
           :disabled="queryParams.accountId === 0"
         >
-          <Icon icon="ep:refresh" class="mr-5px" /> 同步
+          <Icon icon="ep:refresh" class="mr-5px" /> Đồng bộ
         </el-button>
       </el-form-item>
     </el-form>
@@ -37,17 +37,17 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="标签名称" align="center" prop="name" />
-      <el-table-column label="粉丝数" align="center" prop="count" />
+      <el-table-column label="Mã" align="center" prop="id" />
+      <el-table-column label="Tên nhãn" align="center" prop="name" />
+      <el-table-column label="Số người theo dõi" align="center" prop="count" />
       <el-table-column
-        label="创建时间"
+        label="Ngày tạo"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -55,7 +55,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['mp:tag:update']"
           >
-            修改
+            Sửa
           </el-button>
           <el-button
             link
@@ -63,7 +63,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mp:tag:delete']"
           >
-            删除
+            Xóa
           </el-button>
         </template>
       </el-table-column>
@@ -143,9 +143,9 @@ const handleDelete = async (id: number) => {
 /** 同步操作 */
 const handleSync = async () => {
   try {
-    await message.confirm('是否确认同步标签？')
+    await message.confirm('Đồng bộ nhãn?')
     await MpTagApi.syncTag(queryParams.accountId as number)
-    message.success('同步标签成功')
+    message.success('Đã đồng bộ nhãn')
     await getList()
   } catch {}
 }

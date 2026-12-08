@@ -14,13 +14,13 @@
         <el-row style="text-align: center" align="middle">
           <el-col :span="24">
             <el-button type="success" @click="showDialog = true">
-              {{ newsType === NewsType.Published ? '选择已发布图文' : '选择草稿箱图文' }}
+              {{ newsType === NewsType.Published ? 'Chọn bài đã đăng' : 'Chọn bài nháp' }}
               <Icon icon="ep:circle-check" />
             </el-button>
           </el-col>
         </el-row>
       </el-col>
-      <el-dialog title="选择图文" v-model="showDialog" width="90%" append-to-body destroy-on-close>
+      <el-dialog title="Chọn bài viết" v-model="showDialog" width="90%" append-to-body destroy-on-close>
         <WxMaterialSelect
           type="news"
           :account-id="reply.accountId"

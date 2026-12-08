@@ -2,7 +2,7 @@
   <!-- 搜索工作栏 -->
   <ContentWrap>
     <el-form class="-mb-15px" :model="queryParams" :inline="true" label-width="68px">
-      <el-form-item label="公众号" prop="accountId">
+      <el-form-item label="Tài khoản WeChat" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
       </el-form-item>
     </el-form>
@@ -21,24 +21,24 @@
             v-hasPermi="['mp:auto-reply:create']"
             v-if="msgType !== MsgType.Follow || list.length <= 0"
           >
-            <Icon icon="ep:plus" />新增
+            <Icon icon="ep:plus" />Thêm
           </el-button>
         </el-col>
       </el-row>
       <!-- tab 项 -->
       <el-tab-pane :name="MsgType.Follow">
         <template #label>
-          <el-row align="middle"><Icon icon="ep:star" class="mr-2px" /> 关注时回复</el-row>
+          <el-row align="middle"><Icon icon="ep:star" class="mr-2px" /> Phản hồi khi có lượt theo dõi</el-row>
         </template>
       </el-tab-pane>
       <el-tab-pane :name="MsgType.Message">
         <template #label>
-          <el-row align="middle"><Icon icon="ep:chat-line-round" class="mr-2px" /> 消息回复</el-row>
+          <el-row align="middle"><Icon icon="ep:chat-line-round" class="mr-2px" /> Phản hồi tin nhắn</el-row>
         </template>
       </el-tab-pane>
       <el-tab-pane :name="MsgType.Keyword">
         <template #label>
-          <el-row align="middle"><Icon icon="fa:newspaper-o" class="mr-2px" /> 关键词回复</el-row>
+          <el-row align="middle"><Icon icon="fa:newspaper-o" class="mr-2px" /> Phản hồi từ khóa</el-row>
         </template>
       </el-tab-pane>
     </el-tabs>
@@ -52,15 +52,15 @@
     />
 
     <el-dialog
-      :title="isCreating ? '新增自动回复' : '修改自动回复'"
+      :title="isCreating ? 'Thêm phản hồi tự động' : 'Sửa phản hồi tự động'"
       v-model="showDialog"
       width="800px"
       destroy-on-close
     >
       <ReplyForm v-model="replyForm" v-model:reply="reply" :msg-type="msgType" ref="formRef" />
       <template #footer>
-        <el-button @click="cancel">取 消</el-button>
-        <el-button type="primary" @click="onSubmit">确 定</el-button>
+        <el-button @click="cancel">Hủy</el-button>
+        <el-button type="primary" @click="onSubmit">Lưu</el-button>
       </template>
     </el-dialog>
   </ContentWrap>
@@ -183,10 +183,10 @@ const onUpdate = async (id: number) => {
 
 /** 删除按钮操作 */
 const onDelete = async (id: number) => {
-  await message.confirm('是否确认删除此数据?')
+  await message.confirm('Xác nhận xóa dữ liệu này?')
   await MpAutoReplyApi.deleteAutoReply(id)
   await getList()
-  message.success('删除成功')
+  message.success('Đã xóa')
 }
 
 const onSubmit = async () => {
@@ -208,10 +208,10 @@ const onSubmit = async () => {
 
   if (replyForm.value.id !== undefined) {
     await MpAutoReplyApi.updateAutoReply(submitForm)
-    message.success('修改成功')
+    message.success('Đã cập nhật')
   } else {
     await MpAutoReplyApi.createAutoReply(submitForm)
-    message.success('新增成功')
+    message.success('Đã thêm')
   }
 
   showDialog.value = false

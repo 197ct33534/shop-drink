@@ -1,42 +1,42 @@
 export default [
   {
     value: 'view',
-    label: '跳转网页'
+    label: 'Mở trang web'
   },
   {
     value: 'miniprogram',
-    label: '跳转小程序'
+    label: 'Mở mini app'
   },
   {
     value: 'click',
-    label: '点击回复'
+    label: 'Bấm để nhận phản hồi'
   },
   {
     value: 'article_view_limited',
-    label: '跳转图文消息'
+    label: 'Mở bài viết'
   },
   {
     value: 'scancode_push',
-    label: '扫码直接返回结果'
+    label: 'Quét mã và trả kết quả'
   },
   {
     value: 'scancode_waitmsg',
-    label: '扫码回复'
+    label: 'Quét mã kèm phản hồi'
   },
   {
     value: 'pic_sysphoto',
-    label: '系统拍照发图'
+    label: 'Chụp và gửi ảnh'
   },
   {
     value: 'pic_photo_or_album',
-    label: '拍照或者相册'
+    label: 'Máy ảnh hoặc album'
   },
   {
     value: 'pic_weixin',
-    label: '微信相册'
+    label: 'Album WeChat'
   },
   {
     value: 'location_select',
-    label: '选择地理位置'
+    label: 'Chọn vị trí'
   }
 ]

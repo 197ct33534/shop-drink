@@ -15,11 +15,11 @@
     <!-- 提示 -->
     <div>
       <Icon icon="ep:video-play" :size="32" class="mr-5px" />
-      <p class="text-sm">点击播放视频</p>
+      <p class="text-sm">Bấm để phát video</p>
     </div>
 
     <!-- 弹窗播放 -->
-    <el-dialog v-model="dialogVideo" title="视频播放" append-to-body>
+    <el-dialog v-model="dialogVideo" title="Phát video" append-to-body>
       <video-player
         v-if="dialogVideo"
         class="video-player vjs-big-play-centered"

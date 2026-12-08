@@ -2,65 +2,65 @@
   <div>
     <el-table v-loading="props.loading" :data="props.list">
       <el-table-column
-        label="发送时间"
+        label="Thời điểm gửi"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="消息类型" align="center" prop="type" width="80" />
-      <el-table-column label="发送方" align="center" prop="sendFrom" width="80">
+      <el-table-column label="Loại tin nhắn" align="center" prop="type" width="80" />
+      <el-table-column label="Người gửi" align="center" prop="sendFrom" width="80">
         <template #default="scope">
-          <el-tag v-if="scope.row.sendFrom === 1" type="success">粉丝</el-tag>
-          <el-tag v-else type="info">公众号</el-tag>
+          <el-tag v-if="scope.row.sendFrom === 1" type="success">Người theo dõi</el-tag>
+          <el-tag v-else type="info">Tài khoản WeChat</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="用户标识" align="center" prop="openid" width="300" />
-      <el-table-column label="内容" prop="content">
+      <el-table-column label="Mã người dùng" align="center" prop="openid" width="300" />
+      <el-table-column label="Nội dung" prop="content">
         <template #default="scope">
           <!-- 【事件】区域 -->
           <div v-if="scope.row.type === MsgType.Event && scope.row.event === 'subscribe'">
-            <el-tag type="success">关注</el-tag>
+            <el-tag type="success">Theo dõi</el-tag>
           </div>
           <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'unsubscribe'">
-            <el-tag type="danger">取消关注</el-tag>
+            <el-tag type="danger">Bỏ theo dõi</el-tag>
           </div>
           <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'CLICK'">
-            <el-tag>点击菜单</el-tag>
+            <el-tag>Bấm menu</el-tag>
             【{{ scope.row.eventKey }}】
           </div>
           <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'VIEW'">
-            <el-tag>点击菜单链接</el-tag>
+            <el-tag>Bấm liên kết menu</el-tag>
             【{{ scope.row.eventKey }}】
           </div>
           <div
             v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'scancode_waitmsg'"
           >
-            <el-tag>扫码结果</el-tag>
+            <el-tag>Kết quả quét mã</el-tag>
             【{{ scope.row.eventKey }}】
           </div>
           <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'scancode_push'">
-            <el-tag>扫码结果</el-tag>
+            <el-tag>Kết quả quét mã</el-tag>
             【{{ scope.row.eventKey }}】
           </div>
           <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'pic_sysphoto'">
-            <el-tag>系统拍照发图</el-tag>
+            <el-tag>Chụp và gửi ảnh</el-tag>
           </div>
           <div
             v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'pic_photo_or_album'"
           >
-            <el-tag>拍照或者相册</el-tag>
+            <el-tag>Máy ảnh hoặc album</el-tag>
           </div>
           <div v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'pic_weixin'">
-            <el-tag>微信相册</el-tag>
+            <el-tag>Album WeChat</el-tag>
           </div>
           <div
             v-else-if="scope.row.type === MsgType.Event && scope.row.event === 'location_select'"
           >
-            <el-tag>选择地理位置</el-tag>
+            <el-tag>Chọn vị trí</el-tag>
           </div>
           <div v-else-if="scope.row.type === MsgType.Event">
-            <el-tag type="danger">未知事件类型</el-tag>
+            <el-tag type="danger">Loại sự kiện chưa xác định</el-tag>
           </div>
           <!-- 【消息】区域 -->
           <div v-else-if="scope.row.type === MsgType.Text">{{ scope.row.content }}</div>
@@ -76,7 +76,7 @@
             <wx-video-player :url="scope.row.mediaUrl" style="margin-top: 10px" />
           </div>
           <div v-else-if="scope.row.type === MsgType.Link">
-            <el-tag>链接</el-tag>
+            <el-tag>Liên kết</el-tag>
             ：
             <a :href="scope.row.url" target="_blank">{{ scope.row.title }}</a>
           </div>
@@ -100,11 +100,11 @@
             <WxNews :articles="scope.row.articles" />
           </div>
           <div v-else>
-            <el-tag type="danger">未知消息类型</el-tag>
+            <el-tag type="danger">Loại tin nhắn chưa xác định</el-tag>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="Thao tác" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button
             link
@@ -112,7 +112,7 @@
             @click="emit('send', scope.row.userId)"
             v-hasPermi="['mp:message:send']"
           >
-            消息
+            Tin nhắn
           </el-button>
         </template>
       </el-table-column>

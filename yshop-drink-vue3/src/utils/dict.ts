@@ -34,6 +34,15 @@ const fileStorageLabels = new Map([
 
 const localizedLabels = new Map([
   ['infra_file_storage', fileStorageLabels],
+  ['infra_codegen_template_type', new Map([
+    ['单表（增删改查）', 'Bảng đơn (CRUD)'], ['树表（增删改查）', 'Bảng cây (CRUD)']
+  ])],
+  ['infra_codegen_scene', new Map([
+    ['管理后台', 'Trang quản trị'], ['用户 APP', 'Ứng dụng người dùng']
+  ])],
+  ['infra_codegen_front_type', new Map([
+    ['Vue3 Element Plus 标准模版', 'Mẫu chuẩn Vue 3 Element Plus']
+  ])],
   ['infra_job_status', new Map([
     ['初始化中', 'Đang khởi tạo'], ['正常', 'Đang hoạt động'], ['暂停', 'Tạm dừng']
   ])],

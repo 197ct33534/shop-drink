@@ -1,8 +1,8 @@
 <template>
   <div>
     <el-form ref="formRef" :model="replyForm" :rules="rules" label-width="80px">
-      <el-form-item label="消息类型" prop="requestMessageType" v-if="msgType === MsgType.Message">
-        <el-select v-model="replyForm.requestMessageType" placeholder="请选择">
+      <el-form-item label="Loại tin nhắn" prop="requestMessageType" v-if="msgType === MsgType.Message">
+        <el-select v-model="replyForm.requestMessageType" placeholder="Chọn ">
           <template v-for="dict in getDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)" :key="dict.value">
             <el-option
               v-if="RequestMessageTypes.includes(dict.value)"
@@ -12,8 +12,8 @@
           </template>
         </el-select>
       </el-form-item>
-      <el-form-item label="匹配类型" prop="requestMatch" v-if="msgType === MsgType.Keyword">
-        <el-select v-model="replyForm.requestMatch" placeholder="请选择匹配类型" clearable>
+      <el-form-item label="Kiểu khớp" prop="requestMatch" v-if="msgType === MsgType.Keyword">
+        <el-select v-model="replyForm.requestMatch" placeholder="Chọn kiểu khớp" clearable>
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH)"
             :key="dict.value"
@@ -22,10 +22,10 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="关键词" prop="requestKeyword" v-if="msgType === MsgType.Keyword">
-        <el-input v-model="replyForm.requestKeyword" placeholder="请输入内容" clearable />
+      <el-form-item label="Từ khóa" prop="requestKeyword" v-if="msgType === MsgType.Keyword">
+        <el-input v-model="replyForm.requestKeyword" placeholder="Nhập nội dung" clearable />
       </el-form-item>
-      <el-form-item label="回复消息">
+      <el-form-item label="Tin nhắn trả lời">
         <WxReplySelect v-model="reply" />
       </el-form-item>
     </el-form>
@@ -67,8 +67,8 @@ const RequestMessageTypes = ['text', 'image', 'voice', 'video', 'shortvideo', 'l
 
 // 表单校验
 const rules = {
-  requestKeyword: [{ required: true, message: '请求的关键字不能为空', trigger: 'blur' }],
-  requestMatch: [{ required: true, message: '请求的关键字的匹配不能为空', trigger: 'blur' }]
+  requestKeyword: [{ required: true, message: 'Nhập từ khóa', trigger: 'blur' }],
+  requestMatch: [{ required: true, message: 'Chọn kiểu khớp từ khóa', trigger: 'blur' }]
 }
 
 defineExpose({

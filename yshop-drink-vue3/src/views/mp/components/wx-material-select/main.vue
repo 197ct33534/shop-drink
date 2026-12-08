@@ -14,7 +14,7 @@
           <p class="item-name">{{ item.name }}</p>
           <el-row class="ope-row">
             <el-button type="success" @click="selectMaterialFun(item)">
-              选择
+              Chọn
               <Icon icon="ep:circle-check" />
             </el-button>
           </el-row>
@@ -32,24 +32,24 @@
     <div v-else-if="props.type === 'voice'">
       <!-- 列表 -->
       <el-table v-loading="loading" :data="list">
-        <el-table-column label="编号" align="center" prop="mediaId" />
-        <el-table-column label="文件名" align="center" prop="name" />
-        <el-table-column label="语音" align="center">
+        <el-table-column label="Mã" align="center" prop="mediaId" />
+        <el-table-column label="Tên tệp" align="center" prop="name" />
+        <el-table-column label="Âm thanh" align="center">
           <template #default="scope">
             <WxVoicePlayer :url="scope.row.url" />
           </template>
         </el-table-column>
         <el-table-column
-          label="上传时间"
+          label="Thời điểm tải lên"
           align="center"
           prop="createTime"
           width="180"
           :formatter="dateFormatter"
         />
-        <el-table-column label="操作" align="center" fixed="right">
+        <el-table-column label="Thao tác" align="center" fixed="right">
           <template #default="scope">
             <el-button type="primary" link @click="selectMaterialFun(scope.row)"
-              >选择
+              >Chọn
               <Icon icon="ep:plus" />
             </el-button>
           </template>
@@ -67,31 +67,31 @@
     <div v-else-if="props.type === 'video'">
       <!-- 列表 -->
       <el-table v-loading="loading" :data="list">
-        <el-table-column label="编号" align="center" prop="mediaId" />
-        <el-table-column label="文件名" align="center" prop="name" />
-        <el-table-column label="标题" align="center" prop="title" />
-        <el-table-column label="介绍" align="center" prop="introduction" />
-        <el-table-column label="视频" align="center">
+        <el-table-column label="Mã" align="center" prop="mediaId" />
+        <el-table-column label="Tên tệp" align="center" prop="name" />
+        <el-table-column label="Tiêu đề" align="center" prop="title" />
+        <el-table-column label="Giới thiệu" align="center" prop="introduction" />
+        <el-table-column label="Video" align="center">
           <template #default="scope">
             <WxVideoPlayer :url="scope.row.url" />
           </template>
         </el-table-column>
         <el-table-column
-          label="上传时间"
+          label="Thời điểm tải lên"
           align="center"
           prop="createTime"
           width="180"
           :formatter="dateFormatter"
         />
         <el-table-column
-          label="操作"
+          label="Thao tác"
           align="center"
           fixed="right"
           class-name="small-padding fixed-width"
         >
           <template #default="scope">
             <el-button type="primary" link @click="selectMaterialFun(scope.row)"
-              >选择
+              >Chọn
               <Icon icon="akar-icons:circle-plus" />
             </el-button>
           </template>
@@ -113,7 +113,7 @@
             <WxNews :articles="item.content.newsItem" />
             <el-row class="ope-row">
               <el-button type="success" @click="selectMaterialFun(item)">
-                选择
+                Chọn
                 <Icon icon="ep:circle-check" />
               </el-button>
             </el-row>

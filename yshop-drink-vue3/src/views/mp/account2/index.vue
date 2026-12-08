@@ -8,20 +8,20 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="名称" prop="name">
+      <el-form-item label="Tên" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入名称"
+          placeholder="Nhập tên"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />Đặt lại</el-button>
         <el-button type="primary" @click="openForm('create')" v-hasPermi="['ma:account:create']">
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm
         </el-button>
       </el-form-item>
     </el-form>
@@ -30,16 +30,16 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="名称" align="center" prop="name" />
+      <el-table-column label="Tên" align="center" prop="name" />
       <el-table-column label="appId" align="center" prop="appId" width="180" />
-      <el-table-column label="是否是主账户" align="center" prop="isMain">
+      <el-table-column label="Tài khoản chính" align="center" prop="isMain">
         <template #default="scope">
-          <span v-if="scope.row.isMain == 1" style="color:red">是</span>
-          <span v-else>否</span>
+          <span v-if="scope.row.isMain == 1" style="color:red">Có</span>
+          <span v-else>Không</span>
          </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Ghi chú" align="center" prop="remark" />
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -47,7 +47,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['ma:account:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -55,7 +55,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['ma:account:delete']"
           >
-            删除
+            Xóa
           </el-button>
           <el-button
             link
@@ -63,7 +63,7 @@
             @click="setMain(scope.row)"
             v-hasPermi="['ma:account:set-main']"
           >
-            设置为主账户
+            Đặt làm tài khoản chính
           </el-button>
         </template>
       </el-table-column>
@@ -145,10 +145,10 @@ const handleDelete = async (id) => {
 const setMain = async (row) => {
   try {
     // 清空 API 配额的二次确认
-    await message.confirm('是否确认设置公众号账号编号为"' + row.name + '"主账户?')
+    await message.confirm('Đặt tài khoản WeChat "' + row.name + '" làm tài khoản chính?')
     // 发起清空 API 配额
     await AccountApi.setAccountMain(row.id)
-    message.success('设置成功')
+    message.success('Đã cập nhật')
     getList()
   } catch {}
 }

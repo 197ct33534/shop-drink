@@ -4,6 +4,8 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 
 ## Đã kiểm tra trên Laragon
 
+- **LOC-01 · Sinh mã, Trình tạo biểu mẫu, menu và WeChat.** Chrome kiểm tra danh sách, biểu mẫu và bản xem trước của Sinh mã, nút và hộp thoại tạo JSON, sáu nhãn menu quản trị và mười màn WeChat. Dữ liệu Thống kê, Bản nháp và Lịch sử xuất bản dùng phản hồi mô phỏng. Phần giao diện do thư viện thiết kế biểu mẫu cung cấp chưa được Việt hóa.
+
 - **LOC-01 · Việt hóa thêm màn Admin.** Chrome đã kiểm tra OAuth2, thông báo nội bộ, vị trí công việc, tác vụ định kỳ, nhật ký API, nguồn dữ liệu, giám sát Redis, SMS, email và mẫu tin WeChat. Các ca mở biểu mẫu không lưu cấu hình hoặc gửi tin. WebSocket đã Việt hóa nhãn và chưa có tuyến bật để kiểm tra.
 
 - **LOC-01 · Khu vực đã Việt hóa.** Chrome tải đủ 31 mục cấp cao và kiểm tra hộp thoại tra cứu IP. Tên địa danh trong dữ liệu gốc được giữ nguyên.

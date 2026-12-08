@@ -2,7 +2,7 @@
   <el-form ref="formRef" :model="formData" :rules="rules" label-width="150px">
     <el-row>
       <el-col :span="12">
-        <el-form-item label="生成模板" prop="templateType">
+        <el-form-item label="Mẫu sinh mã" prop="templateType">
           <el-select v-model="formData.templateType">
             <el-option
               v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_CODEGEN_TEMPLATE_TYPE)"
@@ -14,7 +14,7 @@
         </el-form-item>
       </el-col>
       <el-col :span="12">
-        <el-form-item label="前端类型" prop="frontType">
+        <el-form-item label="Loại frontend" prop="frontType">
           <el-select v-model="formData.frontType">
             <el-option
               v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_CODEGEN_FRONT_TYPE)"
@@ -27,7 +27,7 @@
       </el-col>
 
       <el-col :span="12">
-        <el-form-item label="生成场景" prop="scene">
+        <el-form-item label="Ngữ cảnh sinh mã" prop="scene">
           <el-select v-model="formData.scene">
             <el-option
               v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_CODEGEN_SCENE)"
@@ -42,8 +42,8 @@
         <el-form-item>
           <template #label>
             <span>
-              上级菜单
-              <el-tooltip content="分配到指定菜单下，例如 系统管理" placement="top">
+              Menu cha
+              <el-tooltip content="Chọn menu cha, ví dụ Quản lý hệ thống" placement="top">
                 <Icon icon="ep:question-filled" />
               </el-tooltip>
             </span>
@@ -54,7 +54,7 @@
             :props="menuTreeProps"
             check-strictly
             node-key="id"
-            placeholder="请选择系统菜单"
+            placeholder="Chọn menu hệ thống"
           />
         </el-form-item>
       </el-col>
@@ -64,9 +64,9 @@
         <el-form-item prop="moduleName">
           <template #label>
             <span>
-              模块名
+              Tên mô-đun
               <el-tooltip
-                content="模块名，即一级目录，例如 system、infra、tool 等等"
+                content="Thư mục cấp một, ví dụ system, infra hoặc tool"
                 placement="top"
               >
                 <Icon icon="ep:question-filled" />
@@ -81,9 +81,9 @@
         <el-form-item prop="businessName">
           <template #label>
             <span>
-              业务名
+              Tên nghiệp vụ
               <el-tooltip
-                content="业务名，即二级目录，例如 user、permission、dict 等等"
+                content="Thư mục cấp hai, ví dụ user, permission hoặc dict"
                 placement="top"
               >
                 <Icon icon="ep:question-filled" />
@@ -110,9 +110,9 @@
         <el-form-item prop="className">
           <template #label>
             <span>
-              类名称
+              Tên lớp
               <el-tooltip
-                content="类名称（首字母大写），例如SysUser、SysMenu、SysDictData 等等"
+                content="Tên lớp bắt đầu bằng chữ hoa, ví dụ SysUser, SysMenu hoặc SysDictData"
                 placement="top"
               >
                 <Icon icon="ep:question-filled" />
@@ -127,8 +127,8 @@
         <el-form-item prop="classComment">
           <template #label>
             <span>
-              类描述
-              <el-tooltip content="用作类描述，例如 用户" placement="top">
+              Mô tả lớp
+              <el-tooltip content="Mô tả lớp, ví dụ Người dùng" placement="top">
                 <Icon icon="ep:question-filled" />
               </el-tooltip>
             </span>
@@ -141,9 +141,9 @@
         <el-form-item prop="genPath">
           <template #label>
             <span>
-              自定义路径
+              Đường dẫn tùy chỉnh
               <el-tooltip
-                content="填写磁盘绝对路径，若不填写，则生成到当前Web项目下"
+                content="Nhập đường dẫn tuyệt đối. Nếu để trống, mã sẽ được tạo trong dự án web hiện tại"
                 placement="top"
               >
                 <Icon icon="ep:question-filled" />
@@ -154,13 +154,13 @@
             <template #append>
               <el-dropdown>
                 <el-button type="primary">
-                  最近路径快速选择
+                  Chọn đường dẫn gần đây
                   <i class="el-icon-arrow-down el-icon--right"></i>
                 </el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item @click="formData.genPath = '/'">
-                      恢复默认的生成基础路径
+                      Khôi phục đường dẫn mặc định
                     </el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -174,19 +174,19 @@
     <!-- 树表信息 -->
     <el-row v-if="formData.templateType == 2">
       <el-col :span="24">
-        <h4 class="form-header">树表信息</h4>
+        <h4 class="form-header">Cấu hình bảng cây</h4>
       </el-col>
       <el-col :span="12">
         <el-form-item prop="treeParentColumnId">
           <template #label>
             <span>
-              父编号字段
-              <el-tooltip content="树显示的父编码字段名， 如：parent_Id" placement="top">
+              Cột mã nút cha
+              <el-tooltip content="Cột chứa mã nút cha, ví dụ parent_id" placement="top">
                 <Icon icon="ep:question-filled" />
               </el-tooltip>
             </span>
           </template>
-          <el-select v-model="formData.treeParentColumnId" placeholder="请选择">
+          <el-select v-model="formData.treeParentColumnId" placeholder="Chọn giá trị">
             <el-option
               v-for="(column, index) in props.columns"
               :key="index"
@@ -200,13 +200,13 @@
         <el-form-item prop="treeNameColumnId">
           <template #label>
             <span>
-              树名称字段
-              <el-tooltip content="树节点的显示名称字段名， 如：dept_name" placement="top">
+              Cột tên nút
+              <el-tooltip content="Cột chứa tên hiển thị của nút, ví dụ dept_name" placement="top">
                 <Icon icon="ep:question-filled" />
               </el-tooltip>
             </span>
           </template>
-          <el-select v-model="formData.treeNameColumnId" placeholder="请选择">
+          <el-select v-model="formData.treeNameColumnId" placeholder="Chọn giá trị">
             <el-option
               v-for="(column, index) in props.columns"
               :key="index"
@@ -221,19 +221,19 @@
     <!-- 主表信息 -->
     <el-row v-if="formData.templateType == 15">
       <el-col :span="24">
-        <h4 class="form-header">主表信息</h4>
+        <h4 class="form-header">Cấu hình bảng chính</h4>
       </el-col>
       <el-col :span="12">
         <el-form-item prop="masterTableId">
           <template #label>
             <span>
-              关联的主表
-              <el-tooltip content="关联主表（父表）的表名， 如：system_user" placement="top">
+              Bảng chính liên kết
+              <el-tooltip content="Tên bảng cha, ví dụ system_user" placement="top">
                 <Icon icon="ep:question-filled" />
               </el-tooltip>
             </span>
           </template>
-          <el-select v-model="formData.masterTableId" placeholder="请选择">
+          <el-select v-model="formData.masterTableId" placeholder="Chọn giá trị">
             <el-option
               v-for="(table0, index) in tables"
               :key="index"
@@ -247,13 +247,13 @@
         <el-form-item prop="subJoinColumnId">
           <template #label>
             <span>
-              子表关联的字段
-              <el-tooltip content="子表关联的字段， 如：user_id" placement="top">
+              Cột liên kết bảng con
+              <el-tooltip content="Cột liên kết của bảng con, ví dụ user_id" placement="top">
                 <Icon icon="ep:question-filled" />
               </el-tooltip>
             </span>
           </template>
-          <el-select v-model="formData.subJoinColumnId" placeholder="请选择">
+          <el-select v-model="formData.subJoinColumnId" placeholder="Chọn giá trị">
             <el-option
               v-for="(column, index) in props.columns"
               :key="index"
@@ -267,15 +267,15 @@
         <el-form-item prop="subJoinMany">
           <template #label>
             <span>
-              关联关系
-              <el-tooltip content="主表与子表的关联关系" placement="top">
+              Kiểu quan hệ
+              <el-tooltip content="Quan hệ giữa bảng chính và bảng con" placement="top">
                 <Icon icon="ep:question-filled" />
               </el-tooltip>
             </span>
           </template>
-          <el-radio-group v-model="formData.subJoinMany" placeholder="请选择">
-            <el-radio :label="true">一对多</el-radio>
-            <el-radio :label="false">一对一</el-radio>
+          <el-radio-group v-model="formData.subJoinMany" placeholder="Chọn giá trị">
+            <el-radio :label="true">Một-nhiều</el-radio>
+            <el-radio :label="false">Một-một</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-col>

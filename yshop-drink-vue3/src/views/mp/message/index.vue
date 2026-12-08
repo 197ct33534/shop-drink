@@ -8,11 +8,11 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
+      <el-form-item label="Tài khoản WeChat" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
       </el-form-item>
-      <el-form-item label="消息类型" prop="type">
-        <el-select v-model="queryParams.type" placeholder="请选择消息类型" class="!w-240px">
+      <el-form-item label="Loại tin nhắn" prop="type">
+        <el-select v-model="queryParams.type" placeholder="Chọn loại tin nhắn" class="!w-240px">
           <el-option
             v-for="dict in getStrDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)"
             :key="dict.value"
@@ -21,24 +21,24 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="用户标识" prop="openid">
+      <el-form-item label="Mã người dùng" prop="openid">
         <el-input
           v-model="queryParams.openid"
-          placeholder="请输入用户标识"
+          placeholder="Nhập mã người dùng"
           clearable
           :v-on="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="Ngày tạo" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           style="width: 240px"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
           range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Từ ngày"
+          end-placeholder="Đến ngày"
           :default-time="['00:00:00', '23:59:59']"
           class="!w-240px"
         />
@@ -46,11 +46,11 @@
       <el-form-item>
         <el-button @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
-          搜索
+          Tìm kiếm
         </el-button>
         <el-button @click="resetQuery">
           <Icon icon="ep:refresh" class="mr-5px" />
-          重置
+          Đặt lại
         </el-button>
       </el-form-item>
     </el-form>
@@ -70,7 +70,7 @@
 
   <!-- 发送消息的弹窗 -->
   <el-dialog
-    title="粉丝消息列表"
+    title="Tin nhắn của người theo dõi"
     v-model="messageBox.show"
     @click="messageBox.show = true"
     width="50%"

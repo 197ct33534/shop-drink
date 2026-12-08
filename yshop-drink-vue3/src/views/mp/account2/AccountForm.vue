@@ -7,14 +7,14 @@
       :rules="rules"
       label-width="120px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" />
+      <el-form-item label="Tên" prop="name">
+        <el-input v-model="formData.name" placeholder="Nhập tên" />
       </el-form-item>
       <el-form-item label="appId" prop="appId">
         <template #label>
           <span>
             <el-tooltip
-              content="在微信公众平台（mp.weixin.qq.com）的菜单 [设置与开发 - 小程序设置 - 基本设置] 中能找到「开发者ID(AppID)」"
+              content="Xem AppID của mini app trong phần cài đặt cơ bản trên mp.weixin.qq.com."
               placement="top"
             >
               <Icon icon="ep:question-filled" style="vertical-align: middle" />
@@ -22,13 +22,13 @@
             appId
           </span>
         </template>
-        <el-input v-model="formData.appId" placeholder="请输入小程序 appId" />
+        <el-input v-model="formData.appId" placeholder="Nhập AppID của mini app" />
       </el-form-item>
       <el-form-item label="appSecret" prop="appSecret">
         <template #label>
           <span>
             <el-tooltip
-              content="在微信公众平台（mp.weixin.qq.com）的菜单 [设置与开发 - 小程序设置 - 基本设置] 中能找到「开发者密码(AppSecret)」"
+              content="Xem AppSecret của mini app trong phần cài đặt cơ bản trên mp.weixin.qq.com."
               placement="top"
             >
               <Icon icon="ep:question-filled" style="vertical-align: middle" />
@@ -36,15 +36,15 @@
             appSecret
           </span>
         </template>
-        <el-input v-model="formData.appSecret" placeholder="请输入小程序 appSecret" />
+        <el-input v-model="formData.appSecret" placeholder="Nhập AppSecret của mini app" />
       </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" />
+      <el-form-item label="Ghi chú" prop="remark">
+        <el-input v-model="formData.remark" placeholder="Nhập ghi chú" type="textarea" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">Lưu</el-button>
+      <el-button @click="dialogVisible = false">Hủy</el-button>
     </template>
   </Dialog>
 </template>
@@ -69,9 +69,9 @@ const formData = ref({
   remark: ''
 })
 const rules = reactive({
-  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
-  appId: [{ required: true, message: '公众号 appId 不能为空', trigger: 'blur' }],
-  appSecret: [{ required: true, message: '公众号密钥不能为空', trigger: 'blur' }]
+  name: [{ required: true, message: 'Nhập tên', trigger: 'blur' }],
+  appId: [{ required: true, message: 'Nhập AppID của tài khoản WeChat', trigger: 'blur' }],
+  appSecret: [{ required: true, message: 'Nhập AppSecret của tài khoản WeChat', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 

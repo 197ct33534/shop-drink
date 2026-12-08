@@ -15,10 +15,10 @@
       <!-- 选择素材 -->
       <el-col :span="12" class="col-select">
         <el-button type="success" @click="showDialog = true">
-          素材库选择 <Icon icon="ep:circle-check" />
+          Chọn từ thư viện <Icon icon="ep:circle-check" />
         </el-button>
         <el-dialog
-          title="选择图片"
+          title="Chọn ảnh"
           v-model="showDialog"
           width="90%"
           append-to-body
@@ -43,10 +43,10 @@
           :before-upload="beforeImageUpload"
           :on-success="onUploadSuccess"
         >
-          <el-button type="primary">上传图片</el-button>
+          <el-button type="primary">Tải ảnh lên</el-button>
           <template #tip>
             <span>
-              <div class="el-upload__tip">支持 bmp/png/jpeg/jpg/gif 格式，大小不超过 2M</div>
+              <div class="el-upload__tip">Hỗ trợ BMP, PNG, JPEG, JPG và GIF, tối đa 2 MB</div>
             </span>
           </template>
         </el-upload>
@@ -90,7 +90,7 @@ const beforeImageUpload = (rawFile: UploadRawFile) => useBeforeUpload(UploadType
 
 const onUploadSuccess = (res: any) => {
   if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
+    message.error('Lỗi tải lên: ' + res.msg)
     return false
   }
 

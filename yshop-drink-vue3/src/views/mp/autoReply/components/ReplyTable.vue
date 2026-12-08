@@ -1,19 +1,19 @@
 <template>
   <el-table v-loading="props.loading" :data="props.list">
     <el-table-column
-      label="请求消息类型"
+      label="Loại tin nhắn đến"
       align="center"
       prop="requestMessageType"
       v-if="msgType === MsgType.Message"
     />
     <el-table-column
-      label="关键词"
+      label="Từ khóa"
       align="center"
       prop="requestKeyword"
       v-if="msgType === MsgType.Keyword"
     />
     <el-table-column
-      label="匹配类型"
+      label="Kiểu khớp"
       align="center"
       prop="requestMatch"
       v-if="msgType === MsgType.Keyword"
@@ -22,12 +22,12 @@
         <dict-tag :type="DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH" :value="scope.row.requestMatch" />
       </template>
     </el-table-column>
-    <el-table-column label="回复消息类型" align="center">
+    <el-table-column label="Loại tin nhắn trả lời" align="center">
       <template #default="scope">
         <dict-tag :type="DICT_TYPE.MP_MESSAGE_TYPE" :value="scope.row.responseMessageType" />
       </template>
     </el-table-column>
-    <el-table-column label="回复内容" align="center">
+    <el-table-column label="Nội dung trả lời" align="center">
       <template #default="scope">
         <div v-if="scope.row.responseMessageType === 'text'">{{ scope.row.responseContent }}</div>
         <div v-else-if="scope.row.responseMessageType === 'voice'">
@@ -65,13 +65,13 @@
       </template>
     </el-table-column>
     <el-table-column
-      label="创建时间"
+      label="Ngày tạo"
       align="center"
       prop="createTime"
       :formatter="dateFormatter"
       width="180"
     />
-    <el-table-column label="操作" align="center">
+    <el-table-column label="Thao tác" align="center">
       <template #default="scope">
         <el-button
           type="primary"
@@ -79,7 +79,7 @@
           @click="emit('on-update', scope.row.id)"
           v-hasPermi="['mp:auto-reply:update']"
         >
-          修改
+          Sửa
         </el-button>
         <el-button
           type="danger"
@@ -87,7 +87,7 @@
           @click="emit('on-delete', scope.row.id)"
           v-hasPermi="['mp:auto-reply:delete']"
         >
-          删除
+          Xóa
         </el-button>
       </template>
     </el-table-column>

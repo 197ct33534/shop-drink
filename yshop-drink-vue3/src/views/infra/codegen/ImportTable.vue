@@ -1,12 +1,12 @@
 <template>
-  <Dialog v-model="dialogVisible" title="导入表" width="800px">
+  <Dialog v-model="dialogVisible" title="Nhập bảng" width="800px">
     <!-- 搜索栏 -->
     <el-form ref="queryFormRef" :inline="true" :model="queryParams" label-width="68px">
-      <el-form-item label="数据源" prop="dataSourceConfigId">
+      <el-form-item label="Nguồn dữ liệu" prop="dataSourceConfigId">
         <el-select
           v-model="queryParams.dataSourceConfigId"
           class="!w-240px"
-          placeholder="请选择数据源"
+          placeholder="Chọn nguồn dữ liệu"
         >
           <el-option
             v-for="config in dataSourceConfigList"
@@ -16,32 +16,32 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="表名称" prop="name">
+      <el-form-item label="Tên bảng" prop="name">
         <el-input
           v-model="queryParams.name"
           class="!w-240px"
           clearable
-          placeholder="请输入表名称"
+          placeholder="Nhập tên bảng"
           @keyup.enter="getList"
         />
       </el-form-item>
-      <el-form-item label="表描述" prop="comment">
+      <el-form-item label="Mô tả bảng" prop="comment">
         <el-input
           v-model="queryParams.comment"
           class="!w-240px"
           clearable
-          placeholder="请输入表描述"
+          placeholder="Nhập mô tả bảng"
           @keyup.enter="getList"
         />
       </el-form-item>
       <el-form-item>
         <el-button @click="getList">
           <Icon class="mr-5px" icon="ep:search" />
-          搜索
+          Tìm kiếm
         </el-button>
         <el-button @click="resetQuery">
           <Icon class="mr-5px" icon="ep:refresh" />
-          重置
+          Đặt lại
         </el-button>
       </el-form-item>
     </el-form>
@@ -56,16 +56,16 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column :show-overflow-tooltip="true" label="表名称" prop="name" />
-        <el-table-column :show-overflow-tooltip="true" label="表描述" prop="comment" />
+        <el-table-column :show-overflow-tooltip="true" label="Tên bảng" prop="name" />
+        <el-table-column :show-overflow-tooltip="true" label="Mô tả bảng" prop="comment" />
       </el-table>
     </el-row>
     <!-- 操作 -->
     <template #footer>
       <el-button :disabled="tableList.length === 0" type="primary" @click="handleImportTable">
-        导入
+        Nhập bảng
       </el-button>
-      <el-button @click="close">关闭</el-button>
+      <el-button @click="close">Đóng</el-button>
     </template>
   </Dialog>
 </template>
@@ -143,7 +143,7 @@ const handleImportTable = async () => {
     dataSourceConfigId: queryParams.dataSourceConfigId,
     tableNames: tableList.value
   })
-  message.success('导入成功')
+  message.success('Đã nhập bảng')
   emit('success')
   close()
 }

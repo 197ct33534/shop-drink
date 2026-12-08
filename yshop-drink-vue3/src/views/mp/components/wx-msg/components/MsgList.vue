@@ -47,7 +47,7 @@ const getAvatar = (sendFrom: SendFrom) =>
   sendFrom === SendFrom.User ? props.user.avatar : avatarWechat
 
 const getNickname = (sendFrom: SendFrom) =>
-  sendFrom === SendFrom.User ? props.user.nickname : '公众号'
+  sendFrom === SendFrom.User ? props.user.nickname : 'Tài khoản WeChat'
 </script>
 
 <style lang="scss" scoped>

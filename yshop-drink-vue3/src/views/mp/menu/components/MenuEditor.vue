@@ -4,32 +4,32 @@
       <div class="delete_btn">
         <el-button type="danger" @click="emit('delete')">
           <Icon icon="ep:delete" />
-          删除当前菜单
+          Xóa mục menu này
         </el-button>
       </div>
       <div>
-        <span>菜单名称：</span>
+        <span>Tên mục menu：</span>
         <el-input
           class="input_width"
           v-model="menu.name"
-          placeholder="请输入菜单名称"
+          placeholder="Nhập tên mục menu"
           :maxlength="isParent ? 4 : 7"
           clearable
         />
       </div>
       <div v-if="isLeave">
         <div class="menu_content">
-          <span>菜单标识：</span>
+          <span>Mã mục menu</span>
           <el-input
             class="input_width"
             v-model="menu.menuKey"
-            placeholder="请输入菜单 KEY"
+            placeholder="Nhập khóa mục menu"
             clearable
           />
         </div>
         <div class="menu_content">
-          <span>菜单内容：</span>
-          <el-select v-model="menu.type" clearable placeholder="请选择" class="menu_option">
+          <span>Nội dung mục menu</span>
+          <el-select v-model="menu.type" clearable placeholder="Chọn " class="menu_option">
             <el-option
               v-for="item in menuOptions"
               :label="item.label"
@@ -39,38 +39,38 @@
           </el-select>
         </div>
         <div class="configur_content" v-if="menu.type === 'view'">
-          <span>跳转链接：</span>
-          <el-input class="input_width" v-model="menu.url" placeholder="请输入链接" clearable />
+          <span>Liên kết đích</span>
+          <el-input class="input_width" v-model="menu.url" placeholder="Nhập liên kết" clearable />
         </div>
         <div class="configur_content" v-if="menu.type === 'miniprogram'">
           <div class="applet">
-            <span>小程序的 appid ：</span>
+            <span>AppID của mini app</span>
             <el-input
               class="input_width"
               v-model="menu.miniProgramAppId"
-              placeholder="请输入小程序的appid"
+              placeholder="Nhập appID của mini app"
               clearable
             />
           </div>
           <div class="applet">
-            <span>小程序的页面路径：</span>
+            <span>Đường dẫn trong mini app</span>
             <el-input
               class="input_width"
               v-model="menu.miniProgramPagePath"
-              placeholder="请输入小程序的页面路径，如：pages/index"
+              placeholder="Nhập đường dẫn mini app, ví dụ pages/index"
               clearable
             />
           </div>
           <div class="applet">
-            <span>小程序的备用网页：</span>
+            <span>Trang web dự phòng của mini app</span>
             <el-input
               class="input_width"
               v-model="menu.url"
-              placeholder="不支持小程序的老版本客户端将打开本网页"
+              placeholder="Trang web dự phòng cho thiết bị không hỗ trợ mini app"
               clearable
             />
           </div>
-          <p class="blue">tips:需要和公众号进行关联才可以把小程序绑定带微信菜单上哟！</p>
+          <p class="blue">Liên kết mini app với tài khoản WeChat trước khi thêm vào menu.</p>
         </div>
         <div class="configur_content" v-if="menu.type === 'article_view_limited'">
           <el-row>
@@ -86,13 +86,13 @@
               <el-row justify="center">
                 <el-col :span="24" style="text-align: center">
                   <el-button type="success" @click="showNewsDialog = true">
-                    素材库选择
+                    Chọn từ thư viện
                     <Icon icon="ep:circle-check" />
                   </el-button>
                 </el-col>
               </el-row>
             </div>
-            <el-dialog title="选择图文" v-model="showNewsDialog" width="80%" destroy-on-close>
+            <el-dialog title="Chọn bài viết" v-model="showNewsDialog" width="80%" destroy-on-close>
               <WxMaterialSelect
                 type="news"
                 :account-id="props.accountId"
@@ -156,7 +156,7 @@ const selectMaterial = (item: any) => {
   const articles = item.content.newsItem
   // 提示，针对多图文
   if (articles.length > 1) {
-    message.alertWarning('您选择的是多图文，将默认跳转第一篇')
+    message.alertWarning('Đã chọn nhiều bài. Liên kết sẽ mở bài đầu tiên.')
   }
   showNewsDialog.value = false
 

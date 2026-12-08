@@ -8,20 +8,20 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="名称" prop="name">
+      <el-form-item label="Tên" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入名称"
+          placeholder="Nhập tên"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />Tìm kiếm</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />Đặt lại</el-button>
         <el-button type="primary" @click="openForm('create')" v-hasPermi="['mp:account:create']">
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
+          <Icon icon="ep:plus" class="mr-5px" /> Thêm
         </el-button>
       </el-form-item>
     </el-form>
@@ -30,20 +30,20 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="微信号" align="center" prop="account" width="180" />
+      <el-table-column label="Tên" align="center" prop="name" />
+      <el-table-column label="ID WeChat" align="center" prop="account" width="180" />
       <el-table-column label="appId" align="center" prop="appId" width="180" />
-      <el-table-column label="服务器地址(URL)" align="center" prop="appId" width="360">
+      <el-table-column label="URL máy chủ" align="center" prop="appId" width="360">
         <template #default="scope">
           {{ 'http://服务端地址/mp/open/' + scope.row.appId }}
         </template>
       </el-table-column>
-      <el-table-column label="二维码" align="center" prop="qrCodeUrl">
+      <el-table-column label="Mã QR" align="center" prop="qrCodeUrl">
         <template #default="scope">
           <img
             v-if="scope.row.qrCodeUrl"
             :src="scope.row.qrCodeUrl"
-            alt="二维码"
+            alt="Mã QR"
             style="display: inline-block; height: 100px"
           />
           <el-button
@@ -52,18 +52,18 @@
             @click="handleGenerateQrCode(scope.row)"
             v-hasPermi="['mp:account:qr-code']"
           >
-            生成二维码
+            Tạo mã QR
           </el-button>
         </template>
       </el-table-column>
-      <el-table-column label="是否是主账户" align="center" prop="isMain">
+      <el-table-column label="Tài khoản chính" align="center" prop="isMain">
         <template #default="scope">
-          <span v-if="scope.row.isMain == 1" style="color:red">是</span>
-          <span v-else>否</span>
+          <span v-if="scope.row.isMain == 1" style="color:red">Có</span>
+          <span v-else>Không</span>
          </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="Ghi chú" align="center" prop="remark" />
+      <el-table-column label="Thao tác" align="center">
         <template #default="scope">
           <el-button
             link
@@ -71,7 +71,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['mp:account:update']"
           >
-            编辑
+            Sửa
           </el-button>
           <el-button
             link
@@ -79,7 +79,7 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mp:account:delete']"
           >
-            删除
+            Xóa
           </el-button>
           <el-button
             link
@@ -87,7 +87,7 @@
             @click="handleCleanQuota(scope.row)"
             v-hasPermi="['mp:account:clear-quota']"
           >
-            清空 API 配额
+            Đặt lại hạn mức API
           </el-button>
           <el-button
             link
@@ -95,7 +95,7 @@
             @click="setMain(scope.row)"
             v-hasPermi="['mp:account:set-main']"
           >
-            设置为主账户
+            Đặt làm tài khoản chính
           </el-button>
         </template>
       </el-table-column>
@@ -177,10 +177,10 @@ const handleDelete = async (id) => {
 const handleGenerateQrCode = async (row) => {
   try {
     // 生成二维码的二次确认
-    await message.confirm('是否确认生成公众号账号编号为"' + row.name + '"的二维码?')
+    await message.confirm('Tạo mã QR cho tài khoản WeChat "' + row.name + '"?')
     // 发起生成二维码
     await AccountApi.generateAccountQrCode(row.id)
-    message.success('生成二维码成功')
+    message.success('Đã tạo mã QR')
     // 刷新列表
     await getList()
   } catch {}
@@ -190,20 +190,20 @@ const handleGenerateQrCode = async (row) => {
 const handleCleanQuota = async (row) => {
   try {
     // 清空 API 配额的二次确认
-    await message.confirm('是否确认清空生成公众号账号编号为"' + row.name + '"的 API 配额?')
+    await message.confirm('Đặt lại hạn mức API của tài khoản WeChat "' + row.name + '"?')
     // 发起清空 API 配额
     await AccountApi.clearAccountQuota(row.id)
-    message.success('清空 API 配额成功')
+    message.success('Đã đặt lại hạn mức API')
   } catch {}
 }
 
 const setMain = async (row) => {
   try {
     // 清空 API 配额的二次确认
-    await message.confirm('是否确认设置公众号账号编号为"' + row.name + '"主账户?')
+    await message.confirm('Đặt tài khoản WeChat "' + row.name + '" làm tài khoản chính?')
     // 发起清空 API 配额
     await AccountApi.setAccountMain(row.id)
-    message.success('设置成功')
+    message.success('Đã cập nhật')
     getList()
   } catch {}
 }

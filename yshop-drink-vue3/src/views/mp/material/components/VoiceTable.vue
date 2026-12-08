@@ -1,14 +1,14 @@
 <template>
   <el-table :data="props.list" stripe border v-loading="props.loading" style="margin-top: 10px">
-    <el-table-column label="编号" align="center" prop="mediaId" />
-    <el-table-column label="文件名" align="center" prop="name" />
-    <el-table-column label="语音" align="center">
+    <el-table-column label="Mã" align="center" prop="mediaId" />
+    <el-table-column label="Tên tệp" align="center" prop="name" />
+    <el-table-column label="Âm thanh" align="center">
       <template #default="scope">
         <WxVoicePlayer v-if="scope.row.url" :url="scope.row.url" />
       </template>
     </el-table-column>
     <el-table-column
-      label="上传时间"
+      label="Thời điểm tải lên"
       align="center"
       prop="createTime"
       :formatter="dateFormatter"
@@ -18,10 +18,10 @@
         <span>{{ scope.row.createTime }}</span>
       </template>
     </el-table-column>
-    <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+    <el-table-column label="Thao tác" align="center" class-name="small-padding fixed-width">
       <template #default="scope">
         <el-button type="primary" link @click="emit('delete', scope.row.id)">
-          <Icon icon="ep:download" />下载
+          <Icon icon="ep:download" />Tải xuống
         </el-button>
         <el-button
           type="primary"
@@ -29,7 +29,7 @@
           @click="emit('delete', scope.row.id)"
           v-hasPermi="['mp:material:delete']"
         >
-          <Icon icon="ep:delete" />删除
+          <Icon icon="ep:delete" />Xóa
         </el-button>
       </template>
     </el-table-column>

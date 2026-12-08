@@ -1,6 +1,6 @@
 <template>
   <div>
-    <p>封面:</p>
+    <p>Ảnh bìa:</p>
     <div class="thumb-div">
       <el-image
         v-if="newsItem.thumbUrl"
@@ -27,7 +27,7 @@
           :on-success="onUploadSuccess"
         >
           <template #trigger>
-            <el-button size="small" type="primary">本地上传</el-button>
+            <el-button size="small" type="primary">Tải lên từ máy</el-button>
           </template>
           <el-button
             size="small"
@@ -35,15 +35,15 @@
             @click="showImageDialog = true"
             style="margin-left: 5px"
           >
-            素材库选择
+            Chọn từ thư viện
           </el-button>
           <template #tip>
-            <div class="el-upload__tip">支持 bmp/png/jpeg/jpg/gif 格式，大小不超过 2M</div>
+            <div class="el-upload__tip">Hỗ trợ BMP, PNG, JPEG, JPG và GIF, tối đa 2 MB</div>
           </template>
         </el-upload>
       </div>
       <el-dialog
-        title="选择图片"
+        title="Chọn ảnh"
         v-model="showImageDialog"
         width="80%"
         append-to-body
@@ -112,7 +112,7 @@ const onBeforeUpload: UploadProps['beforeUpload'] = (rawFile: UploadRawFile) =>
 
 const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
   if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
+    message.error('Lỗi tải lên: ' + res.msg)
     return false
   }
 
@@ -125,7 +125,7 @@ const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
 }
 
 const onUploadError = (err: Error) => {
-  message.error('上传失败: ' + err.message)
+  message.error('Tải lên thất bại: ' + err.message)
 }
 </script>
 

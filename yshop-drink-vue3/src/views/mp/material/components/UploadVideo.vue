@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="新建视频" v-model="showDialog" width="600px">
+  <el-dialog title="Thêm video" v-model="showDialog" width="600px">
     <el-upload
       :action="UPLOAD_URL"
       :headers="HEADERS"
@@ -15,34 +15,34 @@
       class="mb-5"
     >
       <template #trigger>
-        <el-button type="primary" plain>选择视频</el-button>
+        <el-button type="primary" plain>Chọn video</el-button>
       </template>
       <template #tip>
         <span class="el-upload__tip" style="margin-left: 10px"
-          >格式支持 MP4，文件大小不超过 10MB</span
+          >Hỗ trợ MP4 tối đa 10 MB</span
         >
       </template>
     </el-upload>
     <el-divider />
     <el-form :model="uploadData" :rules="uploadRules" ref="uploadFormRef">
-      <el-form-item label="标题" prop="title">
+      <el-form-item label="Tiêu đề" prop="title">
         <el-input
           v-model="uploadData.title"
-          placeholder="标题将展示在相关播放页面，建议填写清晰、准确、生动的标题"
+          placeholder="Nhập tiêu đề cho trang phát"
         />
       </el-form-item>
-      <el-form-item label="描述" prop="introduction">
+      <el-form-item label="Mô tả" prop="introduction">
         <el-input
           :rows="3"
           type="textarea"
           v-model="uploadData.introduction"
-          placeholder="介绍语将展示在相关播放页面，建议填写简洁明确、有信息量的内容"
+          placeholder="Nhập mô tả ngắn gọn cho trang phát"
         />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="showDialog = false">取 消</el-button>
-      <el-button type="primary" @click="submitVideo">提 交</el-button>
+      <el-button @click="showDialog = false">Hủy</el-button>
+      <el-button type="primary" @click="submitVideo">Lưu</el-button>
     </template>
   </el-dialog>
 </template>
@@ -62,8 +62,8 @@ const message = useMessage()
 const accountId = inject<number>('accountId')
 
 const uploadRules: FormRules = {
-  title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
-  introduction: [{ required: true, message: '请输入描述', trigger: 'blur' }]
+  title: [{ required: true, message: 'Nhập Tiêu đề', trigger: 'blur' }],
+  introduction: [{ required: true, message: 'Nhập Mô tả', trigger: 'blur' }]
 }
 
 const props = defineProps({
@@ -110,7 +110,7 @@ const submitVideo = () => {
 /** 上传成功处理 */
 const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
   if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
+    message.error('Lỗi tải lên: ' + res.msg)
     return false
   }
 
@@ -120,10 +120,10 @@ const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
   uploadData.introduction = ''
 
   showDialog.value = false
-  message.notifySuccess('上传成功')
+  message.notifySuccess('Đã tải lên')
   emit('uploaded')
 }
 
 /** 上传失败处理 */
-const onUploadError = (err: Error) => message.error(`上传失败: ${err.message}`)
+const onUploadError = (err: Error) => message.error(`Tải lên thất bại: ${err.message}`)
 </script>

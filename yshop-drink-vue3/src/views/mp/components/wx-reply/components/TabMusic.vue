@@ -21,10 +21,10 @@
                   :on-success="onUploadSuccess"
                 >
                   <template #trigger>
-                    <el-button type="primary" link>本地上传</el-button>
+                    <el-button type="primary" link>Tải lên từ máy</el-button>
                   </template>
                   <el-button type="primary" link @click="showDialog = true" style="margin-left: 5px"
-                    >素材库选择
+                    >Chọn từ thư viện
                   </el-button>
                 </el-upload>
               </div>
@@ -32,7 +32,7 @@
           </el-col>
         </el-row>
         <el-dialog
-          title="选择图片"
+          title="Chọn ảnh"
           v-model="showDialog"
           width="80%"
           append-to-body
@@ -46,15 +46,15 @@
         </el-dialog>
       </el-col>
       <el-col :span="18">
-        <el-input v-model="reply.title" placeholder="请输入标题" />
+        <el-input v-model="reply.title" placeholder="Nhập tiêu đề" />
         <div style="margin: 20px 0"></div>
-        <el-input v-model="reply.description" placeholder="请输入描述" />
+        <el-input v-model="reply.description" placeholder="Nhập mô tả" />
       </el-col>
     </el-row>
     <div style="margin: 20px 0"></div>
-    <el-input v-model="reply.musicUrl" placeholder="请输入音乐链接" />
+    <el-input v-model="reply.musicUrl" placeholder="Nhập liên kết nhạc" />
     <div style="margin: 20px 0"></div>
-    <el-input v-model="reply.hqMusicUrl" placeholder="请输入高质量音乐链接" />
+    <el-input v-model="reply.hqMusicUrl" placeholder="Nhập liên kết nhạc chất lượng cao" />
   </div>
 </template>
 
@@ -94,7 +94,7 @@ const beforeImageUpload = (rawFile: UploadRawFile) => useBeforeUpload(UploadType
 
 const onUploadSuccess = (res: any) => {
   if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
+    message.error('Lỗi tải lên: ' + res.msg)
     return false
   }
 

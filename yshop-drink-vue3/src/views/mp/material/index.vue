@@ -2,7 +2,7 @@
   <!-- 搜索工作栏 -->
   <ContentWrap>
     <el-form class="-mb-15px" :inline="true" label-width="68px">
-      <el-form-item label="公众号" prop="accountId">
+      <el-form-item label="Tài khoản WeChat" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
       </el-form-item>
     </el-form>
@@ -13,14 +13,14 @@
       <!-- tab 1：图片  -->
       <el-tab-pane :name="UploadType.Image">
         <template #label>
-          <el-row align="middle"> <Icon icon="ep:picture" />图片 </el-row>
+          <el-row align="middle"> <Icon icon="ep:picture" />Ảnh </el-row>
         </template>
         <UploadFile
           v-hasPermi="['mp:material:upload-permanent']"
           :type="UploadType.Image"
           @uploaded="getList"
         >
-          支持 bmp/png/jpeg/jpg/gif 格式，大小不超过 2M
+          Hỗ trợ BMP, PNG, JPEG, JPG và GIF, tối đa 2 MB
         </UploadFile>
         <!-- 列表 -->
         <ImageTable :loading="loading" :list="list" @delete="handleDelete" />
@@ -36,14 +36,14 @@
       <!-- tab 2：语音  -->
       <el-tab-pane :name="UploadType.Voice">
         <template #label>
-          <el-row align="middle"> <Icon icon="ep:microphone" />语音 </el-row>
+          <el-row align="middle"> <Icon icon="ep:microphone" />Âm thanh </el-row>
         </template>
         <UploadFile
           v-hasPermi="['mp:material:upload-permanent']"
           :type="UploadType.Voice"
           @uploaded="getList"
         >
-          格式支持 mp3/wma/wav/amr，文件大小不超过 2M，播放长度不超过 60s
+          Hỗ trợ MP3, WMA, WAV và AMR, tối đa 2 MB và 60 giây
         </UploadFile>
         <!-- 列表 -->
         <VoiceTable :list="list" :loading="loading" @delete="handleDelete" />
@@ -59,14 +59,14 @@
       <!-- tab 3：视频 -->
       <el-tab-pane :name="UploadType.Video">
         <template #label>
-          <el-row align="middle"> <Icon icon="ep:video-play" /> 视频 </el-row>
+          <el-row align="middle"> <Icon icon="ep:video-play" /> Video </el-row>
         </template>
         <el-button
           v-hasPermi="['mp:material:upload-permanent']"
           type="primary"
           plain
           @click="showCreateVideo = true"
-          >新建视频</el-button
+          >Thêm video</el-button
         >
         <!-- 新建视频的弹窗 -->
         <UploadVideo v-model="showCreateVideo" />
@@ -151,8 +151,8 @@ const onTabChange = () => {
 
 /** 处理删除操作 */
 const handleDelete = async (id: number) => {
-  await message.confirm('此操作将永久删除该文件, 是否继续?')
+  await message.confirm('Xóa vĩnh viễn tệp này?')
   await MpMaterialApi.deletePermanentMaterial(id)
-  message.alertSuccess('删除成功')
+  message.alertSuccess('Đã xóa')
 }
 </script>

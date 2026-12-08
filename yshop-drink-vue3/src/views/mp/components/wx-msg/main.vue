@@ -12,10 +12,10 @@
       <div v-loading="loading"></div>
       <div v-if="!loading">
         <div class="el-table__empty-block" v-if="hasMore" @click="loadMore"
-          ><span class="el-table__empty-text">点击加载更多</span></div
+          ><span class="el-table__empty-text">Tải thêm</span></div
         >
         <div class="el-table__empty-block" v-if="!hasMore"
-          ><span class="el-table__empty-text">没有更多了</span></div
+          ><span class="el-table__empty-text">Đã hiển thị hết</span></div
         >
       </div>
 
@@ -25,7 +25,7 @@
 
     <div class="msg-send" v-loading="sendLoading">
       <WxReplySelect ref="replySelectRef" v-model="reply" />
-      <el-button type="success" class="send-but" @click="sendMsg">发送(S)</el-button>
+      <el-button type="success" class="send-but" @click="sendMsg">Gửi (S)</el-button>
     </div>
   </ContentWrap>
 </template>
@@ -61,7 +61,7 @@ const queryParams = reactive({
 
 // 由于微信不再提供昵称，直接使用“用户”展示
 const user: User = reactive({
-  nickname: '用户',
+  nickname: 'Người dùng',
   avatar: profile,
   accountId: accountId // 公众号账号编号
 })
@@ -101,7 +101,7 @@ const sendMsg = async () => {
     reply.value.articles.length > 1
   ) {
     reply.value.articles = [reply.value.articles[0]]
-    message.success('图文消息条数限制在 1 条以内，已默认发送第一条')
+    message.success('Chỉ hỗ trợ gửi một bài viết. Bài đầu tiên đã được gửi.')
   }
 
   const data = await sendMessage({ userId: props.userId, ...reply.value })

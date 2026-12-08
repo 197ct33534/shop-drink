@@ -8,7 +8,7 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
+      <el-form-item label="Tài khoản WeChat" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
       </el-form-item>
     </el-form>
@@ -89,7 +89,7 @@ const getList = async () => {
 const handleDelete = async (item: any) => {
   try {
     // 删除的二次确认
-    await message.delConfirm('删除后用户将无法访问此页面，确定删除？')
+    await message.delConfirm('Sau khi xóa, người dùng sẽ không mở được trang này. Xác nhận xóa?')
     // 发起删除
     await FreePublishApi.deleteFreePublish(queryParams.accountId, item.articleId)
     message.success(t('common.delSuccess'))
