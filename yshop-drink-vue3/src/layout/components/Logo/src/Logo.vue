@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, unref, watch } from 'vue'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
+import CupMark from './CupMark.vue'
 
 defineOptions({ name: 'Logo' })
 
@@ -12,8 +13,6 @@ const prefixCls = getPrefixCls('logo')
 const appStore = useAppStore()
 
 const show = ref(true)
-
-const title = computed(() => appStore.getTitle)
 
 const layout = computed(() => appStore.getLayout)
 
@@ -62,18 +61,16 @@ watch(
       :class="[
         prefixCls,
         layout !== 'classic' ? `${prefixCls}__Top` : '',
-        'flex !h-[var(--logo-height)] items-center cursor-pointer pl-8px relative decoration-none overflow-hidden'
+        'flex !h-[var(--logo-height)] items-center cursor-pointer px-12px relative decoration-none overflow-hidden'
       ]"
+      aria-label="Shop Drink · Trang chủ"
       to="/"
     >
-      <img
-        class="h-[calc(var(--logo-height)-10px)] w-[calc(var(--logo-height)-10px)]"
-        src="@/assets/imgs/logo.png"
-      />
+      <CupMark />
       <div
         v-if="show"
         :class="[
-          'ml-10px text-16px font-700',
+          'ml-12px text-20px font-700 whitespace-nowrap',
           {
             'text-[var(--logo-title-text-color)]': layout === 'classic',
             'text-[var(--top-header-text-color)]':
@@ -81,7 +78,7 @@ watch(
           }
         ]"
       >
-        {{ title }}
+        Shop Drink
       </div>
     </router-link>
   </div>

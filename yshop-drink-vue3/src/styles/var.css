@@ -1,41 +1,35 @@
 :root {
-  --login-bg-color: #293146;
+  --login-bg-color: var(--sd-brand);
 
-  --left-menu-max-width: 200px;
-
+  --left-menu-max-width: 216px;
   --left-menu-min-width: 64px;
 
-  --left-menu-bg-color: #001529;
-
-  --left-menu-bg-light-color: #0f2438;
-
-  --left-menu-bg-active-color: var(--el-color-primary);
-
-  --left-menu-text-color: #bfcbd9;
-
-  --left-menu-text-active-color: #fff;
-
-  --left-menu-collapse-bg-active-color: var(--el-color-primary);
+  --left-menu-bg-color: var(--sd-shell-surface);
+  --left-menu-bg-light-color: var(--sd-shell-surface);
+  --left-menu-bg-active-color: var(--sd-shell-active);
+  --left-menu-text-color: var(--sd-shell-secondary);
+  --left-menu-text-active-color: var(--sd-shell-active-ink);
+  --left-menu-collapse-bg-active-color: var(--sd-shell-active);
   /* left menu end */
 
   /* logo start */
-  --logo-height: 50px;
+  --logo-height: 64px;
 
-  --logo-title-text-color: #fff;
+  --logo-title-text-color: var(--sd-shell-ink);
   /* logo end */
 
   /* header start */
-  --top-header-bg-color: '#fff';
+  --top-header-bg-color: var(--sd-shell-surface);
 
-  --top-header-text-color: 'inherit';
+  --top-header-text-color: var(--sd-shell-ink);
 
-  --top-header-hover-color: #f6f6f6;
+  --top-header-hover-color: var(--sd-shell-active);
 
   --top-tool-height: var(--logo-height);
 
   --top-tool-p-x: 0;
 
-  --tags-view-height: 35px;
+  --tags-view-height: 44px;
   /* header start */
 
   /* tab menu start */
@@ -46,17 +40,23 @@
   --tab-menu-collapse-height: 36px;
   /* tab menu end */
 
-  --app-content-padding: 20px;
+  --app-content-padding: clamp(16px, 2.25vw, 32px);
 
-  --app-content-bg-color: #f5f7f9;
+  --app-content-bg-color: var(--sd-bg);
 
   --app-footer-height: 50px;
 
-  --transition-time-02: 0.2s;
+  --transition-time-02: var(--sd-dur);
 }
 
 .dark {
   --app-content-bg-color: var(--el-bg-color);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --left-menu-max-width: 184px;
+  }
 }
 
 html,

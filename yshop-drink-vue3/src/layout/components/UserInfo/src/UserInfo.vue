@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
 
-import avatarImg from '@/assets/imgs/avatar.gif'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
@@ -23,8 +22,16 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('user-info')
 
-const avatar = computed(() => userStore.user.avatar ?? avatarImg)
-const userName = computed(() => userStore.user.nickname ?? 'Admin')
+const avatar = computed(() => userStore.user.avatar || undefined)
+const userName = computed(() => userStore.user.nickname?.trim() || 'Quản lý quán')
+const initials = computed(() =>
+  userName.value
+    .split(/\s+/)
+    .slice(-2)
+    .map((word) => word[0])
+    .join('')
+    .toLocaleUpperCase('vi')
+)
 
 // 锁定屏幕
 const lockStore = useLockStore()
@@ -56,12 +63,12 @@ const toDocument = () => {
 
 <template>
   <ElDropdown class="custom-hover" :class="prefixCls" trigger="click">
-    <div class="flex items-center">
-      <ElAvatar :src="avatar" alt="" class="w-[calc(var(--logo-height)-25px)] rounded-[50%]" />
+    <button type="button" class="account-trigger" :aria-label="'Tài khoản · ' + userName">
+      <ElAvatar :src="avatar" alt="" class="account-avatar">{{ initials }}</ElAvatar>
       <span class="pl-[5px] text-14px text-[var(--top-header-text-color)] <lg:hidden">
         {{ userName }}
       </span>
-    </div>
+    </button>
     <template #dropdown>
       <ElDropdownMenu>
         <ElDropdownItem>
@@ -94,6 +101,29 @@ const toDocument = () => {
 </template>
 
 <style scoped lang="scss">
+.account-trigger {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sd-s1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--sd-r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.account-avatar {
+  --el-avatar-size: 36px;
+  --el-avatar-bg-color: var(--sd-shell-active);
+  --el-avatar-text-color: var(--sd-shell-active-ink);
+  font-weight: var(--sd-fw-bold);
+}
+
 .fade-bottom-enter-active,
 .fade-bottom-leave-active {
   transition:

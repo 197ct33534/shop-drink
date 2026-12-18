@@ -6,86 +6,75 @@
     :rules="LoginRules"
     class="login-form"
     label-position="top"
-    label-width="120px"
     size="large"
+    @submit.prevent
   >
-    <el-row style="maring-left: -10px; maring-right: -10px">
-      <el-col :span="24" style="padding-left: 10px; padding-right: 10px">
-        <el-form-item>
-          <LoginFormTitle style="width: 100%" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" style="padding-left: 10px; padding-right: 10px">
-       <el-form-item v-if="loginData.tenantEnable === 'true'" prop="tenantName">
-          <el-input
-            v-model="loginData.loginForm.tenantName"
-            :placeholder="t('login.tenantNamePlaceholder')"
-            :prefix-icon="iconHouse"
-            type="primary"
-            link
-          />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" style="padding-left: 10px; padding-right: 10px">
-        <el-form-item prop="username">
-          <el-input
-            v-model="loginData.loginForm.username"
-            :placeholder="t('login.usernamePlaceholder')"
-            :prefix-icon="iconAvatar"
-          />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" style="padding-left: 10px; padding-right: 10px">
-        <el-form-item prop="password">
-          <el-input
-            v-model="loginData.loginForm.password"
-            :placeholder="t('login.passwordPlaceholder')"
-            :prefix-icon="iconLock"
-            show-password
-            type="password"
-            @keyup.enter="getCode()"
-          />
-        </el-form-item>
-      </el-col>
-      <el-col
-        :span="24"
-        style="padding-left: 10px; padding-right: 10px; margin-top: -20px; margin-bottom: -20px"
-      >
-        <el-form-item>
-          <el-row justify="space-between" style="width: 100%">
-            <el-col :span="6">
-              <el-checkbox v-model="loginData.loginForm.rememberMe">
-                {{ t('login.remember') }}
-              </el-checkbox>
-            </el-col>
-          </el-row>
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" style="padding-left: 10px; padding-right: 10px">
-        <el-form-item>
-          <XButton
-            :loading="loginLoading"
-            :title="t('login.login')"
-            class="w-[100%]"
-            type="primary"
-            @click="getCode()"
-          />
-        </el-form-item>
-      </el-col>
-      <Verify
-        ref="verify"
-        :captchaType="captchaType"
-        :imgSize="{ width: '400px', height: '200px' }"
-        mode="pop"
-        @success="handleLogin"
+    <header class="login-form__intro">
+      <h2>{{ t('login.login') }}</h2>
+      <p>Vào trang quản lý để theo dõi đơn và doanh thu của quán.</p>
+    </header>
+
+    <el-form-item v-if="loginData.tenantEnable === 'true'" label="Tên tổ chức" prop="tenantName">
+      <el-input
+        v-model="loginData.loginForm.tenantName"
+        :placeholder="t('login.tenantNamePlaceholder')"
+        :prefix-icon="iconHouse"
       />
-   
-    </el-row>
+    </el-form-item>
+    <el-form-item label="Tên đăng nhập" prop="username">
+      <el-input
+        v-model="loginData.loginForm.username"
+        :placeholder="t('login.usernamePlaceholder')"
+        :prefix-icon="iconAvatar"
+        autocomplete="username"
+      />
+    </el-form-item>
+    <el-form-item label="Mật khẩu" prop="password">
+      <el-input
+        v-model="loginData.loginForm.password"
+        :placeholder="t('login.passwordPlaceholder')"
+        :prefix-icon="iconLock"
+        autocomplete="current-password"
+        :type="passwordVisible ? 'text' : 'password'"
+        @keyup.enter="getCode()"
+      >
+        <template #suffix>
+          <button
+            class="login-form__password-toggle"
+            type="button"
+            :aria-label="passwordVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+            @click="passwordVisible = !passwordVisible"
+          >
+            <Icon :icon="passwordVisible ? 'ep:view' : 'ep:hide'" />
+          </button>
+        </template>
+      </el-input>
+    </el-form-item>
+
+    <el-checkbox v-model="loginData.loginForm.rememberMe" class="login-form__remember">
+      {{ t('login.remember') }}
+    </el-checkbox>
+    <XButton
+      :loading="loginLoading"
+      :title="t('login.login')"
+      class="login-form__submit"
+      type="primary"
+      @click="getCode()"
+    />
+
+    <Verify
+      ref="verify"
+      :captchaType="captchaType"
+      :imgSize="captchaImageSize"
+      mode="pop"
+      @success="handleLogin"
+    />
   </el-form>
 </template>
+
 <script lang="ts" name="LoginForm" setup>
 import { ElLoading } from 'element-plus'
-import LoginFormTitle from './LoginFormTitle.vue'
+import { useWindowSize } from '@vueuse/core'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 
 import { useIcon } from '@/hooks/web/useIcon'
@@ -96,7 +85,7 @@ import * as LoginApi from '@/api/login'
 import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
 
 const { t } = useI18n()
-//const message = useMessage()
+const iconHouse = useIcon({ icon: 'ep:house' })
 const iconAvatar = useIcon({ icon: 'ep:avatar' })
 const iconLock = useIcon({ icon: 'ep:lock' })
 const formLogin = ref()
@@ -106,7 +95,13 @@ const { currentRoute, push } = useRouter()
 const permissionStore = usePermissionStore()
 const redirect = ref<string>('')
 const loginLoading = ref(false)
+const passwordVisible = ref(false)
 const verify = ref()
+const { width } = useWindowSize()
+const captchaImageSize = computed(() => {
+  const imageWidth = Math.min(400, width.value - 48)
+  return { width: imageWidth + 'px', height: Math.round(imageWidth / 2) + 'px' }
+})
 const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字
 
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
@@ -122,8 +117,6 @@ const loginData = reactive({
   tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE,
   loginForm: {
     tenantName: 'yshop',
-    //username: 'yshop002',
-    //password: '123456789',
     username: 'admin',
     password: 'admin123',
     captchaVerification: '',
@@ -131,12 +124,9 @@ const loginData = reactive({
   }
 })
 
-
-
 // 获取验证码
 const getCode = async () => {
   // 情况一，未开启：则直接登录
-  console.log('oginData.captchaEnable:',loginData.captchaEnable)
   if (loginData.captchaEnable === 'false') {
     await handleLogin({})
   } else {
@@ -182,7 +172,7 @@ const handleLogin = async (params) => {
     ElLoading.service({
       lock: true,
       text: t('sys.app.menuLoading'),
-      background: 'rgba(0, 0, 0, 0.7)'
+      background: 'color-mix(in srgb, var(--sd-ink) 70%, transparent)'
     })
     if (loginData.loginForm.rememberMe) {
       authUtil.setLoginForm(loginData.loginForm)
@@ -209,26 +199,6 @@ const handleLogin = async (params) => {
   }
 }
 
-// 社交登录
-// const doSocialLogin = async (type: number) => {
-//   if (type === 0) {
-//     message.error('此方式未配置')
-//   } else {
-//     loginLoading.value = true
-//     if (loginData.tenantEnable === 'true') {
-//       await message.prompt('请输入租户名称', t('common.reminder')).then(async ({ value }) => {
-//         const res = await LoginApi.getTenantIdByName(value)
-//         authUtil.setTenantId(res)
-//       })
-//     }
-//     // 计算 redirectUri
-//     const redirectUri =
-//       location.origin + '/social-login?type=' + type + '&redirect=' + (redirect.value || '/')
-//     // 进行跳转
-//     const res = await LoginApi.socialAuthRedirect(type, encodeURIComponent(redirectUri))
-//     window.location.href = res
-//   }
-// }
 watch(
   () => currentRoute.value,
   (route: RouteLocationNormalizedLoaded) => {
@@ -243,24 +213,86 @@ onMounted(() => {
 })
 </script>
 
-<style lang="scss" scoped>
-:deep(.anticon) {
-  &:hover {
-    color: var(--el-color-primary) !important;
-  }
+<style scoped>
+.login-form__intro {
+  margin-bottom: var(--sd-s8);
 }
 
-.login-code {
-  width: 100%;
-  height: 38px;
-  float: right;
+.login-form__intro h2 {
+  margin: 0 0 var(--sd-s2);
+  font-size: var(--sd-fs-display);
+  font-weight: var(--sd-fw-bold);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
 
-  img {
-    cursor: pointer;
-    width: 100%;
-    max-width: 100px;
-    height: auto;
-    vertical-align: middle;
+.login-form__intro p {
+  margin: 0;
+  color: var(--sd-ink-2);
+  font-size: var(--sd-fs-body);
+  line-height: 1.5;
+}
+
+.login-form :deep(.el-form-item) {
+  margin-bottom: var(--sd-s6);
+}
+
+.login-form :deep(.el-form-item__label) {
+  margin-bottom: var(--sd-s2);
+  color: var(--sd-ink);
+  font-weight: var(--sd-fw-semi);
+}
+
+.login-form :deep(.el-input__wrapper) {
+  min-height: 48px;
+  --el-input-border-color: color-mix(in srgb, var(--sd-muted) 77%, var(--sd-line));
+  --el-input-hover-border-color: var(--sd-brand);
+}
+
+.login-form :deep(.el-input__icon) {
+  font-size: 16px;
+}
+
+.login-form .login-form__remember {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  margin: 0 0 var(--sd-s4);
+  --el-checkbox-input-border: 1px solid var(--sd-muted);
+}
+
+.login-form__password-toggle {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  margin-right: calc(-1 * var(--sd-s2));
+  padding: 0;
+  border: 0;
+  border-radius: var(--sd-r-sm);
+  background: none;
+  color: var(--sd-ink-2);
+  cursor: pointer;
+}
+
+.login-form__password-toggle:focus-visible {
+  outline-offset: -3px;
+}
+
+.login-form .login-form__submit {
+  width: 100%;
+  min-height: 48px;
+}
+
+.login-form :deep(.verifybox) {
+  border-color: var(--sd-line);
+  border-radius: var(--sd-r-md);
+  box-shadow: var(--sd-shadow-2);
+}
+
+@media (max-width: 767px) {
+  .login-form__intro h2 {
+    font-size: 32px;
   }
 }
 </style>

@@ -144,7 +144,7 @@ $prefix-cls: #{$namespace}-menu;
     .#{$elNamespace}-menu-item {
       &:hover {
         color: var(--left-menu-text-active-color) !important;
-        background-color: var(--left-menu-bg-color) !important;
+        background-color: var(--left-menu-bg-active-color) !important;
       }
     }
 
@@ -152,6 +152,7 @@ $prefix-cls: #{$namespace}-menu;
     .#{$elNamespace}-menu-item.is-active {
       color: var(--left-menu-text-active-color) !important;
       background-color: var(--left-menu-bg-active-color) !important;
+      font-weight: var(--sd-fw-semi);
 
       &:hover {
         background-color: var(--left-menu-bg-active-color) !important;
@@ -168,6 +169,48 @@ $prefix-cls: #{$namespace}-menu;
       .#{$elNamespace}-menu-item:not(.is-active) {
         background-color: var(--left-menu-bg-light-color) !important;
       }
+    }
+  }
+
+  &__vertical {
+    :deep(.#{$elNamespace}-menu) {
+      padding-block: var(--sd-s2);
+    }
+
+    :deep(.#{$elNamespace}-menu .#{$elNamespace}-menu) {
+      padding-block: 0;
+    }
+
+    :deep(.#{$elNamespace}-menu-item),
+    :deep(.#{$elNamespace}-sub-menu__title) {
+      height: 44px;
+      margin: var(--sd-s1) var(--sd-s2);
+      border-radius: var(--sd-r-pill);
+      font-size: var(--sd-fs-small);
+      line-height: 44px;
+    }
+
+    :deep(.#{$elNamespace}-menu--collapse > .#{$elNamespace}-menu-item),
+    :deep(
+        .#{$elNamespace}-menu--collapse
+          > .#{$elNamespace}-sub-menu
+          > .#{$elNamespace}-sub-menu__title
+      ) {
+      padding-inline: 0 !important;
+      justify-content: center;
+    }
+
+    :deep(
+        .#{$elNamespace}-menu--collapse
+          > .#{$elNamespace}-menu-item
+          .#{$elNamespace}-tooltip__trigger
+      ) {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    :deep(.#{$elNamespace}-menu--collapse .#{$elNamespace}-icon) {
+      margin-right: 0;
     }
   }
 

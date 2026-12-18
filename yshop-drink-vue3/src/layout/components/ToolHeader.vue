@@ -1,12 +1,13 @@
 <script lang="tsx">
 import { defineComponent, computed } from 'vue'
-import { Message } from '@/layout/components//Message'
+import { Message } from '@/layout/components/Message'
 import { Collapse } from '@/layout/components/Collapse'
 import { UserInfo } from '@/layout/components/UserInfo'
 import { Screenfull } from '@/layout/components/Screenfull'
 import { Breadcrumb } from '@/layout/components/Breadcrumb'
 import { SizeDropdown } from '@/layout/components/SizeDropdown'
 import { LocaleDropdown } from '@/layout/components/LocaleDropdown'
+import { Setting } from '@/layout/components/Setting'
 import RouterSearch from '@/components/RouterSearch/index.vue'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
@@ -78,6 +79,7 @@ export default defineComponent({
           {message.value ? (
             <Message class="custom-hover" color="var(--top-header-text-color)"></Message>
           ) : undefined}
+          <Setting />
           <UserInfo></UserInfo>
         </div>
       </div>
@@ -90,6 +92,26 @@ export default defineComponent({
 $prefix-cls: #{$namespace}-tool-header;
 
 .#{$prefix-cls} {
+  background: var(--top-header-bg-color);
   transition: left var(--transition-time-02);
+
+  :deep(.custom-hover) {
+    box-sizing: border-box;
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  :deep(.custom-hover:hover) {
+    background-color: var(--top-header-hover-color);
+  }
+
+  @media (max-width: 767px) {
+    :deep(.custom-hover) {
+      min-width: 44px;
+      min-height: 44px;
+      padding-inline: 0;
+    }
+  }
 }
 </style>

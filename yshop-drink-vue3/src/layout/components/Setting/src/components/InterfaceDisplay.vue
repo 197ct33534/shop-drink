@@ -4,10 +4,11 @@ import { setCssVar } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useWatermark } from '@/hooks/web/useWatermark'
 import { useAppStore } from '@/store/modules/app'
+import { useSettingLabels } from '../useSettingLabels'
 
 defineOptions({ name: 'InterfaceDisplay' })
 
-const { t } = useI18n()
+const t = useSettingLabels()
 const { getPrefixCls } = useDesign()
 const { setWatermark } = useWatermark()
 const prefixCls = getPrefixCls('interface-display')

@@ -4,13 +4,11 @@
     class="relative h-[100%] lt-xl:bg-[var(--login-bg-color)] lt-md:px-10px lt-sm:px-10px lt-xl:px-10px"
   >
     <div class="relative mx-auto h-full flex">
-      <div
-        :class="`${prefixCls}__left flex-1 bg-gray-500 bg-opacity-20 relative p-30px lt-xl:hidden`"
-      >
+      <div :class="`${prefixCls}__left flex-1 relative p-30px lt-xl:hidden`">
         <!-- 左上角的 logo + 系统标题 -->
         <div class="relative flex items-center text-white">
-          <img alt="" class="mr-10px h-48px w-48px" src="@/assets/imgs/logo.png" />
-          <span class="text-20px font-bold">{{ underlineToHump(appStore.getTitle) }}</span>
+          <CupMark class="mr-12px" />
+          <span class="text-20px font-bold">Shop Drink</span>
         </div>
         <!-- 左边的背景图 + 欢迎语 -->
         <div class="h-[calc(100%-60px)] flex items-center justify-center">
@@ -19,10 +17,10 @@
             enter-active-class="animate__animated animate__bounceInLeft"
             tag="div"
           >
-            <img key="1" alt="" class="w-350px" src="@/assets/svgs/login-box-bg.svg" />
-            <div key="2" class="text-3xl text-white">{{ t('login.welcome') }}</div>
+            <LoginIllustration key="1" class="w-350px" />
+            <div key="2" class="text-3xl text-white">Quán đông vẫn không sót ly nào</div>
             <div key="3" class="mt-5 text-14px font-normal text-white">
-              {{ t('login.message') }}
+              Khách quét mã tại bàn, quầy nhận món ngay.
             </div>
           </TransitionGroup>
         </div>
@@ -33,8 +31,8 @@
           class="flex items-center justify-between text-white at-2xl:justify-end at-xl:justify-end"
         >
           <div class="flex items-center at-2xl:hidden at-xl:hidden">
-            <img alt="" class="mr-10px h-48px w-48px" src="@/assets/imgs/logo.png" />
-            <span class="text-20px font-bold">{{ underlineToHump(appStore.getTitle) }}</span>
+            <CupMark class="mr-12px" />
+            <span class="text-20px font-bold">Shop Drink</span>
           </div>
           <div class="flex items-center justify-end space-x-10px">
             <ThemeSwitch />
@@ -147,12 +145,9 @@
 </template>
 
 <script lang="ts" setup>
-import { underlineToHump } from '@/utils'
-
 import { ElLoading } from 'element-plus'
 
 import { useDesign } from '@/hooks/web/useDesign'
-import { useAppStore } from '@/store/modules/app'
 import { useIcon } from '@/hooks/web/useIcon'
 import { usePermissionStore } from '@/store/modules/permission'
 
@@ -160,6 +155,8 @@ import * as LoginApi from '@/api/login'
 import * as authUtil from '@/utils/auth'
 import { ThemeSwitch } from '@/layout/components/ThemeSwitch'
 import { LocaleDropdown } from '@/layout/components/LocaleDropdown'
+import CupMark from '@/layout/components/Logo/src/CupMark.vue'
+import LoginIllustration from './components/LoginIllustration.vue'
 import { LoginStateEnum, useFormValid, useLoginState } from './components/useLogin'
 import LoginFormTitle from './components/LoginFormTitle.vue'
 import router from '@/router'
@@ -169,7 +166,6 @@ defineOptions({ name: 'SocialLogin' })
 const { t } = useI18n()
 const route = useRoute()
 
-const appStore = useAppStore()
 const { getPrefixCls } = useDesign()
 const prefixCls = getPrefixCls('login')
 const iconHouse = useIcon({ icon: 'ep:house' })
@@ -326,18 +322,7 @@ $prefix-cls: #{$namespace}-login;
   overflow: auto;
 
   &__left {
-    &::before {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: -1;
-      width: 100%;
-      height: 100%;
-      background-image: url('@/assets/svgs/login-bg.svg');
-      background-position: center;
-      background-repeat: no-repeat;
-      content: '';
-    }
+    background: var(--sd-brand);
   }
 }
 </style>

@@ -1,6 +1,7 @@
 <template>
-  <ContentWrap>
-    <el-form inline @submit.prevent="refresh">
+  <section class="desk-panel">
+    <h2>Hàng chờ in tem</h2>
+    <el-form class="desk-tools" inline @submit.prevent="refresh">
       <el-form-item label="Chi nhánh">
         <el-select v-model="shopId" placeholder="Chọn chi nhánh" class="!w-240px" :disabled="busy" @change="refresh">
           <el-option v-for="shop in shops" :key="shop.id" :label="shop.name" :value="shop.id" />
@@ -10,43 +11,61 @@
         <el-button native-type="submit" :disabled="shopId === undefined || busy">Làm mới</el-button>
       </el-form-item>
     </el-form>
-    <p class="mb-4">
+    <p class="desk-subtle">
       Khổ tem thử 50 × 30 mm. Sau khi mở hộp thoại, kiểm tra tem thực tế rồi xác nhận kết quả.
     </p>
-    <el-table v-loading="loading" :data="groups" row-key="orderId" empty-text="Chưa có tem chờ in">
-      <el-table-column label="Số nhận món" prop="orderNumber" min-width="110" />
-      <el-table-column label="Bàn" prop="tableLabel" min-width="110" />
-      <el-table-column label="Tem từng ly" min-width="290">
+    <el-table class="desk-table" v-loading="loading" :data="groups" row-key="orderId" empty-text="Chưa có tem chờ in">
+      <el-table-column label="Số nhận món" min-width="124" prop="orderNumber" />
+      <el-table-column label="Bàn" min-width="92">
+        <template #default="{ row }"><span class="desk-table-badge">{{ row.tableLabel }}</span></template>
+      </el-table-column>
+      <el-table-column label="Tem từng ly" min-width="450">
         <template #default="{ row }">
-          <ul class="m-0 list-none p-0">
-            <li v-for="job in row.jobs" :key="job.id" class="mb-2">
-              <strong>Ly {{ job.cupNumber }}/{{ job.totalCups }} · {{ job.title }}</strong>
-              <div v-if="job.options.length">{{ job.options.join(' · ') }}</div>
-              <div>{{ statusLabels[job.status] }} · Lần in {{ job.attempt }}</div>
-              <el-button
-                v-if="job.status === 'PENDING'"
-                link type="primary" :disabled="busy" @click="openPrint(job, 'CLAIM')"
-              >
-                Mở in
-              </el-button>
-              <template v-if="job.status === 'UNKNOWN'">
-                <el-button link type="success" :disabled="busy" @click="markPrinted(job)">
-                  Xác nhận đã in
-                </el-button>
-                <el-button link type="warning" :disabled="busy" @click="openReason(job, 'FAIL')">
-                  Báo lỗi in
-                </el-button>
-              </template>
-              <el-button
-                v-if="job.status === 'FAILED' || job.status === 'UNKNOWN'"
-                link type="primary" :disabled="busy" @click="openReason(job, 'RETRY')"
-              >
-                In lại
-              </el-button>
+          <ul class="desk-labels-list">
+            <li v-for="job in row.jobs" :key="job.id" class="desk-label-row">
+              <div class="desk-drink-row">
+                <DrinkCup :name="job.title" :size="40" />
+                <div>
+                  <strong class="desk-drink-title">{{ job.title }}</strong>
+                  <ul v-if="job.options.length" class="desk-options">
+                    <li v-for="(option, index) in job.options" :key="index">{{ option }}</li>
+                  </ul>
+                  <p class="desk-subtle">Ly {{ job.cupNumber }}/{{ job.totalCups }} · Lần in {{ job.attempt }}</p>
+                </div>
+              </div>
+              <div class="desk-labels-meta">
+                <DeskBadge :tone="statusTone[job.status as GuestLabelStatus]">{{ statusLabels[job.status] }}</DeskBadge>
+                <div class="desk-inline-actions">
+                  <el-button
+                    v-if="job.status === 'PENDING'"
+                    class="desk-primary"
+                    :disabled="busy"
+                    @click="openPrint(job, 'CLAIM')"
+                  >Mở in</el-button>
+                  <template v-if="job.status === 'UNKNOWN'">
+                    <el-button link type="primary" :disabled="busy" @click="markPrinted(job)">
+                      Xác nhận đã in
+                    </el-button>
+                    <el-button link type="primary" :disabled="busy" @click="openReason(job, 'FAIL')">
+                      Báo lỗi in
+                    </el-button>
+                  </template>
+                  <el-button
+                    v-if="job.status === 'FAILED' || job.status === 'UNKNOWN'"
+                    link
+                    type="primary"
+                    :disabled="busy"
+                    @click="openReason(job, 'RETRY')"
+                  >In lại</el-button>
+                </div>
+              </div>
             </li>
           </ul>
         </template>
       </el-table-column>
+      <template #empty>
+        <DeskEmpty :message="shopId === undefined ? 'Chọn chi nhánh để xem tem' : 'Chưa có tem chờ in'" />
+      </template>
     </el-table>
     <Pagination :total="total" v-model:page="pageNo" v-model:limit="pageSize" @pagination="loadQueue" />
     <el-dialog
@@ -64,7 +83,7 @@
         </el-button>
       </template>
     </el-dialog>
-  </ContentWrap>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -76,6 +95,10 @@ import {
   type GuestLabelStatus
 } from '@/api/mall/order/storeOrder/guestLabels'
 import { getGuestOrderShops, type GuestOrderShop } from '@/api/mall/order/storeOrder/guest'
+import DrinkCup from '@/components/DrinkCup/index.vue'
+import DeskBadge from './guestDesk/DeskBadge.vue'
+import DeskEmpty from './guestDesk/DeskEmpty.vue'
+import type { DeskTone } from './guestDesk/status'
 import { printCupLabels } from './cupLabels'
 
 const message = useMessage()
@@ -96,6 +119,12 @@ const statusLabels: Record<GuestLabelStatus, string> = {
   UNKNOWN: 'Chưa xác nhận kết quả',
   FAILED: 'Lỗi in',
   PRINTED: 'Đã xác nhận in'
+}
+const statusTone: Record<GuestLabelStatus, DeskTone> = {
+  PENDING: 'pending',
+  UNKNOWN: 'pending',
+  FAILED: 'danger',
+  PRINTED: 'done'
 }
 let requestNumber = 0
 

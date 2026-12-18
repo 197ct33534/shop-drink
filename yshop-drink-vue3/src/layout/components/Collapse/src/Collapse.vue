@@ -24,12 +24,32 @@ const toggleCollapse = () => {
 </script>
 
 <template>
-  <div :class="prefixCls" @click="toggleCollapse">
+  <button
+    :class="prefixCls"
+    class="menu-toggle"
+    type="button"
+    :aria-label="collapse ? 'Mở menu' : 'Thu gọn menu'"
+    :aria-expanded="!collapse"
+    @click="toggleCollapse"
+  >
     <Icon
       :color="color"
       :icon="collapse ? 'ep:expand' : 'ep:fold'"
       :size="18"
       class="cursor-pointer"
     />
-  </div>
+  </button>
 </template>
+
+<style scoped>
+.menu-toggle {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--sd-r-sm);
+  background: var(--top-header-bg-color);
+  cursor: pointer;
+}
+</style>

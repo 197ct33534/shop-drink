@@ -6,25 +6,30 @@ import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { useDesign } from '@/hooks/web/useDesign'
 
 import { setCssVar, trim } from '@/utils'
-import { colorIsDark, hexToRGB, lighten } from '@/utils/color'
+import { colorIsDark, lighten } from '@/utils/color'
 import { useAppStore } from '@/store/modules/app'
 import { ThemeSwitch } from '@/layout/components/ThemeSwitch'
 import ColorRadioPicker from './components/ColorRadioPicker.vue'
 import InterfaceDisplay from './components/InterfaceDisplay.vue'
 import LayoutRadioPicker from './components/LayoutRadioPicker.vue'
+import { useSettingLabels } from './useSettingLabels'
 
 defineOptions({ name: 'Setting' })
 
-const { t } = useI18n()
+const t = useSettingLabels()
 const appStore = useAppStore()
 
 const { getPrefixCls } = useDesign()
 const prefixCls = getPrefixCls('setting')
 const layout = computed(() => appStore.getLayout)
 const drawer = ref(false)
+const token = (name: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+const resolveColor = (value: string) =>
+  value.startsWith('var(') ? token(value.slice(4, -1)) : value
 
 // 主题色相关
-const systemTheme = ref(appStore.getTheme.elColorPrimary)
+const systemTheme = ref(resolveColor(appStore.getTheme.elColorPrimary || 'var(--sd-brand)'))
 
 const setSystemTheme = (color: string) => {
   setCssVar('--el-color-primary', color)
@@ -37,10 +42,10 @@ const setSystemTheme = (color: string) => {
 const headerTheme = ref(appStore.getTheme.topHeaderBgColor || '')
 
 const setHeaderTheme = (color: string) => {
-  const isDarkColor = colorIsDark(color)
-  const textColor = isDarkColor ? '#fff' : 'inherit'
-  const textHoverColor = isDarkColor ? lighten(color!, 6) : '#f6f6f6'
-  const topToolBorderColor = isDarkColor ? color : '#eee'
+  const isDarkColor = colorIsDark(resolveColor(color))
+  const textColor = isDarkColor ? 'var(--sd-surface)' : 'var(--sd-ink)'
+  const textHoverColor = isDarkColor ? lighten(color, 6) : 'var(--sd-bg)'
+  const topToolBorderColor = isDarkColor ? color : 'var(--sd-line)'
   setCssVar('--top-header-bg-color', color)
   setCssVar('--top-header-text-color', textColor)
   setCssVar('--top-header-hover-color', textHoverColor)
@@ -59,38 +64,34 @@ const setHeaderTheme = (color: string) => {
 const menuTheme = ref(appStore.getTheme.leftMenuBgColor || '')
 
 const setMenuTheme = (color: string) => {
-  const primaryColor = useCssVar('--el-color-primary', document.documentElement)
-  const isDarkColor = colorIsDark(color)
+  const resolved = resolveColor(color)
+  const usesDefault = color === 'var(--sd-shell-surface)'
+  const isDarkColor = !usesDefault && colorIsDark(resolved)
+  const activeBackground = isDarkColor
+    ? 'var(--el-color-primary)'
+    : 'var(--el-color-primary-light-9)'
   const theme: Recordable = {
     // 左侧菜单边框颜色
-    leftMenuBorderColor: isDarkColor ? 'inherit' : '#eee',
+    leftMenuBorderColor: isDarkColor ? 'inherit' : 'var(--sd-shell-line)',
     // 左侧菜单背景颜色
     leftMenuBgColor: color,
     // 左侧菜单浅色背景颜色
-    leftMenuBgLightColor: isDarkColor ? lighten(color!, 6) : color,
+    leftMenuBgLightColor: isDarkColor ? lighten(resolved, 6) : color,
     // 左侧菜单选中背景颜色
-    leftMenuBgActiveColor: isDarkColor
-      ? 'var(--el-color-primary)'
-      : hexToRGB(unref(primaryColor), 0.1),
+    leftMenuBgActiveColor: activeBackground,
     // 左侧菜单收起选中背景颜色
-    leftMenuCollapseBgActiveColor: isDarkColor
-      ? 'var(--el-color-primary)'
-      : hexToRGB(unref(primaryColor), 0.1),
+    leftMenuCollapseBgActiveColor: activeBackground,
     // 左侧菜单字体颜色
-    leftMenuTextColor: isDarkColor ? '#bfcbd9' : '#333',
+    leftMenuTextColor: isDarkColor ? 'var(--sd-brand-soft)' : 'var(--sd-shell-secondary)',
     // 左侧菜单选中字体颜色
-    leftMenuTextActiveColor: isDarkColor ? '#fff' : 'var(--el-color-primary)',
+    leftMenuTextActiveColor: isDarkColor ? 'var(--sd-surface)' : 'var(--el-color-primary)',
     // logo字体颜色
-    logoTitleTextColor: isDarkColor ? '#fff' : 'inherit',
+    logoTitleTextColor: isDarkColor ? 'var(--sd-surface)' : 'var(--sd-shell-ink)',
     // logo边框颜色
-    logoBorderColor: isDarkColor ? color : '#eee'
+    logoBorderColor: isDarkColor ? color : 'var(--sd-shell-line)'
   }
   appStore.setTheme(theme)
   appStore.setCssVarTheme()
-}
-if (layout.value === 'top' && !appStore.getIsDark) {
-  headerTheme.value = '#fff'
-  setHeaderTheme('#fff')
 }
 
 // 监听layout变化，重置一些主题色
@@ -198,15 +199,22 @@ const clear = () => {
 </script>
 
 <template>
-  <div
+  <button
     :class="prefixCls"
-    class="fixed right-0 top-[45%] h-40px w-40px cursor-pointer bg-[var(--el-color-primary)] text-center leading-40px"
+    type="button"
+    :aria-label="t('setting.projectSetting')"
     @click="drawer = true"
   >
-    <Icon color="#fff" icon="ep:setting" />
-  </div>
+    <Icon icon="ep:setting" :size="18" />
+  </button>
 
-  <ElDrawer v-model="drawer" :z-index="4000" direction="rtl" size="350px">
+  <ElDrawer
+    v-model="drawer"
+    append-to-body
+    :z-index="4000"
+    direction="rtl"
+    size="min(350px, 100vw)"
+  >
     <template #header>
       <span class="text-16px font-700">{{ t('setting.projectSetting') }}</span>
     </template>
@@ -225,7 +233,7 @@ const clear = () => {
       <ColorRadioPicker
         v-model="systemTheme"
         :schema="[
-          '#409eff',
+          token('--sd-brand'),
           '#009688',
           '#536dfe',
           '#ff5c93',
@@ -294,6 +302,18 @@ const clear = () => {
 $prefix-cls: #{$namespace}-setting;
 
 .#{$prefix-cls} {
-  border-radius: 6px 0 0 6px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--sd-r-sm);
+  background: var(--top-header-bg-color);
+  color: var(--top-header-text-color);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--top-header-hover-color);
+  }
 }
 </style>

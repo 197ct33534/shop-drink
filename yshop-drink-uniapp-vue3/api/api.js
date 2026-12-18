@@ -26,7 +26,7 @@ const defaultOpt = { login: true }
 
 function baseRequest(options) {
   const token = cookie.get('accessToken')
-  logger.debug('[api] request token present:', !!token)
+  if (!options.silent) logger.debug('[api] request token present:', !!token)
 
   options.headers = {
     ...options.headers,

@@ -1,101 +1,127 @@
 <template>
-  <div
-    :class="prefixCls"
-    class="h-[100%] relative <xl:bg-v-dark <sm:px-10px <xl:px-10px <md:px-10px"
-  >
-    <div class="relative h-full flex mx-auto">
-      <div
-        :class="`${prefixCls}__left flex-1 bg-gray-500 bg-opacity-20 relative p-30px <xl:hidden`"
-      >
-        <!-- 左上角的 logo + 系统标题 -->
-        <div class="flex items-center relative text-white">
-          <img alt="" class="w-48px h-48px mr-10px" src="@/assets/imgs/logo.png" />
-          <span class="text-20px font-bold">{{ underlineToHump(appStore.getTitle) }}</span>
+  <main class="sign-in">
+    <section class="sign-in__form" aria-label="Đăng nhập Shop Drink">
+      <div class="sign-in__content">
+        <div class="sign-in__brand">
+          <CupMark />
+          <span>Shop Drink</span>
         </div>
-        <!-- 左边的背景图 + 欢迎语 -->
-        <div class="flex justify-center items-center h-[calc(100%-60px)]">
-          <TransitionGroup
-            appear
-            enter-active-class="animate__animated animate__bounceInLeft"
-            tag="div"
-          >
-            <img key="1" alt="" class="w-500px" src="@/assets/imgs/login_bg.png" />
-            <div key="2" class="text-3xl text-white" style="text-align: center;">{{ t('login.welcome') }}</div>
-            <!-- <div key="3" class="mt-5 font-normal text-white text-14px">
-              {{ t('login.message') }}
-            </div> -->
-          </TransitionGroup>
-        </div>
+        <LoginForm />
       </div>
-      <div class="flex-1 p-30px <sm:p-10px dark:bg-v-dark relative">
-        <!-- 右上角的主题、语言选择 -->
-        <div class="flex justify-between items-center text-white @2xl:justify-end @xl:justify-end">
-          <div class="flex items-center @2xl:hidden @xl:hidden">
-            <img alt="" class="w-48px h-48px mr-10px" src="@/assets/imgs/logo.png" />
-            <span class="text-20px font-bold">{{ underlineToHump(appStore.getTitle) }}</span>
-          </div>
-          <div class="flex justify-end items-center space-x-10px">
-            <!-- <ThemeSwitch /> -->
-            <!-- <LocaleDropdown class="<xl:text-white dark:text-white" /> -->
-          </div>
-        </div>
-        <!-- 右边的登录界面 -->
-        <Transition appear enter-active-class="animate__animated animate__bounceInRight">
-      
-          <div
-            class="h-full flex items-center m-auto w-[100%] @2xl:max-w-500px @xl:max-w-500px @md:max-w-500px @lg:max-w-500px"
-          >
-            <!-- 账号登录 -->
-            <LoginForm class="p-20px h-auto m-auto <xl:(rounded-3xl light:bg-white)" />
-            <!-- 手机登录 -->
-            <!-- <MobileForm class="p-20px h-auto m-auto <xl:(rounded-3xl light:bg-white)" />
-             二维码登录 -->
-            <!-- <QrCodeForm class="p-20px h-auto m-auto <xl:(rounded-3xl light:bg-white)" />
-             注册 -->
-            <!-- <RegisterForm class="p-20px h-auto m-auto <xl:(rounded-3xl light:bg-white)" /> -->
-            <!-- 三方登录 -->
-            <!-- <SSOLoginVue class="p-20px h-auto m-auto <xl:(rounded-3xl light:bg-white)" /> --> 
-          </div>
-        </Transition>
+    </section>
+
+    <section class="sign-in__hero" aria-labelledby="shop-drink-headline">
+      <div class="sign-in__story">
+        <h1 id="shop-drink-headline"
+          >Quán đông vẫn<br class="sign-in__break" />
+          không sót ly nào</h1
+        >
+        <p>Khách quét mã tại bàn, quầy nhận món ngay.</p>
+        <LoginIllustration />
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 </template>
-<script lang="ts" name="Login" setup>
-import { underlineToHump } from '@/utils'
 
-import { useDesign } from '@/hooks/web/useDesign'
+<script lang="ts" setup>
+import CupMark from '@/layout/components/Logo/src/CupMark.vue'
 import { useAppStore } from '@/store/modules/app'
-//import { ThemeSwitch } from '@/layout/components/ThemeSwitch'
-//import { LocaleDropdown } from '@/layout/components/LocaleDropdown'
+import LoginForm from './components/LoginForm.vue'
+import LoginIllustration from './components/LoginIllustration.vue'
 
-import { LoginForm } from './components'
-// import { LoginForm, MobileForm, QrCodeForm, RegisterForm, SSOLoginVue } from './components'
+defineOptions({ name: 'Login' })
 
-const { t } = useI18n()
-const appStore = useAppStore()
-const { getPrefixCls } = useDesign()
-const prefixCls = getPrefixCls('login')
-appStore.setIsDark(false)
+useAppStore().setIsDark(false)
 </script>
 
-<style lang="scss" scoped>
-$prefix-cls: #{$namespace}-login;
+<style scoped>
+.sign-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas: 'hero form';
+  height: 100%;
+  overflow: auto;
+  color: var(--sd-ink);
+  background: var(--sd-surface);
+}
 
-.#{$prefix-cls} {
-  &__left {
-    &::before {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: -1;
-      width: 100%;
-      height: 100%;
-      background-image: url('@/assets/svgs/login-bg.svg');
-      background-position: center;
-      background-repeat: no-repeat;
-      content: '';
-    }
+.sign-in__hero,
+.sign-in__form {
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 5.5vw, 84px);
+}
+
+.sign-in__form {
+  grid-area: form;
+}
+
+.sign-in__content {
+  width: min(100%, 392px);
+}
+
+.sign-in__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sd-s3);
+  margin-bottom: 56px;
+  color: var(--sd-brand-strong);
+  font-size: 24px;
+  font-weight: var(--sd-fw-bold);
+}
+
+.sign-in__hero {
+  grid-area: hero;
+  background: var(--sd-brand);
+  color: var(--sd-surface);
+}
+
+.sign-in__story {
+  width: min(100%, 592px);
+}
+
+.sign-in__story h1 {
+  margin: 0;
+  font-size: clamp(40px, 4.6vw, 68px);
+  font-weight: var(--sd-fw-bold);
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+}
+
+.sign-in__story p {
+  margin: var(--sd-s5) 0 var(--sd-s6);
+  color: var(--sd-brand-soft);
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.5;
+}
+
+@media (max-width: 767px) {
+  .sign-in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'form' 'hero';
+    grid-template-rows: auto 1fr;
+  }
+
+  .sign-in__hero,
+  .sign-in__form {
+    padding-block: var(--sd-s10);
+  }
+
+  .sign-in__brand {
+    margin-bottom: var(--sd-s8);
+  }
+
+  .sign-in__story,
+  .sign-in__content {
+    width: min(100%, 480px);
+  }
+
+  .sign-in__story h1 {
+    font-size: var(--sd-fs-h1);
+  }
+
+  .sign-in__break {
+    display: none;
   }
 }
 </style>

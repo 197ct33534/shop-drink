@@ -1,6 +1,7 @@
 <template>
-  <ContentWrap>
-    <el-form inline @submit.prevent="refresh">
+  <section class="desk-panel">
+    <h2>Ngoại lệ VietQR</h2>
+    <el-form class="desk-tools" inline @submit.prevent="refresh">
       <el-form-item label="Chi nhánh">
         <el-select v-model="shopId" placeholder="Chọn chi nhánh" class="!w-240px" @change="refresh">
           <el-option v-for="shop in shops" :key="shop.id" :label="shop.name" :value="shop.id" />
@@ -18,34 +19,41 @@
       </el-form-item>
     </el-form>
 
-    <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" show-icon />
-    <el-table v-loading="loading" :data="rows" row-key="id" :empty-text="emptyText">
-      <el-table-column label="Tham chiếu giao dịch" prop="reference" min-width="160" show-overflow-tooltip />
-      <el-table-column label="Mã đơn" prop="orderCode" min-width="155" show-overflow-tooltip />
-      <el-table-column label="Số tiền báo về" min-width="135">
+    <el-alert v-if="loadError" class="desk-review-summary" :title="loadError" type="error" :closable="false" show-icon />
+    <el-table class="desk-table" v-loading="loading" :data="rows" row-key="id" :empty-text="emptyText">
+      <el-table-column label="Giao dịch" min-width="156">
         <template #default="{ row }">
-          {{ showAmount(row.amount, row.currency) }}
+          <strong>{{ row.reference }}</strong>
+          <div class="desk-subtle">{{ formatDate(row.receivedAt, 'HH:mm · DD/MM/YYYY') }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="Số tiền cần thu" min-width="135">
-        <template #default="{ row }">{{ formatMoney(row.expectedAmount, 'VND') }}</template>
+      <el-table-column label="Mã đơn" prop="orderCode" min-width="132" show-overflow-tooltip />
+      <el-table-column label="Số tiền" min-width="136">
+        <template #default="{ row }">
+          <strong>{{ showAmount(row.amount, row.currency) }}</strong>
+          <div class="desk-subtle">Cần thu {{ formatMoney(row.expectedAmount, 'VND') }}</div>
+        </template>
       </el-table-column>
-      <el-table-column label="Lý do" min-width="185">
+      <el-table-column label="Lý do" min-width="124">
         <template #default="{ row }">{{ reasons[row.reason] ?? row.reason }}</template>
       </el-table-column>
-      <el-table-column label="Giờ nhận" min-width="140">
-        <template #default="{ row }">{{ formatDate(row.receivedAt, 'DD/MM/YYYY HH:mm') }}</template>
-      </el-table-column>
-      <el-table-column label="Kiểm tra" min-width="155">
+      <el-table-column label="Kiểm tra" min-width="164">
         <template #default="{ row }">
-          <template v-if="row.reviewed">
-            <el-tag type="success">Đã kiểm tra</el-tag>
-            <div v-if="row.reviewReason" class="break-words">{{ row.reviewReason }}</div>
-            <small v-if="row.reviewedAt">{{ formatDate(row.reviewedAt, 'DD/MM/YYYY HH:mm') }}</small>
-          </template>
-          <el-button v-else link type="primary" @click="openReview(row)">Ghi nhận kiểm tra</el-button>
+          <div class="desk-review-status">
+            <DeskBadge :tone="row.reviewed ? 'done' : 'pending'">
+              {{ row.reviewed ? 'Đã kiểm tra' : 'Cần kiểm tra' }}
+            </DeskBadge>
+            <template v-if="row.reviewed">
+              <div v-if="row.reviewReason" class="break-words">{{ row.reviewReason }}</div>
+              <small v-if="row.reviewedAt" class="desk-subtle">
+                {{ formatDate(row.reviewedAt, 'HH:mm · DD/MM/YYYY') }}
+              </small>
+            </template>
+            <el-button v-else link type="primary" @click="openReview(row)">Ghi nhận kiểm tra</el-button>
+          </div>
         </template>
       </el-table-column>
+      <template #empty><DeskEmpty v-if="!loadError" :message="emptyText" /></template>
     </el-table>
     <Pagination v-model:page="pageNo" v-model:limit="pageSize" :total="total" @pagination="load" />
 
@@ -70,7 +78,7 @@
         </el-button>
       </template>
     </el-dialog>
-  </ContentWrap>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -78,6 +86,8 @@ import { getGuestOrderShops, type GuestOrderShop } from '@/api/mall/order/storeO
 import { getVietQrReviews, markVietQrReviewed, type VietQrReview } from '@/api/mall/order/storeOrder/vietQrReview'
 import { formatMoney } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
+import DeskBadge from './guestDesk/DeskBadge.vue'
+import DeskEmpty from './guestDesk/DeskEmpty.vue'
 
 const reasons: Record<string, string> = {
   AMOUNT_SHORT: 'Chuyển thiếu',

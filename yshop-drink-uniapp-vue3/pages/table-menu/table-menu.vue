@@ -1,167 +1,339 @@
 <template>
-  <view class="table-menu">
-    <view v-if="loading" class="message">Đang tải thực đơn…</view>
-    <view v-else-if="error" class="message">
-      <text>{{ error }}</text>
-      <button v-if="canRetry" class="retry" size="mini" @tap="loadMenu">Thử lại</button>
-    </view>
-    <template v-if="!loading">
-      <view v-if="!error" class="menu-header">
-        <text class="branch">{{ shop.name }}</text>
-        <text v-if="deliveryShopId" class="table">Giao hàng mô phỏng</text>
-        <text v-else class="table">Bàn {{ table }}</text>
-        <text v-if="!canSubmitOrder" class="help">Vui lòng gọi nhân viên để đặt món{{ shop.currency === 'VND' ? '' : ' và hỏi giá' }}.</text>
-      </view>
-      <view v-if="savedReceipts.length || (!error && (pendingOrder || orderError))" class="category" aria-live="polite">
-        <text class="category-name">Đơn của bạn</text>
-        <template v-if="!error && pendingOrder">
-          <text class="help">Đang chờ xác nhận đơn trước. Thử lại yêu cầu này để tránh gửi trùng.</text>
-          <button v-if="canSubmitOrder" class="choice selected" size="mini" :disabled="sendingOrder" @tap="submitOrder">
-            {{ sendingOrder ? 'Đang gửi đơn…' : 'Thử lại đơn đang chờ' }}
-          </button>
-        </template>
-        <text v-if="!error && orderError" class="description" role="alert">{{ orderError }}</text>
-        <view v-for="entry in savedReceipts" :key="entry.orderId" class="menu-item">
-          <button class="choice" size="mini" :disabled="receiptLoading" @tap="loadReceipt(entry)">
-            Xem đơn #{{ entry.numberId }}
-          </button>
-        </view>
-        <view v-if="receipt" class="product-options">
-          <text class="item-name">Đơn #{{ receipt.numberId }}</text>
-          <template v-if="deliveryShopId">
-            <text class="table">{{ receipt.address }}</text>
-            <text class="description">Phí giao hàng {{ formatVndPrice(receipt.deliveryFee) }}</text>
-            <text class="description">Khoảng cách giao {{ receipt.distanceMeters }} m</text>
-            <text v-if="receipt.canPay" class="description">Có thể thanh toán tiền mặt khi nhận hàng.</text>
-          </template>
-          <text v-else class="table">Bàn {{ receipt.tableLabel }}</text>
-          <template v-if="receipt.discount">
-            <text class="description">Tiền món {{ formatVndPrice(receipt.subtotal) }}</text>
-            <text class="description">Giảm giá −{{ formatVndPrice(receipt.discount) }}</text>
-          </template>
-          <text class="item-price">Tổng tiền {{ formatVndPrice(receipt.total) }}</text>
-          <text class="description">{{ receipt.preparation }}</text>
-          <text class="description">{{ receipt.payment }}</text>
-          <template v-if="!error && vietQrEnabled && receipt.canPay && vndAmount(receipt.total) > 0">
-            <button v-if="!vietQr" class="choice" size="mini" :disabled="vietQrLoading" @tap="loadVietQr">
-              {{ vietQrLoading ? 'Đang lấy mã…' : 'Thanh toán VietQR' }}
-            </button>
-            <view v-else class="product-options">
-              <text v-if="vietQr.simulated" class="description">Mô phỏng VietQR. Không dùng để chuyển tiền.</text>
-              <text v-else class="description">Đang chờ xác nhận chuyển khoản.</text>
-              <text class="item-price">{{ formatVndPrice(vietQr.amount) }}</text>
-              <text class="description">Mã tham chiếu {{ vietQr.reference }}</text>
-              <image v-if="vietQr.image" class="vietqr-image" :src="vietQr.image" alt="Mã VietQR của đơn hàng" />
-              <!-- #ifdef H5 -->
-              <a v-if="vietQr.checkoutUrl" :href="vietQr.checkoutUrl" target="_blank" rel="noopener noreferrer">Mở trang thanh toán payOS</a>
-              <!-- #endif -->
-              <button class="choice" size="mini" @tap="loadReceipt(receiptEntry)">Làm mới trạng thái đơn</button>
-            </view>
-            <text v-if="vietQrError" class="description" role="alert">{{ vietQrError }}</text>
-          </template>
-        </view>
-        <text v-if="receiptError" class="description" role="alert">{{ receiptError }}</text>
-      </view>
-      <view v-if="!error && categories.length === 0" class="message">Chi nhánh chưa có món trong thực đơn.</view>
-      <view v-for="category in error ? [] : categories" :key="category.id" class="category">
-        <text class="category-name">{{ category.name }}</text>
-        <view v-for="item in category.goodsList" :key="item.id" class="menu-item">
-          <text class="item-name">{{ item.storeName }}</text>
-          <text v-if="item.displayPrice" class="item-price">{{ item.displayPrice }}</text>
-          <text v-if="item.storeInfo" class="description">{{ item.storeInfo }}</text>
-          <button class="choice" size="mini" :disabled="!!pendingOrder" @tap="openProduct(item.id)">Chọn món</button>
-          <view v-if="activeId === item.id" class="product-options">
-            <text v-if="productLoading">Đang tải tùy chọn…</text>
-            <view v-else-if="productError">
-              <text>{{ productError }}</text>
-              <button class="choice" size="mini" @tap="openProduct(item.id)">Thử lại</button>
-            </view>
-            <template v-else-if="product">
-              <view v-for="(group, index) in groups" :key="group.id" class="option-group">
-                <text>{{ group.label }}</text>
-                <view class="option-buttons">
-                  <button v-for="value in group.values" :key="value" class="choice" size="mini"
-                    :class="{ selected: selections[index] === value }"
-                    :aria-pressed="selections[index] === value"
-                    @tap="selectOption(index, value)">{{ value }}</button>
-                </view>
-              </view>
-              <text v-if="!allSelected">Chọn đủ tùy chọn để xem giá và số lượng.</text>
-              <text v-else-if="!remaining">Tổ hợp này hết hàng hoặc đã đạt số lượng có sẵn.</text>
-              <template v-else>
-                <text v-if="selectedTotal" class="item-price">{{ selectedTotal }}</text>
-                <view class="option-buttons">
-                  <button class="choice" size="mini" :disabled="quantity <= 1" aria-label="Giảm số lượng" @tap="quantity--">−</button>
-                  <text class="quantity">{{ quantity }}</text>
-                  <button class="choice" size="mini" :disabled="quantity >= remaining" aria-label="Tăng số lượng" @tap="quantity++">+</button>
-                </view>
-                <button class="choice selected" size="mini" @tap="addSelection">Thêm vào danh sách</button>
-              </template>
-              <button class="choice" size="mini" @tap="closeProduct">Đóng tùy chọn</button>
-            </template>
-          </view>
-        </view>
-      </view>
-      <view v-if="!error && draft.length" class="category">
-        <text class="category-name">Món đã chọn</text>
-        <view v-for="line in draft" :key="line.key" class="menu-item">
-          <text class="item-name">{{ line.name }} × {{ line.quantity }}</text>
-          <text v-if="line.options.length" class="description">{{ line.options.join(' · ') }}</text>
-          <text v-if="line.price != null" class="item-price">{{ formatVndPrice(line.price * line.quantity) }}</text>
-          <view v-if="!deliveryShopId && canSubmitOrder" class="product-options">
-            <text class="description">Ghi chú cho dòng món (không bắt buộc)</text>
-            <input v-model="line.note" class="note-input" :aria-label="'Ghi chú cho ' + line.name"
-              placeholder="Nhập ghi chú cho món" :maxlength="maxNoteLength" :disabled="!!pendingOrder"
-              @update:model-value="clearQuote" />
-          </view>
-          <button class="choice" size="mini" :disabled="!!pendingOrder" @tap="removeLine(line.key)">Bỏ món</button>
-        </view>
+  <main class="table-menu">
+    <header v-if="screen === 'menu' || loading" class="menu-header">
+      <div class="brand-row">
+        <span class="brand-mark"><GuestIcon name="cup" /></span>
+        <span>Shop Drink</span>
+        <span v-if="!loading && !error" class="table-chip">
+          <GuestIcon :name="deliveryShopId ? 'bag' : 'qr'" />
+          {{ deliveryShopId ? 'Giao hàng' : tableLabel(table) }}
+        </span>
+      </div>
+      <h1 id="guest-menu-title" tabindex="-1">{{ !loading && !error ? shop.name : 'Thực đơn' }}</h1>
+      <p v-if="!loading && !error">
+        {{ deliveryShopId ? 'Giao hàng mô phỏng' : tableLabel(table) + (canSubmitOrder ? ' · Gọi món tại bàn' : ' · Thực đơn của quán') }}
+      </p>
+    </header>
+
+    <section v-if="loading" class="loading-state" role="status">
+      <p>Đang mở thực đơn của quán…</p>
+      <div class="drink-grid" aria-hidden="true">
+        <div v-for="slot in 4" :key="slot" class="drink-card skeleton">
+          <div class="skeleton-tile"></div>
+          <span></span><span></span>
+        </div>
+      </div>
+    </section>
+
+    <section v-else-if="error && screen === 'menu'" class="message-panel" role="alert">
+      <span class="message-icon danger"><GuestIcon name="qr" /></span>
+      <h2>Chưa mở được thực đơn</h2>
+      <p>{{ error }}</p>
+      <GuestButton v-if="canRetry" class="control primary" @click="loadMenu">Thử lại</GuestButton>
+      <GuestButton v-if="savedReceipts.length" class="control" @click="openOrders">Xem đơn của bạn</GuestButton>
+    </section>
+
+    <section v-if="!loading && !error" v-show="screen === 'menu'" class="menu-content" :class="{ 'has-cart': showCartBar }">
+      <div v-if="!canSubmitOrder" class="counter-notice">
+        <GuestIcon name="info" />
+        <div>
+          <strong>Quán đang nhận gọi món tại quầy</strong>
+          <p>{{ shop.currency === 'VND' ? 'Bạn có thể xem món và giá tại đây.' : 'Bạn có thể xem món tại đây và hỏi giá tại quầy.' }}</p>
+        </div>
+      </div>
+
+      <div v-if="savedReceipts.length || pendingOrder || (!canSubmitOrder && draft.length)" class="menu-links">
+        <GuestButton v-if="savedReceipts.length || pendingOrder" class="control" @click="openOrders">
+          <GuestIcon name="receipt" />{{ pendingOrder ? 'Xem đơn đang gửi' : 'Đơn của bạn' }}
+        </GuestButton>
+        <GuestButton v-if="!canSubmitOrder && draft.length" class="control" @click="scrollToSection('#guest-cart')">
+          <GuestIcon name="bag" />Món đã lưu · {{ cupCount }} ly
+        </GuestButton>
+      </div>
+
+      <nav v-if="categories.length" class="category-nav" aria-label="Danh mục thức uống">
+        <GuestButton class="control chip" :class="{ selected: activeCategory === null }" :aria-pressed="activeCategory === null"
+          @click="showCategory(null)">Tất cả</GuestButton>
+        <GuestButton v-for="(category, index) in categories" :key="category.id" class="control chip"
+          :class="{ selected: activeCategory === index }" :aria-pressed="activeCategory === index"
+          @click="showCategory(index)">{{ category.name }}</GuestButton>
+      </nav>
+
+      <section v-if="!categories.length" class="message-panel">
+        <DrinkCup class="empty-cup" :size="84" />
+        <h2>Thực đơn đang được chuẩn bị</h2>
+        <p>Quán chưa có món nào để hiển thị.</p>
+        <GuestButton class="control primary" :disabled="sendingOrder" @click="loadMenu">Tải lại thực đơn</GuestButton>
+      </section>
+      <section v-for="(category, index) in categories" v-show="activeCategory === null || activeCategory === index" :id="'guest-category-' + index" :key="category.id"
+        class="menu-category" :aria-labelledby="'category-title-' + index">
+        <div class="category-heading">
+          <h2 :id="'category-title-' + index">{{ category.name }}</h2>
+          <span>{{ category.goodsList.length }} món</span>
+        </div>
+        <div class="drink-grid">
+          <article v-for="item in category.goodsList" :key="item.id" class="drink-card">
+            <DrinkCup :name="item.storeName" fluid />
+            <div class="drink-details">
+              <h3>{{ item.storeName }}</h3>
+              <span>{{ item.displayPrice ? 'từ ' + item.displayPrice : 'Hỏi giá tại quầy' }}</span>
+            </div>
+            <GuestButton class="drink-action" :disabled="!!pendingOrder"
+              :aria-label="(canSubmitOrder ? 'Chọn ' : 'Xem ') + item.storeName"
+              @click="openProduct(item.id)">
+              <span><GuestIcon :name="canSubmitOrder ? 'plus' : 'arrow'" /></span>
+            </GuestButton>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <div v-if="showCartBar && screen === 'menu'" class="cart-bar">
+      <div class="cart-summary" aria-live="polite">
+        <span :key="cupCount" class="cup-count" :aria-label="cupCount + ' ly'">{{ cupCount }}</span>
+        <div>
+          <p>{{ quote ? 'Tổng tiền đã kiểm tra' : 'Tạm tính' }}</p>
+          <strong>{{ cartTotal || 'Hỏi giá tại quầy' }}</strong>
+        </div>
+      </div>
+      <GuestButton class="control accent" @click="scrollToSection(pendingOrder ? '#guest-orders' : '#guest-cart')">
+        {{ pendingOrder ? 'Xem đơn đang gửi' : 'Xem giỏ hàng' }}<GuestIcon name="arrow" />
+      </GuestButton>
+    </div>
+
+    <section v-if="!loading && !error && draft.length" v-show="screen === 'cart'" id="guest-cart" class="step-page">
+      <GuestButton class="control back" @click="goToMenu"><GuestIcon name="back" />Thực đơn</GuestButton>
+      <template v-if="!quote || editingCart">
+        <header class="step-heading">
+          <h1 tabindex="-1">{{ canSubmitOrder ? 'Giỏ hàng' : 'Món đã lưu' }}</h1>
+          <p>{{ orderLocation }} · {{ cupCount }} ly</p>
+        </header>
+        <div class="panel cart-lines">
+          <article v-for="line in draft" :key="line.key" class="editable-line">
+            <div class="line">
+              <DrinkCup :name="line.name" :size="52" />
+              <div class="line-info">
+                <h3>{{ line.name }} × {{ line.quantity }}</h3>
+                <p v-if="line.options.length">{{ line.options.join(' · ') }}</p>
+                <strong v-if="line.price != null">{{ formatVndPrice(line.price * line.quantity) }}</strong>
+              </div>
+              <GuestButton class="control remove" :disabled="!!pendingOrder" :aria-label="'Bỏ ' + line.name"
+                @click="removeLine(line.key); if (!draft.length) goToMenu()"><GuestIcon name="trash" /></GuestButton>
+            </div>
+            <label v-if="!deliveryShopId && canSubmitOrder" class="field">
+              <span>Ghi chú cho món <small>(không bắt buộc)</small></span>
+              <input v-model="line.note" :aria-label="'Ghi chú cho ' + line.name"
+                placeholder="Nhập ghi chú cho món" :maxlength="maxNoteLength" :disabled="!!pendingOrder"
+                @update:model-value="clearQuote" />
+            </label>
+          </article>
+        </div>
         <template v-if="shop.currency === 'VND'">
-          <view v-if="deliveryShopId" class="option-buttons">
-            <button v-for="destination in deliveryDestinations" :key="destination.id" class="choice" size="mini"
-              :class="{ selected: destinationId === destination.id }" :aria-pressed="destinationId === destination.id"
-              :disabled="!!pendingOrder" @tap="selectDestination(destination.id)">{{ destination.label }}</button>
-          </view>
-          <view v-if="voucherEnabled && !deliveryShopId && canSubmitOrder" class="product-options">
-            <text class="description">Mã giảm giá (không bắt buộc)</text>
-            <input class="voucher-input" aria-label="Mã giảm giá" placeholder="Nhập mã giảm giá"
-              v-model="voucherCode" :disabled="!!pendingOrder" maxlength="32" />
-          </view>
-          <button class="choice selected" size="mini" :disabled="quotePending || !!pendingOrder || (deliveryShopId && !destinationId)" @tap="loadQuote">
-            {{ quotePending ? 'Đang lấy báo giá…' : 'Xem báo giá' }}
-          </button>
-          <text v-if="quoteError" class="description" role="alert">{{ quoteError }}</text>
-          <view v-if="quote" class="product-options" aria-live="polite">
-            <text class="item-name">{{ deliveryShopId ? 'Tạm tính theo món và phí giao mô phỏng' : 'Báo giá từ hệ thống' }}</text>
-            <text v-if="deliveryShopId" class="description">{{ quote.distanceMeters }} m · Phí giao {{ formatVndPrice(quote.deliveryFee) }}</text>
-            <view v-for="line in quote.items" :key="line.key" class="menu-item">
-              <text>{{ line.name }} × {{ line.quantity }}</text>
-              <text v-if="line.note" class="description">Ghi chú: {{ line.note }}</text>
-              <text class="item-price">{{ formatVndPrice(line.lineTotal) }}</text>
-            </view>
-            <template v-if="quote.discount">
-              <text class="description">Tiền món {{ formatVndPrice(quote.subtotal) }}</text>
-              <text class="description">Giảm giá −{{ formatVndPrice(quote.discount) }}</text>
-            </template>
-            <text class="item-name">Tổng báo giá {{ formatVndPrice(quote.total) }}</text>
-            <button v-if="canSubmitOrder && !pendingOrder" class="choice selected" size="mini" @tap="submitOrder">
-              Gửi đơn
-            </button>
-            <text v-else-if="!canSubmitOrder" class="help">Chưa gửi đơn. Vui lòng gọi nhân viên để đặt món.</text>
-          </view>
+          <div v-if="deliveryShopId" class="panel">
+            <h2>Điểm giao hàng</h2>
+            <div class="option-buttons">
+              <GuestButton v-for="destination in deliveryDestinations" :key="destination.id" class="control chip"
+                :class="{ selected: destinationId === destination.id }" :aria-pressed="destinationId === destination.id"
+                :disabled="!!pendingOrder" @click="selectDestination(destination.id)">{{ destination.label }}</GuestButton>
+            </div>
+          </div>
+          <label v-if="voucherEnabled && !deliveryShopId && canSubmitOrder" class="panel field">
+            <span>Mã giảm giá <small>(không bắt buộc)</small></span>
+            <input v-model="voucherCode" aria-label="Mã giảm giá" placeholder="Nhập mã giảm giá" :disabled="!!pendingOrder" maxlength="32" />
+          </label>
+          <div class="panel checkout">
+            <div class="total-row"><span>Tạm tính</span><strong>{{ cartTotal }}</strong></div>
+            <GuestButton class="control accent full" :disabled="quotePending || !!pendingOrder || (deliveryShopId && !destinationId)" @click="loadQuote">
+              {{ quotePending ? 'Đang tính tiền…' : quoteError ? 'Thử lại' : canSubmitOrder ? 'Kiểm tra đơn' : 'Xem tổng tiền' }}
+              <GuestIcon name="arrow" />
+            </GuestButton>
+            <p v-if="quoteError" class="alert-note" role="alert">{{ quoteError }}</p>
+          </div>
         </template>
-      </view>
-    </template>
-  </view>
+      </template>
+
+      <section v-if="quote && !editingCart" id="guest-quote" aria-live="polite">
+        <header class="step-heading">
+          <h1 tabindex="-1">{{ canSubmitOrder ? 'Kiểm tra đơn' : 'Tổng tiền tham khảo' }}</h1>
+          <p>{{ shop.name }} · {{ orderLocation }}</p>
+        </header>
+        <div class="panel">
+          <div class="panel-heading">
+            <h2>{{ cupCount }} ly đã chọn</h2>
+            <GuestButton class="control" :disabled="!!pendingOrder" @click="scrollToSection('#guest-cart')">Sửa món</GuestButton>
+          </div>
+          <GuestOrderLines :items="reviewItems" :format-price="formatVndPrice" />
+        </div>
+        <div class="panel checkout">
+          <p v-if="deliveryShopId" class="amount-row"><span>Phí giao · {{ quote.distanceMeters }} m</span><strong>{{ formatVndPrice(quote.deliveryFee) }}</strong></p>
+          <template v-if="quote.discount">
+            <p class="amount-row"><span>Tiền món</span><strong>{{ formatVndPrice(quote.subtotal) }}</strong></p>
+            <p class="amount-row"><span>Giảm giá</span><strong>−{{ formatVndPrice(quote.discount) }}</strong></p>
+          </template>
+          <div class="total-row"><span>Tổng tiền</span><strong>{{ formatVndPrice(quote.total) }}</strong></div>
+          <GuestButton v-if="canSubmitOrder && !pendingOrder" class="control accent full" :disabled="sendingOrder || receiptLoading" @click="submitOrder">
+            Gửi đơn cho quán<GuestIcon name="arrow" />
+          </GuestButton>
+          <p v-else-if="!canSubmitOrder" class="counter-notice">Bạn có thể gọi món tại quầy.</p>
+          <GuestButton class="control full" :disabled="quotePending || !!pendingOrder" @click="loadQuote">Cập nhật tổng tiền</GuestButton>
+        </div>
+      </section>
+      <p v-if="orderError && !pendingOrder" id="guest-order-error" class="alert-note" role="alert" tabindex="-1">{{ orderError }}</p>
+    </section>
+
+    <section v-if="!loading && (savedReceipts.length || (!error && pendingOrder))" v-show="screen === 'receipt'"
+      id="guest-orders" class="step-page" aria-live="polite">
+      <GuestButton v-if="!error" class="control back" @click="goToMenu"><GuestIcon name="back" />Thực đơn</GuestButton>
+      <GuestButton v-else class="control back" @click="goToMenu"><GuestIcon name="back" />Quay lại</GuestButton>
+      <div v-if="!error && pendingOrder" class="panel pending-order">
+        <h2 tabindex="-1">Đơn đang chờ xác nhận</h2>
+        <p v-if="orderError" class="alert-note" role="alert">{{ orderError }}</p>
+        <GuestButton v-if="canSubmitOrder" class="control primary full" :disabled="sendingOrder || receiptLoading" @click="submitOrder">
+          {{ sendingOrder ? 'Đang gửi đơn…' : 'Thử gửi lại' }}
+        </GuestButton>
+      </div>
+      <template v-if="viewedOrder">
+        <header class="receipt-heading">
+          <span v-if="viewedOrder.orderId === confirmedOrderId" :key="confirmedOrderId" class="success-mark"
+            :class="{ 'draw-check': playedConfirmation !== confirmedOrderId }" @animationend="playedConfirmation = confirmedOrderId">
+            <GuestIcon name="check" />
+          </span>
+          <h1 tabindex="-1">{{ viewedOrder.orderId === confirmedOrderId ? 'Quán đã nhận đơn của bạn' : 'Đơn của bạn' }}</h1>
+          <span class="code-label">{{ receipt ? (deliveryShopId ? 'Giao hàng mô phỏng' : tableLabel(receipt.tableLabel)) + ' · ' : '' }}Mã đơn</span>
+          <strong class="order-code">#{{ viewedOrder.numberId }}</strong>
+        </header>
+        <p v-if="receiptLoading" class="panel" role="status">Đang cập nhật trạng thái đơn…</p>
+        <template v-if="receipt">
+          <GuestOrderProgress :status="receipt.preparationStatus" :label="receipt.preparation" />
+          <div class="panel checkout">
+            <h2 v-if="receiptItems.length">Món đã gọi</h2>
+            <GuestOrderLines v-if="receiptItems.length" :items="receiptItems" :format-price="formatVndPrice" />
+            <template v-if="deliveryShopId">
+              <p>{{ receipt.address }}</p>
+              <p class="amount-row"><span>Phí giao · {{ receipt.distanceMeters }} m</span><strong>{{ formatVndPrice(receipt.deliveryFee) }}</strong></p>
+            </template>
+            <template v-if="receipt.discount">
+              <p class="amount-row"><span>Tiền món</span><strong>{{ formatVndPrice(receipt.subtotal) }}</strong></p>
+              <p class="amount-row"><span>Giảm giá</span><strong>−{{ formatVndPrice(receipt.discount) }}</strong></p>
+            </template>
+            <div class="total-row"><span>Tổng tiền</span><strong>{{ formatVndPrice(receipt.total) }}</strong></div>
+          </div>
+          <div class="panel payment">
+            <div class="payment-heading">
+              <span class="message-icon"><GuestIcon name="wallet" /></span>
+              <div><h2>Thanh toán</h2><p>{{ receipt.payment }}</p></div>
+            </div>
+            <p v-if="receipt.canPay">{{ deliveryShopId ? 'Thanh toán tiền mặt khi nhận hàng.' : 'Thanh toán tiền mặt tại quầy.' }}</p>
+            <template v-if="!error && vietQrEnabled && receipt.canPay && vndAmount(receipt.total) > 0">
+              <GuestButton v-if="!vietQr" class="control full" :disabled="vietQrLoading" @click="loadVietQr">
+                <GuestIcon name="qr" />{{ vietQrLoading ? 'Đang lấy mã…' : vietQrError ? 'Thử lấy mã VietQR' : 'Xem mã VietQR' }}
+              </GuestButton>
+              <div v-else class="qr-details">
+                <strong>{{ vietQr.simulated ? 'VietQR mô phỏng' : 'Đang chờ xác nhận chuyển khoản' }}</strong>
+                <p v-if="vietQr.simulated">Vui lòng không chuyển tiền.</p>
+                <strong>{{ formatVndPrice(vietQr.amount) }}</strong>
+                <p>Mã tham chiếu {{ vietQr.reference }}</p>
+                <image v-if="vietQr.image" class="vietqr-image" :src="vietQr.image" alt="Mã VietQR của đơn hàng" />
+                <a v-if="vietQr.checkoutUrl" class="control full" :href="vietQr.checkoutUrl" target="_blank" rel="noopener noreferrer">Mở trang thanh toán payOS</a>
+              </div>
+              <p v-if="vietQrError" class="alert-note" role="alert">{{ vietQrError }}</p>
+            </template>
+          </div>
+        </template>
+        <p v-if="receiptError" class="alert-note" role="alert">{{ receiptError }}</p>
+        <GuestButton class="control full" :disabled="receiptLoading || sendingOrder || vietQrLoading" @click="loadReceipt(viewedOrder)">
+          <GuestIcon name="refresh" />{{ receiptError ? 'Thử tải lại' : 'Cập nhật trạng thái đơn' }}
+        </GuestButton>
+      </template>
+      <div v-if="otherReceipts.length" class="option-buttons previous-orders">
+        <GuestButton v-for="entry in otherReceipts" :key="entry.orderId" class="control"
+          :disabled="receiptLoading || sendingOrder || vietQrLoading" @click="loadReceipt(entry)">
+          Xem đơn #{{ entry.numberId }}
+        </GuestButton>
+      </div>
+    </section>
+
+    <dialog ref="optionDialog" class="option-dialog" aria-labelledby="option-title"
+      @cancel.prevent="closeProduct" @click.self="closeProduct">
+      <div v-if="activeItem" class="option-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <header class="sheet-heading">
+          <DrinkCup :name="activeItem.storeName" :size="76" />
+          <div>
+            <h2 id="option-title">{{ activeItem.storeName }}</h2>
+            <p>{{ activeItem.displayPrice ? 'từ ' + activeItem.displayPrice : 'Hỏi giá tại quầy' }}</p>
+          </div>
+          <GuestButton class="control close" aria-label="Đóng tùy chọn" autofocus @click="closeProduct"><GuestIcon name="close" /></GuestButton>
+        </header>
+        <div class="sheet-body">
+          <p v-if="productLoading" role="status">Đang tải tùy chọn của món…</p>
+          <div v-else-if="productError" role="alert">
+            <p class="alert-note">{{ productError }}</p>
+            <GuestButton class="control" @click="openProduct(activeItem.id)">Thử lại</GuestButton>
+          </div>
+          <template v-else-if="product">
+            <p v-if="activeItem.storeInfo" class="product-description">{{ activeItem.storeInfo }}</p>
+            <fieldset v-for="(group, index) in groups" :key="group.id" class="option-group">
+              <legend>{{ group.label }}</legend>
+              <div :class="isTopping(group) ? 'topping-list' : 'option-buttons'">
+                <GuestButton v-for="value in group.values" :key="value" class="control"
+                  :class="[isTopping(group) ? 'topping' : 'chip', { selected: selections[index] === value }]"
+                  :aria-pressed="selections[index] === value" @click="selectOption(index, value)">
+                  <span v-if="isTopping(group)" class="radio-dot"></span>
+                  <span>{{ value }}</span>
+                  <span v-if="isTopping(group) && toppingPrice(index, value)" class="topping-price">{{ toppingPrice(index, value) }}</span>
+                </GuestButton>
+              </div>
+            </fieldset>
+            <label v-if="!deliveryShopId && canSubmitOrder" class="field">
+              <span>Ghi chú <small>(không bắt buộc)</small></span>
+              <input :model-value="optionNote ?? draftSelection?.note ?? ''" aria-label="Ghi chú cho món"
+                placeholder="Ví dụ: Ít ngọt giúp mình" :maxlength="maxNoteLength"
+                @update:model-value="optionNote = $event" />
+              <small v-if="draftSelection">Ghi chú áp dụng cho các ly có cùng tùy chọn.</small>
+            </label>
+            <p v-if="!allSelected" class="selection-note">Chọn đủ tùy chọn để xem giá.</p>
+            <p v-else-if="!remaining" class="alert-note">Tùy chọn này đã hết hoặc bạn đã chọn đủ số ly còn lại.</p>
+          </template>
+        </div>
+        <footer v-if="product && allSelected && remaining" class="sheet-footer">
+          <div class="quantity-row">
+            <strong>Số lượng</strong>
+            <div class="stepper">
+              <GuestButton class="control" :disabled="quantity <= 1" aria-label="Giảm số lượng" @click="quantity--"><GuestIcon name="minus" /></GuestButton>
+              <span aria-live="polite">{{ quantity }}</span>
+              <GuestButton class="control" :disabled="quantity >= remaining" aria-label="Tăng số lượng" @click="quantity++"><GuestIcon name="plus" /></GuestButton>
+            </div>
+          </div>
+          <GuestButton class="control accent full" @click="addSelection">
+            {{ canSubmitOrder ? 'Thêm vào giỏ' : 'Lưu món' }}{{ selectedTotal ? ' · ' + selectedTotal : '' }}
+          </GuestButton>
+        </footer>
+      </div>
+    </dialog>
+  </main>
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, h, nextTick, ref, watch } from 'vue'
+import DrinkCup from '@/components/guest/DrinkCup.vue'
+import GuestIcon from '@/components/guest/GuestIcon.vue'
+import GuestOrderLines from '@/components/guest/GuestOrderLines.vue'
+import GuestOrderProgress from '@/components/guest/GuestOrderProgress.vue'
+import { normalizeDrinkName } from '@/utils/drinkVisual.js'
+import '@/static/style/shop-drink-tokens.css'
 import { onLoad } from '@dcloudio/uni-app'
 import { createGuestDelivery, createGuestDeliveryVietQr, createTableOrder, createTableOrderVietQr, getGuestDeliveryReceipt, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteGuestDelivery, quoteTableMenu, resolveTable } from '@/api/goods'
 import { reconcileQuote, vndAmount } from './quote.mjs'
 import { getOptionGroups, resolveSelection } from './sku.mjs'
 import { compactReceiptLinks, compactReceipts, guestOrderingEnabled, hasReceiptIdentity, newOrderRequestId, parseReceipt, qrReceiptDigest } from './receipt.mjs'
+
+// Use a native H5 button so keyboard activation and focus work in the dialog.
+const GuestButton = {
+  setup(_, { slots }) {
+    return () => h('button', { type: 'button' }, slots.default?.())
+  },
+}
 
 const publicRequest = { login: false, silent: true }
 const receiptLinksKey = 'yshop:guest-order-links'
@@ -175,13 +347,20 @@ const deliveryDestinations = [
   { id: 'vn-pilot-outside', label: 'Ngoài vùng giao' },
   { id: 'vn-pilot-unavailable', label: 'Tuyến chưa có dữ liệu' },
 ]
-const vndFormatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
+const vndFormatter = new Intl.NumberFormat('vi-VN')
 const shop = ref(null)
 const table = ref('')
 const categories = ref([])
 const loading = ref(true)
 const error = ref('')
 const canRetry = ref(false)
+const screen = ref('menu')
+const activeCategory = ref(null)
+const editingCart = ref(false)
+const optionDialog = ref(null)
+const optionNote = ref(null)
+const playedConfirmation = ref(null)
+const confirmedItems = new Map()
 const activeId = ref(null)
 const product = ref(null)
 const productLoading = ref(false)
@@ -198,6 +377,8 @@ const pendingOrder = ref(null)
 const savedReceipts = ref([])
 const sendingOrder = ref(false)
 const receipt = ref(null)
+const viewedOrder = ref(null)
+const confirmedOrderId = ref(null)
 const receiptEntry = ref(null)
 const receiptLoading = ref(false)
 const vietQrEnabled = import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true'
@@ -206,15 +387,35 @@ const vietQrLoading = ref(false)
 const vietQrError = ref('')
 const orderError = ref('')
 const receiptError = ref('')
+const otherReceipts = computed(() => savedReceipts.value.filter(entry => entry.orderId !== viewedOrder.value?.orderId))
+const cupCount = computed(() => draft.value.reduce((sum, line) => sum + line.quantity, 0))
+const cartTotal = computed(() => {
+  if (quote.value) return formatVndPrice(quote.value.total)
+  if (draft.value.some(line => line.price == null)) return ''
+  return formatVndPrice(draft.value.reduce((sum, line) => sum + line.price * line.quantity, 0))
+})
 const canSubmitOrder = computed(() => guestOrderingEnabled && !error.value && shop.value?.currency === 'VND')
-const groups = computed(() => product.value ? getOptionGroups(product.value) : [])
+const showCartBar = computed(() => canSubmitOrder.value && draft.value.length > 0)
+const orderLocation = computed(() => deliveryShopId.value ? 'Giao hàng mô phỏng' : tableLabel(table.value))
+const activeItem = computed(() => categories.value
+  .flatMap(category => category.goodsList).find(item => item.id === activeId.value))
+const reviewItems = computed(() => (quote.value?.items ?? []).map(line => ({
+  ...line,
+  options: draft.value.find(item => item.key === line.key)?.options ?? [],
+})))
+const receiptItems = computed(() => confirmedItems.get(viewedOrder.value?.orderId) ?? [])
+const groups = computed(() => {
+  if (!product.value) return []
+  return getOptionGroups(product.value).map(group => group.label === 'Size' ? { ...group, label: 'Cỡ ly' } : group)
+})
 const allSelected = computed(() => selections.value.length === groups.value.length && selections.value.every(Boolean))
 const selection = computed(() => product.value ? resolveSelection(product.value, groups.value, selections.value) : null)
 const selectionKey = computed(() => selection.value ? JSON.stringify([activeId.value, selection.value.sku ?? '']) : '')
+const draftSelection = computed(() => draft.value.find(line => line.key === selectionKey.value))
 const remaining = computed(() => {
   const stock = Number(selection.value?.stock)
   if (!Number.isSafeInteger(stock) || stock <= 0) return 0
-  const inDraft = draft.value.find(line => line.key === selectionKey.value)?.quantity ?? 0
+  const inDraft = draftSelection.value?.quantity ?? 0
   return Math.max(0, stock - inDraft)
 })
 const selectedPrice = computed(() => shop.value?.currency === 'VND' ? vndAmount(selection.value?.price) : null)
@@ -246,11 +447,78 @@ onLoad((query) => {
 
 function formatVndPrice(value) {
   const amount = vndAmount(value)
-  return amount == null ? '' : vndFormatter.format(amount)
+  return amount == null ? '' : vndFormatter.format(amount) + ' ₫'
+}
+
+function tableLabel(label) {
+  return /^Bàn(?:\s|$)/i.test(label) ? label : 'Bàn ' + label
+}
+
+function goToMenu() {
+  screen.value = 'menu'
+  void nextTick(() => {
+    window.scrollTo(0, 0)
+    document.getElementById('guest-menu-title')?.focus({ preventScroll: true })
+  })
+}
+
+function openOrders() {
+  scrollToSection('#guest-orders')
+}
+
+function showCategory(index) {
+  const atStickyBar = document.querySelector('.category-nav')?.getBoundingClientRect().top <= 0
+  activeCategory.value = index
+  if (atStickyBar) {
+    void nextTick(() => {
+      document.getElementById('guest-category-' + (index ?? 0))?.scrollIntoView({ block: 'start' })
+    })
+  }
+}
+
+function scrollToSection(selector) {
+  if (selector === '#guest-quote') editingCart.value = false
+  if (selector === '#guest-cart' || selector === '#guest-order-error') editingCart.value = true
+  screen.value = selector === '#guest-orders' ? 'receipt' : 'cart'
+  void nextTick(() => {
+    const section = document.querySelector(selector)
+    if (selector === '#guest-order-error') {
+      section?.scrollIntoView({ block: 'nearest' })
+      section?.focus({ preventScroll: true })
+    } else {
+      window.scrollTo(0, 0)
+      section?.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true })
+    }
+  })
+}
+
+watch(activeId, (id) => {
+  const dialog = optionDialog.value
+  if (id !== null && !dialog.open) dialog.showModal()
+  if (id === null && dialog.open) dialog.close()
+}, { flush: 'post' })
+
+function isTopping(group) {
+  return /^(topping|mon them|do them)\b/.test(normalizeDrinkName(group.label))
+}
+
+function toppingPrice(index, value) {
+  const base = groups.value[index].values.find(option => /^khong(?:\s|$)/.test(normalizeDrinkName(option)))
+  if (!base || value === base || shop.value.currency !== 'VND') return ''
+  const priceFor = (option) => {
+    const choices = [...selections.value]
+    choices[index] = option
+    return vndAmount(resolveSelection(product.value, groups.value, choices)?.price)
+  }
+  const basePrice = priceFor(base)
+  const price = priceFor(value)
+  if (basePrice == null || price == null || price <= basePrice) return ''
+  return '+' + formatVndPrice(price - basePrice)
 }
 
 async function openProduct(id) {
   const request = ++productRequest
+  if (activeId.value !== id) optionNote.value = null
   activeId.value = id
   product.value = null
   productError.value = ''
@@ -283,8 +551,10 @@ function addSelection() {
   if (pendingOrder.value || !selection.value || quantity.value < 1 || quantity.value > remaining.value) return
   clearQuote()
   const existing = draft.value.find(line => line.key === selectionKey.value)
-  if (existing) existing.quantity += quantity.value
-  else {
+  if (existing) {
+    existing.quantity += quantity.value
+    if (optionNote.value !== null) existing.note = optionNote.value
+  } else {
     draft.value.push({
       key: selectionKey.value,
       productId: activeId.value,
@@ -293,7 +563,7 @@ function addSelection() {
       options: groups.value.map((group, index) => group.label + ': ' + selections.value[index]),
       price: selectedPrice.value,
       quantity: quantity.value,
-      note: '',
+      note: optionNote.value ?? '',
     })
   }
   closeProduct()
@@ -388,7 +658,10 @@ async function loadQuote() {
           : 'Không lấy được báo giá. Vui lòng kiểm tra lại món hoặc hỏi nhân viên.'
     }
   } finally {
-    if (request === quoteRequest) quotePending.value = false
+    if (request === quoteRequest) {
+      quotePending.value = false
+      if (quote.value) scrollToSection('#guest-quote')
+    }
   }
 }
 
@@ -448,7 +721,7 @@ async function restoreOrders() {
 }
 
 async function submitOrder() {
-  if (!canSubmitOrder.value || sendingOrder.value || (!deliveryShopId.value && !confirmedTable?.id)) return
+  if (!canSubmitOrder.value || sendingOrder.value || receiptLoading.value || (!deliveryShopId.value && !confirmedTable?.id)) return
   orderError.value = ''
   if (!pendingOrder.value) {
     if (!quote.value || !draft.value.length) return
@@ -477,9 +750,12 @@ async function submitOrder() {
     if (!hasReceiptIdentity(result) || String(result.total) !== expectedTotal) throw new Error('Invalid order response')
     const entry = { requestId, orderId: result.orderId, numberId: result.numberId, at: Date.now() }
     storeOrders(null, compactReceipts([entry, ...savedReceipts.value.filter(saved => saved.orderId !== entry.orderId)]))
+    if (quote.value) confirmedItems.set(result.orderId, reviewItems.value)
     draft.value = []
     voucherCode.value = ''
     clearQuote()
+    confirmedOrderId.value = result.orderId
+    scrollToSection('#guest-orders')
     await loadReceipt(entry)
   } catch (failure) {
     const code = Number(failure?.data?.code)
@@ -494,15 +770,18 @@ async function submitOrder() {
         orderError.value = 'Không cập nhật được yêu cầu đã lưu. Vui lòng gọi nhân viên.'
       }
     } else {
-      orderError.value = 'Chưa xác nhận được đơn. Hãy thử lại yêu cầu trên hoặc hỏi nhân viên.'
+      orderError.value = 'Chưa xác nhận được đơn. Bạn có thể thử gửi lại hoặc hỏi nhân viên.'
     }
+    scrollToSection(pendingOrder.value ? '#guest-orders' : '#guest-order-error')
   } finally {
     sendingOrder.value = false
   }
 }
 
-async function loadReceipt({ requestId, orderId }) {
+async function loadReceipt(entry) {
   if (receiptLoading.value) return
+  const { requestId, orderId } = entry
+  viewedOrder.value = entry
   receiptLoading.value = true
   receipt.value = null
   receiptEntry.value = null
@@ -525,7 +804,7 @@ async function loadReceipt({ requestId, orderId }) {
     if (!receipt.value) throw new Error('Invalid receipt')
     receiptEntry.value = { requestId, orderId }
   } catch {
-    receiptError.value = 'Không tải được trạng thái đơn. Vui lòng bấm xem đơn để thử lại.'
+    receiptError.value = 'Chưa tải được trạng thái đơn. Bạn có thể thử lại.'
   } finally {
     receiptLoading.value = false
   }
@@ -563,7 +842,7 @@ async function loadVietQr() {
     if (!data.simulated && !image && !checkoutUrl) throw new Error('Missing payment code')
     if (receiptEntry.value === entry) vietQr.value = { reference, amount: total, simulated: data.simulated, image, checkoutUrl }
   } catch {
-    if (receiptEntry.value === entry) vietQrError.value = 'Không lấy được mã thanh toán. Hãy làm mới trạng thái đơn hoặc hỏi nhân viên.'
+    if (receiptEntry.value === entry) vietQrError.value = 'Chưa lấy được mã VietQR. Bạn có thể thử lại hoặc hỏi nhân viên.'
   } finally {
     vietQrLoading.value = false
   }
@@ -571,6 +850,7 @@ async function loadVietQr() {
 
 async function loadMenu() {
   loading.value = true
+  activeCategory.value = null
   error.value = ''
   canRetry.value = false
 
@@ -588,6 +868,7 @@ async function loadMenu() {
     const branch = await getShop(shopId, publicRequest)
     if (Number(branch?.id) !== shopId || !branch.name) {
       error.value = 'Không tìm thấy chi nhánh. Vui lòng hỏi nhân viên.'
+      canRetry.value = true
       return
     }
     const menu = await menuGoods({ shopId }, publicRequest)
@@ -619,119 +900,280 @@ async function loadMenu() {
 </script>
 
 <style scoped>
-.vietqr-image {
-  width: 12rem;
-  height: 12rem;
-  max-width: 100%;
-}
 
 .table-menu {
-  box-sizing: border-box;
+  max-width: 680px;
   min-height: 100vh;
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 1rem;
-  color: #202922;
-  background: #f7f8f4;
+  margin-inline: auto;
+  background: var(--sd-bg);
+  color: var(--sd-ink);
+  font: var(--sd-fs-body)/1.45 var(--sd-font);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+.table-menu :is(h1, h2, h3, p, fieldset) { margin: 0; }
+.table-menu h1 { font-size: var(--sd-fs-h1); font-weight: var(--sd-fw-bold); line-height: 1.12; }
+.table-menu h2 { font-size: var(--sd-fs-h2); font-weight: var(--sd-fw-bold); line-height: 1.2; }
+.table-menu h3 { font-size: var(--sd-fs-body); font-weight: var(--sd-fw-semi); line-height: 1.25; }
+.table-menu small { font-size: var(--sd-fs-caption); font-weight: normal; }
+.table-menu :is(button, uni-button, input, uni-input, a):focus-visible,
+.table-menu uni-input:focus-within { outline: 2px solid var(--sd-brand); outline-offset: 2px; }
 
-.menu-header,
-.category,
-.message {
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: white;
+.menu-header {
+  padding: var(--sd-s5) var(--sd-s5) var(--sd-s6);
+  border-radius: 0 0 var(--sd-r-lg) var(--sd-r-lg);
+  background: var(--sd-brand);
+  color: var(--sd-surface);
 }
+.brand-row { display: flex; align-items: center; gap: var(--sd-s2); margin-bottom: var(--sd-s4); font-size: var(--sd-fs-small); font-weight: var(--sd-fw-semi); }
+.brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--sd-brand-soft); border-radius: var(--sd-r-sm); }
+.menu-header h1 { font-size: clamp(28px, 8.2vw, 40px); letter-spacing: -.035em; }
+.menu-header p { margin-top: var(--sd-s2); color: var(--sd-brand-soft); font-size: var(--sd-fs-small); }
+.table-chip { display: inline-flex; align-items: center; gap: var(--sd-s1); margin-left: auto; padding: var(--sd-s2) var(--sd-s3); border-radius: var(--sd-r-pill); background: var(--sd-surface); color: var(--sd-brand); }
+.table-chip svg { width: 16px; height: 16px; }
 
-.branch,
-.table,
-.help,
-.category-name,
-.item-name,
-.item-price,
-.description {
-  display: block;
-}
-
-.branch {
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.table,
-.category-name,
-.item-name {
-  font-weight: 600;
-}
-
-.help,
-.item-price,
-.description {
-  margin-top: 0.25rem;
-  color: #526256;
-}
-
-.category,
-.menu-header + .message,
-.retry {
-  margin-top: 0.75rem;
-}
-
-.category-name {
-  margin-bottom: 0.5rem;
-  font-size: 1.125rem;
-}
-
-.menu-item {
-  padding: 0.75rem 0;
-  border-top: 1px solid #e4e8e2;
-}
-
-.retry {
-  display: block;
-}
-
-.product-options {
-  margin-top: 0.75rem;
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  background: #f7f8f4;
-}
-
-.option-group {
-  margin-bottom: 0.5rem;
-}
-
-.option-buttons {
+.menu-content { padding-bottom: var(--sd-s6); }
+.has-cart { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.category-nav {
+  position: sticky;
+  z-index: 2;
+  top: 0;
   display: flex;
-  flex-wrap: wrap;
+  gap: var(--sd-s2);
+  padding: var(--sd-s3) var(--sd-s4);
+  overflow-x: auto;
+  background: var(--sd-bg);
+  scrollbar-width: none;
+}
+.category-nav::-webkit-scrollbar { display: none; }
+.category-nav .chip { flex: none; white-space: nowrap; }
+.menu-category { padding: var(--sd-s1) var(--sd-s4) var(--sd-s4); scroll-margin-top: 72px; }
+.menu-category + .menu-category { padding-top: var(--sd-s3); }
+.category-heading, .panel-heading, .amount-row, .total-row, .quantity-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sd-s3); }
+.category-heading { margin-bottom: var(--sd-s3); }
+.category-heading span { color: var(--sd-ink-2); font-size: var(--sd-fs-caption); }
+.drink-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sd-s3); }
+.drink-card { position: relative; display: flex; flex-direction: column; padding: var(--sd-s2); border-radius: var(--sd-r-md); background: var(--sd-surface); box-shadow: var(--sd-shadow-1); }
+.drink-details { padding: var(--sd-s3) var(--sd-s1) var(--sd-s1); }
+.drink-details span { display: block; padding-right: 32px; margin-top: var(--sd-s1); min-height: 26px; color: var(--sd-brand-strong); font-size: var(--sd-fs-small); font-weight: var(--sd-fw-semi); }
+.drink-action {
+  position: absolute;
+  right: var(--sd-s1);
+  bottom: var(--sd-s1);
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--sd-r-pill);
+  background: none;
+}
+.drink-action span { display: grid; width: 36px; height: 36px; place-items: center; border-radius: inherit; background: var(--sd-brand); color: var(--sd-surface); }
+.drink-action:active span { background: var(--sd-brand-strong); }
+.table-menu :is(.control, .drink-action)::after { border: 0; }
+.table-menu :is(.control, .drink-action)[disabled] { opacity: .55; cursor: default; }
+
+.control {
+  box-sizing: border-box;
+  display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  margin-block: 0.25rem;
-}
-
-.choice {
-  min-height: 2.75rem;
-  margin: 0.25rem 0.375rem 0.25rem 0;
-  white-space: normal;
-}
-
-.choice.selected {
-  color: white;
-  background: #286449;
-}
-
-.voucher-input,
-.note-input {
-  min-height: 2.75rem;
-  padding-inline: 0.625rem;
-  border: 1px solid #687b71;
-  border-radius: 0.375rem;
-}
-
-.quantity {
-  min-width: 1.5rem;
+  justify-content: center;
+  gap: var(--sd-s2);
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: var(--sd-s2) var(--sd-s3);
+  border: 1px solid var(--sd-line);
+  border-radius: var(--sd-r-sm);
+  background: var(--sd-surface);
+  color: var(--sd-ink);
+  font: inherit;
+  font-size: var(--sd-fs-small);
+  font-weight: var(--sd-fw-semi);
+  line-height: 1.2;
   text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.control:active { border-color: var(--sd-brand); }
+.control.primary, .control.accent { min-height: 48px; font-size: var(--sd-fs-body); }
+.control.primary { border-color: var(--sd-brand); background: var(--sd-brand); color: var(--sd-surface); }
+.control.primary:active { background: var(--sd-brand-strong); }
+.control.accent { border-color: var(--sd-accent); background: var(--sd-accent); color: var(--sd-ink); }
+.control.accent:active { border-color: var(--sd-accent-strong); background: var(--sd-accent-strong); }
+.control.full { display: flex; width: 100%; }
+.control.chip { border-radius: var(--sd-r-pill); padding-inline: var(--sd-s4); }
+.control.selected { border-color: var(--sd-brand); background: var(--sd-brand-soft); color: var(--sd-brand-strong); }
+.control.back { background: none; border-color: transparent; padding-left: 0; color: var(--sd-brand-strong); }
+
+.counter-notice { display: flex; align-items: flex-start; gap: var(--sd-s3); padding: var(--sd-s3); border-radius: var(--sd-r-md); background: var(--sd-brand-soft); color: var(--sd-brand-strong); font-size: var(--sd-fs-small); }
+.menu-content > .counter-notice { margin: var(--sd-s4) var(--sd-s4) 0; }
+.counter-notice p { margin-top: var(--sd-s1); }
+.counter-notice svg { flex: none; }
+.menu-links { display: flex; flex-wrap: wrap; gap: var(--sd-s2); padding: var(--sd-s3) var(--sd-s4) 0; }
+
+.cart-bar {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  max-width: 680px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sd-s2);
+  padding: var(--sd-s3) var(--sd-s4) calc(var(--sd-s3) + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--sd-r-lg) var(--sd-r-lg) 0 0;
+  background: var(--sd-ink);
+  color: var(--sd-surface);
+  box-shadow: var(--sd-shadow-bar);
+}
+.cart-bar .control { border-radius: var(--sd-r-pill); font-size: var(--sd-fs-small); }
+.cart-bar .control:focus-visible { outline-color: var(--sd-surface); }
+.cart-summary { display: flex; align-items: center; gap: var(--sd-s2); }
+.cart-summary p { color: var(--sd-line); font-size: var(--sd-fs-caption); }
+.cart-summary strong { font-size: clamp(20px, 6.5vw, 32px); line-height: 1.05; }
+.cup-count { flex: none; display: grid; width: 36px; height: 36px; place-items: center; border-radius: var(--sd-r-pill); background: var(--sd-accent); color: var(--sd-ink); font-weight: var(--sd-fw-bold); animation: count-bump var(--sd-dur) var(--sd-ease); }
+@keyframes count-bump { 50% { transform: scale(1.13); } }
+
+.step-page { padding: var(--sd-s3) var(--sd-s4) calc(var(--sd-s6) + env(safe-area-inset-bottom, 0px)); }
+.step-heading { display: grid; gap: var(--sd-s2); padding-block: var(--sd-s4); }
+.step-heading p, .line-info p, .payment p, .panel p { color: var(--sd-ink-2); font-size: var(--sd-fs-small); }
+.panel {
+  padding: var(--sd-s4);
+  margin-bottom: var(--sd-s3);
+  border-radius: var(--sd-r-md);
+  background: var(--sd-surface);
+  box-shadow: var(--sd-shadow-1);
+}
+.panel-heading { padding-bottom: var(--sd-s1); }
+.line { display: flex; gap: var(--sd-s3); align-items: flex-start; }
+.line-info { min-width: 0; flex: 1; }
+.line-info p { margin-top: var(--sd-s1); }
+.line-info strong { display: block; margin-top: var(--sd-s1); color: var(--sd-brand-strong); font-size: var(--sd-fs-small); }
+.editable-line { display: grid; gap: var(--sd-s3); }
+.editable-line + .editable-line { padding-top: var(--sd-s4); margin-top: var(--sd-s4); border-top: 1px solid var(--sd-line); }
+.control.remove, .control.close { flex: none; padding: 0; border-radius: var(--sd-r-pill); }
+.field { display: grid; gap: var(--sd-s2); font-size: var(--sd-fs-small); font-weight: var(--sd-fw-semi); }
+.field :is(input, uni-input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: var(--sd-s3);
+  border: 1px solid var(--sd-muted);
+  border-radius: var(--sd-r-sm);
+  background: var(--sd-surface);
+  color: var(--sd-ink);
+  font: var(--sd-fs-body)/1.3 var(--sd-font);
+}
+.field :deep(.uni-input-placeholder) { color: var(--sd-ink-2); }
+.field small { color: var(--sd-ink-2); }
+.checkout { display: grid; gap: var(--sd-s2); }
+.total-row { min-height: 44px; }
+.total-row span { font-weight: var(--sd-fw-semi); }
+.total-row strong { color: var(--sd-brand-strong); font-size: clamp(26px, 8.2vw, 36px); line-height: 1.1; }
+.pending-order { display: grid; gap: var(--sd-s3); }
+.receipt-heading {
+  display: grid;
+  justify-items: center;
+  gap: var(--sd-s2);
+  padding: var(--sd-s1) var(--sd-s4) var(--sd-s4);
+  text-align: center;
+}
+.receipt-heading h1 { max-width: 290px; font-size: var(--sd-fs-h2); }
+.success-mark { display: grid; width: 52px; height: 52px; margin-bottom: var(--sd-s1); place-items: center; border-radius: var(--sd-r-pill); background: var(--sd-brand-soft); color: var(--sd-brand); }
+.success-mark :deep(svg) { width: 32px; height: 32px; }
+.success-mark :deep(path) { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.draw-check :deep(path) { animation: draw-check var(--sd-dur) var(--sd-ease) both; }
+@keyframes draw-check { from { stroke-dashoffset: 1; } }
+.code-label { color: var(--sd-ink-2); font-size: var(--sd-fs-caption); }
+.order-code { font-size: var(--sd-fs-display); line-height: 1; letter-spacing: -.035em; color: var(--sd-brand-strong); }
+.payment { display: grid; gap: var(--sd-s2); }
+.payment-heading { display: flex; gap: var(--sd-s3); align-items: center; }
+.qr-details { display: grid; gap: var(--sd-s1); padding: var(--sd-s3); border-radius: var(--sd-r-sm); background: var(--sd-brand-soft); }
+.vietqr-image { width: 192px; height: 192px; max-width: 100%; }
+.previous-orders { margin-top: var(--sd-s3); }
+
+.loading-state { padding: var(--sd-s4); }
+.loading-state p { margin-bottom: var(--sd-s4); color: var(--sd-ink-2); }
+.skeleton-tile { aspect-ratio: 1; border-radius: var(--sd-r-md); background: var(--sd-line); }
+.skeleton span { width: 70%; height: 12px; margin: var(--sd-s3) var(--sd-s1) 0; border-radius: var(--sd-r-pill); background: var(--sd-line); }
+.skeleton span:last-child { width: 44%; margin: var(--sd-s2) var(--sd-s1) var(--sd-s2); }
+.message-panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--sd-s3);
+  margin: var(--sd-s5) var(--sd-s4);
+  padding: var(--sd-s8) var(--sd-s5);
+  border-radius: var(--sd-r-lg);
+  background: var(--sd-surface);
+  box-shadow: var(--sd-shadow-1);
+  text-align: center;
+}
+.message-panel p { color: var(--sd-ink-2); }
+.message-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: var(--sd-r-pill); background: var(--sd-brand-soft); color: var(--sd-brand-strong); }
+.message-icon.danger { background: var(--sd-danger-soft); color: var(--sd-ink); }
+.message-icon.danger svg { stroke: var(--sd-danger); }
+.empty-cup { opacity: .3; }
+.table-menu .alert-note { padding: var(--sd-s3); border-radius: var(--sd-r-sm); background: var(--sd-danger-soft); color: var(--sd-ink); font-size: var(--sd-fs-small); }
+
+.option-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 680px;
+  max-height: min(94vh, 94dvh);
+  margin: 0 auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--sd-r-lg) var(--sd-r-lg) 0 0;
+  background: none;
+  color: var(--sd-ink);
+}
+.option-dialog[open] { animation: sheet-up var(--sd-dur) var(--sd-ease) both; }
+.option-dialog::backdrop { background: color-mix(in srgb, var(--sd-ink) 55%, transparent); }
+:global(body:has(.option-dialog[open])) { overflow: hidden; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+.option-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: min(94vh, 94dvh);
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--sd-surface);
+  box-shadow: var(--sd-shadow-bar);
+}
+.sheet-handle { flex: none; width: 36px; height: 4px; margin: var(--sd-s2) auto; border-radius: var(--sd-r-pill); background: var(--sd-line); }
+.sheet-heading { flex: none; display: flex; align-items: center; gap: var(--sd-s3); padding: var(--sd-s2) var(--sd-s4) var(--sd-s3); border-bottom: 1px solid var(--sd-line); }
+.sheet-heading > div:nth-child(2) { flex: 1; }
+.sheet-heading p { margin-top: var(--sd-s1); color: var(--sd-brand-strong); font-size: var(--sd-fs-small); font-weight: var(--sd-fw-semi); }
+.sheet-body { display: grid; gap: var(--sd-s3); min-height: 0; padding: var(--sd-s3) var(--sd-s4) var(--sd-s4); overflow-y: auto; overscroll-behavior: contain; }
+.product-description, .selection-note { color: var(--sd-ink-2); font-size: var(--sd-fs-small); }
+.option-group { min-width: 0; padding: 0; border: 0; }
+.option-group legend { padding: 0; margin-bottom: var(--sd-s2); font-size: var(--sd-fs-small); font-weight: var(--sd-fw-bold); }
+.option-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sd-s2); }
+.panel > .option-buttons { margin-top: var(--sd-s2); }
+.topping-list { display: grid; gap: var(--sd-s1); }
+.control.topping { justify-content: flex-start; width: 100%; text-align: left; }
+.radio-dot { position: relative; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid var(--sd-muted); border-radius: var(--sd-r-pill); }
+.topping.selected .radio-dot { border-color: var(--sd-brand); }
+.topping.selected .radio-dot::after { position: absolute; inset: 3px; border-radius: inherit; background: var(--sd-brand); content: ''; }
+.topping-price { margin-left: auto; }
+.sheet-footer { flex: none; display: grid; gap: var(--sd-s2); padding: var(--sd-s2) var(--sd-s4) calc(var(--sd-s3) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--sd-line); }
+.quantity-row strong { font-size: var(--sd-fs-small); }
+.stepper { display: flex; align-items: center; gap: var(--sd-s2); }
+.stepper span { min-width: 24px; text-align: center; font-weight: var(--sd-fw-bold); }
+.stepper .control { border-radius: var(--sd-r-pill); padding: 0; }
+
+@media (max-width: 340px) {
+  .cart-bar .control svg { display: none; }
+  .cart-summary strong { font-size: var(--sd-fs-h2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .option-dialog[open], .cup-count, .success-mark :deep(path) { animation: none; }
 }
 </style>

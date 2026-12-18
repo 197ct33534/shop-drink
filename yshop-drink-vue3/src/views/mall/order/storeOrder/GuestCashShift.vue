@@ -1,6 +1,7 @@
 <template>
-  <ContentWrap>
-    <el-form inline @submit.prevent="loadShift">
+  <section v-loading="loading" class="desk-panel" :aria-busy="loading">
+    <h2>Đối soát ca</h2>
+    <el-form class="desk-tools" inline @submit.prevent="loadShift">
       <el-form-item label="Chi nhánh">
         <el-select v-model="shopId" placeholder="Chọn chi nhánh" class="!w-240px">
           <el-option v-for="shop in shops" :key="shop.id" :label="shop.name" :value="shop.id" />
@@ -23,45 +24,55 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" native-type="submit" :loading="loading" :disabled="!validRange">
+        <el-button class="desk-primary" native-type="submit" :loading="loading" :disabled="!validRange">
           Xem đối soát
         </el-button>
       </el-form-item>
     </el-form>
-    <p class="mb-4">Giờ Việt Nam (UTC+7). Khoảng đối soát tối đa 24 giờ.</p>
-    <el-descriptions v-if="result" title="Đối soát tiền mặt" :column="1" border>
-      <el-descriptions-item label="Đã thu">{{ formatMoney(result.gross, result.currency) }}</el-descriptions-item>
-      <el-descriptions-item label="Đã hoàn">{{ formatMoney(result.refund, result.currency) }}</el-descriptions-item>
-      <el-descriptions-item label="Thực thu">{{ formatMoney(result.net, result.currency) }}</el-descriptions-item>
-      <el-descriptions-item label="Lượt thu">{{ result.captureCount }}</el-descriptions-item>
-      <el-descriptions-item label="Lượt hoàn">{{ result.refundCount }}</el-descriptions-item>
-    </el-descriptions>
-    <el-descriptions
-      v-if="result?.vietQr"
-      title="Đối soát VietQR mô phỏng"
-      class="mt-5"
-      :column="1"
-      border
-    >
-      <el-descriptions-item label="Đã ghi nhận">
-        {{ formatMoney(result.vietQr.settled, result.currency) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="Giao dịch đã ghi nhận">
-        {{ result.vietQr.settledCount }}
-      </el-descriptions-item>
-      <el-descriptions-item label="Ngoại lệ (VND)">
-        {{ formatMoney(result.vietQr.review, result.currency) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="Lượt ngoại lệ">
-        {{ result.vietQr.reviewCount }}
-      </el-descriptions-item>
-    </el-descriptions>
-  </ContentWrap>
+    <p class="desk-subtle">Giờ Việt Nam (UTC+7). Khoảng đối soát tối đa 24 giờ.</p>
+    <template v-if="result">
+      <dl class="desk-metrics">
+        <div class="desk-metric" data-tone="done">
+          <dt>Tiền mặt đã thu</dt>
+          <dd>
+            {{ formatMoney(result.gross, result.currency) }}
+            <span class="desk-subtle">{{ result.captureCount }} lượt thu</span>
+          </dd>
+        </div>
+        <div v-if="result.vietQr" class="desk-metric" data-tone="done">
+          <dt>VietQR mô phỏng đã ghi nhận</dt>
+          <dd>
+            {{ formatMoney(result.vietQr.settled, result.currency) }}
+            <span class="desk-subtle">{{ result.vietQr.settledCount }} giao dịch</span>
+          </dd>
+        </div>
+        <div class="desk-metric" data-tone="danger">
+          <dt>Tiền mặt đã hoàn</dt>
+          <dd>
+            {{ formatMoney(result.refund, result.currency) }}
+            <span class="desk-subtle">{{ result.refundCount }} lượt hoàn</span>
+          </dd>
+        </div>
+        <div class="desk-metric desk-metric--net">
+          <dt>Tiền mặt thực thu</dt>
+          <dd>{{ formatMoney(result.net, result.currency) }}</dd>
+        </div>
+      </dl>
+      <div v-if="result.vietQr" class="desk-review-summary">
+        <DeskBadge tone="pending">Ngoại lệ VietQR</DeskBadge>
+        <strong>{{ formatMoney(result.vietQr.review, result.currency) }}</strong>
+        <span>{{ result.vietQr.reviewCount }} lượt ngoại lệ</span>
+      </div>
+    </template>
+    <DeskEmpty v-else :message="loading ? 'Đang tải số liệu…' : 'Chọn chi nhánh và khoảng giờ để xem số liệu ca'" />
+  </section>
 </template>
 
 <script setup lang="ts">
 import { getGuestCashShift, getGuestOrderShops, type GuestCashShift, type GuestOrderShop } from '@/api/mall/order/storeOrder/guest'
 import { formatMoney } from '@/utils/formatMoney'
+import DeskBadge from './guestDesk/DeskBadge.vue'
+import DeskEmpty from './guestDesk/DeskEmpty.vue'
 
 const shops = ref<GuestOrderShop[]>([])
 const shopId = ref<number>()

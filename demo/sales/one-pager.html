@@ -1,0 +1,189 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop Drink · Gọi món tại bàn cho quán trà sữa, cà phê</title>
+  <link rel="stylesheet" href="../design/tokens.css">
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--sd-bg);
+      color: var(--sd-ink);
+      font: var(--sd-fs-body)/1.4 var(--sd-font);
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      width: min(100%, 210mm);
+      margin: var(--sd-s6) auto;
+      padding: 10mm;
+      background: var(--sd-surface);
+    }
+    h1, h2, p, ul, ol, figure { margin: 0; }
+    h1 { font-size: var(--sd-fs-h1); line-height: 1.14; }
+    h2 { font-size: var(--sd-fs-h2); line-height: 1.25; }
+    .brand { font-weight: var(--sd-fw-bold); }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: var(--sd-s5);
+      padding: var(--sd-s8);
+      border: 1px solid var(--sd-brand);
+      border-radius: var(--sd-r-lg);
+      background: var(--sd-brand);
+      color: var(--sd-surface);
+    }
+    .hero h1 { max-width: 18ch; margin: var(--sd-s3) 0 var(--sd-s2); }
+    .hero-copy { max-width: 32ch; }
+    .cup-row { display: flex; gap: var(--sd-s2); }
+    .cup-tile {
+      display: grid;
+      place-items: center;
+      width: 92px;
+      aspect-ratio: 1;
+      border-radius: var(--sd-r-md);
+      background: color-mix(in srgb, var(--sd-drink-tint) 16%, var(--sd-surface));
+    }
+    .cup-tile svg { height: 70%; width: auto; }
+    .milk-tea { --sd-drink-tint: #d2a679; --sd-drink-pearls: 1; }
+    .peach-tea { --sd-drink-tint: #f4a261; }
+    .matcha { --sd-drink-tint: #8dbf5a; }
+    section, footer { margin-top: var(--sd-s6); break-inside: avoid; }
+    section h2 { margin-bottom: var(--sd-s3); }
+    .outcomes, .steps, .prices {
+      display: grid;
+      gap: var(--sd-s4);
+      padding: 0;
+      list-style: none;
+    }
+    .outcomes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .outcomes li, .steps li { border-top: 1px solid var(--sd-line); padding-top: var(--sd-s3); }
+    .outcomes strong, .steps strong { display: block; margin-bottom: var(--sd-s1); }
+    .outcomes p, .steps p, .price-detail, .scope { color: var(--sd-ink-2); }
+    .outcomes p, .steps p, .price-detail { font-size: var(--sd-fs-small); }
+    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .steps strong { color: var(--sd-brand-strong); }
+    .prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .price {
+      padding: var(--sd-s4);
+      border: 1px solid var(--sd-line);
+      border-radius: var(--sd-r-md);
+      background: var(--sd-bg);
+    }
+    .price-title { display: block; margin-bottom: var(--sd-s1); }
+    .price-amount {
+      font-size: var(--sd-fs-display);
+      font-weight: var(--sd-fw-bold);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .price-detail { margin-top: var(--sd-s2); }
+    .offer { margin-top: var(--sd-s3); font-size: var(--sd-fs-small); }
+    .scope { margin-top: var(--sd-s2); font-size: var(--sd-fs-caption); }
+    footer {
+      display: grid;
+      gap: var(--sd-s1);
+      padding: var(--sd-s4);
+      border: 1px solid var(--sd-accent);
+      border-radius: var(--sd-r-md);
+      background: var(--sd-accent);
+    }
+    footer p { font-size: var(--sd-fs-small); }
+    @media screen and (max-width: 730px) {
+      main { margin: 0; padding: var(--sd-s4); }
+      .hero { grid-template-columns: 1fr; padding: var(--sd-s5); }
+      .cup-tile { width: min(92px, 20vw); }
+      .outcomes, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media screen and (max-width: 500px) {
+      .outcomes, .prices { grid-template-columns: 1fr; }
+      .price-amount { font-size: var(--sd-fs-h1); }
+    }
+    @media print {
+      body { background: var(--sd-surface); }
+      main { width: auto; margin: 0; padding: 0; }
+      .hero, .cup-tile, .cup-tile svg, footer { print-color-adjust: exact; }
+      .outcomes li, .steps li, .price { border-color: var(--sd-ink-2); }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+    <symbol id="drink-cup" viewBox="0 0 64 80">
+      <rect x="35" y="1" width="5" height="24" rx="2.5" fill="var(--sd-brand)" transform="rotate(14 37.5 13)"/>
+      <path d="M11 22 Q32 9 53 22 Z" fill="var(--sd-surface)" stroke="var(--sd-ink)" stroke-opacity=".08"/>
+      <rect x="8" y="20" width="48" height="7" rx="3.5" fill="var(--sd-surface)" stroke="var(--sd-ink)" stroke-opacity=".1"/>
+      <path d="M11 27 L53 27 L48 74 Q47.4 78 43 78 L21 78 Q16.6 78 16 74 Z" fill="var(--sd-surface)" fill-opacity=".7" stroke="var(--sd-ink)" stroke-opacity=".1"/>
+      <path d="M12 35 L52 35 L48 74 Q47.4 78 43 78 L21 78 Q16.6 78 16 74 Z" fill="var(--sd-drink-tint)"/>
+      <path d="M13 46 L51 46 L49.7 58 L14.3 58 Z" fill="var(--sd-brand)"/>
+      <path d="M27 52 q5 -6 10 0 q-5 6 -10 0 Z" fill="var(--sd-surface)" fill-opacity=".9"/>
+      <g fill="var(--sd-ink)" opacity="var(--sd-drink-pearls, 0)">
+        <circle cx="22" cy="72" r="2.6"/><circle cx="28" cy="74" r="2.6"/>
+        <circle cx="34" cy="72.5" r="2.6"/><circle cx="40" cy="74" r="2.6"/>
+        <circle cx="25" cy="67.5" r="2.6"/><circle cx="37" cy="68" r="2.6"/>
+      </g>
+      <path d="M17.5 31 L20.5 72" stroke="var(--sd-surface)" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <main>
+    <header class="hero">
+      <div>
+        <p class="brand">Shop Drink</p>
+        <h1>Khách quét QR, quầy nhận đúng món</h1>
+        <p class="hero-copy">Gọi món tại bàn, thu tiền mặt và chốt ca cho quán trà sữa, cà phê.</p>
+      </div>
+      <figure class="cup-row" aria-hidden="true">
+        <span class="cup-tile milk-tea"><svg viewBox="0 0 64 80"><use href="#drink-cup"/></svg></span>
+        <span class="cup-tile peach-tea"><svg viewBox="0 0 64 80"><use href="#drink-cup"/></svg></span>
+        <span class="cup-tile matcha"><svg viewBox="0 0 64 80"><use href="#drink-cup"/></svg></span>
+      </figure>
+    </header>
+
+    <section aria-labelledby="outcomes">
+      <h2 id="outcomes">Giờ đông, quán vẫn nắm rõ từng đơn</h2>
+      <ul class="outcomes" role="list">
+        <li><strong>Khách tự gọi tại bàn</strong><p>Mở thực đơn và gửi đơn ngay trên điện thoại.</p></li>
+        <li><strong>Quầy thấy rõ tùy chọn</strong><p>Đường, đá, topping và ghi chú đi cùng từng món.</p></li>
+        <li><strong>Chủ quán dễ chốt ca</strong><p>Xem số đã thu, đã hoàn và thực thu theo chi nhánh.</p></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="steps">
+      <h2 id="steps">Từ lúc khách quét mã đến khi chốt ca</h2>
+      <ol class="steps" role="list">
+        <li><strong>Quét mã</strong><p>Khách mở thực đơn từ QR của bàn.</p></li>
+        <li><strong>Chọn món</strong><p>Chọn cỡ ly, đường, đá, topping rồi gửi đơn.</p></li>
+        <li><strong>Pha chế</strong><p>Quầy nhận đơn và mở tem PDF cho từng ly.</p></li>
+        <li><strong>Thu tiền</strong><p>Thu ngân ghi nhận tiền mặt. Chủ quán xem đối soát theo ca.</p></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="prices">
+      <h2 id="prices">Gói dịch vụ · Giá đề xuất</h2>
+      <div class="prices">
+        <div class="price">
+          <strong class="price-title">Một quán</strong>
+          <p><span class="price-amount">299.000 ₫</span></p>
+          <p class="price-detail">Mỗi tháng cho một chi nhánh<br>Phí triển khai 600.000 ₫ mỗi chi nhánh</p>
+        </div>
+        <div class="price">
+          <strong class="price-title">Nhiều chi nhánh · 2–5 điểm</strong>
+          <p><span class="price-amount">399.000 ₫</span></p>
+          <p class="price-detail">Mỗi tháng cho một chi nhánh<br>Phí triển khai 900.000 ₫ mỗi chi nhánh</p>
+        </div>
+      </div>
+      <p class="offer"><strong>Chạy thử 14 ngày tại một chi nhánh với 600.000 ₫.</strong> Khi ký gói năm, phí thử được trừ vào thuê bao năm đầu.</p>
+      <p class="scope">Bản demo có thu tiền mặt, VietQR mô phỏng và tem PDF. VietQR thật đang trong kế hoạch tích hợp, còn Xprinter chờ thử trên thiết bị.</p>
+    </section>
+
+    <footer>
+      <h2>Hẹn xem demo 10 phút tại quán</h2>
+      <p>Nhắn <strong>[Tên bạn]</strong> qua <strong>[SĐT/Zalo]</strong> và cho biết giờ đông nhất của quán.</p>
+    </footer>
+  </main>
+</body>
+</html>

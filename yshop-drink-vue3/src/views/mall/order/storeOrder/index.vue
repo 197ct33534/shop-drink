@@ -1,5 +1,6 @@
 <template>
-   <ContentWrap>
+   <section class="desk-workspace">
+    <div class="desk-tabs">
     <el-tabs v-model="activeName"  @tab-click="handleClick">
       <el-tab-pane label="Tất cả đơn" name=""/>
       <el-tab-pane label="Đơn giao hàng" name="takeout"/>
@@ -10,7 +11,7 @@
       <el-tab-pane v-if="canViewCashShift" label="Đối soát ca" name="guest-cash-shift" />
       <el-tab-pane v-if="canViewVietQrReview" label="Ngoại lệ VietQR" name="guest-vietqr-review" />
     </el-tabs>
-  </ContentWrap>
+    </div>
   <GuestDeskOrders v-if="activeName === 'guest-unpaid'" key="guest-unpaid" />
   <GuestDeskOrders v-else-if="activeName === 'guest-history'" key="guest-history" history />
   <GuestDeliveryOrders v-else-if="activeName === 'guest-delivery' && canViewDelivery" />
@@ -259,6 +260,7 @@
   <OrderRecord ref="formRef5" />
   <StoreOrderRefund ref="formRef6" @success="getList" />
   </template>
+  </section>
 </template>
 
 <script setup lang="ts" name="StoreOrder">
@@ -274,6 +276,7 @@ import StoreOrderRemark from './StoreOrderRemark.vue'
 import StoreOrderRefund from './StoreOrderRefund.vue'
 import OrderDetail from './OrderDetail.vue'
 import OrderRecord from './OrderRecord.vue'
+import './guestDesk/desk.css'
 import GuestDeskOrders from './GuestDeskOrders.vue'
 import GuestDeliveryOrders from './GuestDeliveryOrders.vue'
 import GuestCashShift from './GuestCashShift.vue'

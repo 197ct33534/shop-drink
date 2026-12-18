@@ -17,6 +17,13 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
   const assetProxy = /^https?:\/\//i.test(env.VITE_BASE_URL)
     ? { '/admin-api/infra/file/': { target: env.VITE_BASE_URL, changeOrigin: true } }
     : undefined
+  const h5Proxy = env.VITE_MALL_H5_PROXY_TARGET
+    ? {
+        '/h5/': { target: env.VITE_MALL_H5_PROXY_TARGET, changeOrigin: true },
+        '/app-api/': { target: env.VITE_MALL_H5_API_TARGET || env.VITE_BASE_URL, changeOrigin: true }
+      }
+    : undefined
+  const proxy = { ...assetProxy, ...h5Proxy }
   const modernBuild = command === 'build' && env.VITE_BUILD_MODERN === 'true'
   const dropDebugger = env.VITE_DROP_DEBUGGER === 'true'
   const dropConsole = env.VITE_DROP_CONSOLE === 'true'
@@ -31,9 +38,9 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
       port: Number(env.VITE_PORT), // 端口号
       host: "0.0.0.0",
       open: env.VITE_OPEN === 'true',
-      proxy: assetProxy
+      proxy
     },
-    preview: { proxy: assetProxy },
+    preview: { proxy },
     // 项目使用的vite插件。 单独提取到build/vite/plugin中管理
     plugins: createVitePlugins(!modernBuild),
     esbuild: modernBuild ? { drop: esbuildDrop } : undefined,

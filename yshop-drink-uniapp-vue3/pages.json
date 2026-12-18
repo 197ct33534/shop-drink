@@ -31,6 +31,7 @@
     ,{
       "path": "pages/table-menu/table-menu",
       "style": {
+        "navigationStyle": "custom",
         "navigationBarTitleText": "Thực đơn tại bàn"
       }
     }

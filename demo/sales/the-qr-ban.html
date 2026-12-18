@@ -1,0 +1,205 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop Drink · Thẻ QR dựng bàn</title>
+  <link rel="stylesheet" href="../design/tokens.css">
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--sd-bg);
+      color: var(--sd-ink);
+      font: var(--sd-fs-body)/1.4 var(--sd-font);
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      width: min(100%, 210mm);
+      margin: var(--sd-s6) auto;
+      padding: 10mm;
+      background: var(--sd-surface);
+    }
+    h1, h2, p, ol { margin: 0; }
+    h1 { font-size: var(--sd-fs-h1); }
+    .sheet-heading { margin-bottom: var(--sd-s4); }
+    .sheet-heading p { margin-top: var(--sd-s1); color: var(--sd-ink-2); }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm; }
+    .tent { border: 1px solid var(--sd-ink-2); break-inside: avoid; }
+    .face {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: var(--sd-s3);
+      height: 63mm;
+      padding: var(--sd-s3);
+    }
+    .face--reverse { transform: rotate(180deg); }
+    .fold { border-top: 1px dashed var(--sd-ink-2); }
+    .face-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--sd-s1) var(--sd-s2);
+      padding: var(--sd-s2) var(--sd-s3);
+      border: 1px solid var(--sd-brand);
+      border-radius: var(--sd-r-sm);
+      background: var(--sd-brand);
+      color: var(--sd-surface);
+    }
+    .face-header p { font-size: var(--sd-fs-h2); font-weight: var(--sd-fw-bold); }
+    .face-header span { font-size: var(--sd-fs-caption); font-weight: var(--sd-fw-semi); }
+    .face-body {
+      display: grid;
+      grid-template-columns: 36mm 1fr;
+      align-items: center;
+      gap: var(--sd-s4);
+    }
+    .qr {
+      display: grid;
+      place-items: center;
+      width: 36mm;
+      aspect-ratio: 1;
+      background: var(--sd-surface);
+    }
+    .qr img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .qr img[hidden], .qr-missing[hidden] { display: none; }
+    .qr-missing {
+      display: grid;
+      place-content: center;
+      gap: var(--sd-s1);
+      width: 100%;
+      height: 100%;
+      padding: var(--sd-s2);
+      border: 1px dashed var(--sd-brand);
+      border-radius: var(--sd-r-md);
+      background: var(--sd-brand-soft);
+      color: var(--sd-brand-strong);
+      text-align: center;
+      font-size: var(--sd-fs-caption);
+    }
+    .qr-missing strong { font-size: var(--sd-fs-small); }
+    .table-name { font-size: var(--sd-fs-display); line-height: 1.1; }
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sd-s1);
+      margin-top: var(--sd-s2);
+      padding: 0;
+      list-style: none;
+      font-size: var(--sd-fs-caption);
+      font-weight: var(--sd-fw-semi);
+    }
+    .steps span { margin-right: var(--sd-s1); color: var(--sd-brand-strong); }
+    .queue { margin-top: var(--sd-s1); color: var(--sd-ink-2); font-size: var(--sd-fs-caption); }
+    .guides {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sd-s2) var(--sd-s5);
+      margin-top: var(--sd-s3);
+      color: var(--sd-ink-2);
+      font-size: var(--sd-fs-caption);
+    }
+    .guides span::before {
+      display: inline-block;
+      width: var(--sd-s6);
+      margin-right: var(--sd-s2);
+      border-top: 1px solid currentColor;
+      vertical-align: middle;
+      content: "";
+    }
+    .guides .fold-key::before { border-top-style: dashed; }
+    @media screen and (max-width: 760px) {
+      main { width: min(100%, 390px); margin: 0 auto; padding: var(--sd-s3); }
+      .cards { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media screen and (max-width: 380px) {
+      .face-body { grid-template-columns: 30mm 1fr; gap: var(--sd-s3); }
+      .qr { width: 30mm; }
+      .table-name { font-size: var(--sd-fs-h1); }
+    }
+    @media print {
+      body { background: var(--sd-surface); }
+      main { width: auto; margin: 0; padding: 0; }
+      .sheet-heading { display: none; }
+      .face-header, .qr { print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="sheet-heading">
+      <h1>Thẻ QR dựng bàn</h1>
+      <p>In một mặt trên giấy A4 dọc ở tỷ lệ 100%. Cắt theo viền liền rồi gấp theo nét đứt.</p>
+    </header>
+    <div class="cards"></div>
+    <p class="guides"><span>Cắt theo viền</span><span class="fold-key">Gấp ở giữa thẻ</span></p>
+    <noscript><p>Hãy bật JavaScript để mở mẫu thẻ bàn.</p></noscript>
+  </main>
+
+  <template id="face-template">
+    <div class="face">
+      <header class="face-header">
+        <p>Quét để gọi món</p>
+        <span>Shop Drink</span>
+      </header>
+      <div class="face-body">
+        <div class="qr">
+          <img hidden>
+          <p class="qr-missing">
+            <strong>Chưa có mã QR</strong>
+            <span>Lưu ảnh vào thư mục <code>qr</code> với tên</span>
+            <code class="qr-filename"></code>
+          </p>
+        </div>
+        <div>
+          <h2 class="table-name"></h2>
+          <ol class="steps" role="list">
+            <li>Quét mã</li>
+            <li><span aria-hidden="true">→</span>Chọn món</li>
+            <li><span aria-hidden="true">→</span>Gửi đơn</li>
+          </ol>
+          <p class="queue">Quầy nhận đơn và pha ngay.</p>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const cards = document.querySelector('.cards');
+    const template = document.querySelector('#face-template');
+
+    for (const number of ['01', '02', '03', '04']) {
+      const table = `Bàn ${number}`;
+      const filename = `ban-${number}.png`;
+      const face = template.content.firstElementChild.cloneNode(true);
+      face.querySelector('.table-name').textContent = table;
+      face.querySelector('.qr-filename').textContent = filename;
+
+      const reverse = face.cloneNode(true);
+      reverse.classList.add('face--reverse');
+      reverse.setAttribute('aria-hidden', 'true');
+
+      for (const panel of [face, reverse]) {
+        const image = panel.querySelector('img');
+        image.alt = `Mã QR gọi món tại ${table}`;
+        image.addEventListener('load', () => {
+          panel.querySelector('.qr-missing').hidden = true;
+          image.hidden = false;
+        }, { once: true });
+        image.src = `qr/${filename}`;
+      }
+
+      const fold = document.createElement('div');
+      fold.className = 'fold';
+      fold.setAttribute('aria-hidden', 'true');
+
+      const card = document.createElement('article');
+      card.className = 'tent';
+      card.append(reverse, fold, face);
+      cards.append(card);
+    }
+  </script>
+</body>
+</html>

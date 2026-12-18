@@ -40,19 +40,20 @@ watch(
 </script>
 
 <template>
-  <div :class="prefixCls" class="flex flex-wrap space-x-14px">
-    <span
-      v-for="(item, i) in schema"
-      :key="`radio-${i}`"
+  <div :class="prefixCls" class="flex flex-wrap gap-4px">
+    <button
+      v-for="item in schema"
+      :key="item"
+      type="button"
       :class="{ 'is-active': colorVal === item }"
-      :style="{
-        background: item
-      }"
-      class="mb-5px h-20px w-20px cursor-pointer border-2px border-gray-300 rounded-2px border-solid text-center leading-20px"
+      :aria-label="'Màu ' + item"
+      :aria-pressed="colorVal === item"
       @click="colorVal = item"
     >
-      <Icon v-if="colorVal === item" :size="16" color="#fff" icon="ep:check" />
-    </span>
+      <span class="swatch" :style="{ background: item }">
+        <Icon v-if="colorVal === item" :size="13" icon="ep:check" />
+      </span>
+    </button>
   </div>
 </template>
 
@@ -60,8 +61,36 @@ watch(
 $prefix-cls: #{$namespace}-color-radio-picker;
 
 .#{$prefix-cls} {
-  .is-active {
+  button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--sd-r-pill);
+    background: none;
+    cursor: pointer;
+  }
+
+  .swatch {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border: 1px solid var(--sd-muted);
+    border-radius: var(--sd-r-pill);
+  }
+
+  .is-active,
+  button:focus-visible {
     border-color: var(--el-color-primary);
+  }
+
+  :deep(.el-icon) {
+    border-radius: var(--sd-r-pill);
+    background: var(--sd-surface);
+    color: var(--sd-ink);
   }
 }
 </style>

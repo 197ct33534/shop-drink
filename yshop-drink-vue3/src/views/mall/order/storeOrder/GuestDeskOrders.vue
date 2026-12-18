@@ -1,11 +1,11 @@
 <template>
-  <ContentWrap>
-    <el-form inline @submit.prevent="refreshOrders">
+  <section :class="{ 'desk-panel': !queue }" aria-label="Đơn tại bàn">
+    <el-form class="desk-tools" :class="{ 'prep-tools': queue }" inline @submit.prevent="refreshOrders">
       <el-form-item label="Chi nhánh">
         <el-select
           v-model="shopId"
           placeholder="Chọn chi nhánh"
-          class="!w-240px"
+          class="desk-branch-select"
           :loading="loadingShops"
           @change="changeShop"
         >
@@ -17,7 +17,7 @@
           v-model="tableId"
           clearable
           placeholder="Tất cả bàn"
-          class="!w-200px"
+          class="desk-table-select"
           :disabled="shopId === undefined"
           :loading="loadingTables"
           @change="refreshOrders"
@@ -33,8 +33,27 @@
       <el-form-item>
         <el-button native-type="submit" :disabled="shopId === undefined">Làm mới</el-button>
       </el-form-item>
+      <span v-if="queue && shopId !== undefined" class="prep-total" aria-live="polite">
+        {{ total }} đơn trong hàng chờ
+      </span>
     </el-form>
+    <div v-if="queue" v-loading="loadingOrders" :aria-busy="loadingOrders">
+      <PreparationBoard
+        v-if="visibleBoardOrders.length"
+        :orders="visibleBoardOrders"
+        :new-ids="newOrderIds"
+        :preparation="preparation"
+        :payment-labels="paymentLabels"
+        :can-prepare="canPrepare"
+        :preparing-id="preparingId"
+        :loading="loadingOrders"
+        @advance="advancePreparation"
+      />
+      <DeskEmpty v-else class="desk-panel" :message="loadingOrders ? 'Đang tải đơn…' : emptyText" />
+    </div>
     <el-table
+      v-else
+      class="desk-table"
       v-loading="loadingOrders"
       :data="orders"
       row-key="id"
@@ -46,22 +65,19 @@
         <template #default="{ row }">{{ shopName(row.shopId) }}</template>
       </el-table-column>
       <el-table-column label="Bàn" prop="tableLabel" min-width="110" />
-      <el-table-column v-if="queue" label="Món cần pha chế" min-width="240">
+      <el-table-column v-if="history" label="Pha chế" min-width="140">
         <template #default="{ row }">
-          <ul class="m-0 list-none p-0">
-            <li v-for="(item, index) in row.items" :key="index" class="mb-2 last:mb-0">
-              <strong>{{ item.quantity }} × {{ item.title }}</strong>
-              <div v-if="item.options.length">{{ item.options.join(' · ') }}</div>
-              <div v-if="item.note" class="break-words">Ghi chú: {{ item.note }}</div>
-            </li>
-          </ul>
+          <DeskBadge :tone="preparationTone[row.preparationStatus as GuestPreparationStatus]">
+            {{ preparation[row.preparationStatus]?.label ?? 'Chưa rõ' }}
+          </DeskBadge>
         </template>
       </el-table-column>
-      <el-table-column v-if="queue || history" label="Pha chế" min-width="120">
-        <template #default="{ row }">{{ preparation[row.preparationStatus]?.label ?? '—' }}</template>
-      </el-table-column>
-      <el-table-column v-if="queue || history" label="Thanh toán" min-width="135">
-        <template #default="{ row }">{{ paymentLabels[row.paymentStatus] ?? '—' }}</template>
+      <el-table-column v-if="history" label="Thanh toán" min-width="165">
+        <template #default="{ row }">
+          <DeskBadge :tone="paymentTone[row.paymentStatus as GuestDeskOrder['paymentStatus']]">
+            {{ paymentLabels[row.paymentStatus] ?? 'Chưa rõ' }}
+          </DeskBadge>
+        </template>
       </el-table-column>
       <el-table-column label="Số tiền phải trả" min-width="140">
         <template #default="{ row }">{{ formatMoney(row.total, row.currency ?? null) }}</template>
@@ -69,26 +85,11 @@
       <el-table-column label="Giờ đặt đơn" min-width="155">
         <template #default="{ row }">{{ formatDate(row.createTime, 'DD/MM/YYYY HH:mm') }}</template>
       </el-table-column>
-      <el-table-column v-if="canPrepare" label="Thao tác" min-width="145">
-        <template #default="{ row }">
-          <el-button
-            v-if="preparation[row.preparationStatus]?.next"
-            link
-            type="primary"
-            :loading="preparingId === row.id"
-            :disabled="preparingId !== undefined"
-            @click="advancePreparation(row)"
-          >
-            {{ preparation[row.preparationStatus].action }}
-          </el-button>
-        </template>
-      </el-table-column>
-      <el-table-column v-if="canCollectCash" label="Thu tiền tại quầy" min-width="145">
+      <el-table-column v-if="canCollectCash" label="Thu tiền tại quầy" min-width="165">
         <template #default="{ row }">
           <el-button
             v-if="cashAmount(row)"
-            type="primary"
-            link
+            class="desk-cta"
             :loading="collectingId === row.id"
             :disabled="collectingId !== undefined"
             @click="collectCash(row)"
@@ -109,6 +110,7 @@
           </el-button>
         </template>
       </el-table-column>
+      <template #empty><DeskEmpty :message="emptyText" /></template>
     </el-table>
     <Pagination v-model:page="pageNo" v-model:limit="pageSize" :total="total" @pagination="loadOrders" />
     <el-dialog
@@ -153,10 +155,11 @@
         </el-button>
       </template>
     </el-dialog>
-  </ContentWrap>
+  </section>
 </template>
 
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
 import {
   getGuestOrderShops,
   getGuestOrderTables,
@@ -174,8 +177,13 @@ import {
 import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
+import PreparationBoard from './guestDesk/PreparationBoard.vue'
+import DeskBadge from './guestDesk/DeskBadge.vue'
+import DeskEmpty from './guestDesk/DeskEmpty.vue'
+import { paymentTone, preparationTone } from './guestDesk/status'
 
 const props = defineProps<{ queue?: boolean; history?: boolean }>()
+const route = useRoute()
 const canPrepare = computed(() => props.queue && checkPermi(['order:store-order:guest-prepare']))
 const canCollectCash = computed(() => !props.queue && !props.history && checkPermi(['order:store-order:guest-cash']))
 const canCancel = computed(() => !props.queue && checkPermi(['order:store-order:guest-cancel']))
@@ -220,6 +228,14 @@ const tableId = ref<number | ''>()
 const pageNo = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+// Keep the lane scroll positions on refresh. A change of filter or page hides the old snapshot.
+const boardKey = computed(() => [shopId.value, tableId.value, pageNo.value, pageSize.value].join('/'))
+const boardSnapshot = shallowRef<{ key: string; requestedAt: number; rows: GuestDeskOrder[] }>()
+const newOrderIds = shallowRef<ReadonlySet<number>>(new Set())
+const visibleBoardOrders = computed(() => {
+  const snapshot = boardSnapshot.value
+  return snapshot && snapshot.key === boardKey.value ? snapshot.rows : []
+})
 const emptyText = computed(() => {
   if (shopId.value === undefined) return 'Chọn chi nhánh để xem đơn'
   if (props.queue) return 'Không có đơn chờ xử lý'
@@ -234,6 +250,8 @@ const loadOrders = async () => {
   const branch = shopId.value
   if (branch === undefined) return
   const requestId = ++latestOrderRequest
+  const requestedAt = Date.now()
+  const key = boardKey.value
   loadingOrders.value = true
   orders.value = []
   try {
@@ -249,12 +267,25 @@ const loadOrders = async () => {
     if (requestId !== latestOrderRequest) return
     orders.value = data.list
     total.value = data.total
+    if (props.queue) {
+      const previous = boardSnapshot.value
+      const previousIds = new Set(previous?.rows.map(({ id }) => id))
+      newOrderIds.value = new Set(previous?.key === key
+        ? data.list
+          .filter((order) => !previousIds.has(order.id) && new Date(order.createTime).getTime() >= previous.requestedAt)
+          .map(({ id }) => id)
+        : [])
+      boardSnapshot.value = { key, requestedAt, rows: data.list }
+    }
     if (pageNo.value > 1 && !data.list.length && (pageNo.value - 1) * pageSize.value >= data.total) {
       pageNo.value = Math.max(1, Math.ceil(data.total / pageSize.value))
       await loadOrders()
     }
   } catch {
-    if (requestId === latestOrderRequest) total.value = 0
+    if (requestId === latestOrderRequest) {
+      total.value = 0
+      boardSnapshot.value = undefined
+    }
   } finally {
     if (requestId === latestOrderRequest) loadingOrders.value = false
   }
@@ -376,8 +407,13 @@ onMounted(async () => {
   loadingShops.value = true
   try {
     shops.value = await getGuestOrderShops()
-    if (shops.value.length === 1) {
-      shopId.value = shops.value[0].id
+    const queryShopId = route.query.shopId
+    const requestedShop = props.queue && typeof queryShopId === 'string'
+      ? shops.value.find(({ id }) => String(id) === queryShopId)
+      : undefined
+    const initialShop = requestedShop ?? (shops.value.length === 1 ? shops.value[0] : undefined)
+    if (initialShop) {
+      shopId.value = initialShop.id
       await changeShop()
     }
   } catch {

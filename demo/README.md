@@ -1,0 +1,52 @@
+# Chạy demo Quán mẫu Sài Gòn trên Windows
+
+## Chuẩn bị một lần
+
+1. Nhờ người cài đặt bật MySQL trong Laragon và chuẩn bị **schema riêng cho demo** theo [hướng dẫn Laragon](../yshop-drink-boot3/script/docker/Docker-HOWTO.md). Cần seed, fixture Việt Nam, món hai topping, các migration QR, đơn hàng, POS, VietQR, tem, giao hàng, và cấu hình giao hàng mẫu. Chuẩn bị sẵn tài khoản Admin có quyền mở danh sách chi nhánh.
+2. Sao chép `demo.local.env.example` thành `demo.local.env` trong thư mục này. Điền `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA` và cổng MySQL. Nếu máy có nhiều card mạng, điền IPv4 của Wi-Fi vào `DEMO_LAN_IP`. Giữ tệp này trên máy demo.
+3. Máy cần Java 17, Node.js và Admin đã có `node_modules`. Cần Maven khi launcher phải build backend. H5 repo dùng cấu trúc UniApp HBuilderX và không có lệnh npm để chạy H5. Launcher dùng bộ CLI UniApp Vue 3 đã cài, có `@dcloudio/vite-plugin-uni`, `@dcloudio/uni-app`, `@dcloudio/uni-h5`, Vue, Sass, Less và phụ thuộc trong [package.json H5](../yshop-drink-uniapp-vue3/package.json). Nếu máy chưa có bộ công cụ kiểm thử cạnh repo trong `.yshop-h5-verification`, nhờ người cài chỉ `H5_TOOLCHAIN` tới thư mục dự án CLI đã chuẩn bị. Launcher không cài thêm gói.
+
+## Trước buổi demo 15 phút
+
+1. Mở Laragon và bật **MySQL**. Đảm bảo máy và điện thoại cùng Wi-Fi. Mở Windows PowerShell trong thư mục gốc của dự án.
+2. Nếu cần làm mới dữ liệu, dừng bản demo đang chạy và sao lưu schema trước. Chạy lệnh sau rồi **gõ đúng tên schema** khi được hỏi. Bước này dọn lịch sử kiểm thử và nạp lại dữ liệu mẫu. Chỉ cần thực hiện khi muốn làm mới.
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\reset-demo-data.ps1
+   ```
+
+3. Chạy lệnh dưới đây và chờ thông báo Admin đã sẵn sàng. Redis đang chạy sẽ được dùng lại. Lần đầu có thể mất vài phút để build. Nếu lỗi, xem nhật ký trong `demo\.run`.
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\start-demo.ps1 -OpenBrowser
+   ```
+
+4. Dùng tài khoản quản trị đã chuẩn bị, mở danh sách chi nhánh, chọn **Quán mẫu Sài Gòn → Bàn & QR**, rồi chọn **Bàn 01** đến **Bàn 04** để mở liên kết hoặc tải mã. Kiểm tra mã bằng điện thoại trước buổi demo. Liên kết phải bắt đầu bằng địa chỉ H5 trên mạng nội bộ mà launcher in ra. Nếu không mở được, kiểm tra `DEMO_LAN_IP`, cổng Admin trong tường lửa Windows và khả năng các thiết bị cùng Wi-Fi kết nối với nhau.
+5. Thử gửi một ly từ điện thoại. Dùng `vnbarista` để mở quầy pha chế và tem từng ly, dùng `vncashier` để ghi nhận tiền mặt và xem đối soát ca. Hai tài khoản dùng mật khẩu mẫu `YshopVnLocal2026`. Có thể lưu tem PDF qua hộp thoại in của trình duyệt. Với VietQR mô phỏng, khách mở yêu cầu thanh toán từ biên nhận. Để ghi nhận chuyển khoản thử, người cài đặt cần đặt khóa riêng `VIETQR_CHECKSUM_KEY` và gửi webhook đã ký như trong [hướng dẫn VietQR](../yshop-drink-boot3/script/docker/Docker-HOWTO.md#vietqr-mô-phỏng).
+
+## Chuyển sang chỉ xem thực đơn
+
+Từ thư mục gốc, dừng demo rồi khởi động với `-MenuOnly` để tắt gửi đơn từ H5.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\stop-demo.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\start-demo.ps1 -MenuOnly
+```
+
+Chờ Admin sẵn sàng rồi quét lại cùng thẻ QR và tải lại trang trên điện thoại. Khách vẫn xem thực đơn, chọn món và xem báo giá. Hai chế độ dùng cùng địa chỉ H5 và cổng khi cấu hình mạng giữ nguyên. Để mở lại nhận đơn, chạy lệnh dừng rồi chạy lại `start-demo.ps1` bỏ `-MenuOnly`.
+
+Mỗi lần chuyển đều build lại H5 và khởi động lại dịch vụ demo. Dự trù vài phút cho mỗi lượt chuyển, lâu hơn nếu Maven phải build backend. Bấm giờ khi diễn tập trên máy mang đi demo. Nếu vượt thời lượng của cảnh, dùng đoạn quay sẵn và nói rõ đó là bản ghi.
+
+## Tùy chọn build backend
+
+Launcher tự chạy `mvn -pl yshop-server -am package -Dmaven.test.skip=true` khi thiếu JAR hoặc khi có tệp `.java`, `.xml` (kể cả `pom.xml`) hoặc `.yaml` trong backend mới hơn JAR. Các thư mục `target` được bỏ qua khi dò tệp nguồn. Dùng `-Rebuild` để buộc build backend hoặc `-NoBuild` để dùng JAR đang có. `-NoBuild` cần có sẵn JAR và vẫn build H5.
+
+## Sau buổi demo
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\stop-demo.ps1
+```
+
+Cả ba lệnh nhận `-DryRun` hoặc `-WhatIf` để xem trước.
+
+Mặc định Admin dùng cổng `5173`, chuyển tiếp `/h5/` tới bản H5 production tại `127.0.0.1:5198`, và chuyển tiếp API cùng địa chỉ tới Spring tại `127.0.0.1:48144`. Launcher đặt `VITE_MALL_H5_DOMAIN` theo địa chỉ Wi-Fi của máy để QR mở được trên điện thoại. Chạy lại launcher sau khi đổi Wi-Fi hoặc đổi cổng.

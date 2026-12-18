@@ -1,12 +1,16 @@
 <template>
-  <ContentWrap>
+  <section class="desk-workspace">
+    <header class="desk-hero">
+      <h1>Quầy pha chế</h1>
+    </header>
+    <div class="desk-tabs">
    <el-tabs v-model="activeName" @tab-change="handleTabChange">
      <el-tab-pane label="Hàng chờ tại bàn" name="guest-queue" />
      <el-tab-pane v-if="canViewDelivery" label="Đơn giao hàng mô phỏng" name="guest-delivery" />
      <el-tab-pane v-if="canPrintGuestLabels" label="Tem từng ly" name="guest-labels" />
      <el-tab-pane label="Đơn thông thường" name="regular" />
    </el-tabs>
- </ContentWrap>
+    </div>
  <GuestDeskOrders v-if="activeName === 'guest-queue'" queue />
  <GuestDeliveryOrders v-else-if="activeName === 'guest-delivery' && canViewDelivery" />
  <GuestLabelQueue v-else-if="activeName === 'guest-labels' && canPrintGuestLabels" />
@@ -102,10 +106,12 @@
  <OrderDetail ref="formRef4" />
  <OrderRecord ref="formRef5" />
  </template>
+  </section>
 </template>
 
 <script setup lang="ts" name="StoreOrder">
 // import { dateFormatter } from '@/utils/formatTime'
+import './guestDesk/desk.css'
 import download from '@/utils/download'
 import * as StoreOrderApi from '@/api/mall/order/storeOrder'
 import StoreOrderForm from './StoreOrderForm.vue'

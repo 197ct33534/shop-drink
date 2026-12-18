@@ -1,0 +1,102 @@
+html:root {
+  --sd-shell-surface: var(--sd-surface);
+  --sd-shell-ink: var(--sd-ink);
+  --sd-shell-secondary: var(--sd-ink-2);
+  --sd-shell-line: var(--sd-line);
+  --sd-shell-active: var(--sd-brand-soft);
+  --sd-shell-active-ink: var(--sd-brand);
+  --el-font-family: var(--sd-font);
+  --el-border-radius-base: var(--sd-r-sm);
+  --el-border-radius-small: var(--sd-r-sm);
+  --el-color-primary: var(--sd-brand);
+  --el-color-primary-light-3: color-mix(in srgb, var(--el-color-primary) 84%, var(--sd-surface));
+  --el-color-primary-light-5: color-mix(in srgb, var(--el-color-primary) 55%, var(--sd-surface));
+  --el-color-primary-light-7: color-mix(in srgb, var(--el-color-primary) 33%, var(--sd-surface));
+  --el-color-primary-light-8: color-mix(in srgb, var(--el-color-primary) 22%, var(--sd-surface));
+  --el-color-primary-light-9: color-mix(in srgb, var(--el-color-primary) 12%, var(--sd-surface));
+  --el-color-primary-dark-2: color-mix(in srgb, var(--el-color-primary) 72%, var(--sd-ink));
+}
+
+html:not(.dark) {
+  --el-bg-color: var(--sd-surface);
+  --el-bg-color-page: var(--sd-bg);
+  --el-bg-color-overlay: var(--sd-surface);
+  --el-text-color-primary: var(--sd-ink);
+  --el-text-color-regular: var(--sd-ink-2);
+  --el-text-color-secondary: color-mix(in srgb, var(--sd-muted) 65%, var(--sd-ink));
+  --el-text-color-placeholder: var(--el-text-color-secondary);
+  --el-fill-color-light: var(--sd-bg);
+  --el-border-color: var(--sd-line);
+  --el-border-color-light: var(--sd-line);
+  --el-border-color-lighter: var(--sd-line);
+  --el-box-shadow-light: var(--sd-shadow-1);
+  --el-box-shadow: var(--sd-shadow-2);
+  --el-box-shadow-dark: var(--sd-shadow-2);
+}
+
+html.dark {
+  --sd-shell-surface: var(--el-bg-color);
+  --sd-shell-ink: var(--el-text-color-primary);
+  --sd-shell-secondary: var(--el-text-color-regular);
+  --sd-shell-line: var(--el-border-color);
+  --sd-shell-active: var(--sd-brand-strong);
+  --sd-shell-active-ink: var(--sd-brand-soft);
+  --el-color-primary-light-3: color-mix(in srgb, var(--el-color-primary) 84%, var(--sd-surface));
+  --el-color-primary-light-5: color-mix(in srgb, var(--el-color-primary) 65%, var(--sd-ink));
+  --el-color-primary-light-7: color-mix(in srgb, var(--el-color-primary) 45%, var(--sd-ink));
+  --el-color-primary-light-8: color-mix(in srgb, var(--el-color-primary) 36%, var(--sd-ink));
+  --el-color-primary-light-9: color-mix(in srgb, var(--el-color-primary) 28%, var(--sd-ink));
+  --el-color-primary-dark-2: color-mix(in srgb, var(--el-color-primary) 72%, var(--sd-ink));
+}
+
+html,
+body {
+  font-family: var(--sd-font);
+}
+
+.el-card.el-card {
+  --el-card-border-radius: var(--sd-r-md);
+}
+
+.el-dialog.el-dialog {
+  --el-dialog-border-radius: var(--sd-r-md);
+}
+
+.el-button {
+  font-family: inherit;
+}
+
+.el-button--primary:not(.is-link, .is-text, .is-plain, .el-button--small) {
+  min-height: 40px;
+  font-size: var(--sd-fs-body);
+  font-weight: var(--sd-fw-semi);
+}
+
+.el-table.el-table {
+  --el-table-row-hover-bg-color: var(--el-color-primary-light-9);
+  --el-table-current-row-bg-color: var(--el-color-primary-light-9);
+}
+
+#app :where(button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .el-button--primary:not(.is-link, .is-text, .is-plain, .el-button--small) {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app *,
+  #app *::before,
+  #app *::after,
+  .el-popper,
+  .el-overlay,
+  .el-overlay * {
+    animation-duration: var(--sd-dur) !important;
+    transition-duration: var(--sd-dur) !important;
+    scroll-behavior: auto !important;
+  }
+}

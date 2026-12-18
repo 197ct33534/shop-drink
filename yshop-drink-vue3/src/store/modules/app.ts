@@ -9,6 +9,34 @@ import { ThemeTypes } from '@/types/theme'
 
 const { wsCache } = useCache()
 
+const THEME_VERSION_KEY = 'shop-drink-theme-version'
+const THEME_VERSION = 1
+
+const defaultTheme: ThemeTypes = {
+  elColorPrimary: 'var(--sd-brand)',
+  leftMenuBorderColor: 'var(--sd-shell-line)',
+  leftMenuBgColor: 'var(--sd-shell-surface)',
+  leftMenuBgLightColor: 'var(--sd-shell-surface)',
+  leftMenuBgActiveColor: 'var(--sd-shell-active)',
+  leftMenuCollapseBgActiveColor: 'var(--sd-shell-active)',
+  leftMenuTextColor: 'var(--sd-shell-secondary)',
+  leftMenuTextActiveColor: 'var(--sd-shell-active-ink)',
+  logoTitleTextColor: 'var(--sd-shell-ink)',
+  logoBorderColor: 'var(--sd-shell-line)',
+  topHeaderBgColor: 'var(--sd-shell-surface)',
+  topHeaderTextColor: 'var(--sd-shell-ink)',
+  topHeaderHoverColor: 'var(--sd-shell-active)',
+  topToolBorderColor: 'var(--sd-shell-line)'
+}
+
+const loadTheme = (): ThemeTypes => {
+  if (wsCache.get(THEME_VERSION_KEY) !== THEME_VERSION) {
+    wsCache.delete(CACHE_KEY.THEME)
+    wsCache.set(THEME_VERSION_KEY, THEME_VERSION)
+  }
+  return { ...defaultTheme, ...wsCache.get(CACHE_KEY.THEME) }
+}
+
 interface AppState {
   breadcrumb: boolean
   breadcrumbIcon: boolean
@@ -68,36 +96,7 @@ export const useAppStore = defineStore('app', {
       layout: wsCache.get(CACHE_KEY.LAYOUT) || 'classic', // layout布局
       isDark: wsCache.get(CACHE_KEY.IS_DARK) || false, // 是否是暗黑模式
       currentSize: wsCache.get('default') || 'default', // 组件尺寸
-      theme: wsCache.get(CACHE_KEY.THEME) || {
-        // 主题色
-        elColorPrimary: '#409eff',
-        // 左侧菜单边框颜色
-        leftMenuBorderColor: 'inherit',
-        // 左侧菜单背景颜色
-        leftMenuBgColor: '#001529',
-        // 左侧菜单浅色背景颜色
-        leftMenuBgLightColor: '#0f2438',
-        // 左侧菜单选中背景颜色
-        leftMenuBgActiveColor: 'var(--el-color-primary)',
-        // 左侧菜单收起选中背景颜色
-        leftMenuCollapseBgActiveColor: 'var(--el-color-primary)',
-        // 左侧菜单字体颜色
-        leftMenuTextColor: '#bfcbd9',
-        // 左侧菜单选中字体颜色
-        leftMenuTextActiveColor: '#fff',
-        // logo字体颜色
-        logoTitleTextColor: '#fff',
-        // logo边框颜色
-        logoBorderColor: 'inherit',
-        // 头部背景颜色
-        topHeaderBgColor: '#fff',
-        // 头部字体颜色
-        topHeaderTextColor: 'inherit',
-        // 头部悬停颜色
-        topHeaderHoverColor: '#f6f6f6',
-        // 头部边框颜色
-        topToolBorderColor: '#eee'
-      }
+      theme: loadTheme()
     }
   },
   getters: {
@@ -229,7 +228,7 @@ export const useAppStore = defineStore('app', {
     },
     setLayout(layout: LayoutType) {
       if (this.mobile && layout !== 'classic') {
-        ElMessage.warning('移动端模式下不支持切换其他布局')
+        ElMessage.warning('Không thể đổi bố cục trên màn hình nhỏ.')
         return
       }
       this.layout = layout

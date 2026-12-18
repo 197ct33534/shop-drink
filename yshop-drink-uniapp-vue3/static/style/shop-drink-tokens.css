@@ -1,0 +1,57 @@
+/* Shop Drink design tokens - nguồn chung cho H5, Admin và tài liệu bán hàng.
+   Sao chép nguyên khối :root này vào từng ứng dụng; không đổi giá trị ở nơi khác. */
+:root {
+  /* Thương hiệu */
+  --sd-brand: #0f6b4f;        /* xanh lá trà: nền thương hiệu, nút chính, mục đang chọn */
+  --sd-brand-strong: #0a4f3a; /* hover/pressed */
+  --sd-brand-soft: #e3f1ea;   /* nền nhạt cho chip đang chọn, vùng nhấn */
+  --sd-accent: #ff6b3d;       /* cam đào: CTA chốt (Gửi đơn, Thu tiền), số nổi bật, ngày hôm nay */
+  --sd-accent-strong: #e5532a;
+  --sd-accent-soft: #fff0ea;
+
+  /* Chữ và nền */
+  --sd-ink: #1d1a17;          /* chữ chính, thanh giỏ hàng tối */
+  --sd-ink-2: #4a443e;        /* chữ phụ */
+  --sd-muted: #8a827a;        /* chú thích */
+  --sd-line: #ebe6e0;         /* viền, đường kẻ */
+  --sd-bg: #f6f4f1;           /* nền trang Admin, nền H5 dưới thẻ */
+  --sd-surface: #ffffff;      /* thẻ, bảng, sheet */
+
+  /* Trạng thái đơn - dùng thống nhất ở H5, quầy và Admin */
+  --sd-pending: #f5a524;      /* Chờ pha */
+  --sd-pending-soft: #fff6e3;
+  --sd-preparing: #2f6fed;    /* Đang pha */
+  --sd-preparing-soft: #eaf1ff;
+  --sd-done: #12a150;         /* Xong / Đã thu tiền */
+  --sd-done-soft: #e6f6ed;
+  --sd-danger: #e5484d;       /* Hủy, lỗi, quá giờ */
+  --sd-danger-soft: #fdecec;
+
+  /* Chữ */
+  --sd-font: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sd-fs-display: 40px;  /* số liệu lớn, mã đơn */
+  --sd-fs-h1: 28px;
+  --sd-fs-h2: 20px;
+  --sd-fs-body: 16px;
+  --sd-fs-small: 14px;
+  --sd-fs-caption: 13px;  /* không dùng chữ nhỏ hơn */
+  --sd-fw-bold: 700;
+  --sd-fw-semi: 600;
+
+  /* Khoảng cách: bội số 4 */
+  --sd-s1: 4px; --sd-s2: 8px; --sd-s3: 12px; --sd-s4: 16px; --sd-s5: 20px; --sd-s6: 24px; --sd-s8: 32px; --sd-s10: 40px;
+
+  /* Bo góc và đổ bóng */
+  --sd-r-sm: 8px;    /* chip, input */
+  --sd-r-md: 14px;   /* thẻ */
+  --sd-r-lg: 22px;   /* bottom sheet, thẻ lớn, khối hero */
+  --sd-r-pill: 999px;
+  --sd-shadow-1: 0 1px 2px rgba(29, 26, 23, .06), 0 2px 8px rgba(29, 26, 23, .05);
+  --sd-shadow-2: 0 8px 24px rgba(29, 26, 23, .12);
+  --sd-shadow-bar: 0 -6px 24px rgba(29, 26, 23, .16);
+
+  /* Chuyển động: tắt khi prefers-reduced-motion */
+  --sd-ease: cubic-bezier(.2, .8, .2, 1);
+  --sd-dur: 180ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --sd-dur: 0ms; } }

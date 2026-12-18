@@ -1,5 +1,5 @@
 <script setup>
-import { onHide,onLaunch,onShow } from '@dcloudio/uni-app'
+import { onLaunch,onShow } from '@dcloudio/uni-app'
 import { storeToRefs } from 'pinia'
 import { useMainStore } from '@/store/store'
 const main = useMainStore()
@@ -12,7 +12,6 @@ import {
 import { APP_ID } from '@/config'
 
 onLaunch(() => {
-	console.log('App Launch')
 	// 冷启动从本地恢复会话，避免 Pinia 空态导致登录态丢失
 	main.init()
 	// #ifdef MP-WEIXIN
@@ -24,7 +23,6 @@ onLaunch(() => {
 })
 
 onShow(() => {
-    console.log('App Show')
    
 	// #ifdef H5
 	if (isWeixin() && location.hash.split('?')[0] !== '#/pages/table-menu/table-menu') {
@@ -38,12 +36,6 @@ onShow(() => {
 	}
 	// #endif
 })
-
-onHide(() => {
-   console.log('App Hide')
-})
-
-
 
 const wechatMiniLogin = () => {
 	//this.$u.toast('登录中');
