@@ -34,6 +34,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\reset-demo-data.p
 4. Dùng tài khoản quản trị đã chuẩn bị, mở danh sách chi nhánh, chọn **Tiệm Trà Nhà Gạo → Bàn & QR**, rồi chọn **Bàn 01** đến **Bàn 04** để mở liên kết hoặc tải mã. Kiểm tra mã bằng điện thoại trước buổi demo. Liên kết phải bắt đầu bằng địa chỉ H5 trên mạng nội bộ mà launcher in ra. Nếu không mở được, kiểm tra `DEMO_LAN_IP`, cổng Admin trong tường lửa Windows và khả năng các thiết bị cùng Wi-Fi kết nối với nhau.
 5. Thử gửi một ly từ điện thoại. Dùng `vnbarista` để mở quầy pha chế và tem từng ly, dùng `vncashier` để ghi nhận tiền mặt và xem đối soát ca. Hai tài khoản dùng mật khẩu mẫu `YshopVnLocal2026`. Có thể lưu tem PDF qua hộp thoại in của trình duyệt. Với VietQR mô phỏng, khách mở yêu cầu thanh toán từ biên nhận. Để ghi nhận chuyển khoản thử, người cài đặt cần đặt khóa riêng `VIETQR_CHECKSUM_KEY` và gửi webhook đã ký như trong [hướng dẫn VietQR](../yshop-drink-boot3/script/docker/Docker-HOWTO.md#vietqr-mô-phỏng).
 
+## Trang giới thiệu cho chủ quán
+
+Khi demo đang chạy, mở `http://127.0.0.1:5173/gioi-thieu.html`, hoặc địa chỉ Wi-Fi mà launcher in ra để xem trên điện thoại. Trang có cách vận hành, giá, câu hỏi thường gặp và nút mở thực đơn Bàn 01. Trên laptop, chủ quán quét mã ngay trên trang.
+
+Điền `SALES_NAME` và `SALES_PHONE` (số Zalo) trong `demo.local.env` rồi khởi động lại demo để hiện nút **Nhắn Zalo** và **Gọi điện**. `SALES_EMAIL` và `SALES_ADDRESS` là tùy chọn, hiện ở chân trang. Launcher ghi cấu hình vào `yshop-drink-vue3/public/gioi-thieu/config.js`, tệp này không đưa vào git. Giá trên trang phải khớp [gói dịch vụ](sales/goi-dich-vu-de-xuat.md).
+
 ## Chuyển sang chỉ xem thực đơn
 
 Từ thư mục gốc, dừng demo rồi khởi động với `-MenuOnly` để tắt gửi đơn từ H5.

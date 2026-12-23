@@ -319,6 +319,17 @@ try {
     Wait-DemoReady 'backend' $backendProcess 120 { Test-DemoHttp "$backendUrl$productsPath" -Products }
     $h5Process = Start-DemoExecutable 'h5' $node @($frontends, 'h5', "$h5") $RunDir
     Wait-DemoReady 'h5' $h5Process 30 { Test-DemoHttp "$h5Url/h5/" }
+    # Lỗi ở trang giới thiệu không được chặn bản demo.
+    try {
+        $env:INTRO_TABLE_TOKEN = Invoke-DemoMySql $config $mysql -Query "SELECT token FROM yshop_store_table WHERE shop_id = 91001 AND enabled = b'1' ORDER BY label LIMIT 1"
+        $env:INTRO_H5_BASE = $qrBase
+        $env:SALES_NAME = $config.SALES_NAME
+        $env:SALES_PHONE = $config.SALES_PHONE
+        $env:SALES_EMAIL = $config.SALES_EMAIL
+        $env:SALES_ADDRESS = $config.SALES_ADDRESS
+        & $node (Join-Path $DemoDir 'gioi-thieu-config.mjs')
+        if ($LASTEXITCODE -ne 0) { throw "mã $LASTEXITCODE" }
+    } catch { Write-Host "Chưa tạo được nút dùng thử cho trang giới thiệu ($($_.Exception.Message))." }
     $adminProcess = Start-DemoExecutable 'admin' $node @($frontends, 'admin', "$admin", $adminHost) $adminDir $adminEnv
     Wait-DemoReady 'admin' $adminProcess 60 {
         (Test-DemoHttp "$adminUrl/") -and (Test-DemoHttp "$adminUrl/h5/") -and
@@ -343,6 +354,7 @@ try {
 }
 
 Write-Host "Admin: $adminUrl/"
+Write-Host "Trang giới thiệu cho chủ quán: $(if ($ip) { "http://${ip}:$admin" } else { $adminUrl })/gioi-thieu.html"
 if ($MenuOnly) { Write-Host 'H5 đang ở chế độ chỉ xem thực đơn.' }
 if ($ip) {
     Write-Host "Admin trên mạng nội bộ: http://${ip}:$admin/"
