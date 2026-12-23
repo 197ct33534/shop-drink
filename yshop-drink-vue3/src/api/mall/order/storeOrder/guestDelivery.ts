@@ -13,6 +13,9 @@ const route = '/order/store-order/guest-delivery'
 export const getGuestDeliveryOrders = (params: { shopId: number; pageNo: number; pageSize: number }) =>
   request.get<{ list: GuestDeliveryOrder[]; total: number }>({ url: route + '-history', params })
 
+export const exportGuestDeliveryOrders = (params: { shopId: number }) =>
+  request.download<Blob>({ url: route + '-history/export-excel', params })
+
 export const confirmDeliveryCash = (id: number, shopId: number, amount: string) =>
   request.put({ url: route + '-cash', data: { id, shopId, amount } })
 

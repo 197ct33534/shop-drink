@@ -1,0 +1,72 @@
+package co.yixiang.yshop.module.order.convert.storeorder;
+
+import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestDeliveryOrderExcelVO;
+import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestDeskOrderExcelVO;
+import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestOrderExcelVO;
+import co.yixiang.yshop.module.order.enums.PayTypeEnum;
+import co.yixiang.yshop.module.order.service.storeorder.GuestDeskOrderQuery.ExportOrder;
+import co.yixiang.yshop.module.order.service.storeorder.GuestDeskOrderQuery.QueueItem;
+
+import java.math.BigDecimal;
+import java.util.stream.Collectors;
+
+/** Đổi đơn gọi bằng QR thành dòng Excel, dùng cùng cách gọi với màn hình Admin. */
+public final class GuestOrderExcelConvert {
+    private GuestOrderExcelConvert() {}
+
+    public static GuestDeskOrderExcelVO desk(ExportOrder order) {
+        var row = fill(new GuestDeskOrderExcelVO(), order);
+        row.setTableLabel(order.tableLabel());
+        row.setPreparationStatus(preparation(order.preparationStatus(), "Sẵn sàng", "Đã giao món"));
+        // Đơn tại bàn chỉ có phương thức khi đã thu. Trước đó pay_type là giá trị mặc định.
+        if ("UNPAID".equals(order.paymentStatus())) {
+            row.setPaymentMethod(null);
+        }
+        return row;
+    }
+
+    public static GuestDeliveryOrderExcelVO delivery(ExportOrder order) {
+        var row = fill(new GuestDeliveryOrderExcelVO(), order);
+        row.setAddress(order.address());
+        row.setDistance(BigDecimal.valueOf(order.distanceMeters(), 3));
+        row.setDeliveryFee(order.deliveryFee());
+        row.setPreparationStatus(preparation(order.preparationStatus(), "Sẵn sàng giao", "Đã giao"));
+        return row;
+    }
+
+    private static <T extends GuestOrderExcelVO> T fill(T row, ExportOrder order) {
+        row.setOrderId(order.orderId());
+        row.setNumberId(order.numberId());
+        row.setShopName(order.shopName());
+        row.setItems(order.items().stream().map(GuestOrderExcelConvert::describe).collect(Collectors.joining("\n")));
+        row.setQuantity(order.items().stream().mapToInt(QueueItem::quantity).sum());
+        row.setTotal(order.total());
+        row.setPaymentStatus(switch (order.paymentStatus()) {
+            case "PAID" -> "Đã thanh toán";
+            case "REFUNDED" -> "Đã hoàn tiền";
+            case "REFUND_REVIEW" -> "Chờ đối soát hoàn tiền";
+            default -> "Chưa thanh toán";
+        });
+        row.setPaymentMethod(PayTypeEnum.describe(order.paymentMethod()));
+        row.setCreateTime(order.createTime());
+        row.setPayTime(order.payTime());
+        return row;
+    }
+
+    private static String preparation(String status, String ready, String completed) {
+        return switch (status) {
+            case "PENDING" -> "Chờ pha chế";
+            case "PREPARING" -> "Đang pha chế";
+            case "READY" -> ready;
+            case "COMPLETED" -> completed;
+            case "CANCELED" -> "Đã hủy";
+            default -> "Chưa rõ";
+        };
+    }
+
+    private static String describe(QueueItem item) {
+        String options = item.options().isEmpty() ? "" : " (" + String.join(" · ", item.options()) + ")";
+        String note = item.note() == null || item.note().isBlank() ? "" : ". Ghi chú: " + item.note();
+        return item.quantity() + " × " + item.title() + options + note;
+    }
+}

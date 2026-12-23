@@ -10,6 +10,7 @@
       </el-form-item>
       <el-form-item>
         <el-button native-type="submit" :disabled="shopId === undefined">Làm mới</el-button>
+        <ExportOrders delivery :shop-id="shopId" :total="total" />
       </el-form-item>
     </el-form>
 
@@ -123,6 +124,7 @@ import {
 import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
+import ExportOrders from './guestDesk/ExportOrders.vue'
 import { transferPrompt } from './guestDesk/status'
 
 const distance = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 })

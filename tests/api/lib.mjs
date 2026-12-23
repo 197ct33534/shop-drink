@@ -1,6 +1,7 @@
 // Thư viện dùng chung cho test API. Chỉ chạy trên backend và schema kiểm thử riêng.
 import { execFileSync } from 'node:child_process'
 import { createHmac, randomBytes } from 'node:crypto'
+import { inflateRawSync } from 'node:zlib'
 
 const env = (name, fallback) => process.env[name] ?? fallback
 export const BASE = env('YSHOP_TEST_BASE', 'http://127.0.0.1:48150')
@@ -53,6 +54,16 @@ export async function staff(username) {
     tokens.set(username, result.data.accessToken)
   }
   return tokens.get(username)
+}
+
+/** Phiên nhân viên gắn với một chi nhánh. Mặc định là quản lý cửa hàng (vai trò "common", id 2). */
+export function manager({ roleId = 2, shop = SHOP } = {}) {
+  const name = 'qa' + uid().slice(0, 12); const token = uid()
+  sql(`INSERT INTO system_users (username,password,nickname,status) VALUES ('${name}','x','Quản lý test',0);
+    INSERT INTO system_user_role (user_id,role_id) SELECT id,${roleId} FROM system_users WHERE username='${name}';
+    INSERT INTO system_oauth2_access_token (user_id,user_type,user_info,access_token,refresh_token,client_id,scopes,expires_time,shop_id)
+    SELECT id,2,'{}','${token}','${uid()}','default',NULL,DATE_ADD(NOW(), INTERVAL 1 DAY),${shop} FROM system_users WHERE username='${name}'`)
+  return token
 }
 
 let sequence = Date.now() % 1_000_000_000
@@ -113,4 +124,36 @@ export function memberToken(user) {
   sql(`INSERT INTO system_oauth2_access_token (user_id,user_type,user_info,access_token,refresh_token,client_id,scopes,expires_time,creator,updater)
     VALUES (${user.id},1,'{}','${token}','${uid()}','default',NULL,DATE_ADD(NOW(), INTERVAL 1 DAY),'1','1')`)
   return token
+}
+
+/** Nội dung XML trong tệp xlsx (zip), đọc không cần thư viện ngoài. */
+export function xlsxFiles(buffer) {
+  const files = { strings: '', sheet: '', styles: '' }
+  for (let at = buffer.lastIndexOf('PK\x05\x06', undefined, 'latin1'), n = buffer.readUInt16LE(at + 10), p = buffer.readUInt32LE(at + 16); n--;) {
+    const size = buffer.readUInt32LE(p + 20); const nameLength = buffer.readUInt16LE(p + 28)
+    const name = buffer.toString('utf8', p + 46, p + 46 + nameLength); const local = buffer.readUInt32LE(p + 42)
+    const key = { 'xl/sharedStrings.xml': 'strings', 'xl/worksheets/sheet1.xml': 'sheet', 'xl/styles.xml': 'styles' }[name]
+    if (key) {
+      const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28)
+      const data = buffer.subarray(start, start + size)
+      files[key] = (buffer.readUInt16LE(p + 10) ? inflateRawSync(data) : data).toString('utf8')
+    }
+    p += 46 + nameLength + buffer.readUInt16LE(p + 30) + buffer.readUInt16LE(p + 32)
+  }
+  return files
+}
+const plain = xml => [...xml.matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(match => match[1]).join('')
+  .replace(/&#(x?)([0-9a-f]+);/gi, (_, hex, code) => String.fromCodePoint(parseInt(code, hex ? 16 : 10)))
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+/** Các dòng của trang đầu dạng { "Tên cột": giá trị }. Ô số và ô ngày giữ kiểu số như Excel lưu. */
+export function xlsxRows(buffer) {
+  const { strings, sheet } = xlsxFiles(buffer)
+  const shared = [...strings.matchAll(/<si>(.*?)<\/si>/gs)].map(match => plain(match[1]))
+  const rows = [...sheet.matchAll(/<row [^>]*>(.*?)<\/row>/gs)].map(row => Object.fromEntries(
+    [...row[1].matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>(.*?)<\/c>)/gs)].map(([, column, attributes, body = '']) => {
+      const value = body.match(/<v>(.*?)<\/v>/s)?.[1]
+      return [column, /t="s"/.test(attributes) ? shared[value] : /t="inlineStr"/.test(attributes) ? plain(body) : value && Number(value)]
+    })))
+  const head = Object.entries(rows.shift())
+  return rows.map(row => Object.fromEntries(head.map(([column, title]) => [title, row[column] ?? ''])))
 }

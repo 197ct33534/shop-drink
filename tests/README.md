@@ -3,7 +3,7 @@
 | Thư mục | Kiểm tra gì | Cần gì |
 | --- | --- | --- |
 | `unit/` | Giỏ hàng H5, cấu hình bản phát hành | Node.js 21 trở lên |
-| `api/` | Đơn tại bàn, VietQR, giao hàng, tem, đơn thành viên, phân quyền, báo cáo | Backend, MySQL và Redis dành riêng cho test |
+| `api/` | Đơn tại bàn, VietQR, giao hàng, tem, đơn thành viên, phân quyền, báo cáo, xuất Excel đơn QR | Backend, MySQL và Redis dành riêng cho test |
 
 > Test API tạo và sửa dữ liệu trực tiếp trong schema. Chỉ chạy trên bản sao của fixture Việt Nam. Không trỏ vào schema demo hoặc của quán.
 

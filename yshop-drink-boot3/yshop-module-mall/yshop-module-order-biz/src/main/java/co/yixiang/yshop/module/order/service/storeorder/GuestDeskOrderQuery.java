@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,6 +28,15 @@ import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTable
 @RequiredArgsConstructor
 public class GuestDeskOrderQuery {
     private static final ErrorCode SHOP_REQUIRED = new ErrorCode(400, "Vui lòng chọn chi nhánh.");
+    private static final String DESK_ORDERS = """
+            FROM yshop_store_order
+            WHERE shop_id=? AND uid=0 AND guest_table_id IS NOT NULL AND COALESCE(is_system_del,0)=0
+            """;
+    private static final String DELIVERY_ORDERS = """
+            FROM yshop_store_order
+            WHERE shop_id=? AND uid=0 AND order_type='takeout' AND guest_delivery_request_key IS NOT NULL
+              AND currency='VND' AND COALESCE(is_system_del,0)=0
+            """;
     private final JdbcTemplate jdbc;
     private final SecurityFrameworkService securityService;
 
@@ -58,16 +68,11 @@ public class GuestDeskOrderQuery {
 
     public PageResult<DeliveryOrder> deliveryHistory(Long requestedShop, PageParam page) {
         Long shopId = requireShop(requestedShop);
-        String where = """
-                FROM yshop_store_order
-                WHERE shop_id=? AND uid=0 AND order_type='takeout' AND guest_delivery_request_key IS NOT NULL
-                  AND currency='VND' AND COALESCE(is_system_del,0)=0
-                """;
-        Long count = jdbc.queryForObject("SELECT COUNT(*) " + where, Long.class, shopId);
+        Long count = jdbc.queryForObject("SELECT COUNT(*) " + DELIVERY_ORDERS, Long.class, shopId);
         var orders = jdbc.query("""
                 SELECT id, order_id, number_id, shop_id, currency, pay_price, status, paid, refund_status,
                        create_time, user_address, guest_delivery_distance_meters, pay_postage, pay_type
-                """ + where + " ORDER BY id DESC LIMIT ? OFFSET ?", (rs, row) -> new DeliveryOrder(
+                """ + DELIVERY_ORDERS + " ORDER BY id DESC LIMIT ? OFFSET ?", (rs, row) -> new DeliveryOrder(
                 rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), rs.getLong("shop_id"),
                 rs.getString("currency"), rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
                 preparationStatus(rs.getInt("status")),
@@ -80,6 +85,36 @@ public class GuestDeskOrderQuery {
         orders.forEach(order -> itemsByOrder.put(order.id(), order.items()));
         loadItems(itemsByOrder);
         return new PageResult<>(orders, count);
+    }
+
+    /** Toàn bộ đơn của {@link #history}, cùng điều kiện lọc và thứ tự, kèm món để xuất tệp. */
+    public List<ExportOrder> exportHistory(Long requestedShop, Long tableId) {
+        Long shopId = requireShop(requestedShop);
+        return tableId == null ? export(DESK_ORDERS, shopId) : export(DESK_ORDERS + " AND guest_table_id=?", shopId, tableId);
+    }
+
+    /** Toàn bộ đơn của {@link #deliveryHistory}, cùng điều kiện lọc và thứ tự, kèm món để xuất tệp. */
+    public List<ExportOrder> exportDeliveryHistory(Long requestedShop) {
+        return export(DELIVERY_ORDERS, requireShop(requestedShop));
+    }
+
+    private List<ExportOrder> export(String where, Object... parameters) {
+        var orders = jdbc.query("""
+                SELECT id, order_id, number_id, guest_table_label, pay_price, status, paid, refund_status, pay_type,
+                       create_time, pay_time, user_address, guest_delivery_distance_meters, pay_postage,
+                       (SELECT name FROM yshop_store_shop shop WHERE shop.id=yshop_store_order.shop_id) shop_name
+                """ + where + " ORDER BY id DESC", (rs, row) -> new ExportOrder(
+                rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), rs.getString("shop_name"),
+                rs.getString("guest_table_label"), rs.getBigDecimal("pay_price"), preparationStatus(rs.getInt("status")),
+                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")), rs.getString("pay_type"),
+                rs.getObject("create_time", LocalDateTime.class), rs.getObject("pay_time", LocalDateTime.class),
+                rs.getString("user_address"), rs.getLong("guest_delivery_distance_meters"),
+                rs.getBigDecimal("pay_postage"), new ArrayList<>()), parameters);
+        var itemsByOrder = new HashMap<Long, List<QueueItem>>();
+        orders.forEach(order -> itemsByOrder.put(order.id(), order.items()));
+        // Lấy món theo cùng điều kiện, tránh danh sách tham số dài bằng số đơn.
+        loadItems(itemsByOrder, "SELECT id " + where, parameters);
+        return orders;
     }
 
     public PageResult<QueuedGuestOrder> queue(Long requestedShop, Long tableId, PageParam page) {
@@ -102,28 +137,32 @@ public class GuestDeskOrderQuery {
             return;
         }
         var orderIds = itemsByOrder.keySet().toArray();
-        var placeholders = String.join(",", Collections.nCopies(orderIds.length, "?"));
+        loadItems(itemsByOrder, String.join(",", Collections.nCopies(orderIds.length, "?")), orderIds);
+    }
+
+    private void loadItems(Map<Long, List<QueueItem>> itemsByOrder, String orderIds, Object... parameters) {
         jdbc.query("""
                 SELECT oid, title, number, price, cart_info
                 FROM yshop_store_order_cart_info
                 WHERE oid IN (
-                """ + placeholders + ") ORDER BY oid, id", rs -> {
+                """ + orderIds + ") ORDER BY oid, id", rs -> {
+            var items = itemsByOrder.get(rs.getLong("oid"));
+            if (items == null) {
+                return; // Đơn vừa đặt sau khi đã đọc danh sách
+            }
             var snapshot = JsonUtils.parseObject(rs.getString("cart_info"), QuoteLine.class);
             String sku = snapshot != null && snapshot.sku() != null ? snapshot.sku() : "";
             var options = snapshot == null ? List.<String>of() : snapshot.optionLabels();
             var item = new QueueItem(rs.getString("title"), rs.getInt("number"), sku, options,
                     rs.getBigDecimal("price").toBigIntegerExact().toString(), snapshot == null ? null : snapshot.note());
-            itemsByOrder.get(rs.getLong("oid")).add(item);
-        }, orderIds);
+            items.add(item);
+        }, parameters);
     }
 
     private PageResult<UnpaidGuestOrder> orders(Long requestedShop, Long tableId, PageParam page,
                                                String stateFilter, String ordering) {
         Long shopId = requireShop(requestedShop);
-        String where = """
-                FROM yshop_store_order
-                WHERE shop_id=? AND uid=0 AND guest_table_id IS NOT NULL AND COALESCE(is_system_del,0)=0
-                """ + stateFilter;
+        String where = DESK_ORDERS + stateFilter;
         List<Object> parameters = new ArrayList<>();
         parameters.add(shopId);
         if (tableId != null) {
@@ -181,6 +220,10 @@ public class GuestDeskOrderQuery {
                                 String currency, String total, String preparationStatus, String paymentStatus,
                                 LocalDateTime createTime, String address, long distanceMeters, String deliveryFee,
                                 String paymentMethod, List<QueueItem> items) {}
+    public record ExportOrder(Long id, String orderId, Long numberId, String shopName, String tableLabel,
+                              BigDecimal total, String preparationStatus, String paymentStatus, String paymentMethod,
+                              LocalDateTime createTime, LocalDateTime payTime, String address, long distanceMeters,
+                              BigDecimal deliveryFee, List<QueueItem> items) {}
     public record UnpaidGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,
                                    String paymentStatus, LocalDateTime createTime, String paymentMethod) {}

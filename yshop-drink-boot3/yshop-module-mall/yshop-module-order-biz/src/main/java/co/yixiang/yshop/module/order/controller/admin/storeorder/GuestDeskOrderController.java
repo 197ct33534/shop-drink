@@ -3,12 +3,17 @@ package co.yixiang.yshop.module.order.controller.admin.storeorder;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import co.yixiang.yshop.framework.common.pojo.PageParam;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
+import co.yixiang.yshop.framework.excel.core.util.ExcelUtils;
+import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestDeliveryOrderExcelVO;
+import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestDeskOrderExcelVO;
+import co.yixiang.yshop.module.order.convert.storeorder.GuestOrderExcelConvert;
 import co.yixiang.yshop.module.order.enums.PayTypeEnum;
 import co.yixiang.yshop.module.order.service.storeorder.GuestDeskOrderQuery;
 import co.yixiang.yshop.module.order.service.storeorder.GuestDeskLabelQueue;
 import co.yixiang.yshop.module.order.service.storeorder.GuestDeskPreparation;
 import co.yixiang.yshop.module.order.service.storeorder.GuestDeskCash;
 import co.yixiang.yshop.module.order.service.storeorder.GuestDeskCancellation;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -29,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.IOException;
 import java.util.List;
 import java.time.LocalDateTime;
 
@@ -96,6 +102,23 @@ public class GuestDeskOrderController {
     public CommonResult<PageResult<GuestDeskOrderQuery.DeliveryOrder>> deliveryHistory(
             @RequestParam(required = false) @Positive Long shopId, @Valid PageParam page) {
         return success(query.deliveryHistory(shopId, page));
+    }
+
+    @GetMapping("/guest-history/export-excel")
+    @PreAuthorize("@ss.hasPermission('order:store-order:export')")
+    public void exportHistory(@RequestParam(required = false) @Positive Long shopId,
+                              @RequestParam(required = false) @Positive Long tableId,
+                              HttpServletResponse response) throws IOException {
+        var rows = query.exportHistory(shopId, tableId).stream().map(GuestOrderExcelConvert::desk).toList();
+        ExcelUtils.write(response, "don-qr-tai-ban.xlsx", "Đơn tại bàn", GuestDeskOrderExcelVO.class, rows);
+    }
+
+    @GetMapping("/guest-delivery-history/export-excel")
+    @PreAuthorize("@ss.hasPermission('order:store-order:export')")
+    public void exportDeliveryHistory(@RequestParam(required = false) @Positive Long shopId,
+                                      HttpServletResponse response) throws IOException {
+        var rows = query.exportDeliveryHistory(shopId).stream().map(GuestOrderExcelConvert::delivery).toList();
+        ExcelUtils.write(response, "don-qr-giao-hang.xlsx", "Đơn giao hàng", GuestDeliveryOrderExcelVO.class, rows);
     }
 
     @PutMapping("/guest-prepare")

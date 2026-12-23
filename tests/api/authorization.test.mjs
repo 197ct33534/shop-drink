@@ -1,21 +1,12 @@
 // Phân quyền và cách ly chi nhánh. Lỗi nghiệp vụ trả HTTP 200 kèm mã trong thân JSON.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { admin, app, staff, product, member, memberToken, sql, one, num, uid, SHOP } from './lib.mjs'
+import { admin, app, staff, product, manager, member, memberToken, sql, one, num, uid, SHOP } from './lib.mjs'
 
 const FORBIDDEN = 403
 const UNAUTHORIZED = 401
 const OTHER = Number(one(`SELECT id FROM yshop_store_shop WHERE id<>${SHOP} AND deleted=0 ORDER BY id DESC LIMIT 1`))
 
-/** Phiên quản lý cửa hàng (vai trò "common") gắn với chi nhánh mẫu. */
-function manager() {
-  const name = 'qa' + uid().slice(0, 12); const token = uid()
-  sql(`INSERT INTO system_users (username,password,nickname,status) VALUES ('${name}','x','Quản lý test',0);
-    INSERT INTO system_user_role (user_id,role_id) SELECT id,2 FROM system_users WHERE username='${name}';
-    INSERT INTO system_oauth2_access_token (user_id,user_type,user_info,access_token,refresh_token,client_id,scopes,expires_time,shop_id)
-    SELECT id,2,'{}','${token}','${uid()}','default',NULL,DATE_ADD(NOW(), INTERVAL 1 DAY),${SHOP} FROM system_users WHERE username='${name}'`)
-  return token
-}
 const blocked = (result, label) => assert.ok([FORBIDDEN, UNAUTHORIZED].includes(result.code), `${label}: ${result.code} ${result.msg}`)
 
 test('Thu ngân và pha chế không gọi được chức năng ngoài quyền', async t => {

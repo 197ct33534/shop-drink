@@ -1,29 +1,14 @@
 // Danh sách và xuất Excel đơn hàng trên Admin phải dùng chung bộ lọc.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { inflateRawSync } from 'node:zlib'
-import { BASE, admin, staff, product, tableOrder, sql, uid } from './lib.mjs'
+import { BASE, admin, staff, product, tableOrder, sql, uid, xlsxFiles } from './lib.mjs'
 
-/** Đọc toàn bộ chữ trong tệp xlsx (zip) mà không cần thư viện ngoài. */
-function xlsxText(buffer) {
-  let text = ''
-  for (let at = buffer.lastIndexOf('PK\x05\x06', undefined, 'latin1'), n = buffer.readUInt16LE(at + 10), p = buffer.readUInt32LE(at + 16); n--;) {
-    const size = buffer.readUInt32LE(p + 20); const nameLength = buffer.readUInt16LE(p + 28)
-    const name = buffer.toString('utf8', p + 46, p + 46 + nameLength); const local = buffer.readUInt32LE(p + 42)
-    if (/sharedStrings|sheet1/.test(name)) {
-      const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28)
-      const data = buffer.subarray(start, start + size)
-      text += (buffer.readUInt16LE(p + 10) ? inflateRawSync(data) : data).toString('utf8')
-    }
-    p += 46 + nameLength + buffer.readUInt16LE(p + 30) + buffer.readUInt16LE(p + 32)
-  }
-  return text
-}
 const exportOrders = async (token, query) => {
   const response = await fetch(`${BASE}/admin-api/order/store-order/export-excel?${new URLSearchParams(query)}`, { headers: { Authorization: 'Bearer ' + token } })
   const buffer = Buffer.from(await response.arrayBuffer())
   assert.equal(buffer.toString('latin1', 0, 2), 'PK', 'phải là tệp Excel xlsx: ' + buffer.toString('utf8', 0, 200))
-  return { text: xlsxText(buffer), headers: response.headers }
+  const { strings, sheet } = xlsxFiles(buffer)
+  return { text: strings + sheet, headers: response.headers }
 }
 
 const token = await staff('admin'); const name = 'Khách xuất ' + uid().slice(0, 8)

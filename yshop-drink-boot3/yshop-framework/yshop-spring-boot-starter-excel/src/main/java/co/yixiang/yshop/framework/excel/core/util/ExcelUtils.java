@@ -2,9 +2,12 @@ package co.yixiang.yshop.framework.excel.core.util;
 
 import co.yixiang.yshop.framework.excel.core.handler.SelectSheetWriteHandler;
 import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.annotation.write.style.ColumnWidth;
 import com.alibaba.excel.converters.longconverter.LongStringConverter;
+import com.alibaba.excel.write.builder.ExcelWriterBuilder;
 import com.alibaba.excel.write.style.column.LongestMatchColumnWidthStyleStrategy;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
@@ -35,9 +38,11 @@ public class ExcelUtils {
                                  Class<T> head, List<T> data) throws IOException {
         // 先写到内存。直接写响应时，超过缓冲区会提前提交，后面设置的文件名会丢失；报错时也不会改动响应
         ByteArrayOutputStream content = new ByteArrayOutputStream();
-        EasyExcel.write(content, head)
-                .registerWriteHandler(new LongestMatchColumnWidthStyleStrategy()) // 基于 column 长度，自动适配。最大 255 宽度
-                .registerWriteHandler(new SelectSheetWriteHandler(head)) // 基于固定 sheet 实现下拉框
+        ExcelWriterBuilder writer = EasyExcel.write(content, head);
+        if (AnnotationUtils.findAnnotation(head, ColumnWidth.class) == null) { // Lớp tự khai báo độ rộng cột thì giữ nguyên
+            writer.registerWriteHandler(new LongestMatchColumnWidthStyleStrategy()); // 基于 column 长度，自动适配。最大 255 宽度
+        }
+        writer.registerWriteHandler(new SelectSheetWriteHandler(head)) // 基于固定 sheet 实现下拉框
                 .registerConverter(new LongStringConverter()) // 避免 Long 类型丢失精度
                 .sheet(sheetName).doWrite(data);
         response.addHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(filename, StandardCharsets.UTF_8.name()));

@@ -88,6 +88,9 @@ export const confirmGuestTransfer = (id: number, shopId: number, amount: string)
 export const getGuestOrderHistory = (params: GuestOrderQuery) =>
   request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-history', params })
 
+export const exportGuestOrderHistory = (params: Pick<GuestOrderQuery, 'shopId' | 'tableId'>) =>
+  request.download<Blob>({ url: route + '/guest-history/export-excel', params })
+
 export const cancelGuestOrder = (data: {
   id: number
   shopId: number

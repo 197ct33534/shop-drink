@@ -32,6 +32,7 @@
       </el-form-item>
       <el-form-item>
         <el-button native-type="submit" :disabled="shopId === undefined">Làm mới</el-button>
+        <ExportOrders v-if="history" :shop-id="shopId" :table-id="tableId || undefined" :total="total" />
       </el-form-item>
       <span v-if="queue && shopId !== undefined" class="prep-total" aria-live="polite">
         {{ total }} đơn trong hàng chờ
@@ -200,6 +201,7 @@ import { formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import PreparationBoard from './guestDesk/PreparationBoard.vue'
 import DeskBadge from './guestDesk/DeskBadge.vue'
+import ExportOrders from './guestDesk/ExportOrders.vue'
 import DeskEmpty from './guestDesk/DeskEmpty.vue'
 import { paymentMethodLabels, paymentTone, preparationTone, transferPrompt } from './guestDesk/status'
 
