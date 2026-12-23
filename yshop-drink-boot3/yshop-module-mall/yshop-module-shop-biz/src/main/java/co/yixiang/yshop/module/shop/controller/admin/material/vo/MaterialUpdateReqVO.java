@@ -12,7 +12,7 @@ import jakarta.validation.constraints.*;
 public class MaterialUpdateReqVO extends MaterialBaseVO {
 
     @Schema(description = "编号", required = true, example = "9920")
-    @NotNull(message = "编号不能为空")
+    @NotNull(message = "Thiếu mã")
     private Long id;
 
 }

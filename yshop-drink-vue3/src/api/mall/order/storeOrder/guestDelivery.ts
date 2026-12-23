@@ -6,7 +6,7 @@ export interface GuestDeliveryOrder extends Omit<GuestDeskOrder, 'tableId' | 'ta
   distanceMeters: number
   deliveryFee: string
   paymentMethod: 'cash' | 'vietqr_simulated'
-  paymentStatus: GuestPaymentStatus | 'REFUND_REVIEW'
+  paymentStatus: GuestPaymentStatus
 }
 
 const route = '/order/store-order/guest-delivery'

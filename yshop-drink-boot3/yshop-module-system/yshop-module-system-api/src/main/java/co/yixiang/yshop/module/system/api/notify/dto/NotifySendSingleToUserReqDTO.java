@@ -17,13 +17,13 @@ public class NotifySendSingleToUserReqDTO {
     /**
      * 用户编号
      */
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "Mã người dùng không được để trống")
     private Long userId;
 
     /**
      * 站内信模板编号
      */
-    @NotEmpty(message = "站内信模板编号不能为空")
+    @NotEmpty(message = "ID mẫu tin nhắn nội bộ không được để trống")
     private String templateCode;
 
     /**

@@ -210,7 +210,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await ApiAccessLogApi.exportApiAccessLog(queryParams)
-    download.excel(data, 'nhat-ky-truy-cap-api.xls')
+    download.excel(data, 'nhat-ky-truy-cap-api.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

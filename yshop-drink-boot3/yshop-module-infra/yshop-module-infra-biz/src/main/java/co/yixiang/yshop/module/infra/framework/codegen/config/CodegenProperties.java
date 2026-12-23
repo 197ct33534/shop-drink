@@ -17,13 +17,13 @@ public class CodegenProperties {
     /**
      * 生成的 Java 代码的基础包
      */
-    @NotNull(message = "Java 代码的基础包不能为空")
+    @NotNull(message = "Gói Java cơ sở không được để trống")
     private String basePackage;
 
     /**
      * 数据库名数组
      */
-    @NotEmpty(message = "数据库不能为空")
+    @NotEmpty(message = "Cơ sở dữ liệu không được để trống")
     private Collection<String> dbSchemas;
 
     /**
@@ -31,7 +31,7 @@ public class CodegenProperties {
      *
      * 枚举 {@link CodegenFrontTypeEnum#getType()}
      */
-    @NotNull(message = "代码生成的前端类型不能为空")
+    @NotNull(message = "Loại giao diện cần sinh mã không được để trống")
     private Integer frontType;
 
 }

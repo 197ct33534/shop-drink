@@ -10,8 +10,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum DefaultEnum {
-    DEFAULT_0(0,"默认值0"),
-    DEFAULT_1(1,"默认值1");
+    DEFAULT_0(0,"Giá trị mặc định 0"),
+    DEFAULT_1(1,"Giá trị mặc định 1");
 
     private Integer value;
     private String desc;

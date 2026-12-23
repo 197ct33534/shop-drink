@@ -10,23 +10,23 @@ import jakarta.validation.constraints.NotNull;
 @Data
 public class NotifyTemplateReqDTO {
 
-    @NotEmpty(message = "模版名称不能为空")
+    @NotEmpty(message = "Tên mẫu không được để trống")
     private String name;
 
-    @NotNull(message = "模版编码不能为空")
+    @NotNull(message = "Mã mẫu không được để trống")
     private String code;
 
-    @NotNull(message = "模版类型不能为空")
+    @NotNull(message = "Loại mẫu không được để trống")
     private Integer type;
 
-    @NotEmpty(message = "发送人名称不能为空")
+    @NotEmpty(message = "Tên người gửi không được để trống")
     private String nickname;
 
-    @NotEmpty(message = "模版内容不能为空")
+    @NotEmpty(message = "Nội dung mẫu không được để trống")
     private String content;
 
-    @NotNull(message = "状态不能为空")
-    @InEnum(value = CommonStatusEnum.class, message = "状态必须是 {value}")
+    @NotNull(message = "Trạng thái không được để trống")
+    @InEnum(value = CommonStatusEnum.class, message = "Trạng thái phải là {value}")
     private Integer status;
 
     private String remark;

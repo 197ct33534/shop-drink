@@ -38,17 +38,17 @@ export default {
 		// 加载前的提示语
 		loadmoreText: {
 			type: String,
-			default: '加载更多'
+			default: 'Xem thêm'
 		},
 		// 加载中提示语
 		loadingText: {
 			type: String,
-			default: '正在加载...'
+			default: 'Đang tải...'
 		},
 		// 没有更多的提示语
 		nomoreText: {
 			type: String,
-			default: '没有更多了'
+			default: 'Đã hết'
 		},
 		// 在“没有更多”状态下，是否显示粗点
 		isDot: {

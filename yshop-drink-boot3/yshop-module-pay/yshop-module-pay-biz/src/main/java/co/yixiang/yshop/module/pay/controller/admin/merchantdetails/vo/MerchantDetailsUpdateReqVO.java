@@ -12,7 +12,7 @@ import jakarta.validation.constraints.*;
 public class MerchantDetailsUpdateReqVO extends MerchantDetailsBaseVO {
 
     @Schema(description = "列表id", required = true, example = "17552")
-    @NotNull(message = "列表id不能为空")
+    @NotNull(message = "Thiếu ID bản ghi")
     private String detailsId;
 
 }

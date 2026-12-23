@@ -244,7 +244,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await SmsLogApi.exportSmsLog(queryParams)
-    download.excel(data, 'nhat-ky-sms.xls')
+    download.excel(data, 'nhat-ky-sms.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

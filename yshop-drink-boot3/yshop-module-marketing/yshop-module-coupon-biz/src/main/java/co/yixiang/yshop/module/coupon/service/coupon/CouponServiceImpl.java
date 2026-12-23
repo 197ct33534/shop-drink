@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.coupon.service.coupon;
 
+import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.module.coupon.controller.admin.coupon.vo.CouponCreateReqVO;
 import co.yixiang.yshop.module.coupon.controller.admin.coupon.vo.CouponExportReqVO;
@@ -40,6 +41,7 @@ public class CouponServiceImpl implements CouponService {
     public Long create(CouponCreateReqVO createReqVO) {
         // 插入
         CouponDO  couponDO = CouponConvert.INSTANCE.convert(createReqVO);
+        SecurityFrameworkUtils.checkShop(createReqVO.getShopId());
         StoreShopDO storeShopDO = storeShopMapper.selectById(createReqVO.getShopId());
         couponDO.setShopName(storeShopDO.getName());
         Mapper.insert(couponDO);
@@ -53,6 +55,7 @@ public class CouponServiceImpl implements CouponService {
         validateExists(updateReqVO.getId());
         // 更新
         CouponDO updateObj = CouponConvert.INSTANCE.convert(updateReqVO);
+        SecurityFrameworkUtils.checkShop(updateReqVO.getShopId());
         StoreShopDO storeShopDO = storeShopMapper.selectById(updateReqVO.getShopId());
         updateObj.setShopName(storeShopDO.getName());
         Mapper.updateById(updateObj);
@@ -67,14 +70,20 @@ public class CouponServiceImpl implements CouponService {
     }
 
     private void validateExists(Long id) {
-        if (Mapper.selectById(id) == null) {
+        CouponDO coupon = Mapper.selectById(id);
+        if (coupon == null) {
             throw exception(COUPON_NOT_EXISTS);
         }
+        SecurityFrameworkUtils.checkShop(coupon.getShopId());
     }
 
     @Override
     public CouponDO get(Long id) {
-        return Mapper.selectById(id);
+        CouponDO coupon = Mapper.selectById(id);
+        if (coupon != null) {
+            SecurityFrameworkUtils.checkShop(coupon.getShopId());
+        }
+        return coupon;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.shop.controller.admin.material;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.module.shop.controller.admin.material.vo.MaterialCreateReqVO;
@@ -28,19 +29,22 @@ import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
 @Validated
 public class MaterialController {
 
+    /** 素材只供能够编辑商品、门店或营销内容的员工使用 */
+    private static final String MANAGE_CONTENT = "@ss.hasAnyPermissions('shop:store-product:create','shop:store-product:update','product:category:create','product:category:update','coupon::create','coupon::update','store:shop:update','shop:ads:create','shop:ads:update','shop:service:create','shop:service:update')";
+
     @Resource
     private MaterialService materialService;
 
     @PostMapping("/create")
     @Operation(summary = "创建素材库")
-    //@PreAuthorize("@ss.hasPermission('shop:material:create')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<Long> createMaterial(@Valid @RequestBody MaterialCreateReqVO createReqVO) {
         return success(materialService.createMaterial(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新素材库")
-    //@PreAuthorize("@ss.hasPermission('shop:material:update')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<Boolean> updateMaterial(@Valid @RequestBody MaterialUpdateReqVO updateReqVO) {
         materialService.updateMaterial(updateReqVO);
         return success(true);
@@ -49,7 +53,7 @@ public class MaterialController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除素材库")
     @Parameter(name = "id", description = "编号", required = true)
-    //@PreAuthorize("@ss.hasPermission('shop:material:delete')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<Boolean> deleteMaterial(@RequestParam("id") Long id) {
         materialService.deleteMaterial(id);
         return success(true);
@@ -58,7 +62,7 @@ public class MaterialController {
     @GetMapping("/get")
     @Operation(summary = "获得素材库")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    //@PreAuthorize("@ss.hasPermission('shop:material:query')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<MaterialRespVO> getMaterial(@RequestParam("id") Long id) {
         MaterialDO material = materialService.getMaterial(id);
         return success(MaterialConvert.INSTANCE.convert(material));
@@ -67,7 +71,7 @@ public class MaterialController {
     @GetMapping("/list")
     @Operation(summary = "获得素材库列表")
     @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
-    //@PreAuthorize("@ss.hasPermission('shop:material:query')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<List<MaterialRespVO>> getMaterialList(@RequestParam("ids") Collection<Long> ids) {
         List<MaterialDO> list = materialService.getMaterialList(ids);
         return success(MaterialConvert.INSTANCE.convertList(list));
@@ -75,7 +79,7 @@ public class MaterialController {
 
     @GetMapping("/page")
     @Operation(summary = "获得素材库分页")
-    //@PreAuthorize("@ss.hasPermission('shop:material:query')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<PageResult<MaterialRespVO>> getMaterialPage(@Valid MaterialPageReqVO pageVO) {
         PageResult<MaterialDO> pageResult = materialService.getMaterialPage(pageVO);
         return success(MaterialConvert.INSTANCE.convertPage(pageResult));

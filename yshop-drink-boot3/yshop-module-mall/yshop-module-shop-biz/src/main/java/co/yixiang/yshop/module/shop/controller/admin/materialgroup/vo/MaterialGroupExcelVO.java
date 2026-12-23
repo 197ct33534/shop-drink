@@ -16,13 +16,13 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 public class MaterialGroupExcelVO {
 
-    @ExcelProperty("编号")
+    @ExcelProperty("Mã")
     private Long id;
 
-    @ExcelProperty("创建时间")
+    @ExcelProperty("Thời gian tạo")
     private LocalDateTime createTime;
 
-    @ExcelProperty("分组名")
+    @ExcelProperty("Tên nhóm")
     private String name;
 
 }

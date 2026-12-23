@@ -12,7 +12,7 @@ import jakarta.validation.constraints.*;
 public class CouponUserUpdateReqVO extends CouponUserBaseVO {
 
     @Schema(description = "id", required = true, example = "5159")
-    @NotNull(message = "id不能为空")
+    @NotNull(message = "Thiếu mã định danh")
     private Integer id;
 
 }

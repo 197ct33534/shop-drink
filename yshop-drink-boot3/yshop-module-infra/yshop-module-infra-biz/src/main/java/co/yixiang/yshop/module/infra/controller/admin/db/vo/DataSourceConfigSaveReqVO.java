@@ -12,19 +12,19 @@ public class DataSourceConfigSaveReqVO {
     private Long id;
 
     @Schema(description = "数据源名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "test")
-    @NotNull(message = "数据源名称不能为空")
+    @NotNull(message = "Tên nguồn dữ liệu không được để trống")
     private String name;
 
     @Schema(description = "数据源连接", requiredMode = Schema.RequiredMode.REQUIRED, example = "jdbc:mysql://127.0.0.1:3306/yixiang-drink")
-    @NotNull(message = "数据源连接不能为空")
+    @NotNull(message = "Kết nối nguồn dữ liệu không được để trống")
     private String url;
 
     @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "root")
-    @NotNull(message = "用户名不能为空")
+    @NotNull(message = "Tên người dùng không được để trống")
     private String username;
 
     @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED, example = "123456")
-    @NotNull(message = "密码不能为空")
+    @NotNull(message = "Mật khẩu không được để trống")
     private String password;
 
 }

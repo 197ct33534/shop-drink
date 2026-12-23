@@ -20,11 +20,11 @@ import jakarta.validation.constraints.NotBlank;
 public class AppScoreOrderParam {
 
     @Schema(description = "积分商品ID", required = true)
-    @NotBlank(message = "参数有误")
+    @NotBlank(message = "Thông tin không hợp lệ")
     private String productId;
 
     @Schema(description = "地址ID", required = true)
-    @NotBlank(message = "请选择地址")
+    @NotBlank(message = "Bạn hãy chọn địa chỉ")
     private String addressId;
 
     @Schema(description = "数量", required = true)

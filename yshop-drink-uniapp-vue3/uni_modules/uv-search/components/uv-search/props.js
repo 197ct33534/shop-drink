@@ -21,7 +21,7 @@ export default {
 		// 占位提示文字
 		placeholder: {
 			type: String,
-			default: '请输入关键字'
+			default: 'Nhập từ khóa'
 		},
 		// 是否启用清除控件
 		clearabled: {
@@ -46,7 +46,7 @@ export default {
 		// 取消按钮文字
 		actionText: {
 			type: String,
-			default: '搜索'
+			default: 'Tìm'
 		},
 		// 输入框内容对齐方式，可选值为 left|center|right
 		inputAlign: {

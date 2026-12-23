@@ -92,7 +92,7 @@ public class ServiceController {
         List<ServiceDO> list = serviceService.getServiceList(exportReqVO);
         // 导出 Excel
         List<ServiceExcelVO> datas = ServiceConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "我的服务.xls", "数据", ServiceExcelVO.class, datas);
+        ExcelUtils.write(response, "Dịch vụ của bạn.xlsx", "Dữ liệu", ServiceExcelVO.class, datas);
     }
 
 }

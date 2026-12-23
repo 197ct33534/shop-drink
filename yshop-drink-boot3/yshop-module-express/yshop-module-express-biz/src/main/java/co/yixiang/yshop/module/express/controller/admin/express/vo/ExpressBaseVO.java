@@ -13,15 +13,15 @@ import jakarta.validation.constraints.NotNull;
 public class ExpressBaseVO {
 
     @Schema(description = "快递公司简称", required = true)
-    @NotNull(message = "快递公司简称不能为空")
+    @NotNull(message = "Bạn chưa nhập tên viết tắt của đơn vị vận chuyển")
     private String code;
 
     @Schema(description = "快递公司全称", required = true, example = "yshop")
-    @NotNull(message = "快递公司全称不能为空")
+    @NotNull(message = "Bạn chưa nhập tên đầy đủ của đơn vị vận chuyển")
     private String name;
 
     @Schema(description = "排序", required = true)
-    @NotNull(message = "排序不能为空")
+    @NotNull(message = "Bạn chưa nhập thứ tự hiển thị")
     private Integer sort;
 
 }

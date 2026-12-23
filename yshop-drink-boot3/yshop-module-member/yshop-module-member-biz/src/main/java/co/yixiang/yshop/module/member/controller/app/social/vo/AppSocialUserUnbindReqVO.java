@@ -20,11 +20,11 @@ public class AppSocialUserUnbindReqVO {
 
     @Schema(description = "社交平台的类型,参见 SysUserSocialTypeEnum 枚举值", required = true, example = "10")
     @InEnum(SocialTypeEnum.class)
-    @NotNull(message = "社交平台的类型不能为空")
+    @NotNull(message = "Bạn chưa chọn nền tảng mạng xã hội")
     private Integer type;
 
     @Schema(description = "社交用户的 openid", required = true, example = "IPRmJ0wvBptiPIlGEZiPewGwiEiE")
-    @NotEmpty(message = "社交用户的 openid 不能为空")
+    @NotEmpty(message = "Thiếu openid của tài khoản mạng xã hội")
     private String openid;
 
 }

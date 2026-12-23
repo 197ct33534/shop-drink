@@ -7,19 +7,19 @@
 	/>
 	<view class="cart-page">
 		 <view class="cart-page__header flex justify-between">
-		   <text>已点{{ getCartGoodsNumber }}份</text>
-		   <text @tap="handleCartClear">清空</text>
+		   <text>Đã chọn {{ getCartGoodsNumber }} món</text>
+		   <text @tap="handleCartClear">Xóa tất cả</text>
 		 </view>
 		 <scroll-view class="cart-page__list" scroll-y>
 		  <view class="cart-page__list-inner">
-		   <uv-empty mode="car" v-if="cart.length == 0"></uv-empty>
+		   <uv-empty mode="car" text="Giỏ hàng trống" v-if="cart.length == 0"></uv-empty>
 		   <view class="cart-item" v-for="(item, index) in cart" :key="`${item.id}-${item.valueStr || index}`">
 			<view class="cart-item__info">
 			 <view class="cart-item__name">{{ item.name }}</view>
 			 <view class="cart-item__props">{{ item.valueStr }}</view>
 			</view>
 			<view class="cart-item__price">
-			 <text>￥{{ item.price }}</text>
+			 <text>{{ formatVnd(item.price) }}</text>
 			</view>
 			<view class="cart-item__controls">
 			 <button type="default" plain size="mini" class="cart-item__btn" hover-class="none"
@@ -37,13 +37,14 @@
 		 </scroll-view>
 	 </view>
 	 <view class="fixed-bottom flex justify-between align-center bg-white">
-	 	<view class="mx-2 font-weight-light">应付:<text class="text-danger">￥{{ getCartGoodsPrice }}</text></view>
-	 	<view><uv-button type="primary" :customStyle="customStyle" size="large" text="去结算" @click="toPay"></uv-button></view>
+	 	<view class="mx-2 font-weight-light">Tổng tiền <text class="text-danger">{{ formatVnd(getCartGoodsPrice) }}</text></view>
+	 	<view><uv-button type="primary" :customStyle="customStyle" size="large" text="Thanh toán" @click="toPay"></uv-button></view>
 	 </view>
 	 <uv-toast ref="uToast"></uv-toast>
 </template>
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref,
   computed
@@ -53,7 +54,7 @@ import { storeToRefs } from 'pinia'
 import { onLoad,onShow} from '@dcloudio/uni-app'
 const main = useMainStore()
 const { orderType,address, store,location,isLogin } = storeToRefs(main)
-const title = ref('购物车')
+const title = ref('Giỏ hàng')
 const cart = ref([])
 const uToast = ref()
 
@@ -100,8 +101,10 @@ const handleCartItemReduce = (index) => {
 }
 const handleCartClear = () => { //清空购物车
 	uni.showModal({
-		title: '提示',
-		content: '确定清空购物车么',
+		title: 'Xác nhận',
+		confirmText: 'Xóa',
+		cancelText: 'Hủy',
+		content: 'Xóa tất cả món trong giỏ?',
 		success: ({
 			confirm
 		}) => {
@@ -115,7 +118,7 @@ const handleCartClear = () => { //清空购物车
 const toPay = () => {
 	
 	if(cart.value.length == 0){
-		uToast.value.show({message:'请先去点餐哦',type: 'error'});
+		uToast.value.show({message:'Bạn chọn món trước nhé',type: 'error'});
 		return;
 	}
 
@@ -126,17 +129,17 @@ const toPay = () => {
 		return
 	} else {
 		if (store.value.status == 0) {
-			uToast.value.show({message:'不在店铺营业时间内',type: 'error'});
+			uToast.value.show({message:'Quán đang đóng cửa',type: 'error'});
 			return;
 		}
 		// 判断当前是否在配送范围内
 		if (orderType.value == 'takeout' && store.value.distance < store.value.far) {
-			uToast.value.show({message:'选中的地址不在配送范围',type: 'error'});
+			uToast.value.show({message:'Địa chỉ này ngoài phạm vi giao hàng',type: 'error'});
 			return;
 		}
 
 		uni.showLoading({
-			title: '加载中'
+			title: 'Đang tải'
 		})
 		uni.setStorageSync('cart', JSON.parse(JSON.stringify(cart.value)))
 

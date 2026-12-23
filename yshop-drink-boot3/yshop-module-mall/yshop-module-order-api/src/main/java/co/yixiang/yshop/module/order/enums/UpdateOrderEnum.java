@@ -16,10 +16,10 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum UpdateOrderEnum {
 
-	UPDATE_ORDER("updateOrder","修改订单"),
-	ORDER_SEND("orderSend","订单发货"),
-	RMARK("remark","备注"),
-	SEND_INFO("sendInfo","配送信息");
+	UPDATE_ORDER("updateOrder","Sửa đơn"),
+	ORDER_SEND("orderSend","Đã gửi đơn đi giao"),
+	RMARK("remark","Ghi chú"),
+	SEND_INFO("sendInfo","Thông tin giao hàng");
 
 
 	private String value;

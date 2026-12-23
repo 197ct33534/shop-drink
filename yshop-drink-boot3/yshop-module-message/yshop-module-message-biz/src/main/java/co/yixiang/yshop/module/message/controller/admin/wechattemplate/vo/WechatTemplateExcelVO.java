@@ -16,28 +16,28 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 public class WechatTemplateExcelVO {
 
-    @ExcelProperty("模板id")
+    @ExcelProperty("ID mẫu")
     private Integer id;
 
-    @ExcelProperty("模板编号")
+    @ExcelProperty("Mã mẫu")
     private String tempkey;
 
-    @ExcelProperty("模板名")
+    @ExcelProperty("Tên mẫu")
     private String name;
 
-    @ExcelProperty("回复内容")
+    @ExcelProperty("Nội dung phản hồi")
     private String content;
 
-    @ExcelProperty("模板ID")
+    @ExcelProperty("ID mẫu")
     private String tempid;
 
-    @ExcelProperty("添加时间")
+    @ExcelProperty("Thời gian thêm")
     private LocalDateTime createTime;
 
-    @ExcelProperty("状态")
+    @ExcelProperty("Trạng thái")
     private Byte status;
 
-    @ExcelProperty("类型：template:模板消息 subscribe:订阅消息")
+    @ExcelProperty("Loại (template = tin nhắn mẫu, subscribe = tin nhắn đăng ký)")
     private String type;
 
 }

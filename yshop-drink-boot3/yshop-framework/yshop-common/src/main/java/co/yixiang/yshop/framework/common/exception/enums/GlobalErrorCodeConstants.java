@@ -14,28 +14,28 @@ import co.yixiang.yshop.framework.common.exception.ErrorCode;
  */
 public interface GlobalErrorCodeConstants {
 
-    ErrorCode SUCCESS = new ErrorCode(0, "成功");
+    ErrorCode SUCCESS = new ErrorCode(0, "Thành công");
 
     // ========== 客户端错误段 ==========
 
-    ErrorCode BAD_REQUEST = new ErrorCode(400, "请求参数不正确");
-    ErrorCode UNAUTHORIZED = new ErrorCode(401, "账号未登录");
-    ErrorCode FORBIDDEN = new ErrorCode(403, "没有该操作权限");
-    ErrorCode NOT_FOUND = new ErrorCode(404, "请求未找到");
-    ErrorCode METHOD_NOT_ALLOWED = new ErrorCode(405, "请求方法不正确");
-    ErrorCode LOCKED = new ErrorCode(423, "请求失败，请稍后重试"); // 并发请求，不允许
-    ErrorCode TOO_MANY_REQUESTS = new ErrorCode(429, "请求过于频繁，请稍后重试");
+    ErrorCode BAD_REQUEST = new ErrorCode(400, "Tham số không hợp lệ");
+    ErrorCode UNAUTHORIZED = new ErrorCode(401, "Bạn chưa đăng nhập");
+    ErrorCode FORBIDDEN = new ErrorCode(403, "Bạn không có quyền thực hiện thao tác này");
+    ErrorCode NOT_FOUND = new ErrorCode(404, "Không tìm thấy yêu cầu");
+    ErrorCode METHOD_NOT_ALLOWED = new ErrorCode(405, "Phương thức yêu cầu không hợp lệ");
+    ErrorCode LOCKED = new ErrorCode(423, "Yêu cầu thất bại, bạn vui lòng thử lại sau"); // 并发请求，不允许
+    ErrorCode TOO_MANY_REQUESTS = new ErrorCode(429, "Quá nhiều yêu cầu, bạn vui lòng thử lại sau");
 
     // ========== 服务端错误段 ==========
 
-    ErrorCode INTERNAL_SERVER_ERROR = new ErrorCode(500, "系统异常");
-    ErrorCode NOT_IMPLEMENTED = new ErrorCode(501, "功能未实现/未开启");
-    ErrorCode ERROR_CONFIGURATION = new ErrorCode(502, "错误的配置项");
+    ErrorCode INTERNAL_SERVER_ERROR = new ErrorCode(500, "Lỗi hệ thống");
+    ErrorCode NOT_IMPLEMENTED = new ErrorCode(501, "Tính năng chưa có hoặc chưa bật");
+    ErrorCode ERROR_CONFIGURATION = new ErrorCode(502, "Cấu hình không hợp lệ");
 
     // ========== 自定义错误段 ==========
-    ErrorCode REPEATED_REQUESTS = new ErrorCode(900, "重复请求，请稍后重试"); // 重复请求
-    ErrorCode DEMO_DENY = new ErrorCode(901, "演示模式，禁止写操作");
+    ErrorCode REPEATED_REQUESTS = new ErrorCode(900, "Yêu cầu bị trùng, bạn vui lòng thử lại sau"); // 重复请求
+    ErrorCode DEMO_DENY = new ErrorCode(901, "Chế độ dùng thử không cho phép ghi dữ liệu");
 
-    ErrorCode UNKNOWN = new ErrorCode(999, "未知错误");
+    ErrorCode UNKNOWN = new ErrorCode(999, "Lỗi không xác định");
 
 }

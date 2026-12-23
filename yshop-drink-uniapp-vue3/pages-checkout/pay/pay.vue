@@ -11,7 +11,7 @@
 				<template v-if="store.distance > 0">
 					<list-cell class="pay-page__cell pay-page__cell--location">
 						<view class="flex-fill d-flex justify-content-between align-items-center">
-							<view class="store-name flex-fill">{{ orderType == 'takeout' ? '外卖配送' : '点餐自取' }}</view>
+							<view class="store-name flex-fill">{{ orderType == 'takeout' ? 'Giao hàng' : 'Nhận tại quán' }}</view>
 							<uv-switch activeColor="#09b4f1" v-model="active" @change="takout">
 							</uv-switch>
 						</view>
@@ -33,7 +33,7 @@
 							</view>
 						</view>
 						<view v-else class="flex-fill d-flex justify-content-between align-items-center">
-							<view class="store-name flex-fill">选择收货地址</view>
+							<view class="store-name flex-fill">Chọn địa chỉ giao hàng</view>
 							<image src="/static/images/navigator-1.png" class="pay-page__arrow"></image>
 						</view>
 					</list-cell>
@@ -54,10 +54,10 @@
 					<list-cell arrow class="pay-page__cell pay-page__cell--meal-time" v-if="orderType == 'takein'">
 						<view class="flex-fill d-flex justify-content-between align-items-center"
 							@click="takeinTIme = !takeinTIme">
-							<view class="title">取餐时间</view>
+							<view class="title">Giờ nhận món</view>
 							<view class="time">
 								{{ takeinRange[defaultSelector[0]].name }}
-								<u-picker v-model="takeinTIme" :range="takeinRange" range-key="name" mode="selector"
+								<u-picker confirm-text="Chọn" cancel-text="Hủy" v-model="takeinTIme" :range="takeinRange" range-key="name" mode="selector"
 									@cancel="takeinCancelTime" @confirm="takeinConfirmTime"
 									:default-selector="defaultSelector"></u-picker>
 							</view>
@@ -65,10 +65,10 @@
 					</list-cell>
 					<list-cell class="pay-page__cell pay-page__cell--contact" last :hover="false" v-if="orderType == 'takein'">
 						<view class="flex-fill d-flex justify-content-between align-items-center">
-							<view class="title flex-fill">联系电话</view>
-							<view class="time"><input class="text-right" placeholder="请输入手机号码" :value="member.mobile" />
+							<view class="title flex-fill">Số điện thoại</view>
+							<view class="time"><input class="text-right" placeholder="Nhập số điện thoại" :value="member.mobile" />
 							</view>
-							<button class="pay-page__contact-tip font-size-sm">自动填写</button>
+							<button class="pay-page__contact-tip font-size-sm">Tự điền</button>
 						</view>
 					</list-cell>
 				</template>
@@ -76,10 +76,10 @@
 					<list-cell>
 						<view class="w-100 d-flex flex-column">
 							<view class="d-flex align-items-center font-size-base text-color-base">
-								<view class="flex-fill">预计送达时间</view>
+								<view class="flex-fill">Dự kiến giao lúc</view>
 								<view class="mr-10">
 									{{ defaultTime }}
-									<u-picker :default-time="defaultTime" v-model="takeoutTIme" :params="paramsTime"
+									<u-picker confirm-text="Chọn" cancel-text="Hủy" :default-time="defaultTime" v-model="takeoutTIme" :params="paramsTime"
 										mode="time" @cancel="cancelTime" @confirm="choiceTime"></u-picker>
 								</view>
 							</view>
@@ -104,7 +104,7 @@
 								<view
 									class="d-flex flex-fill justify-content-between align-items-center text-color-base font-size-lg">
 									<view>x{{ item.number }}</view>
-									<view>￥{{ item.price }}</view>
+									<view>{{ formatVnd(item.price) }}</view>
 								</view>
 							</view>
 							<view class="text-truncate font-size-base text-color-assist">{{ item.valueStr }}</view>
@@ -113,23 +113,23 @@
 				</view>
 				<list-cell arrow @click="goToPackages">
 					<view class="flex-fill d-flex justify-content-between align-items-center">
-						<view class="text-color-base">优惠券</view>
-						<view v-if="coupons == 0" class="text-color-base">暂无可用</view>
+						<view class="text-color-base">Voucher</view>
+						<view v-if="coupons == 0" class="text-color-base">Chưa có voucher</view>
 						<view v-else-if="coupon.title" class="text-color-danger">
-							{{ coupon.title }}(满{{ coupon.least }}减{{ coupon.value }})
+							{{ coupon.title }} (giảm {{ formatVnd(coupon.value) }} cho đơn từ {{ formatVnd(coupon.least) }})
 						</view>
-						<view v-else class="text-color-primary">可用优惠券{{ coupons }}张</view>
+						<view v-else class="text-color-primary">Có {{ coupons }} voucher</view>
 					</view>
 				</list-cell>
 				<list-cell last>
 					<view class="flex-fill d-flex justify-content-end align-items-center">
 						<view>
-							总计￥{{ total }}
-							<text v-if="orderType == 'takeout'">,配送费￥{{ store.deliveryPrice }}</text>
-							<text v-if="coupon.value">,￥-{{ coupon.value }}</text>
-							,实付
+							Tiền món {{ formatVnd(total) }}
+							<text v-if="orderType == 'takeout'">, phí giao {{ formatVnd(store.deliveryPrice) }}</text>
+							<text v-if="discount">, giảm {{ formatVnd(discount) }}</text>
+							, cần trả
 						</view>
-						<view class="font-size-extra-lg font-weight-bold">￥{{ amount }}</view>
+						<view class="font-size-extra-lg font-weight-bold">{{ formatVnd(amount) }}</view>
 					</view>
 				</list-cell>
 			</view>
@@ -138,13 +138,13 @@
 			</view>
 			<!-- 支付方式 begin -->
 			<view class="pay-page__payment">
-				<list-cell last :hover="false"><text>支付方式</text></list-cell>
+				<list-cell last :hover="false"><text>Cách thanh toán</text></list-cell>
 				<list-cell>
 					<view class="pay-page__payment-row pay-page__payment-row--disabled d-flex align-items-center justify-content-between w-100"
 						@click="setPayType('yue')">
 						<view class="iconfont iconbalance line-height-100 pay-page__payment-icon"></view>
-						<view class="flex-fill">余额支付（余额￥{{ member.nowMoney }}）</view>
-						<view class="font-size-sm" v-if="member.nowMoney == 0">余额不足</view>
+						<view class="flex-fill">Ví (còn {{ formatVnd(member.nowMoney) }})</view>
+						<view class="font-size-sm" v-if="member.nowMoney == 0">Số dư không đủ</view>
 						<view class="iconfont line-height-100 pay-page__checkbox pay-page__checkbox--checked iconradio-button-on" v-if="payType == 'yue'">
 						</view>
 						<view class="iconfont line-height-100 pay-page__checkbox iconradio-button-off" v-else></view>
@@ -153,7 +153,7 @@
 				<list-cell last>
 					<view class="pay-page__payment-row d-flex align-items-center justify-content-between w-100" @click="setPayType('weixin')">
 						<view class="iconfont iconwxpay line-height-100 pay-page__payment-icon pay-page__payment-icon--wechat"></view>
-						<view class="flex-fill">微信支付</view>
+						<view class="flex-fill">WeChat Pay</view>
 						<view class="iconfont line-height-100 pay-page__checkbox pay-page__checkbox--checked iconradio-button-on" v-if="payType == 'weixin'">
 						</view>
 						<view class="iconfont line-height-100 pay-page__checkbox iconradio-button-off" v-else></view>
@@ -163,7 +163,7 @@
 				<list-cell>
 					<view class="pay-page__payment-row d-flex align-items-center justify-content-between w-100" @click="setPayType('alipay')">
 						<view class="iconfont-yshop icon-alipay line-height-100 pay-page__payment-icon pay-page__payment-icon--alipay"></view>
-						<view class="flex-fill">支付宝</view>
+						<view class="flex-fill">Alipay</view>
 						<view class="iconfont line-height-100 pay-page__checkbox pay-page__checkbox--checked iconradio-button-on" v-if="payType == 'alipay'" ></view>
 						<view class="iconfont line-height-100 pay-page__checkbox iconradio-button-off" v-else ></view>     
 					</view>
@@ -174,8 +174,8 @@
 			<!-- 备注 begin -->
 			<list-cell last @click="goToRemark">
 				<view class="pay-page__remark d-flex flex-fill align-items-center justify-content-between overflow-hidden">
-					<view class="flex-shrink-0 mr-20">备注</view>
-					<view class="text-color-primary flex-fill text-truncate text-right">{{ form.remark || '点击填写备注' }}
+					<view class="flex-shrink-0 mr-20">Ghi chú</view>
+					<view class="text-color-primary flex-fill text-truncate text-right">{{ form.remark || 'Thêm ghi chú' }}
 					</view>
 				</view>
 			</list-cell>
@@ -183,10 +183,10 @@
 		</view>
 		<!-- 付款栏 begin -->
 		<view class="pay-page__footer w-100 position-fixed fixed-bottom d-flex align-items-center justify-content-between bg-white">
-			<view class="pay-page__footer-label font-size-sm">合计：</view>
-			<view class="pay-page__footer-amount font-size-lg flex-fill">￥{{ amount }}</view>
+			<view class="pay-page__footer-label font-size-sm">Tổng cộng </view>
+			<view class="pay-page__footer-amount font-size-lg flex-fill">{{ formatVnd(amount) }}</view>
 			<view class="pay-page__footer-btn bg-primary h-100 d-flex align-items-center just-content-center text-color-white font-size-base"
-				@tap="debounce(submit, 500)">付款</view>
+				@tap="debounce(submit, 500)">Thanh toán</view>
 		</view>
 		<!-- 付款栏 end -->
 		<modal :show="ensureAddressModalVisible" custom :mask-closable="false" :radius="'0rpx'" width="90%">
@@ -196,7 +196,7 @@
 						@tap="ensureAddressModalVisible = false"></image>
 				</view>
 				<view class="pay-page__modal-title d-flex just-content-center align-items-center">
-					<view class="font-size-extra-lg text-color-base">请再次确认下单地址</view>
+					<view class="font-size-extra-lg text-color-base">Kiểm tra lại địa chỉ giao hàng</view>
 				</view>
 				<view
 					class="d-flex font-size-base text-color-base font-weight-bold align-items-center justify-content-between mb-20">
@@ -206,9 +206,9 @@
 				<view class="d-flex font-size-sm text-color-assist align-items-center justify-content-between mb-40">
 					<view class="pay-page__modal-address">{{ address.address + address.detail }}</view>
 					<button type="primary" size="mini" plain class="pay-page__modal-change-btn"
-						@click="chooseAddress">修改地址</button>
+						@click="chooseAddress">Sửa địa chỉ</button>
 				</view>
-				<button type="primary" class="pay-page__modal-submit" @tap="debounce(pay, 500)">确认并付款</button>
+				<button type="primary" class="pay-page__modal-submit" @tap="debounce(pay, 500)">Xác nhận và thanh toán</button>
 			</view>
 		</modal>
 		<uv-toast ref="uToast"></uv-toast>
@@ -216,6 +216,7 @@
 </template>
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref,
   computed,
@@ -241,7 +242,7 @@ import * as jweixin from 'weixin-js-sdk'
 const main = useMainStore()
 const { orderType,address, store,location,isLogin,member,mycoupon } = storeToRefs(main)
 const active = ref(false)
-const title = ref('支付')
+const title = ref('Thanh toán')
 const jsStr = ref('')
 const cart = ref([])
 const form = ref({
@@ -260,32 +261,32 @@ const paramsTime = ref({
 const defaultTime = ref('00:00')
 const takeinTIme = ref(false) // 到店自取时间selector
 const takeinRange = ref([{
-		name: '立即用餐',
+		name: 'Nhận ngay',
 		value: 0
 	},
 	{
-		name: '10分钟后',
+		name: 'Sau 10 phút',
 		value: 10
 	},
 	{
-		name: '20分钟后',
+		name: 'Sau 20 phút',
 		value: 20
 	},
 	{
-		name: '30分钟后',
+		name: 'Sau 30 phút',
 		value: 30
 	},
 	{
-		name: '40分钟后',
+		name: 'Sau 40 phút',
 		value: 40
 	},
 	{
-		name: '50分钟后',
+		name: 'Sau 50 phút',
 		value: 50
 	}
 ])
 const defaultSelector = ref([0])
-const payType = ref('weixin') // 付款方式
+const payType = ref('yue') // Mặc định trả bằng số dư; WeChat/Alipay cần tài khoản Trung Quốc
 const coupons = ref(0) // 可用优惠券数量
 const coupon = ref(main.mycoupon) // 选中的
 const subscribeMss = ref({
@@ -299,18 +300,17 @@ const uToast = ref()
 const total = computed(() =>{
 	return cart.value.reduce((acc, cur) => acc + cur.number * cur.price, 0);
 })
+const discount = computed(() => coupon.value.id ? Math.min(total.value, Number(coupon.value.value) || 0) : 0)
 const amount = computed(() =>{
 	let amount = cart.value.reduce((acc, cur) => acc + cur.number * cur.price, 0);
 	// 加配送费
-	if (store.value.distance > 0 && orderType.value == 'takeout') {
-		amount += parseFloat(store.value.deliveryPrice);
+	if (orderType.value == 'takeout') {
+		amount += parseFloat(store.value.deliveryPrice) || 0;
 	}
 
 	
 	// 减去优惠券
-	if (main.mycoupon.hasOwnProperty('id')) {
-		amount -= parseFloat(main.mycoupon.value);
-	}
+	amount -= discount.value;
 	if(amount < 0){
 		amount = 0
 	}
@@ -341,7 +341,7 @@ onShow(() => {
 	getCoupons();
 	
 	let paytype = uni.getStorageSync('paytype');
-	payType.value = paytype ? paytype : 'weixin';
+	payType.value = paytype ? paytype : 'yue';
 	
 })
 onHide(() => {
@@ -350,6 +350,11 @@ onHide(() => {
 })
 onLoad((option) => {
 	cart.value = uni.getStorageSync('cart')
+	// Tải lại trang làm mất thông tin quán. Quay về thực đơn để chọn lại, giỏ hàng vẫn còn
+	if (!store.value.id) {
+		uni.switchTab({ url: '/pages/menu/menu' })
+		return
+	}
 	if(option.remark) {
 		form.value.remark = option.remark
 	}
@@ -372,7 +377,7 @@ const setPayType = (paytype) => {
 }
 const getCoupons = async() => {
 	//0=通用,1=自取,2=外卖
-	let type = orderType.value == 'takein' ? 1 : 2;
+	let type = orderType.value == 'takeout' ? 2 : 1;
 	let data = await couponCount({
 		shop_id: store.value.id ? store.value.id : 0,
 		type: type
@@ -392,7 +397,7 @@ const choiceTime = (value) => {
 
 	if ((hour * 60 * 60 + minute * 60) * 1000 - 3600000 < (nowhour * 60 * 60 + nowminute * 60) * 1000) {
 		uToast.value.show({
-			message: '请至少选择一个小时之后',
+			message: 'Vui lòng chọn giờ giao sau ít nhất 1 tiếng',
 			type: 'error'
 		});
 		return
@@ -431,9 +436,11 @@ const takout = (value) => {
 		//0=通用,1=自取,2=外卖
 		if (coupon.value.type != 0) {
 			if (coupon.value.type == 1 && orderType.value == 'takeout') {
+				main.SET_COUPON({});
 				coupon.value = {};
 			}
-			if (coupon.value.type == 2 && orderType.value == 'takein') {
+			if (coupon.value.type == 2 && orderType.value != 'takeout') {
+				main.SET_COUPON({});
 				coupon.value = {};
 			}
 		}
@@ -453,13 +460,13 @@ const chooseAddress = () => {
 	});
 }
 const goToPackages = () => {
-	let newamount = amount.value;
+	let newamount = total.value;
 	let coupon_id = coupon.value.id ? coupon.value.id : 0;
-	let type = orderType.value == 'takein' ? 1 : 2;
+	let type = orderType.value == 'takeout' ? 2 : 1;
 	let shop_id = store.value.id;
 	uni.navigateTo({
 		url: '/pages-checkout/packages/index?amount=' + newamount + '&coupon_id=' + coupon_id +
-			'&shop_id=' + shop_id + '&type=' + type
+			'&shopId=' + shop_id + '&orderType=' + type
 	});
 }
 const goToShop = () => {
@@ -472,16 +479,16 @@ const submit = () => {
 		// 外卖类型
 		if (typeof address.value.id == 'undefined') {
 			uToast.value.show({
-				message: '请选择收货地址',
+				message: 'Vui lòng chọn địa chỉ giao hàng',
 				type: 'error'
 			});
 			return
 		}
 
 		// 起送价钱
-		if (store.value.min_price > total.value) {
+		if (store.value.minPrice > total.value) {
 			uToast.value.show({
-				message: '本店外卖起送价为￥' + store.value.min_price,
+				message: 'Quán giao đơn từ ' + formatVnd(store.value.minPrice),
 				type: 'error'
 			});
 			return
@@ -527,7 +534,7 @@ const pay = async() => {
 		payType.value = 'yue'
 	}
 	uni.showLoading({
-		title: '加载中'
+		title: 'Đang tải'
 	});
 
 	let data = {
@@ -561,7 +568,7 @@ const pay = async() => {
 	main.DEL_COUPON()
     if(amount.value == 0){
 		uToast.value.show({
-			message: '订单金额为0自动走余额支付',
+			message: 'Đơn 0 đ được tự động thanh toán bằng ví',
 			type: 'success'
 		});
 		balancePay(order);
@@ -598,7 +605,7 @@ const balancePay = async(order) => {
 		return;
 	}
 
-	member.value.money -= amount.value
+	member.value.nowMoney -= amount.value
 	main.SET_MEMBER(member.value)
 	uni.removeStorageSync('cart');
 	uni.switchTab({
@@ -672,7 +679,7 @@ const aliPay = async(order) => {
 	//let that = this;
 	if(isWeixin()){
 		uni.showToast({
-			title: '请普通浏览器打开进行支付宝支付~',
+			title: 'Mở bằng trình duyệt để thanh toán qua Alipay',
 			icon: 'none'
 		})
 		return

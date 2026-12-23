@@ -16,23 +16,23 @@ import jakarta.validation.constraints.Size;
 @Setter
 public class AppProductReplyParam {
 
-    @NotBlank(message = "评论不能为空")
-    @Size(min = 1, max = 200,message = "长度超过了限制")
+    @NotBlank(message = "Bạn chưa nhập đánh giá")
+    @Size(min = 1, max = 200,message = "Vượt quá độ dài cho phép")
     @Schema(description = "商品评论内容", required = true)
     private String comment;
 
     @Schema(description = "商品评论图片地址", required = true)
     private String pics;
 
-    @NotBlank(message = "请为商品评分")
+    @NotBlank(message = "Bạn hãy chấm điểm món")
     @Schema(description = "商品评分", required = true)
     private String productScore;
 
-    @NotBlank(message = "请为商品评分")
+    @NotBlank(message = "Bạn hãy chấm điểm món")
     @Schema(description = "服务评分", required = true)
     private String serviceScore;
 
-    @NotBlank(message = "参数有误")
+    @NotBlank(message = "Thông tin không hợp lệ")
     @Schema(description = "参数有误", required = true)
     private String unique;
 }

@@ -98,10 +98,7 @@ public class AppUserAddressController {
     @PostMapping("/del/{id}")
     @Operation(summary = "删除用户地址")
     public CommonResult<Boolean> deleteYxUserAddress(@PathVariable String id){
-        if(StrUtil.isBlank(id) || !NumberUtil.isNumber(id)){
-            throw exception(USER_ADDRESS_PARAM_NOT_EXISTS);
-        }
-        appUserAddressService.removeById(id);
+        appUserAddressService.removeById(appUserAddressService.requireOwned(getLoginUserId(), id).getId());
         return success(true);
     }
 

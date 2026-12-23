@@ -12,7 +12,7 @@ import jakarta.validation.constraints.*;
 public class StoreProductReplyUpdateReqVO extends StoreProductReplyBaseVO {
 
     @Schema(description = "评论ID", required = true, example = "7419")
-    @NotNull(message = "评论ID不能为空")
+    @NotNull(message = "Thiếu mã đánh giá")
     private Long id;
 
 }

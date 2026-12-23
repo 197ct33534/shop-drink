@@ -12,7 +12,7 @@ import jakarta.validation.constraints.*;
 public class WechatTemplateUpdateReqVO extends WechatTemplateBaseVO {
 
     @Schema(description = "模板id", required = true, example = "8445")
-    @NotNull(message = "模板id不能为空")
+    @NotNull(message = "Thiếu ID mẫu")
     private Integer id;
 
 }

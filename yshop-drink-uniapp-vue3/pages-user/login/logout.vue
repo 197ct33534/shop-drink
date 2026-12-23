@@ -8,7 +8,7 @@
 		/>
 		<view class="logout-page">
 			<button type="primary" size="default" class="logout-page__btn" @click="logout">
-				确定退出登录
+				Xác nhận đăng xuất
 			</button>
 			<uv-toast ref="uToast"></uv-toast>
 		</view>
@@ -24,7 +24,7 @@ import { storeToRefs } from 'pinia'
 const main = useMainStore()
 const { member,isLogin } = storeToRefs(main)
 const uToast = ref()
-const title = ref('退出')
+const title = ref('Đăng xuất')
 
 const logout = () => {
 	uni.removeStorageSync( 'userinfo');
@@ -32,7 +32,7 @@ const logout = () => {
 	main.SET_MEMBER({});
 	main.SET_TOKEN('');
 	uToast.value.show({
-		message: '已退出',
+		message: 'Đã đăng xuất',
 		type: 'success'
 	});
 	setTimeout(function() {

@@ -10,8 +10,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum SpecTypeEnum {
-    TYPE_0(0,"单规格"),
-    TYPE_1(1,"多规格");
+    TYPE_0(0,"Một phiên bản"),
+    TYPE_1(1,"Nhiều phiên bản");
 
     private Integer value;
     private String desc;

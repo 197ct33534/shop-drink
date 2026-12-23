@@ -14,29 +14,29 @@ public class SmsChannelSaveReqVO {
     private Long id;
 
     @Schema(description = "短信签名", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @NotNull(message = "短信签名不能为空")
+    @NotNull(message = "Chữ ký SMS không được để trống")
     private String signature;
 
     @Schema(description = "渠道编码，参见 SmsChannelEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "YUN_PIAN")
-    @NotNull(message = "渠道编码不能为空")
+    @NotNull(message = "Mã kênh không được để trống")
     private String code;
 
     @Schema(description = "启用状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "启用状态不能为空")
+    @NotNull(message = "Trạng thái kích hoạt không được để trống")
     private Integer status;
 
     @Schema(description = "备注", example = "好吃！")
     private String remark;
 
     @Schema(description = "短信 API 的账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @NotNull(message = "短信 API 的账号不能为空")
+    @NotNull(message = "Tài khoản API SMS không được để trống")
     private String apiKey;
 
     @Schema(description = "短信 API 的密钥", example = "yuanma")
     private String apiSecret;
 
     @Schema(description = "短信发送回调 URL", example = "http://www.yixiang.co")
-    @URL(message = "回调 URL 格式不正确")
+    @URL(message = "URL callback không hợp lệ")
     private String callbackUrl;
 
 }

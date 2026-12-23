@@ -49,12 +49,12 @@
       <Icon icon="ep:plus" />
     </div>
 
-    <el-dialog title="图片素材库" append-to-body v-model="listDialogVisible" width="70%">
+    <el-dialog title="Thư viện ảnh" append-to-body v-model="listDialogVisible" width="70%">
       <el-container>
         <el-aside width="100px">
           <div style="margin-bottom: 10px">
             <el-button class="el-icon-plus" size="small" @click="handleMaterialgroupAdd()">
-              添加分组
+              Thêm nhóm
             </el-button>
           </div>
           <el-tabs
@@ -84,7 +84,7 @@
                         class="el-icon-edit"
                         style="margin-left: 10px"
                         @click="handleMaterialgroupEdit(materialgroupObj)"
-                        >重命名</el-button
+                        >Đổi tên</el-button
                       >
                       <el-button
                         size="small"
@@ -92,7 +92,7 @@
                         class="el-icon-delete"
                         style="margin-left: 10px; color: red"
                         @click="materialgroupDelete(materialgroupObj)"
-                        >删除</el-button
+                        >Xóa</el-button
                       >
                     </span>
                   </el-col>
@@ -104,10 +104,11 @@
                       :on-progress="handleProgress"
                       :before-upload="beforeUpload"
                       :on-success="handleSuccess"
+                      :on-error="handleError"
                       :data="{ type: 1 }"
                       multiple
                     >
-                      <el-button size="small" type="primary">批量上传</el-button>
+                      <el-button size="small" type="primary">Tải ảnh lên</el-button>
                     </el-upload>
                   </el-col>
                 </el-row>
@@ -116,7 +117,7 @@
             <div v-loading="tableLoading">
               <el-alert
                 v-if="tableData.length <= 0"
-                title="暂无数据"
+                title="Chưa có ảnh"
                 type="info"
                 :closable="false"
                 center
@@ -134,11 +135,11 @@
                         :z-index="9999"
                       />
                       <div>
-                        <el-checkbox class="material-name" :label="item.url"> 选择 </el-checkbox>
+                        <el-checkbox class="material-name" :label="item.url"> Chọn </el-checkbox>
                         <el-row>
                           <el-col :span="24" class="col-do">
                             <el-button type="text" size="medium" @click="materialDel(item)"
-                              >删除</el-button
+                              >Xóa</el-button
                             >
                           </el-col>
                         </el-row>
@@ -164,8 +165,8 @@
       </el-container>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="listDialogVisible = false">取 消</el-button>
-          <el-button type="primary" @click="sureUrls">确 定</el-button>
+          <el-button @click="listDialogVisible = false">Hủy</el-button>
+          <el-button type="primary" @click="sureUrls">Xác nhận</el-button>
         </span>
       </template>
     </el-dialog>
@@ -173,7 +174,7 @@
 </template>
 
 <script setup name="Materials">
-import { ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { ref } from 'vue'
 import {
   getList as materialgroupPage,
@@ -232,7 +233,6 @@ const materialgroupObjId = ref('')
 const materialgroupObj = ref({})
 const materialgroupLoading = ref(false)
 const tableData = ref([])
-const resultNumber = ref(0)
 const page = ref({
   total: 0, // 总页数
   currentPage: 1, // 当前页数
@@ -280,9 +280,9 @@ function zoomMaterial(index) {
 }
 function deleteMaterial(index) {
   // 修改为新的提示
-  ElMessageBox.confirm('是否确认删除？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
+  ElMessageBox.confirm('Xóa ảnh này?', 'Xác nhận', {
+    confirmButtonText: 'Xác nhận',
+    cancelButtonText: 'Hủy',
     type: 'warning'
   }).then(function () {
     value.value.splice(index, 1)
@@ -316,7 +316,7 @@ function getMaterialgroupPage() {
     materialgroupList.value = response
     materialgroupList.value.unshift({
       id: '-1',
-      name: '全部分组'
+      name: 'Tất cả'
     })
 
     tabClick({
@@ -325,9 +325,9 @@ function getMaterialgroupPage() {
   })
 }
 function materialgroupDelete(materialgroupObj) {
-  ElMessageBox.confirm('是否确认删除该分组？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
+  ElMessageBox.confirm('Xóa nhóm ảnh này?', 'Xác nhận', {
+    confirmButtonText: 'Xác nhận',
+    cancelButtonText: 'Hủy',
     type: 'warning'
   }).then(function () {
     materialgroupDel(materialgroupObj.id).then(function () {
@@ -336,9 +336,9 @@ function materialgroupDelete(materialgroupObj) {
   })
 }
 function handleMaterialgroupEdit(materialgroupObj) {
-  ElMessageBox.prompt('请输入分组名', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
+  ElMessageBox.prompt('Nhập tên nhóm', 'Nhóm ảnh', {
+    confirmButtonText: 'Xác nhận',
+    cancelButtonText: 'Hủy',
     inputValue: materialgroupObj.name
   })
     .then(({ value }) => {
@@ -353,9 +353,9 @@ function handleMaterialgroupEdit(materialgroupObj) {
     .catch(() => {})
 }
 function handleMaterialgroupAdd() {
-  ElMessageBox.prompt('请输入分组名', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消'
+  ElMessageBox.prompt('Nhập tên nhóm', 'Nhóm ảnh', {
+    confirmButtonText: 'Xác nhận',
+    cancelButtonText: 'Hủy'
   })
     .then(({ value }) => {
       materialgroupAdd({
@@ -429,9 +429,9 @@ function pageChange(val) {
   getMaterialPage(page.value)
 }
 function materialDel(item) {
-  ElMessageBox.confirm('是否确认删除该素材？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
+  ElMessageBox.confirm('Xóa ảnh này khỏi thư viện?', 'Xác nhận', {
+    confirmButtonText: 'Xác nhận',
+    cancelButtonText: 'Hủy',
     type: 'warning'
   }).then(function () {
     delObj(item.id).finally(function () {
@@ -443,21 +443,23 @@ function materialDel(item) {
 function handleProgress(event) {
   console.log(event)
 }
-function handleSuccess(response, file, fileList) {
+function handleSuccess(response, file) {
+  // Máy chủ báo lỗi nghiệp vụ bằng HTTP 200, không được lưu thành ảnh rỗng
+  if (response.code !== 0) {
+    ElMessage.error(response.msg || 'Chưa tải được ảnh. Vui lòng thử lại.')
+    return
+  }
   addObj({
     type: '1',
     groupId: groupId.value != '-1' ? groupId.value : null,
     name: file.name,
     url: response.data
   }).then(() => {
-    resultNumber.value++
-    //console.log('res:', resultNumber.value)
-    //console.log('fileList:',fileList.length)
-    if (fileList.length === resultNumber.value) {
-      getMaterialPage(page.value)
-      //resultNumber.value = 0
-    }
+    getMaterialPage(page.value)
   })
+}
+function handleError() {
+  ElMessage.error('Chưa tải được ảnh. Vui lòng thử lại.')
 }
 function beforeUpload(file) {
   const isPic =
@@ -467,11 +469,11 @@ function beforeUpload(file) {
     file.type === 'image/jpg'
   const isLt2M = file.size / 1024 / 1024 < 2
   if (!isPic) {
-    this.$message.error('上传图片只能是 JPG、JPEG、PNG、GIF 格式!')
+    ElMessage.error('Chỉ nhận ảnh JPG, JPEG, PNG hoặc GIF')
     return false
   }
   if (!isLt2M) {
-    this.$message.error('上传头像图片大小不能超过 2MB!')
+    ElMessage.error('Ảnh không được quá 2 MB')
   }
   return isPic && isLt2M
 }

@@ -7,21 +7,21 @@
 	/>
 	<view class="shop-page">
 		<view class="shop-page__search">
-			<uv-search v-model="keywork" @custom="search(keywork)"></uv-search>
+			<uv-search placeholder="Tìm quán" action-text="Tìm" v-model="keywork" @custom="search(keywork)"></uv-search>
 		</view>
 		<view v-for="(item,index) in list" :key="index" class="shop-page__item">
 			<uni-card @click="choice(item)" :border="item.id == store.id" :title="item.name" :thumbnail="item.image" :thumb-width="80" :sub-title="item.status_text">
 				<view class="shop-page__body">
 					<view class="shop-page__info">
-						<view>距离您 {{kmUnit(item.dis)}}</view>
-						<view v-if="item.distance > 0">配送距离：{{item.distance + 'km '}} & 配送费：{{item.delivery_price}}</view>
-						<view v-else>外卖不配送</view>
+						<view v-if="location.latitude">Cách bạn {{kmUnit(item.dis)}}</view>
+						<view v-if="item.distance > 0">Bán kính giao {{item.distance + ' km '}} · Phí giao {{formatVnd(item.deliveryPrice ?? item.delivery_price)}}</view>
+						<view v-else>Quán không giao hàng</view>
 						<view>{{item.addressMap + ' ' + item.address}}</view>
-						<view>营业时间 {{formatDateTime(item.startTime,'hh:mm')}} - {{formatDateTime(item.endTime,'hh:mm')}}</view>
+						<view>Giờ mở cửa {{formatDateTime(item.startTime,'hh:mm')}} - {{formatDateTime(item.endTime,'hh:mm')}}</view>
 					</view>
 					<view class="shop-page__actions">
-						<uv-button @click="openLocation(item)">导航</uv-button>
-						<uv-button @click="call(item.mobile)">致电</uv-button>
+						<uv-button @click="openLocation(item)">Chỉ đường</uv-button>
+						<uv-button @click="call(item.mobile)">Gọi</uv-button>
 					</view>
 				</view>
 			</uni-card>
@@ -30,6 +30,7 @@
 </template>
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref
 } from 'vue'
@@ -46,7 +47,7 @@ import {
 } from '@/api/market'
 const main = useMainStore()
 const { store,location } = storeToRefs(main)
-const title = ref('店铺')
+const title = ref('Quán')
 const list = ref([])
 const keywork = ref('')
 const page = ref(1)

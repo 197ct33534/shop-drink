@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.system.service.oauth2;
 
+import co.yixiang.yshop.module.store.dal.mysql.storeshop.StoreShopMapper;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import co.yixiang.yshop.framework.common.enums.UserTypeEnum;
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
@@ -52,6 +53,8 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
     @Resource
     private OAuth2AccessTokenRedisDAO oauth2AccessTokenRedisDAO;
 
+    @MockBean
+    private StoreShopMapper storeShopMapper;
     @MockBean
     private OAuth2ClientService oauth2ClientService;
     @MockBean

@@ -50,23 +50,23 @@
 									<view class="order-detail-steps__labels">
 										<view class="order-detail-steps__label order-detail-steps__label--active">
 											<view class="order-detail-steps__line order-detail-steps__line--transparent"></view>
-											<view class="order-detail-steps__text">已下单</view>
+											<view class="order-detail-steps__text">Đã đặt</view>
 											<view class="order-detail-steps__line"></view>
 										</view>
 										<view class="order-detail-steps__label" :class="{'order-detail-steps__label--active': order.paid == 1}">
 											<view class="order-detail-steps__line"></view>
-											<view class="order-detail-steps__text">制作中</view>
+											<view class="order-detail-steps__text">Đang pha chế</view>
 											<view class="order-detail-steps__line"></view>
 										</view>
 										<view class="order-detail-steps__label" :class="{'order-detail-steps__label--active': order.status == 1}" v-if="order.orderType == 'takeout'">
 											<view class="order-detail-steps__line"></view>
-											<view class="order-detail-steps__text">配送中</view>
+											<view class="order-detail-steps__text">Đang giao</view>
 											<view class="order-detail-steps__line order-detail-steps__line--transparent"></view>
 										</view>
 										<view class="order-detail-steps__label" :class="{'order-detail-steps__label--active': order.status >= 2}">
 											<view class="order-detail-steps__line"></view>
 											<view class="order-detail-steps__text">
-												{{ order.orderType == 'takeout' ? '已送达' : '请取餐' }}
+												{{ order.orderType == 'takeout' ? 'Đã giao' : 'Mời bạn nhận món' }}
 											</view>
 											<view class="order-detail-steps__line order-detail-steps__line--transparent"></view>
 										</view>
@@ -75,7 +75,7 @@
 							</view>
 							<!-- steps end -->
 							<view v-if="order.status==0 && order.paid > 0" class="d-flex just-content-center align-items-center font-size-base text-color-assist mb-40">
-								您前面还有 <text class="text-color-primary mr-10 ml-10">{{order.preNum}}</text> 单待制作
+								Còn <text class="text-color-primary mr-10 ml-10">{{order.preNum}}</text> đơn trước bạn
 							</view>
 							<!-- goods begin -->
 							<view class="w-100 d-flex flex-column position-relative mt-30 order-detail-page__goods-preview">
@@ -86,7 +86,7 @@
 									</view>
 									<view class="d-flex w-40 align-items-center justify-content-between pl-30">
 										<view class="font-size-base text-color-base">x{{ good.number }}</view>
-										<view class="font-size-base text-color-base font-weight-bold">￥{{ good.price }}</view>
+										<view class="font-size-base text-color-base font-weight-bold">{{ formatVnd(good.price) }}</view>
 									</view>
 								</view>
 							</view>
@@ -106,7 +106,7 @@
 								</view>
 								<view class="d-flex w-40 align-items-center justify-content-between pl-30">
 									<view class="font-size-base text-color-base">x{{ good.number }}</view>
-									<view class="font-size-base text-color-base font-weight-bold">￥{{ good.price }}</view>
+									<view class="font-size-base text-color-base font-weight-bold">{{ formatVnd(good.price) }}</view>
 								</view>
 							</view>
 						</view>
@@ -116,24 +116,24 @@
 					<list-cell :hover="false" padding="50rpx 30rpx">
 						<view class="w-100 d-flex flex-column">
 							<view class="order-detail-pay-cell">
-								<view>支付方式</view>
+								<view>Thanh toán bằng</view>
 								<view class="font-weight-bold">{{ order.statusDto.payType }}</view>
 							</view>
 							<view class="order-detail-pay-cell">
-								<view>订单金额</view>
-								<view class="font-weight-bold">￥{{ order.totalPrice }}</view>
+								<view>Tổng tiền hàng</view>
+								<view class="font-weight-bold">{{ formatVnd(order.totalPrice) }}</view>
 							</view>
 							<view class="order-detail-pay-cell" v-if="order.orderType == 'takeout'">
-								<view>配送费</view>
-								<view class="font-weight-bold">￥{{ order.payPostage }}</view>
+								<view>Phí giao hàng</view>
+								<view class="font-weight-bold">{{ formatVnd(order.payPostage) }}</view>
 							</view>
 							<view class="order-detail-pay-cell">
-								<view>优惠金额</view>
-								<view class="font-weight-bold">￥{{ order.couponPrice }}</view>
+								<view>Giảm giá</view>
+								<view class="font-weight-bold">{{ formatVnd(order.couponPrice) }}</view>
 							</view>
 							<view class="order-detail-pay-cell">
-								<view>实付金额</view>
-								<view class="font-weight-bold">￥{{ order.payPrice }}</view>
+								<view>Thực trả</view>
+								<view class="font-weight-bold">{{ formatVnd(order.payPrice) }}</view>
 							</view>
 						</view>
 					</list-cell>
@@ -144,15 +144,15 @@
 					<list-cell :hover="false" padding="50rpx 30rpx">
 						<view class="w-100 d-flex flex-column">
 							<view class="order-detail-pay-cell">
-								<view>下单时间</view>
+								<view>Thời gian đặt</view>
 								<view class="font-weight-bold">{{ formatDateTime(order.createTime )}}</view>
 							</view>
 							<view class="order-detail-pay-cell">
-								<view>下单门店</view>
+								<view>Quán</view>
 								<view class="font-weight-bold">{{ order.shop.name }}</view>
 							</view>
 							<view class="order-detail-pay-cell">
-								<view>订单号</view>
+								<view>Mã đơn</view>
 								<view class="font-weight-bold">{{ order.id }}</view>
 							</view>
 						</view>
@@ -163,34 +163,35 @@
 				<list-cell :hover="false" padding="50rpx 30rpx 20rpx" last>
 					<view class="w-100 d-flex flex-column">
 						<view class="order-detail-pay-cell">
-							<view>享用方式</view>
-							<view class="font-weight-bold">{{order.orderType == 'takein' ? '自取' : '外卖'}}</view>
+							<view>Cách nhận món</view>
+							<view class="font-weight-bold">{{order.orderType == 'takein' ? 'Tự đến lấy' : 'Giao tận nơi'}}</view>
 						</view>
 						<view class="order-detail-pay-cell">
-							<view>取餐时间</view>
-							<view class="font-weight-bold">{{order.getTime ? formatDateTime(order.getTime) : '立即取餐'}}</view>
+							<view>Giờ nhận món</view>
+							<view class="font-weight-bold">{{order.getTime ? formatDateTime(order.getTime) : 'Lấy ngay'}}</view>
 						</view>
 						<view class="order-detail-pay-cell">
-							<view>制作完成时间</view>
-							<view class="font-weight-bold">{{ order.deliveryTime ? formatDateTime(order.deliveryTime) : '无' }}</view>
+							<view>Pha chế xong lúc</view>
+							<view class="font-weight-bold">{{ order.deliveryTime ? formatDateTime(order.deliveryTime) : 'Không có' }}</view>
 						</view>
 						<view class="order-detail-pay-cell">
-							<view>备注</view>
-							<view class="font-weight-bold">{{ order.remark ? order.remark : '无' }}</view>
+							<view>Ghi chú</view>
+							<view class="font-weight-bold">{{ order.mark ? order.mark : 'Không có' }}</view>
 						</view>
 					</view>
 				</list-cell>
 				<!-- order other info end -->
 			</view>
 			<view class="fixed-bottom flex justify-end bg-white p-2" v-if="order.paid > 0 && order.refundStatus == 0">
-				<view class="mr-1"><uv-button type="success" v-if="order.status < 2" :plain="true" size="small" text="确认收到餐" @click="receive(order)"></uv-button></view>
-				<view><uv-button type="warning" :plain="true" size="small" text="申请退款" @click="refund(order)"></uv-button></view>
+				<view class="mr-1"><uv-button type="success" v-if="order.status == 1" :plain="true" size="small" text="Đã nhận món" @click="receive(order)"></uv-button></view>
+				<view><uv-button type="warning" :plain="true" size="small" text="Yêu cầu hoàn tiền" @click="refund(order)"></uv-button></view>
 			</view>
 		</view>
 	</view>
 </template>
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref
 } from 'vue'
@@ -200,7 +201,7 @@ import {
   orderDetail,
   orderReceive,
 } from '@/api/order'
-const title = ref('订单详情')
+const title = ref('Chi tiết đơn hàng')
 const order = ref({
 	shop:{name:''},
 	statusDto:{payType:''}
@@ -242,7 +243,7 @@ const makePhoneCall = () =>{
 const receive  = async(order) => {
 	let data = await orderReceive({uni:order.orderId});
 	if (data) {
-		await getOrders(true)
+		await detail(order.orderId)
 	}
 }
 //提交退款

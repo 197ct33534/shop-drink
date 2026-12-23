@@ -13,25 +13,25 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public enum OrderLogEnum {
 
-	ORDER_TAKE_DESK("desk","扫码点餐"),
-	ORDER_TAKE_OUT("takeout","外卖"),
-	ORDER_TAKE_IN("takein","自取"),
-	PINK_ORDER_FAIL_1("ORDER_EXIST","订单生成失败，你已经参加该团了，请先支付订单"),
-	PINK_ORDER_FAIL_2("ORDER_EXIST","订单生成失败，你已经在该团内不能再参加了"),
-	REFUND_ORDER_SUCCESS("refund_price_success","退款成功"),
-	ORDER_EDIT("order_edit","订单改价"),
-	REMOVE_ORDER("remove_order","删除订单"),
-	EVAL_ORDER("order_eval","用户评价"),
-	REFUND_ORDER_APPLY("apply_refund","用户申请退款"),
-	TAKE_ORDER_DELIVERY("user_take_delivery","用户已收货"),
-	PAY_ORDER_FAIL("PAY_DEFICIENCY","余额不足"),
-	PAY_ORDER_SUCCESS("pay_success","用户付款成功"),
-	CREATE_ORDER_SUCCESS("SUCCESS","订单创建成功"),
-	CREATE_ORDER("yshop_create_order","订单生成"),
-	NONE_ORDER("NONE","订单OK"),
-	DELIVERY_GOODS("delivery_goods", "订单发货"),
-	OFFLINE_PAY("offline_pay", "线下支付"),
-	EXTEND_ORDER("EXTEND_ORDER","订单已生成");
+	ORDER_TAKE_DESK("desk","Quét mã gọi món"),
+	ORDER_TAKE_OUT("takeout","Giao hàng"),
+	ORDER_TAKE_IN("takein","Tự đến lấy"),
+	PINK_ORDER_FAIL_1("ORDER_EXIST","Không tạo được đơn vì bạn đã tham gia nhóm mua chung này. Bạn hãy thanh toán đơn trước"),
+	PINK_ORDER_FAIL_2("ORDER_EXIST","Bạn đã tham gia nhóm mua chung này nên không thể đặt thêm đơn"),
+	REFUND_ORDER_SUCCESS("refund_price_success","Đã hoàn tiền"),
+	ORDER_EDIT("order_edit","Đã đổi giá đơn"),
+	REMOVE_ORDER("remove_order","Đã xóa đơn"),
+	EVAL_ORDER("order_eval","Khách đã đánh giá"),
+	REFUND_ORDER_APPLY("apply_refund","Khách yêu cầu hoàn tiền"),
+	TAKE_ORDER_DELIVERY("user_take_delivery","Khách đã nhận hàng"),
+	PAY_ORDER_FAIL("PAY_DEFICIENCY","Số dư không đủ"),
+	PAY_ORDER_SUCCESS("pay_success","Khách đã thanh toán"),
+	CREATE_ORDER_SUCCESS("SUCCESS","Đã tạo đơn"),
+	CREATE_ORDER("yshop_create_order","Đã tạo đơn"),
+	NONE_ORDER("NONE","Đơn hợp lệ"),
+	DELIVERY_GOODS("delivery_goods", "Đã gửi đơn đi giao"),
+	OFFLINE_PAY("offline_pay", "Thanh toán trực tiếp"),
+	EXTEND_ORDER("EXTEND_ORDER","Đã tạo đơn");
 
 
 	private String value;

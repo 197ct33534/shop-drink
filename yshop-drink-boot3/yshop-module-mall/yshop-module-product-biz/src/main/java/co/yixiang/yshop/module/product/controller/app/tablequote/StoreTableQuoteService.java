@@ -28,14 +28,19 @@ import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionU
 public class StoreTableQuoteService {
     public static final String VOUCHER_CODE_FORMAT = "[A-Z0-9][A-Z0-9_-]{0,31}";
     private static final BigDecimal MAX_VND = new BigDecimal("999999999");
-    private static final ErrorCode UNAVAILABLE = new ErrorCode(400, "Món hoặc số lượng đã chọn không còn khả dụng");
+    // Distinct codes let the customer page unlock the cart and name the item that needs attention.
+    public static final int ITEM_UNAVAILABLE_CODE = 1009000102;
+    public static final int VOUCHER_REJECTED_CODE = 1009000103;
+    private static final ErrorCode UNAVAILABLE = new ErrorCode(ITEM_UNAVAILABLE_CODE, "Món hoặc tùy chọn đã chọn không còn bán.");
+    private static final ErrorCode ITEM_UNAVAILABLE = new ErrorCode(ITEM_UNAVAILABLE_CODE, "Món {} không còn bán với tùy chọn đã chọn.");
+    private static final ErrorCode STOCK_SHORT = new ErrorCode(ITEM_UNAVAILABLE_CODE, "Món {} không đủ số lượng. Hiện còn {}.");
     private static final ErrorCode INVALID_PRICE = new ErrorCode(400, "Giá món không hợp lệ cho báo giá VND");
     private static final ErrorCode AMOUNT_LIMIT = new ErrorCode(400, "Tổng báo giá vượt hạn mức");
     private static final ErrorCode DUPLICATE_LINE = new ErrorCode(400, "Gộp số lượng của cùng một món và tùy chọn");
     private static final ErrorCode VND_REQUIRED = new ErrorCode(400, "Chi nhánh chưa hỗ trợ báo giá VND");
-    private static final ErrorCode VOUCHER_UNAVAILABLE = new ErrorCode(400, "Mã giảm giá không áp dụng tại chi nhánh này.");
-    private static final ErrorCode VOUCHER_MINIMUM = new ErrorCode(400, "Tiền món chưa đạt mức tối thiểu của mã giảm giá.");
-    private static final ErrorCode VOUCHER_FREE_ORDER = new ErrorCode(400, "Mã giảm giá này tạo đơn 0 đồng. Vui lòng chọn món khác hoặc bỏ mã.");
+    private static final ErrorCode VOUCHER_UNAVAILABLE = new ErrorCode(VOUCHER_REJECTED_CODE, "Mã giảm giá không áp dụng tại chi nhánh này.");
+    private static final ErrorCode VOUCHER_MINIMUM = new ErrorCode(VOUCHER_REJECTED_CODE, "Tiền món chưa đạt mức tối thiểu của mã giảm giá.");
+    private static final ErrorCode VOUCHER_FREE_ORDER = new ErrorCode(VOUCHER_REJECTED_CODE, "Mã giảm giá này tạo đơn 0 đồng. Vui lòng chọn món khác hoặc bỏ mã.");
 
     @Value("${YSHOP_GUEST_TABLE_VOUCHER_CODE:}")
     private String voucherCode;
@@ -130,28 +135,28 @@ public class StoreTableQuoteService {
     private PriceSelection priceFor(StoreProductDO product, String sku, int quantity) {
         boolean simple = Integer.valueOf(0).equals(product.getSpecType());
         if (!simple && (!Integer.valueOf(1).equals(product.getSpecType()) || sku.isEmpty())) {
-            throw exception(UNAVAILABLE);
+            throw exception(ITEM_UNAVAILABLE, product.getStoreName());
         }
         List<StoreProductAttrValueDO> matches = variants.selectList(Wrappers.<StoreProductAttrValueDO>lambdaQuery()
                         .eq(StoreProductAttrValueDO::getProductId, product.getId())
                         .eq(!simple, StoreProductAttrValueDO::getSku, sku));
         if (simple && matches.isEmpty() && sku.isEmpty()) {
-            return new PriceSelection(sku, availableVnd(product.getPrice(), product.getStock(), quantity));
+            return new PriceSelection(sku, availableVnd(product, product.getPrice(), product.getStock(), quantity));
         }
         if (!simple) {
             matches = matches.stream().filter(variant -> sku.equals(variant.getSku())).toList();
         }
         if (matches.size() != 1 || (!sku.isEmpty() && !sku.equals(matches.get(0).getSku()))) {
-            throw exception(UNAVAILABLE);
+            throw exception(ITEM_UNAVAILABLE, product.getStoreName());
         }
         var variant = matches.get(0);
         return new PriceSelection(variant.getSku() == null ? "" : variant.getSku(),
-                availableVnd(variant.getPrice(), variant.getStock(), quantity));
+                availableVnd(product, variant.getPrice(), variant.getStock(), quantity));
     }
 
-    private BigDecimal availableVnd(BigDecimal amount, Integer stock, int quantity) {
+    private BigDecimal availableVnd(StoreProductDO product, BigDecimal amount, Integer stock, int quantity) {
         if (stock == null || stock < quantity) {
-            throw exception(UNAVAILABLE);
+            throw exception(STOCK_SHORT, product.getStoreName(), stock == null ? 0 : Math.max(0, stock));
         }
         if (amount == null || amount.signum() < 0 || amount.compareTo(MAX_VND) > 0) {
             throw exception(INVALID_PRICE);

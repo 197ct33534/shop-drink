@@ -76,14 +76,21 @@ public interface MemberUserService extends IService<MemberUserDO> {
      * @param uid uid
      * @param payPrice 金额
      */
-    void decPrice(Long uid, BigDecimal payPrice);
+    boolean decPrice(Long uid, BigDecimal payPrice);
 
     /**
      * 减去用户积分
      * @param uid uid
      * @param score 积分
      */
-    void decScore(Long uid, Integer score);
+    boolean decScore(Long uid, Integer score);
+
+    /**
+     * 增加用户积分
+     * @param uid 用户id
+     * @param score 积分
+     */
+    void incScore(Long uid, BigDecimal score);
 
 
     /**

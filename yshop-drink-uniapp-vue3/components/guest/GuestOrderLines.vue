@@ -3,6 +3,7 @@ import DrinkCup from './DrinkCup.vue'
 
 defineProps({
   items: { type: Array, required: true },
+  imageFor: { type: Function, required: true },
   formatPrice: { type: Function, required: true },
 })
 </script>
@@ -10,7 +11,7 @@ defineProps({
 <template>
   <ul class="order-lines">
     <li v-for="line in items" :key="line.key">
-      <DrinkCup :name="line.name" :size="44" />
+      <DrinkCup :name="line.name" :src="imageFor(line)" :size="44" />
       <div>
         <h3>{{ line.name }} × {{ line.quantity }}</h3>
         <p v-if="line.options?.length">{{ line.options.join(' · ') }}</p>

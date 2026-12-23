@@ -18,7 +18,7 @@ public class LoginLogCreateReqDTO {
     /**
      * 日志类型
      */
-    @NotNull(message = "日志类型不能为空")
+    @NotNull(message = "Loại nhật ký không được để trống")
     private Integer logType;
     /**
      * 链路追踪编号
@@ -32,7 +32,7 @@ public class LoginLogCreateReqDTO {
     /**
      * 用户类型
      */
-    @NotNull(message = "用户类型不能为空")
+    @NotNull(message = "Loại người dùng không được để trống")
     private Integer userType;
     /**
      * 用户账号
@@ -44,13 +44,13 @@ public class LoginLogCreateReqDTO {
     /**
      * 登录结果
      */
-    @NotNull(message = "登录结果不能为空")
+    @NotNull(message = "Kết quả đăng nhập không được để trống")
     private Integer result;
 
     /**
      * 用户 IP
      */
-    @NotEmpty(message = "用户 IP 不能为空")
+    @NotEmpty(message = "IP người dùng không được để trống")
     private String userIp;
     /**
      * 浏览器 UserAgent

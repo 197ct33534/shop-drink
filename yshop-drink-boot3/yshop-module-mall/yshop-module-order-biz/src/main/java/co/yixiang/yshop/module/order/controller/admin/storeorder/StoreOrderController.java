@@ -1,5 +1,8 @@
 package co.yixiang.yshop.module.order.controller.admin.storeorder;
 
+import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
+import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.framework.excel.core.util.ExcelUtils;
@@ -123,14 +126,19 @@ public class StoreOrderController {
         List<StoreOrderDO> list = storeOrderService.getStoreOrderList(exportReqVO);
         // 导出 Excel
         List<StoreOrderExcelVO> datas = StoreOrderConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "don-hang.xls", "Đơn hàng", StoreOrderExcelVO.class, datas);
+        ExcelUtils.write(response, "don-hang.xlsx", "Đơn hàng", StoreOrderExcelVO.class, datas);
     }
 
 
 
     @GetMapping("/count")
+    @PreAuthorize("@ss.hasPermission('order:store-order:query')")
     @Operation(summary = "获得订单统计")
     public CommonResult<OrderTimeDataDto> getStoreOrderCount() {
+        // 统计为全部门店数据，门店员工不可查看
+        if (SecurityFrameworkUtils.getLoginUserShopId() != null) {
+            throw exception(FORBIDDEN);
+        }
         asyncStoreOrderService.getOrderTimeData();
         return success(asyncCountRedisDAO.get());
     }
@@ -146,6 +154,7 @@ public class StoreOrderController {
 
     @Operation(summary = "订单通知")
     @GetMapping(value = "/notice")
+    @PreAuthorize("@ss.hasPermission('order:store-order:query')")
     public CommonResult<Long> refund() {
         return success(storeOrderService.orderNotice());
     }

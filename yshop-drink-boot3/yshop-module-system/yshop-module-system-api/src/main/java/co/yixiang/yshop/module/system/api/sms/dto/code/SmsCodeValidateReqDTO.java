@@ -20,18 +20,18 @@ public class SmsCodeValidateReqDTO {
      * 手机号
      */
     @Mobile
-    @NotEmpty(message = "手机号不能为空")
+    @NotEmpty(message = "Số điện thoại không được để trống")
     private String mobile;
     /**
      * 发送场景
      */
-    @NotNull(message = "发送场景不能为空")
+    @NotNull(message = "Mục đích gửi không được để trống")
     @InEnum(SmsSceneEnum.class)
     private Integer scene;
     /**
      * 验证码
      */
-    @NotEmpty(message = "验证码")
+    @NotEmpty(message = "Thiếu mã xác nhận")
     private String code;
 
 }

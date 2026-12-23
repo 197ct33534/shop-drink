@@ -28,11 +28,11 @@ public class ProductCategoryBaseVO {
     private Long parentId;
 
     @Schema(description = "分类名称", required = true, example = "办公文具")
-    @NotBlank(message = "分类名称不能为空")
+    @NotBlank(message = "Bạn chưa nhập tên danh mục")
     private String name;
 
     @Schema(description = "分类图片", required = true)
-    @NotBlank(message = "分类图片不能为空")
+    @NotBlank(message = "Bạn chưa chọn ảnh danh mục")
     private String picUrl;
 
     @Schema(description = "分类排序", required = true, example = "1")
@@ -42,7 +42,7 @@ public class ProductCategoryBaseVO {
     private String description;
 
     @Schema(description = "开启状态", required = true, example = "0")
-    @NotNull(message = "开启状态不能为空")
+    @NotNull(message = "Bạn chưa chọn trạng thái bật/tắt")
     private Integer status;
 
 }

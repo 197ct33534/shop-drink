@@ -19,37 +19,37 @@ public class ServiceExcelVO {
     @ExcelProperty("id")
     private Long id;
 
-    @ExcelProperty("标题")
+    @ExcelProperty("Tiêu đề")
     private String name;
 
-    @ExcelProperty("图标")
+    @ExcelProperty("Biểu tượng")
     private String image;
 
-    @ExcelProperty("类型:pages=页面,miniprogram=跳转小程序,menu=菜单,content=内容,call=电话")
+    @ExcelProperty("Loại (pages = trang, miniprogram = mở Mini Program, menu = thực đơn, content = nội dung, call = gọi điện)")
     private String type;
 
-    @ExcelProperty("详情")
+    @ExcelProperty("Chi tiết")
     private String content;
 
-    @ExcelProperty("父级id")
+    @ExcelProperty("Mã cấp cha")
     private Integer pid;
 
-    @ExcelProperty("小程序app_id")
+    @ExcelProperty("app_id của Mini Program")
     private String appId;
 
-    @ExcelProperty("页面路径")
+    @ExcelProperty("Đường dẫn trang")
     private String pages;
 
-    @ExcelProperty("电话")
+    @ExcelProperty("Số điện thoại")
     private String phone;
 
-    @ExcelProperty("权重")
+    @ExcelProperty("Độ ưu tiên")
     private Integer weigh;
 
-    @ExcelProperty("状态:0=下架,1=上架")
+    @ExcelProperty("Trạng thái (0 = ẩn, 1 = hiện)")
     private Integer status;
 
-    @ExcelProperty("添加时间")
+    @ExcelProperty("Thời gian thêm")
     private LocalDateTime createTime;
 
 }

@@ -12,7 +12,7 @@ import jakarta.validation.constraints.*;
 public class ShopAdsUpdateReqVO extends ShopAdsBaseVO {
 
     @Schema(description = "id", required = true, example = "24753")
-    @NotNull(message = "id不能为空")
+    @NotNull(message = "Thiếu mã định danh")
     private Long id;
 
 }

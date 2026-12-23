@@ -11,21 +11,21 @@ import lombok.ToString;
 public class UserUpdateMoneyReqVO {
 
     @Schema(description = "用户id", required = true, example = "16370")
-    @NotNull(message = "用户id不能为空")
+    @NotNull(message = "Thiếu mã người dùng")
     private Long id;
 
     @Schema(description = "修改金额类型")
     private Integer ptype;
 
     @Schema(description = "金额")
-    @NotNull(message = "金额不能为空")
+    @NotNull(message = "Bạn chưa nhập số tiền")
     private String money;
 
     @Schema(description = "修改积分类型")
     private Integer itype;
 
     @Schema(description = "积分")
-    @NotNull(message = "积分不能为空")
+    @NotNull(message = "Bạn chưa nhập số điểm")
     private String integral;
 
 

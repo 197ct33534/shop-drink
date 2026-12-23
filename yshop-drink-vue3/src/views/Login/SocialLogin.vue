@@ -193,8 +193,8 @@ const loginData = reactive({
   tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE !== 'false',
   loginForm: {
     tenantName: 'yshop源码',
-    username: 'admin',
-    password: 'admin123',
+    username: import.meta.env.DEV ? 'admin' : '',
+    password: import.meta.env.DEV ? 'admin123' : '',
     captchaVerification: '',
     rememberMe: false
   }

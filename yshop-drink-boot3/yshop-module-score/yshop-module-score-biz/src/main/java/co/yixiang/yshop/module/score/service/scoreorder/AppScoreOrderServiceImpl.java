@@ -6,10 +6,8 @@ import cn.hutool.core.util.StrUtil;
 import co.yixiang.yshop.framework.common.constant.ShopConstants;
 import co.yixiang.yshop.framework.common.enums.OrderInfoEnum;
 import co.yixiang.yshop.framework.common.enums.ShopCommonEnum;
-import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.framework.common.util.servlet.ServletUtils;
 import co.yixiang.yshop.framework.ip.core.utils.IPUtils;
-import co.yixiang.yshop.module.member.dal.dataobject.user.MemberUserDO;
 import co.yixiang.yshop.module.member.dal.dataobject.useraddress.UserAddressDO;
 import co.yixiang.yshop.module.member.enums.BillDetailEnum;
 import co.yixiang.yshop.module.member.service.user.MemberUserService;
@@ -28,8 +26,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,7 +38,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static co.yixiang.yshop.module.member.enums.ErrorCodeConstants.USER_ADDRESS_NOT_EXISTS;
 import static co.yixiang.yshop.module.score.enums.ErrorCodeConstants.*;
 
 /**
@@ -63,13 +58,9 @@ public class AppScoreOrderServiceImpl extends ServiceImpl<ScoreOrderMapper, Scor
     @Resource
     private MemberUserService userService;
     @Resource
-    private RedissonClient redissonClient;
-    @Resource
     private UserBillService billService;
     @Resource
     private  AppUserAddressService appUserAddressService;
-
-    private static final String STOCK_LOCK_KEY = "score:order:stock:lock";
 
 
     /**
@@ -80,19 +71,22 @@ public class AppScoreOrderServiceImpl extends ServiceImpl<ScoreOrderMapper, Scor
     @Override
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void submit(Long uid,AppScoreOrderParam appScoreOrderParam) {
+        String num = appScoreOrderParam.getNum();
+        if (num == null || !num.matches("[1-9]\\d{0,2}") || !NumberUtil.isLong(appScoreOrderParam.getProductId())) {
+            throw exception(ORDER_PARAM_ERROR);
+        }
+        int quantity = Integer.parseInt(num);
         ScoreProductDO scoreProductDO = appScoreProductService.getById(appScoreOrderParam.getProductId());
-        if(scoreProductDO == null){
+        if(scoreProductDO == null || !ShopCommonEnum.IS_STATUS_1.getValue().equals(scoreProductDO.getIsSwitch())){
             throw exception(PRODUCT_NOT_EXISTS);
         }
-       UserAddressDO userAddressDO =  appUserAddressService.getById(appScoreOrderParam.getAddressId());
-        if(userAddressDO == null){
-            throw exception(USER_ADDRESS_NOT_EXISTS);
-        }
-        MemberUserDO memberUserDO = userService.getById(uid);
-        if(scoreProductDO.getStock() <= 0){
+        UserAddressDO userAddressDO = appUserAddressService.requireOwned(uid, appScoreOrderParam.getAddressId());
+        int totalScore = Math.multiplyExact(scoreProductDO.getScore(), quantity);
+        // 条件更新保证并发兑换时库存和积分都不会变成负数
+        if (scoreProductMapper.decStockIncSales(quantity, scoreProductDO.getId()) == 0) {
             throw exception(PRODUCT_NOT_STOCK);
         }
-        if(NumberUtil.compare(memberUserDO.getIntegral().intValue(),scoreProductDO.getScore()) < 0){
+        if (!userService.decScore(uid, totalScore)) {
             throw exception(SCORE_NOT);
         }
 
@@ -106,25 +100,20 @@ public class AppScoreOrderServiceImpl extends ServiceImpl<ScoreOrderMapper, Scor
                 .ip(ServletUtils.getClientIP())
                 .orderId(orderSn)
                 .productId(scoreProductDO.getId())
-                .number(Integer.valueOf(appScoreOrderParam.getNum()))
+                .number(quantity)
                 .score(scoreProductDO.getScore())
-                .totalScore(scoreProductDO.getScore())
+                .totalScore(totalScore)
                 .uid(uid)
                 .build();
         //保存
         this.save(scoreOrderDO);
 
-        //减去积分
-        userService.decScore(uid,scoreOrderDO.getScore());
-
-        this.deStockIncSale(scoreProductDO.getId(),Integer.valueOf(appScoreOrderParam.getNum()));
-
         //增加流水
-        billService.expend(uid, "积分兑换",
+        billService.expend(uid, "Đổi điểm",
                 BillDetailEnum.CATEGORY_2.getValue(),
                 BillDetailEnum.TYPE_3.getValue(),
-                scoreProductDO.getScore().doubleValue(), memberUserDO.getIntegral().doubleValue(),
-                scoreProductDO.getScore() + "积分兑换商品");
+                totalScore, userService.getById(uid).getIntegral().doubleValue(),
+                "Dùng " + totalScore + " điểm đổi " + scoreProductDO.getTitle());
 
     }
 
@@ -185,6 +174,9 @@ public class AppScoreOrderServiceImpl extends ServiceImpl<ScoreOrderMapper, Scor
         wrapper.eq(ScoreOrderDO::getUid, uid).eq(ScoreOrderDO::getId,id);
         ScoreOrderDO scoreOrderDO = this.getOne(wrapper);
 
+        if(scoreOrderDO == null){
+            throw exception(ORDER_NOT_EXISTS);
+        }
         AppScoreOrderVO appScoreOrderVO = ScoreOrderConvert.INSTANCE.convert01(scoreOrderDO);
         return this.handleOrder(appScoreOrderVO);
     }
@@ -202,6 +194,9 @@ public class AppScoreOrderServiceImpl extends ServiceImpl<ScoreOrderMapper, Scor
         if(scoreOrderDO == null){
             throw exception(ORDER_NOT_EXISTS);
         }
+        if(!OrderInfoEnum.STATUS_1.getValue().equals(scoreOrderDO.getHaveDelivered())){
+            throw exception(ORDER_NOT_DELIVERED);
+        }
         scoreOrderDO.setHaveReceived(ShopCommonEnum.DEFAULT_1.getValue());
         this.updateById(scoreOrderDO);
     }
@@ -216,40 +211,16 @@ public class AppScoreOrderServiceImpl extends ServiceImpl<ScoreOrderMapper, Scor
         if (OrderInfoEnum.PAY_STATUS_1.getValue().equals(order.getHavePaid())
                 && OrderInfoEnum.STATUS_0.getValue().equals(order.getHaveDelivered())
                 && OrderInfoEnum.STATUS_0.getValue().equals(order.getHaveReceived())) {
-            order.setStatusText("待发货");
+            order.setStatusText("Chờ gửi quà");
         } else if (OrderInfoEnum.PAY_STATUS_1.getValue().equals(order.getHavePaid())
                 && OrderInfoEnum.STATUS_1.getValue().equals(order.getHaveDelivered())
                 && OrderInfoEnum.STATUS_0.getValue().equals(order.getHaveReceived())) {
-            order.setStatusText("待收货");
+            order.setStatusText("Đang giao quà");
         } else if (OrderInfoEnum.PAY_STATUS_1.getValue().equals(order.getHavePaid())
                 && OrderInfoEnum.STATUS_1.getValue().equals(order.getHaveReceived())) {
-            order.setStatusText("已完成");
+            order.setStatusText("Đã nhận quà");
         }
         return order;
-    }
-
-
-
-    /**
-     * 减库存增加销量
-     *
-     * @param productId 商品id
-     * @param number 商品数量
-     */
-    private void deStockIncSale(Long productId, Integer number) {
-
-        //对库存加锁
-        RLock lock = redissonClient.getLock(STOCK_LOCK_KEY);
-        if (lock.tryLock()) {
-            try {
-                scoreProductMapper.decStockIncSales(number,productId);
-            }catch (Exception ex) {
-                log.error("[deStockIncSale][执行异常]", ex);
-                throw exception(new ErrorCode(999999,ex.getMessage()));
-            } finally {
-                lock.unlock();
-            }
-        }
     }
 
 }

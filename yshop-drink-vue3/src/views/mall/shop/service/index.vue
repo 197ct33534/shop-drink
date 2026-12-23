@@ -176,7 +176,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await ServiceApi.exportService(queryParams)
-    download.excel(data, 'dich-vu.xls')
+    download.excel(data, 'dich-vu.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

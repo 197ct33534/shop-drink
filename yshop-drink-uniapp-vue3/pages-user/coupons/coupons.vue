@@ -8,7 +8,7 @@
 	<view class="container coupons-page position-relative w-100 h-100 overflow-hidden">
 		<view class="coupons-exchange">
 			<view class="coupons-exchange__input">
-				<uv-search placeholder="请输入兑换码" v-model="exchange_code" @click="exchange"></uv-search>
+				<uv-search action-text="Đổi mã" placeholder="Nhập mã voucher" v-model="exchange_code" @click="exchange"></uv-search>
 			</view>
 		</view>
 		<view class="coupons-tabbar">
@@ -25,7 +25,7 @@
 		<view class="flex-fill">
 			<scroll-view scroll-y class="coupons-list" @scrolltolower="getCoupons(activeTabIndex)">
 				<view class="coupons-list__wrapper" v-if="0 === activeTabIndex">
-					<uv-empty v-if="myCoupons.length == 0" mode="list"></uv-empty>
+					<uv-empty v-if="myCoupons.length == 0" mode="list" text="Chưa có voucher"></uv-empty>
 					<view class="coupons-item" v-for="(item, index) in myCoupons" :key="index" @tap="openDetailModal(item,index)">
 						<view class="coupons-ticket">
 							<view class="coupons-ticket__body">
@@ -37,10 +37,9 @@
 									></image>
 									<view class="coupons-ticket__intro">
 										<view class="coupons-ticket__value">
-											￥
-											<text class="coupons-ticket__amount">{{item.value}}</text>
+											<text class="coupons-ticket__amount">{{formatVnd(item.value)}}</text>
 											<view>
-												满{{item.least}}减{{item.value}}
+												Giảm {{formatVnd(item.value)}} cho đơn từ {{formatVnd(item.least)}}
 											</view>
 										</view>
 										<view class="coupons-ticket__type">{{ item.title }}</view>
@@ -48,18 +47,18 @@
 									</view>
 								</view>
 								<view class="coupons-ticket__right" @click.stop="" v-if="activeTabIndex == 1">
-									<view class="coupons-ticket__btn coupons-ticket__btn--use immediate-use" :round="true" @tap="receive(item, index)">立即领取</view>
+									<view class="coupons-ticket__btn coupons-ticket__btn--use immediate-use" :round="true" @tap="receive(item, index)">Nhận ngay</view>
 								</view>
 								<view class="coupons-ticket__right" @click.stop="" v-if="activeTabIndex == 0">
-									<view v-if="item.status == 0" class="coupons-ticket__btn coupons-ticket__btn--use immediate-use" :round="true" @tap="useCouponWith(item)">立即使用</view>
-									<view v-else class="coupons-ticket__btn coupons-ticket__btn--used">已使用</view>
+									<view v-if="item.status == 0" class="coupons-ticket__btn coupons-ticket__btn--use immediate-use" :round="true" @tap="useCouponWith(item)">Dùng ngay</view>
+									<view v-else class="coupons-ticket__btn coupons-ticket__btn--used">Đã dùng</view>
 								</view>
 							</view>
 						</view>
 					</view>
 				</view>
 				<view class="coupons-list__wrapper" v-if="1 === activeTabIndex">
-					<uv-empty v-if="notCoupons.length == 0" mode="list"></uv-empty>
+					<uv-empty v-if="notCoupons.length == 0" mode="list" text="Chưa có voucher"></uv-empty>
 					<view class="coupons-item" v-for="(item, index) in notCoupons" :key="index" @tap="openDetailModal(item,index)">
 						<view class="coupons-ticket">
 							<view class="coupons-ticket__body">
@@ -71,10 +70,9 @@
 									></image>
 									<view class="coupons-ticket__intro">
 										<view class="coupons-ticket__value">
-											￥
-											<text class="coupons-ticket__amount">{{item.value}}</text>
+											<text class="coupons-ticket__amount">{{formatVnd(item.value)}}</text>
 											<view>
-												满{{item.least}}减{{item.value}}
+												Giảm {{formatVnd(item.value)}} cho đơn từ {{formatVnd(item.least)}}
 											</view>
 										</view>
 										<view class="coupons-ticket__type">{{ item.title }}</view>
@@ -82,12 +80,12 @@
 									</view>
 								</view>
 								<view class="coupons-ticket__right" @click.stop="" v-if="activeTabIndex == 1">
-									<view class="coupons-ticket__btn coupons-ticket__btn--use immediate-use" :round="true" v-if="item.isReceive == 0" @tap="receive(item, index)">立即领取</view>
-									<view v-else class="coupons-ticket__btn coupons-ticket__btn--used immediate-use">已领取</view>
+									<view class="coupons-ticket__btn coupons-ticket__btn--use immediate-use" :round="true" v-if="item.isReceive == 0" @tap="receive(item, index)">Nhận ngay</view>
+									<view v-else class="coupons-ticket__btn coupons-ticket__btn--used immediate-use">Đã nhận</view>
 								</view>
 								<view class="coupons-ticket__right" @click.stop="" v-if="activeTabIndex == 0">
-									<view v-if="item.status == 0" class="coupons-ticket__btn coupons-ticket__btn--use immediate-use" :round="true" @tap="useCouponWith(item)">立即使用</view>
-									<view v-else class="coupons-ticket__btn coupons-ticket__btn--used">已使用</view>
+									<view v-if="item.status == 0" class="coupons-ticket__btn coupons-ticket__btn--use immediate-use" :round="true" @tap="useCouponWith(item)">Dùng ngay</view>
+									<view v-else class="coupons-ticket__btn coupons-ticket__btn--used">Đã dùng</view>
 								</view>
 							</view>
 						</view>
@@ -95,26 +93,26 @@
 				</view>
 			</scroll-view>
 		</view>
-		<modal custom :show="detailModalVisible" @cancel="closeDetailModal" width="90%" title="优惠券详情">
+		<modal custom :show="detailModalVisible" @cancel="closeDetailModal" width="90%" title="Chi tiết voucher">
 			<view class="modal-content">
 				<view class="d-flex font-size-extra-lg text-color-base just-content-center mb-20">{{ coupon.title }}</view>
 				<view class="d-flex font-size-sm text-color-base mb-20">
-					有效期：{{formatDateTime(coupon.startTime, 'yyyy-MM-dd')}}-{{formatDateTime(coupon.endTime, 'yyyy-MM-dd')}}
+					Hiệu lực từ {{formatDateTime(coupon.startTime, 'yyyy-MM-dd')}}-{{formatDateTime(coupon.endTime, 'yyyy-MM-dd')}}
 				</view>
 				<view class="d-flex font-size-sm text-color-base mb-20">
-					领取时间：{{formatDateTime(coupon.createTime)}}
+					Nhận lúc {{formatDateTime(coupon.createTime)}}
 				</view>
 				<view class="d-flex font-size-sm text-color-base mb-20">
-					券价值：满{{ coupon.least }}减{{ coupon.value }}
+					Giảm {{ formatVnd(coupon.value) }} cho đơn từ {{ formatVnd(coupon.least) }}
 				</view>
 				<view class="d-flex font-size-sm text-color-base mb-20" v-if="activeTabIndex == 1">
-					每人限领：{{ coupon.limit }} 张
+					Mỗi người được nhận tối đa {{ coupon.limit }} voucher
 				</view>
 				<view class="d-flex font-size-sm text-color-base mb-20">
-					适用范围：{{typeInfo(coupon.type)}}
+					Áp dụng cho {{typeInfo(coupon.type)}}
 				</view>
 				<view class="d-flex font-size-sm text-color-base mb-20">
-					适用店铺：{{coupon.shopName}}
+					Quán áp dụng {{coupon.shopName}}
 				</view>
 			</view>
 		</modal>
@@ -125,6 +123,7 @@
 </template>
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref,
   watch
@@ -140,13 +139,13 @@ import {
 } from '@/api/coupon'
 const main = useMainStore()
 const { isLogin } = storeToRefs(main)
-const title = ref('优惠券')
+const title = ref('Voucher')
 
 const tabs = ref([
-	{title: '我的优惠券', page:1, pagesize:10,
+	{title: 'Voucher của bạn', page:1, pagesize:10,
 		coupons: []
 	},
-	{title: '未领优惠券', page:1, pagesize:10,
+	{title: 'Chưa nhận', page:1, pagesize:10,
 		coupons: []
 	}
 ])
@@ -181,7 +180,7 @@ const exchange = async() => {
 	let data = await couponReceive({code:exchange_code.value});
 	if (data) {
 		uToast.value.show({
-			message: '兑换成功',
+			message: 'Đã đổi mã',
 			type: 'success'
 		});
 		tabs.value[0].coupons = [];
@@ -195,13 +194,13 @@ const exchange = async() => {
 // 使用范围
 const typeInfo = (type) => {
 	if (type == 0) {
-		return '通用'
+		return 'Mọi loại đơn'
 	}
 	if (type == 1) {
-		return '自取'
+		return 'Nhận tại quán'
 	}
 	if (type == 2) {
-		return '外卖'
+		return 'Giao hàng'
 	}
 }
 const handleTab = (index) => {
@@ -246,13 +245,13 @@ const useCoupon = () => {
 }
 const showTip1 = () => {
 	uni.showToast({
-		title: '您暂时还没有赠送中卡券哦~',
+		title: 'Bạn chưa có voucher đang tặng',
 		icon: 'none'
 	})
 }
 const showTip2 = () => {
 	uni.showToast({
-		title: '您暂时还没有券码哦~',
+		title: 'Bạn chưa có mã voucher',
 		icon: 'none'
 	})
 }
@@ -261,7 +260,7 @@ const receive = async(coupon,index) => {
 	let data = await couponReceive({id:coupon.id});
 	if (data) {
 		uToast.value.show({
-			message: '领取成功',
+			message: 'Đã nhận voucher',
 			type: 'success'
 		});
 		detailModalVisible.value = false

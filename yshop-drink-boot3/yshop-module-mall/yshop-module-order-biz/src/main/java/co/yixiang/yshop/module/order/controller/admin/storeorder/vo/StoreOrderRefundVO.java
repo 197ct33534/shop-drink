@@ -14,11 +14,11 @@ import java.math.BigDecimal;
 public class StoreOrderRefundVO {
 
     @Schema(description = "订单ID", required = true, example = "31716")
-    @NotNull(message = "订单ID不能为空")
+    @NotNull(message = "Thiếu mã đơn hàng")
     private Long id;
 
     @Schema(description = "退款金额", required = true, example = "31716")
-    @NotNull(message = "退款金额不能为空")
+    @NotNull(message = "Bạn chưa nhập số tiền hoàn")
     private BigDecimal payPrice;
 
 }

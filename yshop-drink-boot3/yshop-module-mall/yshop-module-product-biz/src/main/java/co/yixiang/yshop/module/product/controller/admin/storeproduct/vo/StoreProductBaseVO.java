@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 public class StoreProductBaseVO {
 
     @Schema(description = "商品图片", required = true)
-    @NotNull(message = "商品图片不能为空")
+    @NotNull(message = "Bạn chưa chọn ảnh món")
     private String image;
 
     private String shopName;
@@ -22,11 +22,11 @@ public class StoreProductBaseVO {
     private Integer shopId;
 
     @Schema(description = "商品名称", required = true, example = "张三")
-    @NotNull(message = "商品名称不能为空")
+    @NotNull(message = "Bạn chưa nhập tên món")
     private String storeName;
 
     @Schema(description = "商品价格", required = true, example = "18735")
-    @NotNull(message = "商品价格不能为空")
+    @NotNull(message = "Bạn chưa nhập giá món")
     private BigDecimal price;
 
     @Schema(description = "单位名", example = "李四")

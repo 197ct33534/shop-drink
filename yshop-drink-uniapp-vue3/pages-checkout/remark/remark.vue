@@ -12,7 +12,7 @@
 				v-model="remark"
 				class="remark-page__input w-100 border-box font-size-base"
 				:class="isDanger ? 'remark-page__input--danger' : 'remark-page__input--assist'"
-				placeholder="请填写备注信息"
+				placeholder="Nhập ghi chú"
 				focus
 			/>
 			<view
@@ -23,7 +23,7 @@
 			</view>
 		</view>
 		<view class="remark-page__label font-size-base text-color-assist">
-			快捷输入
+			Gợi ý
 		</view>
 		<view class="remark-page__quick-list">
 			<view
@@ -36,7 +36,7 @@
 			</view>
 		</view>
 		<view class="remark-page__actions">
-			<button type="primary" class="remark-page__submit-btn font-size-base" @tap="submit">完成</button>
+			<button type="primary" class="remark-page__submit-btn font-size-base" @tap="submit">Xong</button>
 		</view>
 		<uv-toast ref="uToast"></uv-toast>
 	</view>
@@ -49,9 +49,9 @@ import {
 } from 'vue'
 import { onLoad} from '@dcloudio/uni-app'
 
-const title = ref('备注')
+const title = ref('Ghi chú')
 const remark = ref('')
-const quickInputs = ref(['请放门把手上', '请放门口', '请放前台桌上', '如地址封闭管理，请电话与我联系'])
+const quickInputs = ref(['Treo ở tay nắm cửa', 'Để trước cửa', 'Gửi ở quầy lễ tân', 'Gọi cho mình nếu không vào được'])
 const uToast = ref()
 
 onLoad((opt) => {
@@ -71,7 +71,7 @@ const handleQuickInput = (item) => {
 const submit = () => {
 	if (remark.value.length > 50) {
 		uToast.value.show({
-			message: '不能超过50个字符',
+			message: 'Tối đa 50 ký tự',
 			type: 'error'
 		})
 		return

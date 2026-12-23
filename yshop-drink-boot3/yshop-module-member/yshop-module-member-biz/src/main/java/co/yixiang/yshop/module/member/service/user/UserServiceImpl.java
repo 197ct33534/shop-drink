@@ -64,34 +64,34 @@ public class UserServiceImpl implements UserService {
         double newMoney = 0d;
         String mark = "";
         if(ShopCommonEnum.ADD_1.getValue().equals(updateReqVO.getPtype())){
-            mark = "系统增加了"+updateReqVO.getMoney()+"余额";
+            mark = "Hệ thống đã cộng "+updateReqVO.getMoney()+" VND vào số dư";
             newMoney = NumberUtil.add(memberUserDO.getNowMoney(),new BigDecimal(updateReqVO.getMoney())).doubleValue();
-            userBillService.income(memberUserDO.getId(),"系统增加余额", BillDetailEnum.CATEGORY_1.getValue(),
+            userBillService.income(memberUserDO.getId(),"Cộng tiền vào số dư", BillDetailEnum.CATEGORY_1.getValue(),
                     BillDetailEnum.TYPE_6.getValue(),Double.valueOf(updateReqVO.getMoney()),newMoney, mark,"");
         }else{
-            mark = "系统扣除了"+updateReqVO.getMoney()+"余额";
+            mark = "Hệ thống đã trừ "+updateReqVO.getMoney()+" VND từ số dư";
             newMoney = NumberUtil.sub(memberUserDO.getNowMoney(),new BigDecimal(updateReqVO.getMoney())).doubleValue();
             if(newMoney < 0) {
                 newMoney = 0d;
             }
-            userBillService.expend(memberUserDO.getId(), "系统减少余额",
+            userBillService.expend(memberUserDO.getId(), "Trừ tiền từ số dư",
                     BillDetailEnum.CATEGORY_1.getValue(),
                     BillDetailEnum.TYPE_7.getValue(),
                     Double.valueOf(updateReqVO.getMoney()), newMoney, mark);
         }
         double newIntegral = 0d;
         if(ShopCommonEnum.ADD_1.getValue().equals(updateReqVO.getItype())){
-            mark = "系统增加了"+updateReqVO.getIntegral()+"积分";
+            mark = "Hệ thống đã cộng "+updateReqVO.getIntegral()+" điểm";
             newIntegral = NumberUtil.add(memberUserDO.getIntegral(),new BigDecimal(updateReqVO.getIntegral())).doubleValue();
-            userBillService.income(memberUserDO.getId(),"系统增加积分", BillDetailEnum.CATEGORY_2.getValue(),
+            userBillService.income(memberUserDO.getId(),"Cộng điểm", BillDetailEnum.CATEGORY_2.getValue(),
                     BillDetailEnum.TYPE_6.getValue(),Double.valueOf(updateReqVO.getIntegral()),newIntegral, mark,"");
         }else{
-            mark = "系统扣除了"+updateReqVO.getIntegral()+"积分";
+            mark = "Hệ thống đã trừ "+updateReqVO.getIntegral()+" điểm";
             newIntegral = NumberUtil.sub(memberUserDO.getIntegral(),new BigDecimal(updateReqVO.getIntegral())).doubleValue();
             if(newIntegral < 0) {
                 newIntegral = 0d;
             }
-            userBillService.expend(memberUserDO.getId(), "系统减少积分",
+            userBillService.expend(memberUserDO.getId(), "Trừ điểm",
                     BillDetailEnum.CATEGORY_2.getValue(),
                     BillDetailEnum.TYPE_7.getValue(),
                     Double.valueOf(updateReqVO.getIntegral()), newIntegral, mark);

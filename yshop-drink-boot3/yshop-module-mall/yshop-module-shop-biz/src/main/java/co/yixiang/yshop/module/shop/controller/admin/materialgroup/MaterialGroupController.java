@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.shop.controller.admin.materialgroup;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.module.shop.controller.admin.materialgroup.vo.*;
@@ -24,19 +25,22 @@ import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
 @Validated
 public class MaterialGroupController {
 
+    /** 素材只供能够编辑商品、门店或营销内容的员工使用 */
+    private static final String MANAGE_CONTENT = "@ss.hasAnyPermissions('shop:store-product:create','shop:store-product:update','product:category:create','product:category:update','coupon::create','coupon::update','store:shop:update','shop:ads:create','shop:ads:update','shop:service:create','shop:service:update')";
+
     @Resource
     private MaterialGroupService materialGroupService;
 
     @PostMapping("/create")
     @Operation(summary = "创建素材分组")
-    //@PreAuthorize("@ss.hasPermission('shop:material-group:create')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<Long> createMaterialGroup(@Valid @RequestBody MaterialGroupCreateReqVO createReqVO) {
         return success(materialGroupService.createMaterialGroup(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新素材分组")
-    //@PreAuthorize("@ss.hasPermission('shop:material-group:update')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<Boolean> updateMaterialGroup(@Valid @RequestBody MaterialGroupUpdateReqVO updateReqVO) {
         materialGroupService.updateMaterialGroup(updateReqVO);
         return success(true);
@@ -45,7 +49,7 @@ public class MaterialGroupController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除素材分组")
     @Parameter(name = "id", description = "编号", required = true)
-    //@PreAuthorize("@ss.hasPermission('shop:material-group:delete')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<Boolean> deleteMaterialGroup(@RequestParam("id") Long id) {
         materialGroupService.deleteMaterialGroup(id);
         return success(true);
@@ -54,7 +58,7 @@ public class MaterialGroupController {
     @GetMapping("/get")
     @Operation(summary = "获得素材分组")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    //@PreAuthorize("@ss.hasPermission('shop:material-group:query')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<MaterialGroupRespVO> getMaterialGroup(@RequestParam("id") Long id) {
         MaterialGroupDO materialGroup = materialGroupService.getMaterialGroup(id);
         return success(MaterialGroupConvert.INSTANCE.convert(materialGroup));
@@ -63,7 +67,7 @@ public class MaterialGroupController {
     @GetMapping("/list")
     @Operation(summary = "获得素材分组列表")
     //@Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
-    //@PreAuthorize("@ss.hasPermission('shop:material-group:query')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<List<MaterialGroupRespVO>> getMaterialGroupList() {
         MaterialGroupExportReqVO exportReqVO = new MaterialGroupExportReqVO();
         List<MaterialGroupDO> list = materialGroupService.getMaterialGroupList(exportReqVO);
@@ -72,7 +76,7 @@ public class MaterialGroupController {
 
     @GetMapping("/page")
     @Operation(summary = "获得素材分组分页")
-    //@PreAuthorize("@ss.hasPermission('shop:material-group:query')")
+    @PreAuthorize(MANAGE_CONTENT)
     public CommonResult<PageResult<MaterialGroupRespVO>> getMaterialGroupPage(@Valid MaterialGroupPageReqVO pageVO) {
         PageResult<MaterialGroupDO> pageResult = materialGroupService.getMaterialGroupPage(pageVO);
         return success(MaterialGroupConvert.INSTANCE.convertPage(pageResult));

@@ -20,10 +20,10 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public enum AfterSalesStatusEnum {
 
-	STATUS_0(0,"已提交等待平台审核"),
-	STATUS_1(1,"平台已审核,等待用户发货/退款"),
-	STATUS_2(2,"用户已发货"),
-	STATUS_3(3,"已完成");
+	STATUS_0(0,"Đã gửi yêu cầu, chờ duyệt"),
+	STATUS_1(1,"Đã duyệt, chờ khách gửi hàng hoặc chờ hoàn tiền"),
+	STATUS_2(2,"Khách đã gửi hàng"),
+	STATUS_3(3,"Đã hoàn tất");
 
 	private Integer value;
 	private String desc;

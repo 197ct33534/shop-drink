@@ -203,7 +203,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await JobApi.exportJob(queryParams)
-    download.excel(data, 'tac-vu-dinh-ky.xls')
+    download.excel(data, 'tac-vu-dinh-ky.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

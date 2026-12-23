@@ -20,15 +20,15 @@
 							<view v-if="item.length == 0">
 								<view class="bill-empty" v-if="loadStatus[index] != 'loading'">
 									<view class="bill-empty__text">
-										您还没有相关的账单
-										<view class="bill-empty__tips">可以去看看有那些想买的</view>
+										Chưa có giao dịch
+										<view class="bill-empty__tips">Bạn xem thử thực đơn nhé</view>
 									</view>
 									<view class="bill-empty__btn">
-										<navigator open-type="switchTab" url="/pages/menu/menu">随便逛逛</navigator>
+										<navigator open-type="switchTab" url="/pages/menu/menu">Xem thực đơn</navigator>
 									</view>
 								</view>
 								<view v-else>
-									<u-loadmore :status="loadStatus[index]" :bgColor="balancePageBg"></u-loadmore>
+									<uv-load-more :status="loadStatus[index]" :bgColor="balancePageBg"></uv-load-more>
 								</view>
 							</view>
 							<view v-else>
@@ -38,11 +38,11 @@
 										<view>{{res.mark}}</view>
 									</view>
 									<view class="bill-item__amount">
-										<view>{{res.pm == 0 ? '-':'＋'}}￥{{res.number}}元</view>
+										<view>{{res.pm == 0 ? '-':'+'}}{{cate == 1 ? res.number + ' điểm' : formatVnd(res.number)}}</view>
 										<view>{{formatDateTime(res.createTime)}}</view>
 									</view>
 								</view>
-								<u-loadmore :status="loadStatus[index]" :bgColor="balancePageBg"></u-loadmore>
+								<uv-load-more :status="loadStatus[index]" :bgColor="balancePageBg"></uv-load-more>
 							</view>
 						</view>
 					</scroll-view>
@@ -53,6 +53,7 @@
 </template>
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref,
   watch
@@ -66,29 +67,29 @@ import {
 } from '@/api/user'
 const main = useMainStore()
 const { isLogin } = storeToRefs(main)
-const title = ref('账单')
+const title = ref('Lịch sử giao dịch')
 const orderList = ref([[], [], [], []])
 const list = ref([
 				{
-					name: '全部'
+					name: 'Tất cả'
 				},
 				{
-					name: '消费'
+					name: 'Chi tiêu'
 				},
 				{
-					name: '充值'
+					name: 'Nạp tiền'
 				},
 				{
-					name: '退款'
+					name: 'Hoàn tiền'
 				}
 			]
 )
 const list1 = ref([
 				{
-					name: '全部'
+					name: 'Tất cả'
 				},
 				{
-					name: '消费'
+					name: 'Chi tiêu'
 				}
 			]
 )
@@ -108,7 +109,7 @@ const balancePageBg = '#f2f2f2'
 
 onLoad((option) => {
 	console.log('cate:',option.cate)
-	cate.value = option.cate
+	cate.value = Number(option.cate) || 0
 	getBill();
 })
 

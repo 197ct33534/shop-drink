@@ -19,18 +19,18 @@ public class OAuth2AccessTokenCreateReqDTO implements Serializable {
     /**
      * 用户编号
      */
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "Mã người dùng không được để trống")
     private Long userId;
     /**
      * 用户类型
      */
-    @NotNull(message = "用户类型不能为空")
-    @InEnum(value = UserTypeEnum.class, message = "用户类型必须是 {value}")
+    @NotNull(message = "Loại người dùng không được để trống")
+    @InEnum(value = UserTypeEnum.class, message = "Loại người dùng phải là {value}")
     private Integer userType;
     /**
      * 客户端编号
      */
-    @NotNull(message = "客户端编号不能为空")
+    @NotNull(message = "Mã ứng dụng khách không được để trống")
     private String clientId;
     /**
      * 授权范围

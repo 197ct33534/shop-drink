@@ -23,58 +23,58 @@ public class CouponExcelVO {
     @ExcelProperty("id")
     private Long id;
 
-    @ExcelProperty("店铺id,0表示通用")
+    @ExcelProperty("Mã quán (0 = tất cả)")
     private String shopId;
 
-    @ExcelProperty("店铺名称逗号隔开")
+    @ExcelProperty("Tên quán, cách nhau bằng dấu phẩy")
     private String shopName;
 
-    @ExcelProperty("优惠券名称")
+    @ExcelProperty("Tên phiếu giảm giá")
     private String title;
 
-    @ExcelProperty("是否上架")
+    @ExcelProperty("Đang phát hành")
     private Integer isSwitch;
 
-    @ExcelProperty("消费多少可用")
+    @ExcelProperty("Giá trị đơn tối thiểu (VND)")
     private BigDecimal least;
 
-    @ExcelProperty("优惠券金额")
+    @ExcelProperty("Số tiền giảm (VND)")
     private BigDecimal value;
 
-    @ExcelProperty("开始时间")
+    @ExcelProperty("Thời gian bắt đầu")
     private LocalDateTime startTime;
 
-    @ExcelProperty("结束时间")
+    @ExcelProperty("Thời gian kết thúc")
     private LocalDateTime endTime;
 
-    @ExcelProperty("创建时间")
+    @ExcelProperty("Thời gian tạo")
     private LocalDateTime createTime;
 
-    @ExcelProperty("权重")
+    @ExcelProperty("Độ ưu tiên")
     private Integer weigh;
 
-    @ExcelProperty("可用类型:0=通用,1=自取,2=外卖")
+    @ExcelProperty("Áp dụng (0 = tất cả, 1 = tự đến lấy, 2 = giao hàng)")
     private Integer type;
 
-    @ExcelProperty("兑换码")
+    @ExcelProperty("Mã đổi phiếu")
     private String exchangeCode;
 
-    @ExcelProperty("已领取")
+    @ExcelProperty("Đã nhận")
     private Integer receive;
 
-    @ExcelProperty("发行数量")
+    @ExcelProperty("Số lượng phát hành")
     private Integer distribute;
 
-    @ExcelProperty("所需积分")
+    @ExcelProperty("Điểm cần đổi")
     private Integer score;
 
-    @ExcelProperty("使用说明")
+    @ExcelProperty("Hướng dẫn sử dụng")
     private String instructions;
 
-    @ExcelProperty("图片")
+    @ExcelProperty("Ảnh")
     private String image;
 
-    @ExcelProperty("限领数量")
+    @ExcelProperty("Giới hạn nhận mỗi người")
     private Integer limit;
 
 }

@@ -38,4 +38,12 @@ public interface AppUserAddressService extends IService<UserAddressDO> {
      */
     List<AppUserAddressQueryVo> getList(Long uid, int page, int limit);
 
+    /**
+     * 获取属于该用户的地址，不存在或属于他人时抛出异常
+     * @param uid uid
+     * @param addressId 地址id
+     * @return 地址
+     */
+    UserAddressDO requireOwned(Long uid, String addressId);
+
 }

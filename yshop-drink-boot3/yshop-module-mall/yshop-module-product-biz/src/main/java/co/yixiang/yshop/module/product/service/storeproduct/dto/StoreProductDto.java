@@ -36,16 +36,16 @@ public class StoreProductDto
     private String shopName;
 
     /** 商品图片 */
-    @NotBlank(message = "商品图片必传")
+    @NotBlank(message = "Bạn hãy tải ảnh món lên")
     private String image;
 
     /** 轮播图 */
-    @NotNull(message = "轮播图不为空")
+    @NotNull(message = "Bạn chưa chọn ảnh trình chiếu")
     @JsonProperty("slider_image")
     private List<String> sliderImage;
 
     /** 商品名称 */
-    @NotBlank(message = "商品名称不能为空")
+    @NotBlank(message = "Bạn chưa nhập tên món")
     @JsonProperty("store_name")
     private String storeName;
 
@@ -62,7 +62,7 @@ public class StoreProductDto
     private String barCode;
 
     /** 分类id */
-    @NotNull(message = "分类id不能为空")
+    @NotNull(message = "Thiếu mã danh mục")
     @JsonProperty("cate_id")
     private String cateId;
 
@@ -109,7 +109,7 @@ public class StoreProductDto
     private Integer isNew;
 
     /** 商品描述 */
-    @NotBlank(message = "商品详情不能为空")
+    @NotBlank(message = "Bạn chưa nhập chi tiết món")
     private String description;
 
 

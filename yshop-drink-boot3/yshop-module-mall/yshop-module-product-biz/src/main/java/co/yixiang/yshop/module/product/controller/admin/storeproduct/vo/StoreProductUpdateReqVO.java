@@ -15,26 +15,26 @@ import java.math.BigDecimal;
 public class StoreProductUpdateReqVO extends StoreProductBaseVO {
 
     @Schema(description = "商品id", required = true, example = "1175")
-    @NotNull(message = "商品id不能为空")
+    @NotNull(message = "Thiếu mã món")
     private Long id;
 
     @Schema(description = "轮播图", required = true)
-    @NotNull(message = "轮播图不能为空")
+    @NotNull(message = "Bạn chưa chọn ảnh trình chiếu")
     private String sliderImage;
 
     @Schema(description = "商品简介", required = true)
-    @NotNull(message = "商品简介不能为空")
+    @NotNull(message = "Bạn chưa nhập mô tả ngắn về món")
     private String storeInfo;
 
     @Schema(description = "关键字", required = true)
-    @NotNull(message = "关键字不能为空")
+    @NotNull(message = "Bạn chưa nhập từ khóa")
     private String keyword;
 
     @Schema(description = "产品条码（一维码）")
     private String barCode;
 
     @Schema(description = "分类id", required = true, example = "4928")
-    @NotNull(message = "分类id不能为空")
+    @NotNull(message = "Thiếu mã danh mục")
     private String cateId;
 
     @Schema(description = "会员价格", example = "18248")
@@ -92,7 +92,7 @@ public class StoreProductUpdateReqVO extends StoreProductBaseVO {
     private Integer browse;
 
     @Schema(description = "产品二维码地址(用户小程序海报)", required = true)
-    @NotNull(message = "产品二维码地址(用户小程序海报)不能为空")
+    @NotNull(message = "Thiếu đường dẫn mã QR của món trên áp phích Mini Program")
     private String codePath;
 
     @Schema(description = "是否单独分佣")

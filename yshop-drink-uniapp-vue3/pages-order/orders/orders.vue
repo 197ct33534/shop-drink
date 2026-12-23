@@ -17,8 +17,8 @@
 							<view class="font-size-lg text-color-base orders-item__shop">
 								{{ item.shop.name }}
 							</view>
-							<view class="font-size-sm text-color-assist">取餐号：{{ item.numberId }}</view>
-							<view class="font-size-sm text-color-assist">订单编号：{{ item.orderId }}</view>
+							<view class="font-size-sm text-color-assist">Số nhận món: {{ item.numberId }}</view>
+							<view class="font-size-sm text-color-assist">Mã đơn: {{ item.orderId }}</view>
 						</view>
 						<view class="font-size-lg text-color-primary">
 							{{ item.statusDto.title }}
@@ -33,7 +33,7 @@
 								<view class="flex flex-column">
 									<view class="font-size-medium mt-1 text-color-base">{{ good.title }}</view>
 									<view class="font-size-sm mt-1">{{ good.spec }}</view>
-									<view class="font-size-sm mt-2">×{{ good.number }}  ¥{{ good.price }}</view>
+									<view class="font-size-sm mt-2">×{{ good.number }}  {{ formatVnd(good.price) }}</view>
 								</view>
 							</view>
 						</view>
@@ -42,19 +42,19 @@
 								{{formatDateTime(item.createTime) }}
 							</view>
 							<view class="d-flex font-size-sm text-color-base align-items-center">
-								<view class="orders-item__summary">共{{ goodsNum(item.cartInfo) }}件商品，实付</view>
-								<view class="font-size-lg">￥{{ item.payPrice }}</view>
+								<view class="orders-item__summary">{{ goodsNum(item.cartInfo) }} món · {{ item.paid > 0 ? 'Đã trả' : 'Chưa thanh toán' }}</view>
+								<view class="font-size-lg">{{ formatVnd(item.payPrice) }}</view>
 							</view>
 						</view>
 						<view class="d-flex align-items-center justify-content-end orders-item__actions">
 							<button
-								v-if="item.paid > 0 && item.status < 2 && item.refundStatus == 0"
+								v-if="item.paid > 0 && item.status == 1 && item.refundStatus == 0"
 								class="orders-item__btn"
 								plain
 								size="mini"
 								@tap.stop="receive(item)"
-							>确认收到餐</button>
-							<button class="orders-item__btn" plain size="mini" @tap="detail(item.orderId)">订单详情</button>
+							>Đã nhận món</button>
+							<button class="orders-item__btn" plain size="mini" @tap="detail(item.orderId)">Chi tiết đơn hàng</button>
 						</view>
 					</view>
 				</list-cell>
@@ -66,6 +66,7 @@
 
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref,
   computed
@@ -80,26 +81,26 @@ import {
 } from '@/api/order'
 const main = useMainStore()
 const { isLogin } = storeToRefs(main)
-const title = ref('我的订单')
+const title = ref('Đơn của bạn')
 
 const page = ref(1)
 const pageSize = ref(10)
 const orders = ref([])
 const tabList = ref([{
 			type: -1,
-			name: '全部',
+			name: 'Tất cả',
 		}, {
 			type: 0,
-			name: '待支付',
+			name: 'Chờ thanh toán',
 		}, {
 			type: 1,
-			name: '进行中'
+			name: 'Đang xử lý'
 		}, {
 			type: 4,
-			name: '已完成'
+			name: 'Hoàn tất'
 		}, {
 			type: -3,
-			name: '退款单'
+			name: 'Hoàn tiền'
 		}]
 )
 const current = ref(0)
@@ -119,7 +120,7 @@ onLoad(() => {
 	getOrders(false)
 })
 onPullDownRefresh(() => {
-	 getOrders(false)
+	 getOrders(true)
 })
 onReachBottom(() => {
 	getOrders(false)
@@ -131,22 +132,35 @@ const change = (e) => {
 	getOrders(true)
 }
 
+let requestId = 0
+let loading = false
 const getOrders = async(isRefresh = false) => {
+	if(loading && !isRefresh) return
+	const id = ++requestId
+	loading = true
 	uni.showLoading({
-		title: '加载中'
+		title: 'Đang tải'
 	})
 	if(isRefresh) {
 		orders.value = []
 		page.value = 1
 	}
-	let ordersData = await orderGetOrders({page:page.value, limit:pageSize.value,type:type.value});
-
-	if(ordersData) {
-		orders.value = orders.value.concat(ordersData)
-		page.value += 1
+	try {
+		let ordersData = await orderGetOrders({page:page.value, limit:pageSize.value,type:type.value});
+		if(id !== requestId) return
+		if(ordersData) {
+			orders.value = orders.value.concat(ordersData)
+			page.value += 1
+		}
+	} catch (error) {
+		if(id === requestId) uni.showToast({title: 'Không tải được đơn hàng', icon: 'none'})
+	} finally {
+		if(id === requestId) {
+			loading = false
+			uni.stopPullDownRefresh();
+			uni.hideLoading()
+		}
 	}
-	uni.stopPullDownRefresh();
-	uni.hideLoading()
 }
 const detail = (id) => {
 	uni.navigateTo({

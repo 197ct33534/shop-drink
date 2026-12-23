@@ -106,7 +106,7 @@
             link
             @click="openCancellation(row)"
           >
-            {{ row.paymentStatus === 'PAID' ? 'Hủy và hoàn tiền' : 'Hủy đơn' }}
+            {{ refundsCash(row) ? 'Hủy và hoàn tiền' : 'Hủy đơn' }}
           </el-button>
         </template>
       </el-table-column>
@@ -123,10 +123,13 @@
     >
       <template v-if="selectedCancellation">
         <p>Mã đơn {{ selectedCancellation.orderId }} · {{ selectedCancellation.tableLabel }}</p>
-        <p v-if="selectedCancellation.paymentStatus === 'PAID'">
+        <p v-if="refundsCash(selectedCancellation)">
           Hoàn
           {{ formatMoney(selectedCancellation.total, selectedCancellation.currency) }}
           bằng tiền mặt cho khách. Hệ thống ghi nhận khoản hoàn, thu ngân trả tiền trực tiếp.
+        </p>
+        <p v-else-if="selectedCancellation.paymentStatus === 'PAID'">
+          Khách đã chuyển khoản VietQR. Không trả tiền mặt tại quầy, giao dịch sẽ được đưa vào đối soát hoàn tiền.
         </p>
         <p v-else>Đơn chưa thu tiền.</p>
         <p>{{ cancellationPolicy }}</p>
@@ -151,7 +154,7 @@
           :disabled="!cancelReason.trim()"
           @click="submitCancellation"
         >
-          {{ selectedCancellation?.paymentStatus === 'PAID' ? 'Xác nhận hủy và hoàn tiền' : 'Xác nhận hủy' }}
+          {{ selectedCancellation && refundsCash(selectedCancellation) ? 'Xác nhận hủy và hoàn tiền' : 'Xác nhận hủy' }}
         </el-button>
       </template>
     </el-dialog>
@@ -214,7 +217,8 @@ const preparation: Record<GuestPreparationStatus, {
 const paymentLabels: Record<string, string> = {
   UNPAID: 'Chưa thanh toán',
   PAID: 'Đã thanh toán',
-  REFUNDED: 'Đã hoàn tiền'
+  REFUNDED: 'Đã hoàn tiền',
+  REFUND_REVIEW: 'Chờ đối soát hoàn tiền'
 }
 
 const loadingShops = ref(false)
@@ -226,7 +230,7 @@ const orders = ref<GuestDeskOrder[]>([])
 const shopId = ref<number>()
 const tableId = ref<number | ''>()
 const pageNo = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(50) // Số đếm đầu cột tính theo trang, để 10 thì quán đông bị giấu đơn
 const total = ref(0)
 // Keep the lane scroll positions on refresh. A change of filter or page hides the old snapshot.
 const boardKey = computed(() => [shopId.value, tableId.value, pageNo.value, pageSize.value].join('/'))
@@ -341,6 +345,8 @@ const collectCash = async (order: GuestDeskOrder) => {
   }
 }
 
+const refundsCash = (order: GuestDeskOrder) => order.paymentStatus === 'PAID' && order.paymentMethod === 'cash'
+
 const isCancelable = (order: GuestDeskOrder): order is GuestDeskOrder & {
   preparationStatus: Exclude<GuestPreparationStatus, 'CANCELED'>
   paymentStatus: 'UNPAID' | 'PAID'
@@ -372,7 +378,9 @@ const submitCancellation = async () => {
     cancelDialog.value = false
     message.success(result.paymentStatus === 'REFUNDED'
       ? `Đã hủy đơn và ghi nhận hoàn ${formatMoney(result.refundedAmount, 'VND')}`
-      : 'Đã hủy đơn')
+      : result.paymentStatus === 'REFUND_REVIEW'
+        ? 'Đã hủy đơn. Khoản chuyển khoản đang chờ đối soát hoàn tiền.'
+        : 'Đã hủy đơn')
   } catch {
     // Require a fresh confirmation against the current order state.
     cancelDialog.value = false

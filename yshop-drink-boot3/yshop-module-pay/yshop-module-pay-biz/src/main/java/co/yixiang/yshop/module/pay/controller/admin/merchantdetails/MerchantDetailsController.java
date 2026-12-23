@@ -91,7 +91,7 @@ public class MerchantDetailsController {
         List<MerchantDetailsDO> list = merchantDetailsService.getMerchantDetailsList(exportReqVO);
         // 导出 Excel
         List<MerchantDetailsExcelVO> datas = MerchantDetailsConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "支付服务商配置.xls", "数据", MerchantDetailsExcelVO.class, datas);
+        ExcelUtils.write(response, "Cấu hình thanh toán.xlsx", "Dữ liệu", MerchantDetailsExcelVO.class, datas);
     }
 
 }

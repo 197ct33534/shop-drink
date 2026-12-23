@@ -17,15 +17,15 @@ public class AppWxMiniLoginVO {
 
 
     @Schema(description = "登录encryptedData", required = true, example = "word")
-    @NotEmpty(message = "登录encryptedData不能为空")
+    @NotEmpty(message = "Thiếu encryptedData khi đăng nhập")
     private String encryptedData;
 
     @Schema(description = "登录iv", required = true, example = "word")
-    @NotEmpty(message = "登录iv不能为空")
+    @NotEmpty(message = "Thiếu iv khi đăng nhập")
     private String iv;
 
     @Schema(description = "登录openid", required = true, example = "word")
-    @NotEmpty(message = "登录openid不能为空")
+    @NotEmpty(message = "Thiếu openid khi đăng nhập")
     private String openid;
 
 }

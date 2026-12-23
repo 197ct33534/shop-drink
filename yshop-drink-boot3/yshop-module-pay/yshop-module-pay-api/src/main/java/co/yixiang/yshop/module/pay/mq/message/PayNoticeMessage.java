@@ -11,7 +11,7 @@ public class PayNoticeMessage extends AbstractRedisStreamMessage {
     /**
      * 订单编号
      */
-    @NotNull(message = "订单编号编号不能为空")
+    @NotNull(message = "Bạn chưa nhập mã đơn hàng")
     private String orderId;
 
     //支付类型

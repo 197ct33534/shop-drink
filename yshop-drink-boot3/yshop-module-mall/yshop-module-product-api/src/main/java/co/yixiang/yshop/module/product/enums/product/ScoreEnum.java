@@ -10,12 +10,12 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ScoreEnum {
-    DEFAULT_0(0,"0分数"),
-    DEFAULT_1(1,"1分数"),
-    DEFAULT_2(2,"2分数"),
-    DEFAULT_3(3,"3分数"),
-    DEFAULT_4(4,"4分数"),
-    DEFAULT_5(5,"5分数");
+    DEFAULT_0(0,"0 điểm"),
+    DEFAULT_1(1,"1 điểm"),
+    DEFAULT_2(2,"2 điểm"),
+    DEFAULT_3(3,"3 điểm"),
+    DEFAULT_4(4,"4 điểm"),
+    DEFAULT_5(5,"5 điểm");
 
     private Integer value;
     private String desc;

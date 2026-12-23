@@ -14,7 +14,7 @@ import jakarta.validation.constraints.NotNull;
 public class ExpressUpdateReqVO extends ExpressBaseVO {
 
     @Schema(description = "快递公司id", required = true, example = "27172")
-    @NotNull(message = "快递公司id不能为空")
+    @NotNull(message = "Thiếu mã đơn vị vận chuyển")
     private Integer id;
 
 }

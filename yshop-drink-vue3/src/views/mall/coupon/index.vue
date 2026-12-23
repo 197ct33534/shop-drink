@@ -220,7 +220,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await Api.exportCoupon(queryParams)
-    download.excel(data, 'Ma-giam-gia.xls')
+    download.excel(data, 'Ma-giam-gia.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

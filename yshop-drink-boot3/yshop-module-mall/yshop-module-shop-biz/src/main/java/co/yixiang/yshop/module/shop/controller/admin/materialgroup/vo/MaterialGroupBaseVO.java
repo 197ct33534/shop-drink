@@ -15,7 +15,7 @@ import jakarta.validation.constraints.*;
 public class MaterialGroupBaseVO {
 
     @Schema(description = "分组名", required = true, example = "赵六")
-    @NotNull(message = "分组名不能为空")
+    @NotNull(message = "Bạn chưa nhập tên nhóm")
     private String name;
 
 }

@@ -33,19 +33,19 @@ public class CouponUserExportReqVO {
     private BigDecimal value;
 
     @Schema(description = "开始时间", required = true)
-    @NotNull(message = "开始时间不能为空")
+    @NotNull(message = "Bạn chưa chọn thời gian bắt đầu")
     private LocalDateTime startTime;
 
     @Schema(description = "结束时间", required = true)
-    @NotNull(message = "结束时间不能为空")
+    @NotNull(message = "Bạn chưa chọn thời gian kết thúc")
     private LocalDateTime endTime;
 
     @Schema(description = "创建时间", required = true)
-    @NotNull(message = "创建时间不能为空")
+    @NotNull(message = "Thiếu thời gian tạo")
     private LocalDateTime createTime;
 
     @Schema(description = "更新时间", required = true)
-    @NotNull(message = "更新时间不能为空")
+    @NotNull(message = "Thiếu thời gian cập nhật")
     private LocalDateTime updateTime;
 
     @Schema(description = "可用类型:0=通用,1=自取,2=外卖", example = "2")

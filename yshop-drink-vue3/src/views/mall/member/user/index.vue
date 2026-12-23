@@ -200,7 +200,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await UserApi.exportUser(queryParams)
-    download.excel(data, 'thanh-vien.xls')
+    download.excel(data, 'thanh-vien.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

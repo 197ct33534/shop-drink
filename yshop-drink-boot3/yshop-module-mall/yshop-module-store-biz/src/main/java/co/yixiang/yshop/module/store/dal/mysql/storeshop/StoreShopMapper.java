@@ -26,7 +26,6 @@ public interface StoreShopMapper extends BaseMapperX<StoreShopDO> {
 
     default PageResult<StoreShopDO> selectPage(StoreShopPageReqVO reqVO) {
         Long shopId = SecurityFrameworkUtils.getLoginUser().getShopId();
-        System.out.println("shopId2:"+shopId);
         if(shopId == 0) {
             reqVO.setShopId(null);
         }else {
@@ -51,6 +50,7 @@ public interface StoreShopMapper extends BaseMapperX<StoreShopDO> {
         return selectList(new LambdaQueryWrapperX<StoreShopDO>()
                 .likeIfPresent(StoreShopDO::getName, reqVO.getName())
                 .eqIfPresent(StoreShopDO::getMobile, reqVO.getMobile())
+                .eqIfPresent(StoreShopDO::getId, SecurityFrameworkUtils.getLoginUserShopId())
                 .eqIfPresent(StoreShopDO::getImage, reqVO.getImage())
                 .eqIfPresent(StoreShopDO::getImages, reqVO.getImages())
                 .eqIfPresent(StoreShopDO::getAddress, reqVO.getAddress())
@@ -71,7 +71,7 @@ public interface StoreShopMapper extends BaseMapperX<StoreShopDO> {
     }
 
     @Select("<script>SELECT*,ROUND(6378.138 * 2 * ASIN(SQRT(POW(SIN((#{lat} * PI() / 180 - lat * PI() / 180" +
-            "    ) / 2),2) + COS(40.0497810000 * PI() / 180) * COS(lat * PI() / 180) * POW(" +
+            "    ) / 2),2) + COS(#{lat} * PI() / 180) * COS(lat * PI() / 180) * POW(" +
             "    SIN((#{lon} * PI() / 180 - lng * PI() / 180) / 2),2))) * 1000) AS dis" +
             "    FROM yshop_store_shop WHERE deleted=0 " +
             "<if test =\"name !=''\">and name = #{name}</if>" +

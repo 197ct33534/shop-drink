@@ -12,11 +12,11 @@ import java.util.Map;
 public class MailTemplateSendReqVO {
 
     @Schema(description = "接收邮箱", requiredMode = Schema.RequiredMode.REQUIRED, example = "7685413@qq.com")
-    @NotEmpty(message = "接收邮箱不能为空")
+    @NotEmpty(message = "Email người nhận không được để trống")
     private String mail;
 
     @Schema(description = "模板编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "test_01")
-    @NotNull(message = "模板编码不能为空")
+    @NotNull(message = "Mã mẫu không được để trống")
     private String templateCode;
 
     @Schema(description = "模板参数")

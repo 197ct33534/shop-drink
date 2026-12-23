@@ -22,13 +22,13 @@ import org.hibernate.validator.constraints.Length;
 public class AppAuthLoginReqVO {
 
     @Schema(description = "手机号", required = true, example = "15601691300")
-    @NotEmpty(message = "手机号不能为空")
+    @NotEmpty(message = "Bạn chưa nhập số điện thoại")
     @Mobile
     private String mobile;
 
     @Schema(description = "密码", required = true, example = "buzhidao")
-    @NotEmpty(message = "密码不能为空")
-    @Length(min = 4, max = 16, message = "密码长度为 4-16 位")
+    @NotEmpty(message = "Bạn chưa nhập mật khẩu")
+    @Length(min = 4, max = 16, message = "Mật khẩu phải có từ 4 đến 16 ký tự")
     private String password;
 
     // ========== 绑定社交登录时，需要传递如下参数 ==========
@@ -43,12 +43,12 @@ public class AppAuthLoginReqVO {
     @Schema(description = "state", required = true, example = "9b2ffbc1-7425-4155-9894-9d5c08541d62")
     private String socialState;
 
-    @AssertTrue(message = "授权码不能为空")
+    @AssertTrue(message = "Thiếu mã ủy quyền")
     public boolean isSocialCodeValid() {
         return socialType == null || StrUtil.isNotEmpty(socialCode);
     }
 
-    @AssertTrue(message = "授权 state 不能为空")
+    @AssertTrue(message = "Thiếu tham số state khi ủy quyền")
     public boolean isSocialState() {
         return socialType == null || StrUtil.isNotEmpty(socialState);
     }

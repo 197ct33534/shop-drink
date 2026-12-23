@@ -38,6 +38,7 @@
         <el-radio-button label="alipay">Alipay</el-radio-button>
         <el-radio-button label="yue">Thanh toán bằng số dư</el-radio-button>
         <el-radio-button label="cash">Tiền mặt</el-radio-button>
+        <el-radio-button label="vietqr_simulated">VietQR (mô phỏng)</el-radio-button>
       </el-radio-group>
     </el-form-item>
   </ContentWrap>
@@ -48,7 +49,7 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="112px"
     >
       <el-form-item label="Mã đơn" prop="orderId">
         <el-input
@@ -160,6 +161,7 @@
            <span v-if="scope.row.payType=='weixin'">WeChat Pay</span>
            <span v-if="scope.row.payType=='alipay'">Alipay</span>
            <span v-if="scope.row.payType=='cash'">Tiền mặt</span>
+           <span v-if="scope.row.payType=='vietqr_simulated'">VietQR (mô phỏng)</span>
           </span>
           <span v-else></span>
         </template>
@@ -195,11 +197,11 @@
         :formatter="dateFormatter"
         width="120"
       />
-      <el-table-column label="Thao tác" align="center" fixed="right" width="150">
+      <el-table-column label="Thao tác" align="center" fixed="right" width="230">
         <template #default="scope">
           <div class="flex justify-center items-center">
           <el-button
-            v-if = "scope.row.statusStr == '未支付'"
+            v-if="isMemberOrder(scope.row) && scope.row.statusStr == '未支付'"
             link
             type="primary"
             @click="openForm('updateOrder', scope.row.id)"
@@ -208,7 +210,7 @@
             Sửa
           </el-button>
           <el-button
-            v-if = "scope.row.statusStr == '未发货'"
+            v-if="isMemberOrder(scope.row) && scope.row.statusStr == '未发货'"
             link
             type="primary"
             @click="openForm('orderSend', scope.row.id)"
@@ -217,7 +219,7 @@
             In phiếu
           </el-button>
           <el-button
-            v-if = "scope.row.statusStr == '退款中'"
+            v-if="isMemberOrder(scope.row) && scope.row.statusStr == '退款中'"
             link
             type="primary"
             @click="openForm('refundOrder', scope.row.id)"
@@ -229,12 +231,12 @@
             <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> Thao tác</el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item v-if = "scope.row.statusStr == '未支付'" @click="handlePay(scope.row.id)">Xác nhận thanh toán</el-dropdown-item>
+                <el-dropdown-item v-if="isMemberOrder(scope.row) && scope.row.statusStr == '未支付'" @click="handlePay(scope.row.id)">Xác nhận thanh toán</el-dropdown-item>
                 <el-dropdown-item @click="openForm('orderDetail', scope.row.id)">Chi tiết đơn</el-dropdown-item>
                 <el-dropdown-item @click="openForm('orderRecord', scope.row.id)">Lịch sử đơn</el-dropdown-item>
-                <el-dropdown-item @click="handleDelete(scope.row.id)">Xóa đơn</el-dropdown-item>
-                <el-dropdown-item v-if = "scope.row.statusStr != '未支付'" @click="openForm('remark', scope.row.id)">Ghi chú đơn</el-dropdown-item>
-                <el-dropdown-item v-if = "scope.row.statusStr == '待收货'" @click="handleTake(scope.row.id)">Xác nhận đã nhận món</el-dropdown-item>
+                <el-dropdown-item v-if="isMemberOrder(scope.row)" @click="handleDelete(scope.row.id)">Xóa đơn</el-dropdown-item>
+                <el-dropdown-item v-if="isMemberOrder(scope.row) && scope.row.statusStr != '未支付'" @click="openForm('remark', scope.row.id)">Ghi chú đơn</el-dropdown-item>
+                <el-dropdown-item v-if="isMemberOrder(scope.row) && scope.row.statusStr == '待收货'" @click="handleTake(scope.row.id)">Xác nhận đã nhận món</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -324,27 +326,33 @@ const handleClick = (tab: TabsPaneContext) => {
 
 const queryOrderStatus = (value) => {
   queryParams.orderStatus = value
-  getList()
+  handleQuery()
 }
 const queryPayStatus = (value) => {
   queryParams.payStatus = value
-  getList()
+  handleQuery()
 }
 
 /** 查询列表 */
+let latestRequest = 0
 const getList = async () => {
+  const request = ++latestRequest
   loading.value = true
   try {
     const data = await StoreOrderApi.getStoreOrderPage(queryParams)
+    if (request !== latestRequest) return // bỏ kết quả của lần tìm cũ về trễ
     list.value = data.list
     // 发起导出
     total.value = data.total
   } finally {
-    loading.value = false
+    if (request === latestRequest) loading.value = false
   }
 }
 
 
+
+/** Đơn khách quét QR (uid 0) chỉ xử lý ở Quầy pha chế, máy chủ từ chối các thao tác này */
+const isMemberOrder = (row) => Number(row.uid) !== 0
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -433,7 +441,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await StoreOrderApi.exportStoreOrder(queryParams)
-    download.excel(data, 'don-hang.xls')
+    download.excel(data, 'don-hang.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

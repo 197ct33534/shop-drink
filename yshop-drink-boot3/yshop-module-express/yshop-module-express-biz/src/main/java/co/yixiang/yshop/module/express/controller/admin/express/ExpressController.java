@@ -101,12 +101,14 @@ public class ExpressController {
     }
 
     @GetMapping("/set")
+    @PreAuthorize("@ss.hasPermission('order:express:query')")
     @Operation(summary = "获得快递鸟配置")
     public CommonResult<KdniaoApiBaseDTO> getExpressSet() {
         return success(expressRedisDAO.get());
     }
 
     @PostMapping("/set")
+    @PreAuthorize("@ss.hasPermission('order:express:update')")
     @Operation(summary = "快递鸟配置")
     public CommonResult<Boolean> postExpressSet(@RequestBody KdniaoApiBaseDTO kdniaoApiBaseDTO) {
         expressRedisDAO.set(kdniaoApiBaseDTO);
@@ -114,6 +116,7 @@ public class ExpressController {
     }
 
     @GetMapping("/getLogistic")
+    @PreAuthorize("@ss.hasPermission('order:express:query')")
     @Parameters({
             @Parameter(name = "shipperCode", description = "快递公司编码", required = true),
             @Parameter(name = "logisticCode", description = "快递单号", required = true),

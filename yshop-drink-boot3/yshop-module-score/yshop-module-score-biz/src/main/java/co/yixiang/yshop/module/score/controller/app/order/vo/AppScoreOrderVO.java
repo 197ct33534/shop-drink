@@ -31,7 +31,7 @@ public class AppScoreOrderVO {
     private Integer score;
 
     @Schema(description = "总消耗积分", required = true)
-    @NotNull(message = "总消耗积分不能为空")
+    @NotNull(message = "Thiếu tổng số điểm đã dùng")
     private Integer totalScore;
 
     @Schema(description = "下单ip")

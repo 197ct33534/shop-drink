@@ -1,0 +1,37 @@
+# Test tự động
+
+| Thư mục | Kiểm tra gì | Cần gì |
+| --- | --- | --- |
+| `unit/` | Giỏ hàng H5, cấu hình bản phát hành | Node.js 21 trở lên |
+| `api/` | Đơn tại bàn, VietQR, giao hàng, tem, đơn thành viên, phân quyền, báo cáo | Backend, MySQL và Redis dành riêng cho test |
+
+> Test API tạo và sửa dữ liệu trực tiếp trong schema. Chỉ chạy trên bản sao của fixture Việt Nam. Không trỏ vào schema demo hoặc của quán.
+
+## Chuẩn bị schema riêng
+
+1. Sao chép schema fixture sang schema mới, ví dụ `yshop_claude_test`.
+2. Chạy `yshop-drink-boot3/sql/loc-03-file-domain.sql` và `sec-02-disable-sample-sms.sql`. Nếu kênh SMS mẫu còn bật, test OTP tự bỏ qua để không gửi số điện thoại ra ngoài.
+3. Chạy backend ở cổng riêng với Redis riêng, profile `local`, `VND_PILOT_SHOP_IDS=91001`, bật đơn tại bàn, hàng đợi tem, `YSHOP_GUEST_VIETQR_MODE=simulated` và `YSHOP_DELIVERY_MAP_MODE=simulated`.
+
+## Biến môi trường
+
+| Biến | Ý nghĩa | Mặc định |
+| --- | --- | --- |
+| `YSHOP_TEST_BASE` | Địa chỉ backend test | `http://127.0.0.1:48150` |
+| `YSHOP_TEST_SCHEMA` | Schema test, tên phải có chữ `test` | bắt buộc |
+| `YSHOP_TEST_DB_HOST`, `_PORT`, `_USER`, `_PASSWORD` | Kết nối MySQL | `127.0.0.1`, `3306`, `root`, trống |
+| `YSHOP_TEST_MYSQL` | Đường dẫn chương trình `mysql` | `mysql` |
+| `YSHOP_TEST_VIETQR_KEY` | Khóa ký webhook VietQR mô phỏng, trùng với backend test | bắt buộc cho test VietQR |
+| `YSHOP_TEST_STAFF_PASSWORD` | Mật khẩu chung của tài khoản nhân viên mẫu | xem `api/lib.mjs` |
+
+## Chạy
+
+```powershell
+node --test "tests/unit/*.test.mjs"
+```
+
+```powershell
+node --test "tests/api/*.test.mjs"
+```
+
+Test cho tester chạy tay nằm ở `designs/testcase/`, bắt đầu từ tệp `00_TongQuan`.

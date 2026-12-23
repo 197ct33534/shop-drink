@@ -6,7 +6,7 @@
 	  @leftClick="$onClickLeft"
 	/>
 	<view class="container packages-page position-relative w-100 h-100 overflow-hidden">
-		<uv-empty v-if="coupons.length == 0" mode="coupon"></uv-empty>
+		<uv-empty v-if="coupons.length == 0" mode="coupon" text="Chưa có voucher phù hợp"></uv-empty>
 
 		<scroll-view scroll-y class="packages-list">
 			<view class="packages-list__wrapper">
@@ -29,9 +29,8 @@
 								></image>
 								<view class="packages-ticket__intro">
 									<view class="packages-ticket__value">
-										￥
-										<text class="packages-ticket__amount">{{ item.value }}</text>
-										<view>满{{ item.least }}减{{ item.value }}</view>
+										<text class="packages-ticket__amount">{{ formatVnd(item.value) }}</text>
+										<view>Giảm {{ formatVnd(item.value) }} cho đơn từ {{ formatVnd(item.least) }}</view>
 									</view>
 									<view class="packages-ticket__type">{{ item.title }}</view>
 									<view class="packages-ticket__date u-line-1">
@@ -45,13 +44,13 @@
 									class="packages-ticket__btn packages-ticket__btn--use immediate-use"
 									:round="true"
 									@tap="useCouponWith(item)"
-								>立即使用</view>
+								>Dùng ngay</view>
 								<view
 									v-else
 									class="packages-ticket__btn packages-ticket__btn--use immediate-use"
 									:round="true"
 									@tap="cancelCoupon(item)"
-								>取消使用</view>
+								>Bỏ chọn</view>
 							</view>
 						</view>
 					</view>
@@ -62,13 +61,13 @@
 		<modal custom :show="detailModalVisible" @cancel="closeDetailModal" width="90%">
 			<view class="packages-modal">
 				<view class="d-flex font-size-extra-lg text-color-base just-content-center mb-20">{{ coupon.title }}</view>
-				<view class="d-flex font-size-sm text-color-base mb-20">有效期：{{formatDateTime(coupon.startTime, 'yyyy-MM-dd')}}至{{formatDateTime(coupon.endTime, 'yyyy-MM-dd')}}</view>
-				<view class="d-flex font-size-sm text-color-base mb-20">领取时间：{{ coupon.createtime_text }}</view>
-				<view class="d-flex font-size-sm text-color-base mb-20">卷价值：满{{ coupon.least }}减{{ coupon.value }}</view>
-				<view class="d-flex font-size-sm text-color-base mb-20">适用范围：{{ typeInfo(coupon.type) }}</view>
-				<view class="d-flex font-size-sm text-color-base mb-20">适用店铺：{{ coupon.shopName }}</view>
+				<view class="d-flex font-size-sm text-color-base mb-20">Hiệu lực từ {{formatDateTime(coupon.startTime, 'yyyy-MM-dd')}} đến {{formatDateTime(coupon.endTime, 'yyyy-MM-dd')}}</view>
+				<view class="d-flex font-size-sm text-color-base mb-20">Nhận lúc {{ formatDateTime(coupon.createTime) }}</view>
+				<view class="d-flex font-size-sm text-color-base mb-20">Giảm {{ formatVnd(coupon.value) }} cho đơn từ {{ formatVnd(coupon.least) }}</view>
+				<view class="d-flex font-size-sm text-color-base mb-20">Áp dụng cho {{ typeInfo(coupon.type) }}</view>
+				<view class="d-flex font-size-sm text-color-base mb-20">Quán áp dụng {{ coupon.shopName }}</view>
 				<view class="d-flex align-items-center just-content-center" v-if="activeTabIndex == 0">
-					<button type="primary" @tap="useCoupon" class="packages-modal__btn">立即使用</button>
+					<button type="primary" @tap="useCoupon" class="packages-modal__btn">Dùng ngay</button>
 				</view>
 			</view>
 		</modal>
@@ -79,6 +78,7 @@
 </template>
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref,
   watch,
@@ -87,13 +87,13 @@ import {
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
 import { onLoad,onShow ,onPullDownRefresh,onHide} from '@dcloudio/uni-app'
-import { formatDateTime,prePage } from '@/utils/util'
+import { formatDateTime } from '@/utils/util'
 import {
   couponMine
 } from '@/api/coupon'
 const main = useMainStore()
 const { isLogin } = storeToRefs(main)
-const title = ref('优惠券')
+const title = ref('Voucher')
 const activeTabIndex = ref(0)
 const detailModalVisible = ref(false)
 const coupon = ref({})
@@ -113,11 +113,11 @@ onLoad((options) => {
 	if (options.coupon_id) {
 		coupon_id.value = options.coupon_id
 	}
-	if (options.shop_id) {
-		shop_id.value = options.shop_id;
+	if (options.shopId) {
+		shop_id.value = options.shopId;
 	}
-	if (options.type) {
-		type.value = options.type;
+	if (options.orderType) {
+		type.value = options.orderType;
 	}
 	activeTabIndex.value = 0;
 	getCoupons();
@@ -130,20 +130,20 @@ onPullDownRefresh(() => {
 // 使用范围
 const typeInfo = (type) => {
 	if (type == 0) {
-		return '外卖和自取';
+		return 'Mọi loại đơn';
 	}
 	if (type == 1) {
-		return '自取';
+		return 'Nhận tại quán';
 	}
 	if (type == 2) {
-		return '外卖';
+		return 'Giao hàng';
 	}
 }
 const getCoupons = async() => {
-	let data = await couponMine({shop_id: shop_id.value, type: type.value, page:1, pagesize:10000});
+	let data = await couponMine({shopId: shop_id.value, type: 0, page:1, pagesize:10000});
 	uni.stopPullDownRefresh();
 	if (data) {
-		coupons.value = data;
+		coupons.value = data.filter(item => item.type == 0 || item.type == type.value);
 	}
 }
 const openDetailModal = (mycoupon, index) => {
@@ -160,7 +160,7 @@ const useCouponWith = (mycoupon) => {
 const cancelCoupon = () => {
 	coupon.value = {}
 	coupon_id.value = 0
-	prePage().coupon = {}
+	main.SET_COUPON({})
 }
 const closeDetailModal = () => {
 	detailModalVisible.value = false;
@@ -177,12 +177,12 @@ const useCoupon = () => {
 	if (parseFloat(coupon.value.least) > parseFloat(amount.value)) {
 		//console.log('pages3:');
 		uToast.value.show({
-			message: '订单金额满'+coupon.value.least+'才能使用',
+			message: 'Chỉ áp dụng cho đơn từ ' + formatVnd(coupon.value.least),
 			type: 'error'
 		});
 		buttonLock.value = false
 	} else {
-	    main.SET_COUPON(coupon)
+	    main.SET_COUPON(coupon.value)
 		console.log('main.myconpon:',main.mycoupon)
 		//prePage().coupon = coupon.value;
 		//prePage().coupons = 1; // 哨兵

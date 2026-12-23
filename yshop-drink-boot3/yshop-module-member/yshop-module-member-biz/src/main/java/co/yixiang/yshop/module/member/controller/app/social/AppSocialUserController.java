@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.member.controller.app.social;
 
+import co.yixiang.yshop.framework.security.core.annotations.PreAuthenticated;
 import co.yixiang.yshop.framework.common.enums.UserTypeEnum;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import co.yixiang.yshop.module.member.controller.app.social.vo.AppSocialUserBindReqVO;
@@ -26,6 +27,7 @@ public class AppSocialUserController {
     private SocialUserApi socialUserApi;
 
     @PostMapping("/bind")
+    @PreAuthenticated
     @Operation(summary = "社交绑定，使用 code 授权码")
     public CommonResult<Boolean> socialBind(@RequestBody @Valid AppSocialUserBindReqVO reqVO) {
         socialUserApi.bindSocialUser(SocialUserConvert.INSTANCE.convert(getLoginUserId(), UserTypeEnum.MEMBER.getValue(), reqVO));
@@ -33,6 +35,7 @@ public class AppSocialUserController {
     }
 
     @DeleteMapping("/unbind")
+    @PreAuthenticated
     @Operation(summary = "取消社交绑定")
     public CommonResult<Boolean> socialUnbind(@RequestBody AppSocialUserUnbindReqVO reqVO) {
         socialUserApi.unbindSocialUser(SocialUserConvert.INSTANCE.convert(getLoginUserId(), UserTypeEnum.MEMBER.getValue(), reqVO));

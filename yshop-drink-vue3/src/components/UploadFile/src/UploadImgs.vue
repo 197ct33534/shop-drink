@@ -27,11 +27,11 @@
         <div class="upload-handle" @click.stop>
           <div class="handle-icon" @click="handlePictureCardPreview(file)">
             <Icon icon="ep:zoom-in" />
-            <span>查看</span>
+            <span>Xem</span>
           </div>
           <div v-if="!disabled" class="handle-icon" @click="handleRemove(file)">
             <Icon icon="ep:delete" />
-            <span>删除</span>
+            <span>Xóa</span>
           </div>
         </div>
       </template>
@@ -95,28 +95,28 @@ const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   const imgType = props.fileType
   if (!imgType.includes(rawFile.type as FileTypes))
     ElNotification({
-      title: '温馨提示',
-      message: '上传图片不符合所需的格式！',
+      title: 'Thông báo',
+      message: 'Ảnh không đúng định dạng cho phép',
       type: 'warning'
     })
   if (!imgSize)
     ElNotification({
-      title: '温馨提示',
-      message: `上传图片大小不能超过 ${props.fileSize}M！`,
+      title: 'Thông báo',
+      message: `Ảnh không được quá ${props.fileSize} MB`,
       type: 'warning'
     })
   uploadNumber.value++
   return imgType.includes(rawFile.type as FileTypes) && imgSize
 }
 
-// 图片上传成功
+// 图片Đã tải ảnh lên
 interface UploadEmits {
   (e: 'update:modelValue', value: string[]): void
 }
 
 const emit = defineEmits<UploadEmits>()
 const uploadSuccess: UploadProps['onSuccess'] = (res: any): void => {
-  message.success('上传成功')
+  message.success('Đã tải ảnh lên')
   // 删除自身
   const index = fileList.value.findIndex((item) => item.response?.data === res.data)
   fileList.value.splice(index, 1)
@@ -164,8 +164,8 @@ const handleRemove = (uploadFile: UploadFile) => {
 // 图片上传错误提示
 const uploadError = () => {
   ElNotification({
-    title: '温馨提示',
-    message: '图片上传失败，请您重新上传！',
+    title: 'Thông báo',
+    message: 'Chưa tải được ảnh. Vui lòng thử lại.',
     type: 'error'
   })
 }
@@ -173,8 +173,8 @@ const uploadError = () => {
 // 文件数超出提示
 const handleExceed = () => {
   ElNotification({
-    title: '温馨提示',
-    message: `当前最多只能上传 ${props.limit} 张图片，请移除后上传！`,
+    title: 'Thông báo',
+    message: `Chỉ được tải tối đa ${props.limit} ảnh, hãy xóa bớt trước`,
     type: 'warning'
   })
 }

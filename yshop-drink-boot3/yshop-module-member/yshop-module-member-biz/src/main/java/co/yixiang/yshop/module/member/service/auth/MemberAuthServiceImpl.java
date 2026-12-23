@@ -114,6 +114,10 @@ public class MemberAuthServiceImpl implements MemberAuthService {
             }
 
             user = userMapper.selectOne(lambdaQueryWrapper);
+            // openid 由客户端提交，不能据此登录手机号不同的账号
+            if(user != null && StrUtil.isNotBlank(user.getMobile()) && !reqVO.getMobile().equals(user.getMobile())){
+                user = null;
+            }
         }
 
         if(user == null){
@@ -315,6 +319,11 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     }
 
     private AppAuthLoginRespVO createTokenAfterLoginSuccess(MemberUserDO user, String mobile, LoginLogTypeEnum logType) {
+        // 所有登录方式都不允许已禁用的会员
+        if (CommonStatusEnum.isDisable(user.getStatus())) {
+            createLoginLog(user.getId(), mobile, logType, LoginResultEnum.USER_DISABLED);
+            throw exception(AUTH_LOGIN_USER_DISABLED);
+        }
         // 插入登陆日志
         createLoginLog(user.getId(), mobile, logType, LoginResultEnum.SUCCESS);
         // 创建 Token 令牌

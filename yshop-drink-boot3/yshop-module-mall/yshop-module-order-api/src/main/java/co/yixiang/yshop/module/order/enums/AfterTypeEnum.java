@@ -11,10 +11,10 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum AfterTypeEnum {
-    TYPE_1(1,"同意"),
-    TYPE_2(2,"拒绝"),
-    SERVICE_TYPE_0(0,"仅退款"),
-    SERVICE_TYPE_1(1,"退货退款");
+    TYPE_1(1,"Đồng ý"),
+    TYPE_2(2,"Từ chối"),
+    SERVICE_TYPE_0(0,"Chỉ hoàn tiền"),
+    SERVICE_TYPE_1(1,"Trả hàng và hoàn tiền");
 
     private Integer value;
     private String desc;

@@ -17,11 +17,11 @@ public class AppPayParam implements Serializable {
     @Schema(description = "来源", required = true)
     private String from;
 
-    @NotBlank(message = "选择支付类型 PayTypeEnum类型(alipay weixin yue)")
+    @NotBlank(message = "Bạn hãy chọn phương thức thanh toán (alipay, weixin, yue)")
     @Schema(description = "支付类型", required = true)
     private String paytype;
 
-    @NotBlank(message = "参数错误")
+    @NotBlank(message = "Thông tin không hợp lệ")
     @Schema(description = "订单ID", required = true)
     private String uni;
 

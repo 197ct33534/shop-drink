@@ -17,22 +17,22 @@ public class SmsSendMessage {
     /**
      * 短信日志编号
      */
-    @NotNull(message = "短信日志编号不能为空")
+    @NotNull(message = "Mã nhật ký SMS không được để trống")
     private Long logId;
     /**
      * 手机号
      */
-    @NotNull(message = "手机号不能为空")
+    @NotNull(message = "Số điện thoại không được để trống")
     private String mobile;
     /**
      * 短信渠道编号
      */
-    @NotNull(message = "短信渠道编号不能为空")
+    @NotNull(message = "ID kênh SMS không được để trống")
     private Long channelId;
     /**
      * 短信 API 的模板编号
      */
-    @NotNull(message = "短信 API 的模板编号不能为空")
+    @NotNull(message = "ID mẫu trên API SMS không được để trống")
     private String apiTemplateId;
     /**
      * 短信模板参数

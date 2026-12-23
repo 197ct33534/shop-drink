@@ -154,7 +154,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await AdsApi.exportAds(queryParams)
-    download.excel(data, 'anh-quang-cao.xls')
+    download.excel(data, 'anh-quang-cao.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

@@ -121,7 +121,14 @@ public class StoreOrderServiceImpl implements StoreOrderService {
         // 校验存在
         // 更新
         StoreOrderDO updateObj = StoreOrderConvert.INSTANCE.convert(updateReqVO);
-        requireMemberOrder(requireScopedOrder(updateReqVO.getId()));
+        StoreOrderDO current = requireScopedOrder(updateReqVO.getId());
+        requireMemberOrder(current);
+        if (UpdateOrderEnum.ORDER_SEND.getValue().equals(updateReqVO.getUpdateType())
+                && (!OrderInfoEnum.PAY_STATUS_1.getValue().equals(current.getPaid())
+                || !OrderInfoEnum.STATUS_0.getValue().equals(current.getStatus())
+                || !OrderInfoEnum.REFUND_STATUS_0.getValue().equals(current.getRefundStatus()))) {
+            throw exception(ORDER_STATUS_ERROR);
+        }
         if (updateObj.getShopId() != null) {
             guestOrderScope.requireShop(updateObj.getShopId());
         }
@@ -154,7 +161,7 @@ public class StoreOrderServiceImpl implements StoreOrderService {
         if(UpdateOrderEnum.ORDER_SEND.getValue().equals(updateReqVO.getUpdateType())){
             //增加状态
             storeOrderStatusService.create(updateObj.getUid(),updateObj.getId(), OrderLogEnum.DELIVERY_GOODS.getValue(),
-                    "已发货 快递公司：" + updateObj.getDeliveryName() + "快递单号：" + updateObj.getDeliveryId());
+                    "Đã giao cho đơn vị vận chuyển: " + StrUtil.blankToDefault(updateObj.getDeliveryName(), "quán tự giao"));
 
             MemberUserDO userInfo = userService.getUser(updateObj.getUid());
             //发送消息队列进行推送消息
@@ -210,7 +217,7 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     public void takeStoreOrder(Long id) {
         StoreOrderDO storeOrderDO = requireScopedOrder(id);
         requireMemberOrder(storeOrderDO);
-        appStoreOrderService.takeOrder(storeOrderDO.getOrderId(),storeOrderDO.getUid());
+        appStoreOrderService.completeOrder(storeOrderDO.getOrderId(),storeOrderDO.getUid());
     }
 
 
@@ -307,8 +314,16 @@ public class StoreOrderServiceImpl implements StoreOrderService {
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void orderRefund(Long id, BigDecimal price, Integer type, Long salesId) {
 
-        StoreOrderDO storeOrderDO = requireScopedOrder(id);
-        requireMemberOrder(storeOrderDO);
+        requireMemberOrder(requireScopedOrder(id));
+        // 锁定订单行，防止重复退款
+        StoreOrderDO storeOrderDO = storeOrderMapper.selectOne(new LambdaQueryWrapper<StoreOrderDO>()
+                .eq(StoreOrderDO::getId, id).last("FOR UPDATE"));
+        if (storeOrderDO == null) {
+            throw exception(STORE_ORDER_NOT_EXISTS);
+        }
+        if (!OrderInfoEnum.PAY_STATUS_1.getValue().equals(storeOrderDO.getPaid())) {
+            throw exception(ORDER_STATUS_ERROR);
+        }
 
         MemberUserDO userQueryVo = userService.getById(storeOrderDO.getUid());
         if (ObjectUtil.isNull(userQueryVo)) {
@@ -319,7 +334,9 @@ public class StoreOrderServiceImpl implements StoreOrderService {
             throw exception(ORDER_REFUNDED);
         }
 
-        if (storeOrderDO.getPayPrice().compareTo(price) < 0) {
+        // 0 元订单只能退 0 元，其余订单退款金额必须大于 0
+        if (price == null || price.signum() < 0 || storeOrderDO.getPayPrice().compareTo(price) < 0
+                || (price.signum() == 0 && storeOrderDO.getPayPrice().signum() > 0)) {
             throw exception(ORDER_PRICE_ERROR);
         }
 
@@ -338,7 +355,7 @@ public class StoreOrderServiceImpl implements StoreOrderService {
 
         } else if (PayTypeEnum.WEIXIN.getValue().equals(storeOrderDO.getPayType())) {
             if(isDemo){
-                throw exception(new ErrorCode(888888,"演示模式没有配置证书无法微信退款的哦！"));
+                throw exception(new ErrorCode(888888,"Bản dùng thử chưa có chứng chỉ để hoàn tiền qua WeChat Pay"));
             }
             log.error("{},{},{},{}",orderSn,storeOrderDO.getOrderId(),price,storeOrderDO.getPayPrice());
             RefundOrder refundOrder = new RefundOrder(orderSn,"",storeOrderDO.getOrderId(),price,storeOrderDO.getPayPrice());
@@ -365,17 +382,17 @@ public class StoreOrderServiceImpl implements StoreOrderService {
             }
             storeOrderDO.setOutTradeNo(orderSn);
         }else if (PayTypeEnum.ALI.getValue().equals(storeOrderDO.getPayType())){
-            throw exception(new ErrorCode(999997,"支付宝暂时不支持退款"));
+            throw exception(new ErrorCode(999997,"Alipay chưa hỗ trợ hoàn tiền"));
         }
         storeOrderMapper.updateById(storeOrderDO);
         //增加流水
-        billService.income(storeOrderDO.getUid(), "商品退款", BillDetailEnum.CATEGORY_1.getValue(),
+        billService.income(storeOrderDO.getUid(), "Hoàn tiền đơn hàng", BillDetailEnum.CATEGORY_1.getValue(),
                 BillDetailEnum.TYPE_5.getValue(),
                 price.doubleValue(),
                 balance.doubleValue(),
-                "订单退款到余额" + price + "元", storeOrderDO.getId().toString(),orderSn);
+                "Hoàn tiền đơn " + storeOrderDO.getOrderId(), storeOrderDO.getId().toString(),orderSn);
         storeOrderStatusService.create(storeOrderDO.getUid(), storeOrderDO.getId(),
-                OrderLogEnum.REFUND_ORDER_SUCCESS.getValue(), "退款给用户：" + price + "元");
+                OrderLogEnum.REFUND_ORDER_SUCCESS.getValue(), "Đã hoàn cho khách: " + price.stripTrailingZeros().toPlainString());
 
         //退库存
         this.regressionStock(storeOrderDO,0);
@@ -413,7 +430,8 @@ public class StoreOrderServiceImpl implements StoreOrderService {
 
         List<StoreOrderCartInfoDO> cartInfoList = storeOrderCartInfoMapper.selectList(wrapper);
         for (StoreOrderCartInfoDO cartInfo : cartInfoList) {
-            appStoreProductService.incProductStock(cartInfo.getNumber(), cartInfo.getProductId(), cartInfo.getSpec(),
+            appStoreProductService.incProductStock(cartInfo.getNumber(), cartInfo.getProductId(),
+                    StrUtil.replace(cartInfo.getSpec(), "|", ","),
                     0L, null);
         }
     }

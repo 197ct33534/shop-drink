@@ -27,28 +27,28 @@ public class CouponBaseVO {
     private String shopName;
 
     @Schema(description = "优惠券名称", required = true)
-    @NotNull(message = "优惠券名称不能为空")
+    @NotNull(message = "Bạn chưa nhập tên phiếu giảm giá")
     private String title;
 
     @Schema(description = "是否上架", required = true)
-    @NotNull(message = "是否上架不能为空")
+    @NotNull(message = "Bạn chưa chọn trạng thái phát hành")
     private Integer isSwitch;
 
     @Schema(description = "消费多少可用", required = true)
-    @NotNull(message = "消费多少可用不能为空")
+    @NotNull(message = "Bạn chưa nhập giá trị đơn tối thiểu")
     private BigDecimal least;
 
     @Schema(description = "优惠券金额", required = true)
-    @NotNull(message = "优惠券金额不能为空")
+    @NotNull(message = "Bạn chưa nhập số tiền giảm")
     private BigDecimal value;
 
     @Schema(description = "开始时间", required = true)
-    @NotNull(message = "开始时间不能为空")
+    @NotNull(message = "Bạn chưa chọn thời gian bắt đầu")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime startTime;
 
     @Schema(description = "结束时间", required = true)
-    @NotNull(message = "结束时间不能为空")
+    @NotNull(message = "Bạn chưa chọn thời gian kết thúc")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime endTime;
 
@@ -56,7 +56,7 @@ public class CouponBaseVO {
     private Integer weigh;
 
     @Schema(description = "可用类型:0=通用,1=自取,2=外卖", required = true, example = "2")
-    @NotNull(message = "可用类型不能为空")
+    @NotNull(message = "Bạn chưa chọn hình thức áp dụng")
     private Integer type;
 
     @Schema(description = "兑换码")
@@ -66,7 +66,7 @@ public class CouponBaseVO {
     private Integer receive;
 
     @Schema(description = "发行数量", required = true)
-    @NotNull(message = "发行数量不能为空")
+    @NotNull(message = "Bạn chưa nhập số lượng phát hành")
     private Integer distribute;
 
     @Schema(description = "所需积分", required = true)
@@ -79,7 +79,7 @@ public class CouponBaseVO {
     private String image;
 
     @Schema(description = "限领数量")
-    @NotNull(message = "限领数量不能为空")
+    @NotNull(message = "Bạn chưa nhập giới hạn nhận phiếu")
     private Integer limit;
 
 }

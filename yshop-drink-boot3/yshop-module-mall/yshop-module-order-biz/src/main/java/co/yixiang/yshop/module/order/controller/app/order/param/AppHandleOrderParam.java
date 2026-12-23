@@ -15,7 +15,7 @@ import jakarta.validation.constraints.NotBlank;
 @Setter
 public class AppHandleOrderParam {
 
-    @NotBlank(message = "参数有误")
+    @NotBlank(message = "Thông tin không hợp lệ")
     @Schema(description = "订单ID", required = true)
     private String id;
 }

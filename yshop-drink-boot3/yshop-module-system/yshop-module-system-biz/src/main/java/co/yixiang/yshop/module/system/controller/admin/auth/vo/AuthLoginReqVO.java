@@ -22,21 +22,21 @@ import jakarta.validation.constraints.Pattern;
 public class AuthLoginReqVO {
 
     @Schema(description = "账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshopyuanma")
-    @NotEmpty(message = "登录账号不能为空")
-    @Length(min = 4, max = 16, message = "账号长度为 4-16 位")
-    @Pattern(regexp = "^[A-Za-z0-9]+$", message = "账号格式为数字以及字母")
+    @NotEmpty(message = "Tên đăng nhập không được để trống")
+    @Length(min = 4, max = 16, message = "Tên đăng nhập phải có từ 4 đến 16 ký tự")
+    @Pattern(regexp = "^[A-Za-z0-9]+$", message = "Tên đăng nhập chỉ được chứa chữ cái và chữ số")
     private String username;
 
     @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED, example = "buzhidao")
-    @NotEmpty(message = "密码不能为空")
-    @Length(min = 4, max = 16, message = "密码长度为 4-16 位")
+    @NotEmpty(message = "Mật khẩu không được để trống")
+    @Length(min = 4, max = 16, message = "Mật khẩu phải có từ 4 đến 16 ký tự")
     private String password;
 
     // ========== 图片验证码相关 ==========
 
     @Schema(description = "验证码，验证码开启时，需要传递", requiredMode = Schema.RequiredMode.REQUIRED,
             example = "PfcH6mgr8tpXuMWFjvW6YVaqrswIuwmWI5dsVZSg7sGpWtDCUbHuDEXl3cFB1+VvCC/rAkSwK8Fad52FSuncVg==")
-    @NotEmpty(message = "验证码不能为空", groups = CodeEnableGroup.class)
+    @NotEmpty(message = "Mã xác nhận không được để trống", groups = CodeEnableGroup.class)
     private String captchaVerification;
 
     // ========== 绑定社交登录时，需要传递如下参数 ==========
@@ -56,12 +56,12 @@ public class AuthLoginReqVO {
      */
     public interface CodeEnableGroup {}
 
-    @AssertTrue(message = "授权码不能为空")
+    @AssertTrue(message = "Mã ủy quyền không được để trống")
     public boolean isSocialCodeValid() {
         return socialType == null || StrUtil.isNotEmpty(socialCode);
     }
 
-    @AssertTrue(message = "授权 state 不能为空")
+    @AssertTrue(message = "Tham số state khi ủy quyền không được để trống")
     public boolean isSocialState() {
         return socialType == null || StrUtil.isNotEmpty(socialState);
     }

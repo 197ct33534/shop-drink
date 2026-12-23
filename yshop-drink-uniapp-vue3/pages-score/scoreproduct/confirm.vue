@@ -15,7 +15,7 @@
 							<view>{{ address.address }} {{ address.detail }}</view>
 							<text>{{ address.realName }} {{ address.phone }}</text>
 						</view>
-						<view v-else>请选择收货地址</view>
+						<view v-else>Chọn địa chỉ nhận quà</view>
 						<template #right>
 							<uv-icon name="arrow-right" @click="chooseAddress"></uv-icon>
 						</template>
@@ -23,27 +23,27 @@
 			</uv-form>
 		</view>
 		<view class="bg-white p-2 mt-2">
-			<view class="mb-5">积分商城</view>
+			<view class="mb-5">Đổi điểm</view>
 			<view class="flex justify-between">
 				<view class="flex">
 					<image :src="product.image" mode="aspectFill" class="score-product-confirm__thumb"></image>
 					<text class="font-size-medium">{{ product.title }}</text>
 				</view>
 				<view class="flex flex-column">
-					<text class="font-size-medium">{{ product.score }}积分</text>
+					<text class="font-size-medium">{{ product.score }} điểm</text>
 					<text class="font-size-medium text-color-assist mt-2 text-right">×1</text>
 				</view>
 			</view>
 			<view class="flex justify-between mt-5">
-				<text class="font-size-medium">积分抵扣</text>
+				<text class="font-size-medium">Điểm sử dụng</text>
 				<text class="font-size-medium">{{ product.score }}</text>
 			</view>
-			<view class="text-right font-size-lg mt-5 text-color-assist">合计:<text class="font-size-medium text-color-base ">¥{{ product.score }}</text></view>
+			<view class="text-right font-size-lg mt-5 text-color-assist">Tổng: <text class="font-size-medium text-color-base ">{{ product.score }} điểm</text></view>
 		</view>
 	</view>
 	<view class="fixed-bottom flex justify-between align-center bg-white ">
-		<view class="mx-2 ont-weight-light">合计:<text class="text-danger">￥{{ product.score }}积分</text></view>
-		<view><uv-button type="warning" :color="scoreProductAccent" :customStyle="customStyle" size="large" text="立即兑换" @click="submit"></uv-button></view>
+		<view class="mx-2 ont-weight-light">Tổng: <text class="text-danger">{{ product.score }} điểm</text></view>
+		<view><uv-button type="warning" :color="scoreProductAccent" :customStyle="customStyle" size="large" text="Đổi ngay" @click="submit"></uv-button></view>
 	</view>
 	<uv-toast ref="uToast" />
 </template>
@@ -66,7 +66,7 @@ const { proxy } = getCurrentInstance();
 const main = useMainStore()
 const { address,isLogin} = storeToRefs(main)
 
-const title = ref("确认订单")
+const title = ref("Xác nhận đổi quà")
 const product = ref({})
 
 const scoreProductAccent = '#ffcc00'
@@ -98,7 +98,7 @@ const chooseAddress = () => {
 const submit = async() => {
 	if (!address.value.id) {
 		proxy.$refs.uToast.show({
-			message: '请选择收货地址',
+			message: 'Chọn địa chỉ nhận quà',
 			type: 'warning',
 		})
 		return

@@ -54,7 +54,9 @@ public class GuestRequestRateLimitConfiguration implements WebMvcConfigurer {
                 new Endpoint("quote", "/table/quote", "POST", quote),
                 new Endpoint("create", "/table/orders", "POST", create),
                 new Endpoint("receipt", "/table/orders/receipt", "POST", receipt),
+                new Endpoint("vietqr", "/table/orders/vietqr", "POST", create),
                 new Endpoint("delivery-quote", "/delivery/quote", "POST", quote),
+                new Endpoint("delivery-cart", "/delivery/orders/quote", "POST", quote),
                 new Endpoint("delivery-create", "/delivery/orders", "POST", create),
                 new Endpoint("delivery-receipt", "/delivery/orders/receipt", "POST", receipt),
                 new Endpoint("delivery-vietqr", "/delivery/orders/vietqr", "POST", create));

@@ -11,5 +11,6 @@ export const preparationTone = {
 export const paymentTone = {
   UNPAID: 'pending',
   PAID: 'done',
-  REFUNDED: 'danger'
+  REFUNDED: 'danger',
+  REFUND_REVIEW: 'pending'
 } as const

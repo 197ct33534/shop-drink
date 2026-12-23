@@ -19,12 +19,12 @@ import org.hibernate.validator.constraints.Length;
 public class AppAuthUpdatePasswordReqVO {
 
     @Schema(description = "用户旧密码", required = true, example = "123456")
-    @NotBlank(message = "旧密码不能为空")
-    @Length(min = 4, max = 16, message = "密码长度为 4-16 位")
+    @NotBlank(message = "Bạn chưa nhập mật khẩu cũ")
+    @Length(min = 4, max = 16, message = "Mật khẩu phải có từ 4 đến 16 ký tự")
     private String oldPassword;
 
     @Schema(description = "新密码", required = true, example = "buzhidao")
-    @NotEmpty(message = "新密码不能为空")
-    @Length(min = 4, max = 16, message = "密码长度为 4-16 位")
+    @NotEmpty(message = "Bạn chưa nhập mật khẩu mới")
+    @Length(min = 4, max = 16, message = "Mật khẩu phải có từ 4 đến 16 ký tự")
     private String password;
 }

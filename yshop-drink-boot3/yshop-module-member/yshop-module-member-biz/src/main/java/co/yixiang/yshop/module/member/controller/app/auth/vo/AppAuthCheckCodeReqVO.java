@@ -23,18 +23,18 @@ import org.hibernate.validator.constraints.Length;
 public class AppAuthCheckCodeReqVO {
 
     @Schema(description = "手机号", example = "15601691234")
-    @NotBlank(message = "手机号不能为空")
+    @NotBlank(message = "Bạn chưa nhập số điện thoại")
     @Mobile
     private String mobile;
 
     @Schema(description = "手机验证码", required = true, example = "1024")
-    @NotBlank(message = "手机验证码不能为空")
-    @Length(min = 4, max = 6, message = "手机验证码长度为 4-6 位")
-    @Pattern(regexp = "^[0-9]+$", message = "手机验证码必须都是数字")
+    @NotBlank(message = "Bạn chưa nhập mã xác thực SMS")
+    @Length(min = 4, max = 6, message = "Mã xác thực SMS phải có từ 4 đến 6 chữ số")
+    @Pattern(regexp = "^[0-9]+$", message = "Mã xác thực SMS chỉ được chứa chữ số")
     private String code;
 
     @Schema(description = "发送场景,对应 SmsSceneEnum 枚举", example = "1")
-    @NotNull(message = "发送场景不能为空")
+    @NotNull(message = "Bạn chưa chọn mục đích gửi mã")
     @InEnum(SmsSceneEnum.class)
     private Integer scene;
 

@@ -24,7 +24,8 @@
 							<view class="iconfont iconarrow-right"></view>
 						</view>
 						<view class="store-location">
-							<text>Cách bạn {{kmUnit(store.dis)}}</text>
+							<text v-if="location.latitude">Cách bạn {{kmUnit(store.dis)}}</text>
+							<text v-else>{{ store.address }}</text>
 						</view>
 					</view>
 					<view class="left overflow-hidden" v-else>
@@ -86,7 +87,7 @@
 												<text class="name">{{ good.storeName }}</text>
 												<text class="tips">{{ good.storeInfo }}</text>
 												<view class="price_and_action">
-													<text class="price">￥{{ good.price }}</text>
+													<text class="price">{{ formatVnd(good.price) }}</text>
 													<view class="btn-group" v-if="good.stock > 0">
 														<button type="primary" class="btn property_btn"
 															hover-class="none" size="mini"
@@ -120,9 +121,9 @@
 						<image src="/static/images/menu/cart.png" class="cart-img" @tap="openCartPopup"></image>
 						<view class="tag">{{ getCartGoodsNumber }}</view>
 					</view>
-					<view class="price" @tap="openCartShow">￥{{ getCartGoodsPrice }}</view>
+					<view class="price" @tap="openCartShow">{{ formatVnd(getCartGoodsPrice) }}</view>
 					<button type="primary" class="pay-btn" @tap="toPay" :disabled="disabledPay">
-						{{ disabledPay ? `Còn thiếu ${spread} CNY để giao` : 'Thanh toán' }}
+						{{ disabledPay ? `Còn thiếu ${formatVnd(spread)} để giao` : 'Thanh toán' }}
 					</button>
 				</view>
 				<!-- 购物车栏 end -->
@@ -143,7 +144,7 @@
 					<view class="wrapper">
 						<view class="basic">
 							<view class="name">{{ good.storeName }}</view>
-							<view class="tips flex justify-between">{{ good.storeInfo }} <text style="color: red;">Nhận 10 điểm</text></view>
+							<view class="tips flex justify-between">{{ good.storeInfo }} <text v-if="Number(good.giveIntegral) > 0" style="color: red;">Nhận {{ Number(good.giveIntegral) }} điểm</text></view>
 						</view>
 						<view class="properties">
 							<view class="property" v-for="(item, index) in good.productAttr" :key="index">
@@ -163,7 +164,7 @@
 				</scroll-view>
 				<view class="action">
 					<view class="left">
-						<view class="price">￥{{ good.price }}</view>
+						<view class="price">{{ formatVnd(good.price) }}</view>
 						<view class="props">
 							{{ good.valueStr }}
 						</view>
@@ -200,7 +201,7 @@
 						 <view class="props">{{ item.valueStr }}</view>
 						</view>
 						<view class="center">
-						 <text>￥{{ item.price }}</text>
+						 <text>{{ formatVnd(item.price) }}</text>
 						</view>
 						<view class="right">
 						 <button type="default" plain size="mini" class="btn" hover-class="none"
@@ -234,6 +235,7 @@
 </template>
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref,
   computed,
@@ -300,12 +302,12 @@ const getCartGoodsPrice = computed(() =>{ //计算购物车总价
 	return parseFloat(price).toFixed(2);
 })
 const disabledPay = computed(() => { //是否达到起送价
-	return orderType.value == 'takeout' && (getCartGoodsPrice < parseFloat(store.value.min_price)) ? true :
+	return orderType.value == 'takeout' && (getCartGoodsPrice.value < parseFloat(store.value.minPrice)) ? true :
 		false
 })
 const spread = computed(() => { //差多少元起送
 	if (orderType.value != 'takeout') return
-	return parseFloat((store.value.min_price - getCartGoodsPrice).toFixed(2))
+	return parseFloat((store.value.minPrice - getCartGoodsPrice.value).toFixed(2))
 })
 
 // 监听自定义事件（需与 $off 使用同一引用）
@@ -379,22 +381,13 @@ const  init = async() => { //页面初始化
 			     duration: 2000,
 			     icon: 'error'
 			   });
-			   // 默认地为你为北京地址
-			   result = {
-			   	latitude: 39.919990,
-			   	longitude: 116.456270
-			   };
-			   getShopList(result)
 			 },
 			 complete: function (res) {
 			 }
 		}));
 		 if(!result.hasOwnProperty('latitude')){
-			result = {
-				latitude: 39.919990,
-				longitude: 116.456270
-			};
-			getShopList(result)
+			// Chưa có vị trí vẫn hiện thực đơn, chỉ không hiện khoảng cách
+			getShopList({ latitude: 0, longitude: 0 })
 		 }
 		return
 	}
@@ -403,10 +396,14 @@ const  init = async() => { //页面初始化
    
 	
 }
+let shopRequest = 0
 const getShopList = async(res) => {
 	 console.log('location9:',res)
 	if (res) {
-		main.SET_LOCATION(res);
+		const request = ++shopRequest
+		if (res.latitude || res.longitude) {
+			main.SET_LOCATION(res);
+		}
 	
 		let shop_id = 0;
 		if (store.value.id) {
@@ -419,6 +416,8 @@ const getShopList = async(res) => {
 			shop_id: shop_id,
 			kw: ''
 		});
+		// Vị trí thật về sau lần tải tạm thì bỏ kết quả cũ
+		if (request != shopRequest) return
 		if (shop) {
 			//广告图
 			getAds(shop.id);

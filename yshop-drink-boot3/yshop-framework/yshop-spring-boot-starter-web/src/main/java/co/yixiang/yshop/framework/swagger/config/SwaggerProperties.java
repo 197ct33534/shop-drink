@@ -17,44 +17,44 @@ public class SwaggerProperties {
     /**
      * 标题
      */
-    @NotEmpty(message = "标题不能为空")
+    @NotEmpty(message = "Tiêu đề không được để trống")
     private String title;
     /**
      * 描述
      */
-    @NotEmpty(message = "描述不能为空")
+    @NotEmpty(message = "Mô tả không được để trống")
     private String description;
     /**
      * 作者
      */
-    @NotEmpty(message = "作者不能为空")
+    @NotEmpty(message = "Tác giả không được để trống")
     private String author;
     /**
      * 版本
      */
-    @NotEmpty(message = "版本不能为空")
+    @NotEmpty(message = "Phiên bản không được để trống")
     private String version;
     /**
      * url
      */
-    @NotEmpty(message = "扫描的 package 不能为空")
+    @NotEmpty(message = "Gói cần quét không được để trống")
     private String url;
     /**
      * email
      */
-    @NotEmpty(message = "扫描的 email 不能为空")
+    @NotEmpty(message = "Email không được để trống")
     private String email;
 
     /**
      * license
      */
-    @NotEmpty(message = "扫描的 license 不能为空")
+    @NotEmpty(message = "Giấy phép không được để trống")
     private String license;
 
     /**
      * license-url
      */
-    @NotEmpty(message = "扫描的 license-url 不能为空")
+    @NotEmpty(message = "URL giấy phép không được để trống")
     private String licenseUrl;
 
 }

@@ -164,9 +164,10 @@ public class AppOrderController {
     /**
      * 订单退款审核
      */
+    @PreAuthenticated
     @PostMapping("/refund")
     @Operation(summary = "订单退款审核")
-    public CommonResult<Boolean> refundVerify(@RequestBody AppRefundParam param) {
+    public CommonResult<Boolean> refundVerify(@RequestBody @Valid AppRefundParam param) {
         Long uid = getLoginUserId();
         appStoreOrderService.orderApplyRefund(param.getRefundReasonWapExplain(),
                 param.getRefundReasonWapImg(),

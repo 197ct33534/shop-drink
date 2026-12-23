@@ -171,14 +171,17 @@ const exportLoading = ref(false) // 导出的加载中
 const tableDialogRef = ref<InstanceType<typeof ShopTableDialog>>()
 
 /** 查询列表 */
+let latestRequest = 0
 const getList = async () => {
+  const request = ++latestRequest
   loading.value = true
   try {
     const data = await ShopApi.getShopPage(queryParams)
+    if (request !== latestRequest) return // bỏ kết quả của lần tìm cũ về trễ
     list.value = data.list
     total.value = data.total
   } finally {
-    loading.value = false
+    if (request === latestRequest) loading.value = false
   }
 }
 
@@ -221,7 +224,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await ShopApi.exportShop(queryParams)
-    download.excel(data, 'danh-sach-chi-nhanh.xls')
+    download.excel(data, 'danh-sach-chi-nhanh.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

@@ -11,7 +11,7 @@ export interface GuestOrderTable {
   enabled: boolean
 }
 
-export type GuestPaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED'
+export type GuestPaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED' | 'REFUND_REVIEW'
 export type GuestPreparationStatus = 'PENDING' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELED'
 
 interface GuestOrderItem {
@@ -34,6 +34,7 @@ export interface GuestDeskOrder {
   total: string
   preparationStatus: GuestPreparationStatus
   paymentStatus: GuestPaymentStatus
+  paymentMethod: 'cash' | 'vietqr_simulated'
   createTime: Date
   items?: GuestOrderItem[]
 }
@@ -84,13 +85,13 @@ export const cancelGuestOrder = (data: {
   id: number
   shopId: number
   reason: string
-  expectedPaymentStatus: Exclude<GuestPaymentStatus, 'REFUNDED'>
+  expectedPaymentStatus: Exclude<GuestPaymentStatus, 'REFUNDED' | 'REFUND_REVIEW'>
   expectedPreparationStatus: Exclude<GuestPreparationStatus, 'CANCELED'>
 }) =>
   request.put<{
     id: number
     preparationStatus: 'CANCELED'
-    paymentStatus: 'UNPAID' | 'REFUNDED'
+    paymentStatus: Exclude<GuestPaymentStatus, 'PAID'>
     refundedAmount: string
     canceledAt: string
     reason: string

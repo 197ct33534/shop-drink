@@ -16,23 +16,23 @@ import java.time.LocalDateTime;
 public class TenantRespVO {
 
     @Schema(description = "租户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("租户编号")
+    @ExcelProperty("Mã quán")
     private Long id;
 
     @Schema(description = "租户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @ExcelProperty("租户名")
+    @ExcelProperty("Tên quán")
     private String name;
 
     @Schema(description = "联系人", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @ExcelProperty("联系人")
+    @ExcelProperty("Người liên hệ")
     private String contactName;
 
     @Schema(description = "联系手机", example = "15601691300")
-    @ExcelProperty("联系手机")
+    @ExcelProperty("Số điện thoại liên hệ")
     private String contactMobile;
 
     @Schema(description = "租户状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "状态", converter = DictConvert.class)
+    @ExcelProperty(value = "Trạng thái", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 
@@ -49,7 +49,7 @@ public class TenantRespVO {
     private Integer accountCount;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
+    @ExcelProperty("Thời gian tạo")
     private LocalDateTime createTime;
 
 }

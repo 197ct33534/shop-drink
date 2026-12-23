@@ -19,7 +19,7 @@
 										props.shape=='circle'?'circle-btn':'',
 										'btn-' + (item.size || 'default'),										
 									]"
-								:hover-class="''+(item.plain?'outline':(item.type || 'primary'))+'-hover'" :data-index="index" @tap="handleClick">{{item.text || "确定"}}</button>
+								:hover-class="''+(item.plain?'outline':(item.type || 'primary'))+'-hover'" :data-index="index" @tap="handleClick">{{item.text || "Xác nhận"}}</button>
 					</block>
 				</view>
 			</view>
@@ -45,11 +45,11 @@ const props = defineProps ({
 	 button: {type: Array,
 				default: function() {
 					return [{
-						text: "取消",
+						text: "Hủy",
 						type: "red",
 						plain: true //是否空心
 					}, {
-						text: "确定",
+						text: "Xác nhận",
 						type: "red",
 						plain: false
 					}]

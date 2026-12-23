@@ -7,7 +7,7 @@
 	/>
 	<view class="container address-page">
 		<view class="address-page__main">
-			<uv-empty v-if="addresses.length == 0" mode="address"></uv-empty>
+			<uv-empty v-if="addresses.length == 0" mode="address" text="Chưa có địa chỉ"></uv-empty>
 			<template v-else>
 				<uv-swipe-action>
 					<uv-swipe-action-item class="address-page__item" :options="swipeOption"
@@ -18,7 +18,7 @@
 									{{ address.address + ' ' + address.detail }}
 								</view>
 								<view class="font-size-sm text-color-assist">
-									{{ address.realName }} {{ address.isDefault ? '默认' : '' }} {{ address.phone }}
+									{{ address.realName }} {{ address.isDefault ? 'Mặc định' : '' }} {{ address.phone }}
 								</view>
 							</view>
 							<image src="/static/images/edit.png" class="address-page__edit-icon" @tap.stop="edit(address.id)"></image>
@@ -28,7 +28,7 @@
 			</template>
 		</view>
 		<view class="address-page__footer">
-			<button type="primary" size="default" class="rounded-pill address-page__btn" @tap="add">新增地址</button>
+			<button type="primary" size="default" class="rounded-pill address-page__btn" @tap="add">Thêm địa chỉ</button>
 		</view>
 	</view>
 </template>
@@ -49,12 +49,12 @@ import {
 } from '@/api/address'
 const main = useMainStore()
 const { isLogin,addresses,store } = storeToRefs(main)
-const title = ref('我的地址')
+const title = ref('Địa chỉ của bạn')
 
 const scene = ref('menu')
 const is_choose = ref(false)
 const swipeOption = ref([{
-	text: '删除',
+	text: 'Xóa',
 	style: {
 		backgroundColor: '#D12E32' // $color-error
 	}
@@ -87,8 +87,10 @@ const edit = (id) => {
 }
 const handleSwipeClick = async(id) => {
 	uni.showModal({
-		title: '提示',
-		content: '确定要删除？',
+		title: 'Xác nhận',
+		confirmText: 'Xóa',
+		cancelText: 'Hủy',
+		content: 'Xóa địa chỉ này?',
 		success: async function (res) {
 			if (res.confirm) {
 				let data = await addressDelete({
@@ -100,7 +102,7 @@ const handleSwipeClick = async(id) => {
 					newaddresses.splice(index, 1)
 					main.SET_ADDRESSES(newaddresses)
 					uni.showToast({
-						title: '删除成功！',
+						title: 'Đã xóa địa chỉ',
 						icon: 'success'
 					})
 				}
@@ -127,13 +129,13 @@ const chooseAddress = async(address) => {
 			lat2: main.store.lat,
 			lng2: main.store.lng
 		});
-		if (!data) {
+		if (data == null) {
 			return;
 		}
 		
 		if (parseFloat(data) > store.value.distance) {
 			uni.showToast({
-				title: '不在配送范围！',
+				title: 'Ngoài phạm vi giao hàng',
 				icon: 'error'
 			})
 			return;
@@ -144,8 +146,8 @@ const chooseAddress = async(address) => {
 		main.store.far_text = data + 'km'
 		main.SET_STORE(main.store)
 		main.SET_LOCATION({
-			latitude: address.lat,
-			longitude: address.lng
+			latitude: address.latitude,
+			longitude: address.longitude
 		});
 
 		if (scene.value == 'menu') {

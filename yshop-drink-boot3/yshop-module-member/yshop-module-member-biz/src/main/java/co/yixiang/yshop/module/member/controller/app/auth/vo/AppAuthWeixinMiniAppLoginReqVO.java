@@ -16,11 +16,11 @@ import lombok.NoArgsConstructor;
 public class AppAuthWeixinMiniAppLoginReqVO {
 
     @Schema(description = "手机 code,小程序通过 wx.getPhoneNumber 方法获得", required = true, example = "hello")
-    @NotEmpty(message = "手机 code 不能为空")
+    @NotEmpty(message = "Thiếu mã xác thực số điện thoại")
     private String phoneCode;
 
     @Schema(description = "登录 code,小程序通过 wx.login 方法获得", required = true, example = "word")
-    @NotEmpty(message = "登录 code 不能为空")
+    @NotEmpty(message = "Thiếu mã đăng nhập")
     private String loginCode;
 
 }

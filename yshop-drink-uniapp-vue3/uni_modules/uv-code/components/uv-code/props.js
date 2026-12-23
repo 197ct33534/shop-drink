@@ -8,17 +8,17 @@ export default {
 		// 尚未开始时提示
 		startText: {
 			type: String,
-			default: '获取验证码'
+			default: 'Lấy mã'
 		},
 		// 正在倒计时中的提示
 		changeText: {
 			type: String,
-			default: 'X秒重新获取'
+			default: 'Gửi lại sau X giây'
 		},
 		// 倒计时结束时的提示
 		endText: {
 			type: String,
-			default: '重新获取'
+			default: 'Gửi lại mã'
 		},
 		// 是否在H5刷新或各端返回再进入时继续倒计时
 		keepRunning: {

@@ -15,30 +15,30 @@ import jakarta.validation.constraints.*;
 public class ScoreProductBaseVO {
 
     @Schema(description = "产品标题", required = true)
-    @NotNull(message = "产品标题不能为空")
+    @NotNull(message = "Bạn chưa nhập tên quà")
     private String title;
 
     @Schema(description = "主图", required = true)
-    @NotNull(message = "主图不能为空")
+    @NotNull(message = "Bạn chưa chọn ảnh chính")
     private String image;
 
     @Schema(description = "组图", required = true)
-    @NotNull(message = "组图不能为空")
+    @NotNull(message = "Bạn chưa chọn bộ ảnh")
     private List<String> images;
 
     @Schema(description = "详情", required = true)
-    @NotNull(message = "详情不能为空")
+    @NotNull(message = "Bạn chưa nhập nội dung chi tiết")
     private String desc;
 
     @Schema(description = "消耗积分", required = true)
-    @NotNull(message = "消耗积分不能为空")
+    @NotNull(message = "Thiếu số điểm đã dùng")
     private Integer score;
 
     @Schema(description = "权重", required = true)
     private Integer weigh;
 
     @Schema(description = "库存", required = true)
-    @NotNull(message = "库存不能为空")
+    @NotNull(message = "Bạn chưa nhập số lượng tồn kho")
     private Integer stock;
 
     @Schema(description = "销售量", required = true)

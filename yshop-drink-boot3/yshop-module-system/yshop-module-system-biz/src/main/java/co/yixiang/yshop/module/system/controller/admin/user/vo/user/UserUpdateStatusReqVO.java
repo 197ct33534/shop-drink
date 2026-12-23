@@ -12,12 +12,12 @@ import jakarta.validation.constraints.NotNull;
 public class UserUpdateStatusReqVO {
 
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "角色编号不能为空")
+    @NotNull(message = "ID vai trò không được để trống")
     private Long id;
 
     @Schema(description = "状态，见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
-    @InEnum(value = CommonStatusEnum.class, message = "修改状态必须是 {value}")
+    @NotNull(message = "Trạng thái không được để trống")
+    @InEnum(value = CommonStatusEnum.class, message = "Trạng thái mới phải là {value}")
     private Integer status;
 
 }

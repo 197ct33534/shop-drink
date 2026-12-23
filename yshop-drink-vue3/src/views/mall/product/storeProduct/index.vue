@@ -266,7 +266,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await StoreProductApi.exportStoreProduct(queryParams)
-    download.excel(data, 'danh-sach-mon.xls')
+    download.excel(data, 'danh-sach-mon.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

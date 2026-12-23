@@ -30,7 +30,7 @@ public class AppOrderParam implements Serializable {
     @Schema(description = "购买类型:takein=自取,takeout=外卖,desk=扫码点餐", required = true)
     private String orderType;
 
-    @Size(max = 200,message = "长度超过了限制")
+    @Size(max = 200,message = "Vượt quá độ dài cho phép")
     @Schema(description = "备注", required = true)
     private String remark;
 

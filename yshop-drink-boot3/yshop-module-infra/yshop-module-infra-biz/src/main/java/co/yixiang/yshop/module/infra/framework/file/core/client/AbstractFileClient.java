@@ -58,12 +58,12 @@ public abstract class AbstractFileClient<Config extends FileClientConfig> implem
      * 格式化文件的 URL 访问地址
      * 使用场景：local、ftp、db，通过 FileController 的 getFile 来获取文件内容
      *
-     * @param domain 自定义域名
+     * @param domain tên miền riêng; để trống thì trả đường dẫn tương đối, dùng cùng tên miền với trang đang mở
      * @param path 文件路径
      * @return URL 访问地址
      */
     protected String formatFileUrl(String domain, String path) {
-        return StrUtil.format("{}/admin-api/infra/file/{}/get/{}", domain, getId(), path);
+        return StrUtil.format("{}/admin-api/infra/file/{}/get/{}", StrUtil.trimToEmpty(domain), getId(), path);
     }
 
 }

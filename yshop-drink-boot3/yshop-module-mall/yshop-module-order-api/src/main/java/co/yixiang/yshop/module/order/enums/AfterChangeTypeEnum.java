@@ -11,12 +11,12 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum AfterChangeTypeEnum {
-    STATE_0(0,"售后订单生成"),
-    STATE_1(1,"后台审核成功"),
-    STATE_2(2,"用户发货"),
-    STATE_3(3,"打款"),
-    STATE_4(4,"审核失败"),
-    STATE_5(5,"用户撤销");
+    STATE_0(0,"Đã tạo yêu cầu hậu mãi"),
+    STATE_1(1,"Quản trị viên đã duyệt"),
+    STATE_2(2,"Khách gửi hàng"),
+    STATE_3(3,"Đã chuyển tiền"),
+    STATE_4(4,"Không được duyệt"),
+    STATE_5(5,"Khách đã rút yêu cầu");
 
     private Integer value;
     private String desc;

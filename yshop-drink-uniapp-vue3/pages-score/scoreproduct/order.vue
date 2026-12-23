@@ -16,7 +16,7 @@
 				<list-cell :hover="false">
 					<view class="w-100 d-flex align-items-center">
 						<view class="flex-fill d-flex flex-column">
-							<view class="font-size-sm text-color-assist">订单编号：{{ item.orderId }}</view>
+							<view class="font-size-sm text-color-assist">Mã đơn: {{ item.orderId }}</view>
 						</view>
 						<view class="font-size-lg text-color-primary">
 							{{ item.statusText }}
@@ -31,7 +31,7 @@
 								<view class="w-100 text-truncate font-size-lg text-color-base score-product-orders-item__title">
 									{{ item.product.title }}
 								</view>
-								<view class="font-size-sm mt-2">×{{ item.product.number }}  {{ item.product.score }}积分</view>
+								<view class="font-size-sm mt-2">×{{ item.number }}  {{ item.score }} điểm</view>
 							</view>
 						</view>
 						<view class="d-flex justify-content-between align-items-center score-product-orders-item__meta">
@@ -39,7 +39,7 @@
 								{{formatDateTime(item.createTime) }}
 							</view>
 							<view class="d-flex font-size-sm text-color-base align-items-center">
-								<view class="score-product-orders-item__summary">共{{item.number }}件商品，消耗积分</view>
+								<view class="score-product-orders-item__summary">{{item.number }} quà · Điểm đã dùng</view>
 								<view class="font-size-lg"> {{ item.totalScore }}</view>
 							</view>
 						</view>
@@ -47,8 +47,8 @@
 							<view>
 								<button v-if="item.havePaid > 0 && item.haveDelivered == 1 && item.haveReceived == 0"
 									class="score-product-orders-item__btn" type="primary" plain size="mini"
-									@tap.stop="receive(item)">确认收到货</button>
-								<button class="score-product-orders-item__btn" plain size="mini" @tap="detail(item.id)">订单详情</button>
+									@tap.stop="receive(item)">Đã nhận quà</button>
+								<button class="score-product-orders-item__btn" plain size="mini" @tap="detail(item.id)">Chi tiết đơn hàng</button>
 							</view>
 						</view>
 					</view>
@@ -77,7 +77,7 @@ import {
 const main = useMainStore()
 const { proxy } = getCurrentInstance();
 const { isLogin } = storeToRefs(main)
-const title = ref('我的积分订单')
+const title = ref('Đơn đổi quà của bạn')
 
 const type = ref(-1)
 const page = ref(1)
@@ -85,16 +85,16 @@ const pageSize = ref(10)
 const orders = ref([])
 const tabList = ref([{
 			type: -1,
-			name: '全部',
+			name: 'Tất cả',
 		}, {
 			type: 0,
-			name: '待发货',
+			name: 'Chờ gửi',
 		}, {
 			type: 1,
-			name: '待收货'
+			name: 'Chờ nhận'
 		}, {
 			type: 2,
-			name: '已完成'
+			name: 'Hoàn tất'
 		}]
 )
 onLoad(() => {
@@ -110,7 +110,7 @@ onReachBottom(() => {
 	getOrders(false)
 })
 onPullDownRefresh(() => {
-	 getOrders(false)
+	 getOrders(true)
 })
 
 // tab栏切换
@@ -121,7 +121,7 @@ const change = (e) => {
 
 const  getOrders = async(isRefresh = false) => {
 	uni.showLoading({
-		title: '加载中'
+		title: 'Đang tải'
 	})
 	if (isRefresh) {
 		orders.value = []
@@ -151,7 +151,7 @@ const  receive = async(order) => {
 	});
 	if (data) {
 		proxy.$refs.uToast.show({
-			message: '已签收',
+			message: 'Đã nhận quà',
 			type: 'success',
 		})
 		setTimeout(function() {

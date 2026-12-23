@@ -34,6 +34,19 @@ export function hasReceiptIdentity(value) {
     && value.currency === 'VND' && vndAmount(value.total) != null
 }
 
+function receiptLines(items) {
+  if (!Array.isArray(items)) return []
+  const lines = items.map((line, index) => ({
+    key: String(index),
+    name: line?.name,
+    quantity: line?.quantity,
+    options: Array.isArray(line?.options) ? line.options : [],
+    lineTotal: vndAmount(line?.lineTotal),
+    ...(line?.note ? { note: line.note } : {}),
+  }))
+  return lines.every(line => typeof line.name === 'string' && line.lineTotal != null && line.quantity > 0) ? lines : []
+}
+
 export function parseReceipt(value, orderId) {
   if (!hasReceiptIdentity(value) || value.orderId !== orderId ||
       !Object.hasOwn(preparationLabels, value.preparationStatus) ||
@@ -45,6 +58,7 @@ export function parseReceipt(value, orderId) {
   return {
     numberId: value.numberId,
     tableLabel: value.tableLabel,
+    items: receiptLines(value.items),
     total: value.total,
     ...(discount ? { discount, subtotal } : {}),
     canPay: value.paymentStatus === 'UNPAID' && value.preparationStatus !== 'CANCELED',

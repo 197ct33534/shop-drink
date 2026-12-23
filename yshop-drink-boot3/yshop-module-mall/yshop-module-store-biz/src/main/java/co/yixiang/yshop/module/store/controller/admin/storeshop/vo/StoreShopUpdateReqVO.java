@@ -12,7 +12,7 @@ import jakarta.validation.constraints.*;
 public class StoreShopUpdateReqVO extends StoreShopBaseVO {
 
     @Schema(description = "id", required = true, example = "25450")
-    @NotNull(message = "id不能为空")
+    @NotNull(message = "Thiếu mã định danh")
     private Long id;
 
 }

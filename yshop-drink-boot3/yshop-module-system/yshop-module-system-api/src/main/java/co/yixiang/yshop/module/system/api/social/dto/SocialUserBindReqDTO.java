@@ -23,30 +23,30 @@ public class SocialUserBindReqDTO {
     /**
      * 用户编号
      */
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "Mã người dùng không được để trống")
     private Long userId;
     /**
      * 用户类型
      */
     @InEnum(UserTypeEnum.class)
-    @NotNull(message = "用户类型不能为空")
+    @NotNull(message = "Loại người dùng không được để trống")
     private Integer userType;
 
     /**
      * 社交平台的类型
      */
     @InEnum(SocialTypeEnum.class)
-    @NotNull(message = "社交平台的类型不能为空")
+    @NotNull(message = "Loại mạng xã hội không được để trống")
     private Integer socialType;
     /**
      * 授权码
      */
-    @NotEmpty(message = "授权码不能为空")
+    @NotEmpty(message = "Mã ủy quyền không được để trống")
     private String code;
     /**
      * state
      */
-    @NotNull(message = "state 不能为空")
+    @NotNull(message = "state không được để trống")
     private String state;
 
 }

@@ -16,32 +16,32 @@ import co.yixiang.yshop.framework.excel.core.convert.DictConvert;
 public class Demo01ContactRespVO {
 
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "21555")
-    @ExcelProperty("编号")
+    @ExcelProperty("ID")
     private Long id;
 
     @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
-    @ExcelProperty("名字")
+    @ExcelProperty("Tên")
     private String name;
 
     @Schema(description = "性别", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "性别", converter = DictConvert.class)
+    @ExcelProperty(value = "Giới tính", converter = DictConvert.class)
     @DictFormat("system_user_sex") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
     private Integer sex;
 
     @Schema(description = "出生年", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("出生年")
+    @ExcelProperty("Năm sinh")
     private LocalDateTime birthday;
 
     @Schema(description = "简介", requiredMode = Schema.RequiredMode.REQUIRED, example = "你说的对")
-    @ExcelProperty("简介")
+    @ExcelProperty("Giới thiệu")
     private String description;
 
     @Schema(description = "头像")
-    @ExcelProperty("头像")
+    @ExcelProperty("Ảnh đại diện")
     private String avatar;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
+    @ExcelProperty("Thời gian tạo")
     private LocalDateTime createTime;
 
 }

@@ -110,20 +110,20 @@ const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   const imgSize = rawFile.size / 1024 / 1024 < props.fileSize
   const imgType = props.fileType
   if (!imgType.includes(rawFile.type as FileTypes))
-    message.notifyWarning('上传图片不符合所需的格式！')
-  if (!imgSize) message.notifyWarning(`上传图片大小不能超过 ${props.fileSize}M！`)
+    message.notifyWarning('Ảnh không đúng định dạng cho phép')
+  if (!imgSize) message.notifyWarning(`Ảnh không được quá ${props.fileSize} MB`)
   return imgType.includes(rawFile.type as FileTypes) && imgSize
 }
 
-// 图片上传成功提示
+// 图片Đã tải ảnh lên提示
 const uploadSuccess: UploadProps['onSuccess'] = (res: any): void => {
-  message.success('上传成功')
+  message.success('Đã tải ảnh lên')
   emit('update:modelValue', res.data)
 }
 
 // 图片上传错误提示
 const uploadError = () => {
-  message.notifyError('图片上传失败，请您重新上传！')
+  message.notifyError('Chưa tải được ảnh. Vui lòng thử lại.')
 }
 </script>
 <style lang="scss" scoped>

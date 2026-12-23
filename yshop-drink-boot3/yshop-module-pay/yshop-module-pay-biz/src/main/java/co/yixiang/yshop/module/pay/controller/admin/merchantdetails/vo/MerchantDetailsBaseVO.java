@@ -16,7 +16,7 @@ public class MerchantDetailsBaseVO {
     private String detailsId;
 
     @Schema(description = "支付类型(支付渠道) 详情查看com.egzosn.pay.spring.boot.core.merchant.PaymentPlatform对应子类，aliPay 支付宝， wxPay微信..等等", required = true, example = "2")
-    @NotNull(message = "支付类型(支付渠道)等不能为空")
+    @NotNull(message = "Bạn chưa chọn kênh thanh toán")
     private String payType;
 
     //@SliderDesensitize(prefixKeep=3 ,suffixKeep=4)
@@ -50,7 +50,7 @@ public class MerchantDetailsBaseVO {
     private String returnUrl;
 
     @Schema(description = "签名方式,目前已实现多种签名方式详情查看com.egzosn.pay.common.util.sign.encrypt。MD5,RSA等等", required = true, example = "1")
-    @NotNull(message = "签名方式不能为空")
+    @NotNull(message = "Bạn chưa chọn phương thức ký")
     private String signType;
 
     @Schema(description = "收款账号，暂时只有支付宝部分使用，可根据开发者自行使用")
@@ -67,7 +67,7 @@ public class MerchantDetailsBaseVO {
     private String inputCharset;
 
     @Schema(description = "是否为测试环境: 0 否，1 测试环境", required = true)
-    @NotNull(message = "是否为测试环境: 0 否，1 测试环境不能为空")
+    @NotNull(message = "Bạn chưa chọn môi trường thử nghiệm (0 = không, 1 = có)")
     private Integer isTest;
 
 }

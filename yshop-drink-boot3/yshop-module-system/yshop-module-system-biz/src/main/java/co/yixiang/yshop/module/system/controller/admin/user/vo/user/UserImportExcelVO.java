@@ -20,26 +20,26 @@ import lombok.experimental.Accessors;
 @Accessors(chain = false) // 设置 chain = false，避免用户导入有问题
 public class UserImportExcelVO {
 
-    @ExcelProperty("登录名称")
+    @ExcelProperty("Tên đăng nhập")
     private String username;
 
-    @ExcelProperty("用户名称")
+    @ExcelProperty("Tên người dùng")
     private String nickname;
 
-    @ExcelProperty("部门编号")
+    @ExcelProperty("Mã bộ phận")
     private Long deptId;
 
-    @ExcelProperty("用户邮箱")
+    @ExcelProperty("Email người dùng")
     private String email;
 
-    @ExcelProperty("手机号码")
+    @ExcelProperty("Số điện thoại")
     private String mobile;
 
-    @ExcelProperty(value = "用户性别", converter = DictConvert.class)
+    @ExcelProperty(value = "Giới tính", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.USER_SEX)
     private Integer sex;
 
-    @ExcelProperty(value = "账号状态", converter = DictConvert.class)
+    @ExcelProperty(value = "Trạng thái tài khoản", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 

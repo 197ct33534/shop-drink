@@ -7,22 +7,23 @@
 	/>
 	<view class="refund-page">
 		<uv-list>
-			<uv-list-item title="订单金额"  :rightText="'¥'+totalPrice"></uv-list-item>
-			<uv-list-item title="退款金额"  :rightText="'¥'+payPrice"></uv-list-item>
-			<uv-list-item title="退款类型"  rightText="整个订单"></uv-list-item>
-			<uv-list-item title="退款原因"  rightText="协商一致"></uv-list-item>
-			<uv-list-item title="退款留言" >
-				<template #footer><uv-input placeholder="请输入内容" border="none" v-model="refundReasonWapExplain"></uv-input></template>
+			<uv-list-item title="Tổng tiền hàng"  :rightText="formatVnd(totalPrice)"></uv-list-item>
+			<uv-list-item title="Số tiền hoàn"  :rightText="formatVnd(payPrice)"></uv-list-item>
+			<uv-list-item title="Hình thức hoàn tiền"  rightText="Toàn bộ đơn"></uv-list-item>
+			<uv-list-item title="Lý do hoàn tiền"  rightText="Đã thống nhất với quán"></uv-list-item>
+			<uv-list-item title="Ghi chú hoàn tiền" >
+				<template #footer><uv-input placeholder="Nhập ghi chú" border="none" v-model="refundReasonWapExplain"></uv-input></template>
 			</uv-list-item>
 		</uv-list>
 		<view class="refund-page__submit">
-			<uv-button shape="circle" type="warning" :plain="true" size="small" text="申请退款" @click="refund()"></uv-button>
+			<uv-button shape="circle" type="warning" :plain="true" size="small" text="Yêu cầu hoàn tiền" @click="refund()"></uv-button>
 		</view>
 		<uv-toast ref="toast"></uv-toast>
 	</view>
 </template>
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref
 } from 'vue'
@@ -30,7 +31,7 @@ import { onLoad} from '@dcloudio/uni-app'
 import {
   orderRefund
 } from '@/api/order'
-const title = ref('申请退款')
+const title = ref('Yêu cầu hoàn tiền')
 const orderId = ref('')
 const payPrice = ref('')
 const totalPrice = ref('')
@@ -44,10 +45,10 @@ onLoad((option) => {
 })
 
 const refund  = async() => {
-	let data = await orderRefund({refundReasonWapExplain:refundReasonWapExplain.value,uni:orderId.value,text:'协商一致'});
+	let data = await orderRefund({refundReasonWapExplain:refundReasonWapExplain.value,uni:orderId.value,text:'Đã thống nhất với quán'});
 	if (data) {
 		uni.showToast({
-			title: '提交成功',
+			title: 'Đã gửi yêu cầu',
 			icon: 'success'
 		})
 	}

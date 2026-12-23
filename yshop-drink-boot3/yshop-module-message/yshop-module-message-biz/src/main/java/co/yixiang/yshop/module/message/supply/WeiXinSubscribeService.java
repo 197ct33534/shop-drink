@@ -199,7 +199,7 @@ public class WeiXinSubscribeService {
                 .eq(WechatTemplateDO::getTempkey,key)
                 .one();
         if (yxWechatTemplate == null) {
-            throw exception(new ErrorCode(9999999,"请后台配置key:" + key + "订阅消息id"));
+            throw exception(new ErrorCode(9999999,"Bạn hãy cấu hình mã tin nhắn đăng ký cho khóa " + key + " trong trang quản trị"));
         }
         if(ShopCommonEnum.IS_STATUS_0.getValue().equals(yxWechatTemplate.getStatus())){
             return "";

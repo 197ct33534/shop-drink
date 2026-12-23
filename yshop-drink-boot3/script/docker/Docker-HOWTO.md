@@ -129,6 +129,8 @@ Mẫu thử dùng khổ 50 × 30 mm. Khi có Xprinter, chọn đúng máy và kh
    Những ảnh mẫu có nội dung sẵn trong MySQL dùng đường dẫn tương đối `/admin-api/infra/file/4/get/...`. Admin chạy qua Vite chuyển tiếp đường dẫn này tới `VITE_BASE_URL`. Khi triển khai bản tĩnh, chuyển tiếp cùng đường dẫn tới backend trên tên miền của Admin và H5. Đặt URL công khai trong cấu hình kho tệp MySQL chính để các lần tải ảnh mới trả về địa chỉ đúng. Giữ đường dẫn công khai này dành cho tài nguyên như ảnh món và ảnh chi nhánh.
 
    Có thể nhập thêm [thông báo mẫu tiếng Việt](../../sql/loc-02-vn-demo-notices.sql). Script chỉ cập nhật ba thông báo gốc trong schema fixture nếu tiêu đề và nội dung vẫn khớp dữ liệu mẫu.
+
+   Với schema đã cài từ trước, chạy [địa chỉ ảnh tải lên](../../sql/loc-03-file-domain.sql) rồi khởi động lại backend. Nếu thiếu bước này, ảnh tải lên từ Admin vẫn trỏ về `http://localhost:48081` và khách không xem được.
 2. Để giữ môi trường mặc định, chạy thêm JAR ở cổng `48082` và Redis database `13`. Đặt thông tin đăng nhập MySQL theo môi trường local của bạn.
 
    ```powershell

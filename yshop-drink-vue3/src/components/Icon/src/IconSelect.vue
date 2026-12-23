@@ -135,7 +135,7 @@ watch(
             </div>
           </template>
 
-          <ElInput v-model="filterValue" class="p-2" clearable placeholder="搜索图标" />
+          <ElInput v-model="filterValue" class="p-2" clearable placeholder="Tìm biểu tượng" />
           <ElDivider border-style="dashed" />
 
           <ElTabs v-model="currentActiveType" @tab-click="handleClick">

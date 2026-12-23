@@ -92,7 +92,7 @@ public class CouponController {
         List<CouponDO> list = Service.getList(exportReqVO);
         // 导出 Excel
         List<CouponExcelVO> datas = CouponConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "优惠券.xls", "数据", CouponExcelVO.class, datas);
+        ExcelUtils.write(response, "Phiếu giảm giá.xlsx", "Dữ liệu", CouponExcelVO.class, datas);
     }
 
 }

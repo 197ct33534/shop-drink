@@ -15,7 +15,7 @@ import jakarta.validation.constraints.NotBlank;
 @Setter
 public class AppConfirmOrderParam {
 
-    @NotBlank(message = "请提交购买的商品")
+    @NotBlank(message = "Bạn chưa chọn món")
     @Schema(description = "购物车ID", required = true)
     private String cartId;
 }

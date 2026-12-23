@@ -975,7 +975,7 @@ CREATE TABLE `infra_file_config` (
 -- Records of infra_file_config
 -- ----------------------------
 BEGIN;
-INSERT INTO `infra_file_config` VALUES (4, '数据库', 1, '我是数据库', b'1', '{\"@class\":\"co.yixiang.yshop.framework.file.core.client.db.DBFileClientConfig\",\"domain\":\"http://localhost:48081\"}', '1', '2022-03-15 23:56:24', '1', '2023-11-30 15:57:20', b'0');
+INSERT INTO `infra_file_config` VALUES (4, '数据库', 1, '我是数据库', b'1', '{\"@class\":\"co.yixiang.yshop.framework.file.core.client.db.DBFileClientConfig\",\"domain\":\"\"}', '1', '2022-03-15 23:56:24', '1', '2023-11-30 15:57:20', b'0');
 INSERT INTO `infra_file_config` VALUES (5, '本地磁盘', 10, '测试下本地存储', b'0', '{\"@class\":\"co.yixiang.yshop.framework.file.core.client.local.LocalFileClientConfig\",\"basePath\":\"/Users/yshop/file_test\",\"domain\":\"http://127.0.0.1:48080\"}', '1', '2022-03-15 23:57:00', '1', '2023-07-19 15:46:06', b'0');
 INSERT INTO `infra_file_config` VALUES (11, 'S3 - 七牛云', 20, NULL, b'0', '{\"@class\":\"co.yixiang.yshop.framework.file.core.client.s3.S3FileClientConfig\",\"endpoint\":\"s3-cn-south-1.qiniucs.com\",\"domain\":\"http://img.yixiang.co\",\"bucket\":\"yshop-pro\",\"accessKey\":\"\",\"accessSecret\":\"\"}', '1', '2022-03-19 18:00:03', '1', '2023-07-31 09:37:45', b'0');
 INSERT INTO `infra_file_config` VALUES (15, 'S3 - 七牛云', 20, '', b'0', '{\"@class\":\"co.yixiang.yshop.framework.file.core.client.s3.S3FileClientConfig\",\"endpoint\":\"s3-cn-south-1.qiniucs.com\",\"domain\":\"http://img.yixiang.co\",\"bucket\":\"yshop-pro\",\"accessKey\":\"\",\"accessSecret\":\"\"}', '1', '2022-06-10 20:50:41', '1', '2023-07-31 09:38:31', b'0');
@@ -4642,8 +4642,8 @@ CREATE TABLE `system_sms_channel` (
 -- ----------------------------
 BEGIN;
 INSERT INTO `system_sms_channel` VALUES (2,  'yshop',  'ALIYUN',  0,  '啦啦啦', '', NULL, NULL,  '',  '2021-03-31 11:53:10',  '1',  '2023-07-31 10:10:34',  b'0');
-INSERT INTO `system_sms_channel` VALUES (4,  '测试渠道',  'DEBUG_DING_TALK',  0,  '123', '', NULL, NULL,  '1',  '2021-04-13 00:23:14',  '1',  '2022-03-27 20:29:49',  b'0');
-INSERT INTO `system_sms_channel` VALUES (6,  '测试演示',  'DEBUG_DING_TALK',  0,  NULL, '', NULL, NULL,  '1',  '2022-04-10 23:07:59',  '1',  '2022-06-19 00:33:54',  b'0');
+INSERT INTO `system_sms_channel` VALUES (4,  '测试渠道',  'DEBUG_DING_TALK',  1,  '123', '', NULL, NULL,  '1',  '2021-04-13 00:23:14',  '1',  '2022-03-27 20:29:49',  b'0');
+INSERT INTO `system_sms_channel` VALUES (6,  '测试演示',  'DEBUG_DING_TALK',  1,  NULL, '', NULL, NULL,  '1',  '2022-04-10 23:07:59',  '1',  '2022-06-19 00:33:54',  b'0');
 COMMIT;
 
 -- ----------------------------

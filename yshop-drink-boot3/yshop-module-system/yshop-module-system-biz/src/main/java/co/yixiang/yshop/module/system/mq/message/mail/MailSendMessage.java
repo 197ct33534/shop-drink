@@ -16,17 +16,17 @@ public class MailSendMessage {
     /**
      * 邮件日志编号
      */
-    @NotNull(message = "邮件日志编号不能为空")
+    @NotNull(message = "Mã nhật ký email không được để trống")
     private Long logId;
     /**
      * 接收邮件地址
      */
-    @NotNull(message = "接收邮件地址不能为空")
+    @NotNull(message = "Địa chỉ email người nhận không được để trống")
     private String mail;
     /**
      * 邮件账号编号
      */
-    @NotNull(message = "邮件账号编号不能为空")
+    @NotNull(message = "Mã tài khoản email không được để trống")
     private Long accountId;
 
     /**
@@ -36,12 +36,12 @@ public class MailSendMessage {
     /**
      * 邮件标题
      */
-    @NotEmpty(message = "邮件标题不能为空")
+    @NotEmpty(message = "Tiêu đề email không được để trống")
     private String title;
     /**
      * 邮件内容
      */
-    @NotEmpty(message = "邮件内容不能为空")
+    @NotEmpty(message = "Nội dung email không được để trống")
     private String content;
 
 }

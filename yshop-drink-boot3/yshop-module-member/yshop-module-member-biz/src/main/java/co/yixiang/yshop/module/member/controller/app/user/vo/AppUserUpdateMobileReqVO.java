@@ -20,28 +20,26 @@ import org.hibernate.validator.constraints.Length;
 public class AppUserUpdateMobileReqVO {
 
     @Schema(description = "手机验证码", required = true, example = "1024")
-    @NotEmpty(message = "手机验证码不能为空")
-    @Length(min = 4, max = 6, message = "手机验证码长度为 4-6 位")
-    @Pattern(regexp = "^[0-9]+$", message = "手机验证码必须都是数字")
+    @NotEmpty(message = "Bạn chưa nhập mã xác thực SMS")
+    @Length(min = 4, max = 6, message = "Mã xác thực SMS phải có từ 4 đến 6 chữ số")
+    @Pattern(regexp = "^[0-9]+$", message = "Mã xác thực SMS chỉ được chứa chữ số")
     private String code;
 
     @Schema(description = "手机号",required = true,example = "15823654487")
-    @NotBlank(message = "手机号不能为空")
-    @Length(min = 8, max = 11, message = "手机号码长度为 8-11 位")
+    @NotBlank(message = "Bạn chưa nhập số điện thoại")
     @Mobile
     private String mobile;
 
     @Schema(description = "原手机验证码", required = true, example = "1024")
-    @NotEmpty(message = "原手机验证码不能为空")
-    @Length(min = 4, max = 6, message = "手机验证码长度为 4-6 位")
-    @Pattern(regexp = "^[0-9]+$", message = "手机验证码必须都是数字")
+    @NotEmpty(message = "Bạn chưa nhập mã xác thực gửi đến số điện thoại cũ")
+    @Length(min = 4, max = 6, message = "Mã xác thực SMS phải có từ 4 đến 6 chữ số")
+    @Pattern(regexp = "^[0-9]+$", message = "Mã xác thực SMS chỉ được chứa chữ số")
     private String oldCode;
 
     // TODO @yshop：oldMobile 应该不用传递
 
     @Schema(description = "原手机号",required = true,example = "15823654487")
-    @NotBlank(message = "手机号不能为空")
-    @Length(min = 8, max = 11, message = "手机号码长度为 8-11 位")
+    @NotBlank(message = "Bạn chưa nhập số điện thoại")
     @Mobile
     private String oldMobile;
 

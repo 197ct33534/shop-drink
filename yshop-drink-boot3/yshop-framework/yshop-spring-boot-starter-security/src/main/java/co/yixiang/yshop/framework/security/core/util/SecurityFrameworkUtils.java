@@ -1,5 +1,7 @@
 package co.yixiang.yshop.framework.security.core.util;
 
+import co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil;
+import co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import co.yixiang.yshop.framework.security.core.LoginUser;
@@ -110,6 +112,30 @@ public class SecurityFrameworkUtils {
     public static Long getLoginUserDeptId() {
         LoginUser loginUser = getLoginUser();
         return loginUser != null ? MapUtil.getLong(loginUser.getInfo(), LoginUser.INFO_KEY_DEPT_ID) : null;
+    }
+
+    /**
+     * 门店员工只能操作自己门店的数据，总部账号（门店编号为 0）不受限制
+     *
+     * @param shopId 数据所属门店，字符串或数字
+     */
+    public static void checkShop(Object shopId) {
+        Long own = getLoginUserShopId();
+        if (own != null && !own.toString().equals(String.valueOf(shopId))) {
+            throw ServiceExceptionUtil.exception(GlobalErrorCodeConstants.FORBIDDEN);
+        }
+    }
+
+    /**
+     * 获得当前员工所属门店
+     *
+     * @return 门店编号，总部账号返回 null
+     */
+    @Nullable
+    public static Long getLoginUserShopId() {
+        LoginUser loginUser = getLoginUser();
+        Long shopId = loginUser == null ? null : loginUser.getShopId();
+        return shopId == null || shopId <= 0 ? null : shopId;
     }
 
     /**

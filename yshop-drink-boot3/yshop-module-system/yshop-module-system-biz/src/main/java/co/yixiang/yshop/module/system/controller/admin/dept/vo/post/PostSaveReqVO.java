@@ -17,17 +17,17 @@ public class PostSaveReqVO {
     private Long id;
 
     @Schema(description = "岗位名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "小土豆")
-    @NotBlank(message = "岗位名称不能为空")
-    @Size(max = 50, message = "岗位名称长度不能超过 50 个字符")
+    @NotBlank(message = "Tên chức vụ không được để trống")
+    @Size(max = 50, message = "Tên chức vụ tối đa 50 ký tự")
     private String name;
 
     @Schema(description = "岗位编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @NotBlank(message = "岗位编码不能为空")
-    @Size(max = 64, message = "岗位编码长度不能超过64个字符")
+    @NotBlank(message = "Mã chức vụ không được để trống")
+    @Size(max = 64, message = "Mã chức vụ tối đa 64 ký tự")
     private String code;
 
     @Schema(description = "显示顺序", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "显示顺序不能为空")
+    @NotNull(message = "Thứ tự hiển thị không được để trống")
     private Integer sort;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")

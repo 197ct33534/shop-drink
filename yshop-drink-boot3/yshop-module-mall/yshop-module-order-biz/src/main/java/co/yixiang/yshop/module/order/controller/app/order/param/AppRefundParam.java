@@ -20,11 +20,11 @@ public class AppRefundParam implements Serializable {
     @Schema(description = "退款图片", required = true)
     private String refundReasonWapImg;
 
-    @NotBlank(message = "请填写退款原因")
+    @NotBlank(message = "Bạn chưa nhập lý do hoàn tiền")
     @Schema(description = "退款原因", required = true)
     private String text;
 
-    @NotBlank(message = "参数错误")
+    @NotBlank(message = "Thông tin không hợp lệ")
     @Schema(description = "订单号", required = true)
     private String uni;
 }

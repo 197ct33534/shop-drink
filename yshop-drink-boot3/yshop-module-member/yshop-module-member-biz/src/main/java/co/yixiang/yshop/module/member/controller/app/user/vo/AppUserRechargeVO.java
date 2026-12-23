@@ -15,7 +15,7 @@ import lombok.*;
 public class AppUserRechargeVO {
 
     @Schema(description = "充值ID", required = true)
-    @NotBlank(message = "请选择要充值的面值")
+    @NotBlank(message = "Bạn hãy chọn mệnh giá cần nạp")
     private String rechargeId;
 
 

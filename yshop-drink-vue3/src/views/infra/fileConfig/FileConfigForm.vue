@@ -88,6 +88,12 @@
         <!-- 无需参数校验，所以去掉 prop -->
         <el-input v-model="formData.config.domain" placeholder="Nhập tên miền tùy chỉnh" />
       </el-form-item>
+      <el-form-item v-else-if="formData.storage === 1" label="Tên miền tùy chỉnh">
+        <el-input
+          v-model="formData.config.domain"
+          placeholder="Để trống nếu dùng chung tên miền với Admin"
+        />
+      </el-form-item>
       <el-form-item v-else-if="formData.storage" label="Tên miền tùy chỉnh" prop="config.domain">
         <el-input v-model="formData.config.domain" placeholder="Nhập tên miền tùy chỉnh" />
       </el-form-item>

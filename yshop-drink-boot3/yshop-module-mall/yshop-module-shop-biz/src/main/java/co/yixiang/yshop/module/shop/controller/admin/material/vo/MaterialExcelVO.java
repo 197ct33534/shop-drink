@@ -16,22 +16,22 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 public class MaterialExcelVO {
 
-    @ExcelProperty("编号")
+    @ExcelProperty("Mã")
     private Long id;
 
-    @ExcelProperty("创建时间")
+    @ExcelProperty("Thời gian tạo")
     private LocalDateTime createTime;
 
-    @ExcelProperty("类型1、图片；2、视频")
+    @ExcelProperty("Loại (1 = ảnh, 2 = video)")
     private String type;
 
-    @ExcelProperty("分组ID")
+    @ExcelProperty("Mã nhóm")
     private String groupId;
 
-    @ExcelProperty("素材名")
+    @ExcelProperty("Tên tư liệu")
     private String name;
 
-    @ExcelProperty("素材链接")
+    @ExcelProperty("Liên kết tư liệu")
     private String url;
 
 }

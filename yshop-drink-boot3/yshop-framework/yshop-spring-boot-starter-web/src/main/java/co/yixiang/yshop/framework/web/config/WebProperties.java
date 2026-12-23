@@ -16,12 +16,12 @@ import jakarta.validation.constraints.NotNull;
 @Data
 public class WebProperties {
 
-    @NotNull(message = "APP API 不能为空")
+    @NotNull(message = "API ứng dụng không được để trống")
     private Api appApi = new Api("/app-api", "**.controller.app.**");
-    @NotNull(message = "Admin API 不能为空")
+    @NotNull(message = "API quản trị không được để trống")
     private Api adminApi = new Api("/admin-api", "**.controller.admin.**");
 
-    @NotNull(message = "Admin UI 不能为空")
+    @NotNull(message = "Giao diện quản trị không được để trống")
     private Ui adminUi;
 
     @Data
@@ -39,7 +39,7 @@ public class WebProperties {
          *
          * @see YshopWebAutoConfiguration#configurePathMatch(PathMatchConfigurer)
          */
-        @NotEmpty(message = "API 前缀不能为空")
+        @NotEmpty(message = "Tiền tố API không được để trống")
         private String prefix;
 
         /**
@@ -47,7 +47,7 @@ public class WebProperties {
          *
          * 主要目的是，给该 Controller 设置指定的 {@link #prefix}
          */
-        @NotEmpty(message = "Controller 所在包不能为空")
+        @NotEmpty(message = "Gói chứa Controller không được để trống")
         private String controller;
 
     }

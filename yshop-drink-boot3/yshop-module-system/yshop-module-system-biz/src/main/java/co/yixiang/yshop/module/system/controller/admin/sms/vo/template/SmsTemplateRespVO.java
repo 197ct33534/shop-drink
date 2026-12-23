@@ -17,53 +17,53 @@ import java.util.List;
 public class SmsTemplateRespVO {
 
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("编号")
+    @ExcelProperty("ID")
     private Long id;
 
     @Schema(description = "短信类型，参见 SmsTemplateTypeEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "短信签名", converter = DictConvert.class)
+    @ExcelProperty(value = "Chữ ký SMS", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.SMS_TEMPLATE_TYPE)
     private Integer type;
 
     @Schema(description = "开启状态，参见 CommonStatusEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "开启状态", converter = DictConvert.class)
+    @ExcelProperty(value = "Trạng thái kích hoạt", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 
     @Schema(description = "模板编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "test_01")
-    @ExcelProperty("模板编码")
+    @ExcelProperty("Mã mẫu")
     private String code;
 
     @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @ExcelProperty("模板名称")
+    @ExcelProperty("Tên mẫu")
     private String name;
 
     @Schema(description = "模板内容", requiredMode = Schema.RequiredMode.REQUIRED, example = "你好，{name}。你长的太{like}啦！")
-    @ExcelProperty("模板内容")
+    @ExcelProperty("Nội dung mẫu")
     private String content;
 
     @Schema(description = "参数数组", example = "name,code")
     private List<String> params;
 
     @Schema(description = "备注", example = "哈哈哈")
-    @ExcelProperty("备注")
+    @ExcelProperty("Ghi chú")
     private String remark;
 
     @Schema(description = "短信 API 的模板编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "4383920")
-    @ExcelProperty("短信 API 的模板编号")
+    @ExcelProperty("ID mẫu trên API SMS")
     private String apiTemplateId;
 
     @Schema(description = "短信渠道编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
-    @ExcelProperty("短信渠道编号")
+    @ExcelProperty("ID kênh SMS")
     private Long channelId;
 
     @Schema(description = "短信渠道编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "ALIYUN")
-    @ExcelProperty(value = "短信渠道编码", converter = DictConvert.class)
+    @ExcelProperty(value = "Mã kênh SMS", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.SMS_CHANNEL_CODE)
     private String channelCode;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
+    @ExcelProperty("Thời gian tạo")
     private LocalDateTime createTime;
 
 }

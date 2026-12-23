@@ -95,7 +95,7 @@ public class StoreProductRuleController {
         List<StoreProductRuleDO> list = storeProductRuleService.getStoreProductRuleList(exportReqVO);
         // 导出 Excel
         List<StoreProductRuleExcelVO> datas = StoreProductRuleConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "quy-tac-tuy-chon.xls", "Quy tắc tùy chọn", StoreProductRuleExcelVO.class, datas);
+        ExcelUtils.write(response, "quy-tac-tuy-chon.xlsx", "Quy tắc tùy chọn", StoreProductRuleExcelVO.class, datas);
     }
 
 }

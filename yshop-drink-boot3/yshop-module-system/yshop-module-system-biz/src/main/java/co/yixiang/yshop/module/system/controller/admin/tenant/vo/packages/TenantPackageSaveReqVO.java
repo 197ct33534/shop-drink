@@ -17,19 +17,19 @@ public class TenantPackageSaveReqVO {
     private Long id;
 
     @Schema(description = "套餐名", requiredMode = Schema.RequiredMode.REQUIRED, example = "VIP")
-    @NotEmpty(message = "套餐名不能为空")
+    @NotEmpty(message = "Tên gói không được để trống")
     private String name;
 
     @Schema(description = "状态，参见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
-    @InEnum(value = CommonStatusEnum.class, message = "状态必须是 {value}")
+    @NotNull(message = "Trạng thái không được để trống")
+    @InEnum(value = CommonStatusEnum.class, message = "Trạng thái phải là {value}")
     private Integer status;
 
     @Schema(description = "备注", example = "好")
     private String remark;
 
     @Schema(description = "关联的菜单编号", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "关联的菜单编号不能为空")
+    @NotNull(message = "ID menu liên kết không được để trống")
     private Set<Long> menuIds;
 
 }

@@ -23,14 +23,14 @@ public class PageParam implements Serializable {
     public static final Integer PAGE_SIZE_NONE = -1;
 
     @Schema(description = "页码，从 1 开始", requiredMode = Schema.RequiredMode.REQUIRED,example = "1")
-    @NotNull(message = "页码不能为空")
-    @Min(value = 1, message = "页码最小值为 1")
+    @NotNull(message = "Số trang không được để trống")
+    @Min(value = 1, message = "Số trang phải từ 1 trở lên")
     private Integer pageNo = PAGE_NO;
 
     @Schema(description = "每页条数，最大值为 100", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
-    @NotNull(message = "每页条数不能为空")
-    @Min(value = 1, message = "每页条数最小值为 1")
-    @Max(value = 100, message = "每页条数最大值为 100")
+    @NotNull(message = "Số dòng mỗi trang không được để trống")
+    @Min(value = 1, message = "Mỗi trang phải có ít nhất 1 dòng")
+    @Max(value = 100, message = "Mỗi trang tối đa 100 dòng")
     private Integer pageSize = PAGE_SIZE;
 
 }

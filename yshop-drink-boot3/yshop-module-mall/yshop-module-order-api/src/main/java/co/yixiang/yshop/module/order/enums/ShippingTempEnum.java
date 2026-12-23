@@ -11,9 +11,9 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ShippingTempEnum {
-    TYPE_1(1,"按件数"),
-    TYPE_2(2,"按重量"),
-    TYPE_3(3,"按体积");
+    TYPE_1(1,"Theo số lượng"),
+    TYPE_2(2,"Theo khối lượng"),
+    TYPE_3(3,"Theo thể tích");
 
     private Integer value;
     private String desc;

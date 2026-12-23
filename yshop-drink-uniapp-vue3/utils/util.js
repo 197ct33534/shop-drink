@@ -55,27 +55,27 @@ export function formatLocation(longitude, latitude) {
 
 var dateUtils = {
 	UNITS: {
-		'年': 31557600000,
-		'月': 2629800000,
-		'天': 86400000,
-		'小时': 3600000,
-		'分钟': 60000,
-		'秒': 1000
+		'năm': 31557600000,
+		'tháng': 2629800000,
+		'ngày': 86400000,
+		'giờ': 3600000,
+		'phút': 60000,
+		'giây': 1000
 	},
 	humanize: function(milliseconds) {
 		var humanize = '';
 		for (var key in this.UNITS) {
 			if (milliseconds >= this.UNITS[key]) {
-				humanize = Math.floor(milliseconds / this.UNITS[key]) + key + '前';
+				humanize = Math.floor(milliseconds / this.UNITS[key]) + ' ' + key + ' trước';
 				break;
 			}
 		}
-		return humanize || '刚刚';
+		return humanize || 'Vừa xong';
 	},
 	format: function(dateStr) {
 		var date = this.parse(dateStr)
 		var diff = Date.now() - date.getTime();
-		if (diff < this.UNITS['天']) {
+		if (diff < this.UNITS['ngày']) {
 			return this.humanize(diff);
 		}
 		var _format = function(number) {
@@ -102,6 +102,13 @@ export function prePage(page = null){
 	return prePage;
 	// #endif
 	return prePage.$vm;
+}
+
+/** Định dạng tiền Việt Nam, ví dụ 35.000 đ. Giá trị không hợp lệ trả về chuỗi rỗng. */
+export function formatVnd(value) {
+	if (value === null || value === undefined || value === '') return ''
+	const amount = Number(value)
+	return Number.isFinite(amount) ? Math.round(amount).toString().replace(/\B(?=(\d{3})+$)/g, '.') + ' đ' : ''
 }
 
 export function kmUnit(m){

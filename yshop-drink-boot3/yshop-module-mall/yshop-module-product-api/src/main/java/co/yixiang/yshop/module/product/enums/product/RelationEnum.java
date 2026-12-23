@@ -10,8 +10,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum RelationEnum {
-    COLLECT("collect","收藏"),
-    FOOT("foot","足迹");
+    COLLECT("collect","Yêu thích"),
+    FOOT("foot","Đã xem");
 
     private String value;
     private String desc;

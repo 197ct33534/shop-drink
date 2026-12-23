@@ -16,97 +16,97 @@ import java.time.LocalDateTime;
 public class ApiErrorLogRespVO {
 
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("编号")
+    @ExcelProperty("ID")
     private Integer id;
 
     @Schema(description = "链路追踪编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "66600cb6-7852-11eb-9439-0242ac130002")
-    @ExcelProperty("链路追踪编号")
+    @ExcelProperty("Mã truy vết")
     private String traceId;
 
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
-    @ExcelProperty("用户编号")
+    @ExcelProperty("Mã người dùng")
     private Integer userId;
 
     @Schema(description = "用户类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "用户类型", converter = DictConvert.class)
+    @ExcelProperty(value = "Loại người dùng", converter = DictConvert.class)
     @DictFormat(co.yixiang.yshop.module.system.enums.DictTypeConstants.USER_TYPE)
     private Integer userType;
 
     @Schema(description = "应用名", requiredMode = Schema.RequiredMode.REQUIRED, example = "dashboard")
-    @ExcelProperty("应用名")
+    @ExcelProperty("Tên ứng dụng")
     private String applicationName;
 
     @Schema(description = "请求方法名", requiredMode = Schema.RequiredMode.REQUIRED, example = "GET")
-    @ExcelProperty("请求方法名")
+    @ExcelProperty("Phương thức yêu cầu")
     private String requestMethod;
 
     @Schema(description = "请求地址", requiredMode = Schema.RequiredMode.REQUIRED, example = "/xx/yy")
-    @ExcelProperty("请求地址")
+    @ExcelProperty("Địa chỉ yêu cầu")
     private String requestUrl;
 
     @Schema(description = "请求参数", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("请求参数")
+    @ExcelProperty("Tham số yêu cầu")
     private String requestParams;
 
     @Schema(description = "用户 IP", requiredMode = Schema.RequiredMode.REQUIRED, example = "127.0.0.1")
-    @ExcelProperty("用户 IP")
+    @ExcelProperty("IP người dùng")
     private String userIp;
 
     @Schema(description = "浏览器 UA", requiredMode = Schema.RequiredMode.REQUIRED, example = "Mozilla/5.0")
-    @ExcelProperty("浏览器 UA")
+    @ExcelProperty("User-Agent của trình duyệt")
     private String userAgent;
 
     @Schema(description = "异常发生时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("异常发生时间")
+    @ExcelProperty("Thời gian xảy ra lỗi")
     private LocalDateTime exceptionTime;
 
     @Schema(description = "异常名", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("异常名")
+    @ExcelProperty("Tên lỗi")
     private String exceptionName;
 
     @Schema(description = "异常导致的消息", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("异常导致的消息")
+    @ExcelProperty("Thông báo lỗi")
     private String exceptionMessage;
 
     @Schema(description = "异常导致的根消息", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("异常导致的根消息")
+    @ExcelProperty("Thông báo lỗi gốc")
     private String exceptionRootCauseMessage;
 
     @Schema(description = "异常的栈轨迹", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("异常的栈轨迹")
+    @ExcelProperty("Dấu vết ngăn xếp")
     private String exceptionStackTrace;
 
     @Schema(description = "异常发生的类全名", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("异常发生的类全名")
+    @ExcelProperty("Tên đầy đủ của lớp phát sinh lỗi")
     private String exceptionClassName;
 
     @Schema(description = "异常发生的类文件", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("异常发生的类文件")
+    @ExcelProperty("Tệp chứa lớp phát sinh lỗi")
     private String exceptionFileName;
 
     @Schema(description = "异常发生的方法名", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("异常发生的方法名")
+    @ExcelProperty("Tên phương thức phát sinh lỗi")
     private String exceptionMethodName;
 
     @Schema(description = "异常发生的方法所在行", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("异常发生的方法所在行")
+    @ExcelProperty("Số dòng phát sinh lỗi")
     private Integer exceptionLineNumber;
 
     @Schema(description = "处理状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "0")
-    @ExcelProperty(value = "处理状态", converter = DictConvert.class)
+    @ExcelProperty(value = "Trạng thái xử lý", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.API_ERROR_LOG_PROCESS_STATUS)
     private Integer processStatus;
 
     @Schema(description = "处理时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("处理时间")
+    @ExcelProperty("Thời gian xử lý")
     private LocalDateTime processTime;
 
     @Schema(description = "处理用户编号", example = "233")
-    @ExcelProperty("处理用户编号")
+    @ExcelProperty("Mã người xử lý")
     private Integer processUserId;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
+    @ExcelProperty("Thời gian tạo")
     private LocalDateTime createTime;
 
 }

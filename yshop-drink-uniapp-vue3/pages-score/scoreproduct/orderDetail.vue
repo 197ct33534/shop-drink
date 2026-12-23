@@ -23,7 +23,7 @@
 								</view>
 								<view class="d-flex w-40 align-items-center justify-content-between pl-30">
 									<view class="font-size-base text-color-base">x{{ order.number }}</view>
-									<view class="font-size-base text-color-base font-weight-bold">{{ order.score }}</view>
+									<view class="font-size-base text-color-base font-weight-bold">{{ order.score }} điểm</view>
 								</view>
 							</view>
 						</view>
@@ -34,7 +34,7 @@
 						<view class="w-100 d-flex flex-column">
 				
 							<view class="score-product-order-detail__cell">
-								<view>消耗积分</view>
+								<view>Điểm đã dùng</view>
 								<view class="font-weight-bold">{{ order.totalScore }}</view>
 							</view>
 						</view>
@@ -44,15 +44,15 @@
 					<list-cell :hover="false" padding="50rpx 30rpx">
 						<view class="w-100 d-flex flex-column">
 							<view class="score-product-order-detail__cell">
-								<view>订单状态</view>
+								<view>Trạng thái đơn</view>
 								<view class="font-weight-bold">{{ order.statusText }}</view>
 							</view>
 							<view class="score-product-order-detail__cell">
-								<view>下单时间</view>
+								<view>Thời gian đặt</view>
 								<view class="font-weight-bold">{{ formatDateTime(order.createTime) }}</view>
 							</view>
 							<view class="score-product-order-detail__cell">
-								<view>订单号</view>
+								<view>Mã đơn</view>
 								<view class="font-weight-bold">{{ order.orderId }}</view>
 							</view>
 						</view>
@@ -61,7 +61,7 @@
 					<list-cell :hover="false">
 						<view class="w-100 d-flex align-items-center">
 							<view class="score-product-order-detail__cell">
-								<view>收货地址</view>
+								<view>Địa chỉ nhận quà</view>
 							</view>
 							<view class="d-flex flex-column">
 								<view class="w-100 d-flex align-items-center overflow-hidden">
@@ -74,12 +74,12 @@
 					<list-cell :hover="false" padding="50rpx 30rpx" v-if="order.expressCompany">
 						<view class="w-100 d-flex flex-column">
 							<view class="score-product-order-detail__cell">
-								<view>快递公司</view>
+								<view>Đơn vị vận chuyển</view>
 								<view class="font-weight-bold">{{order.expressCompany }}</view>
 							</view>
 							<view class="score-product-order-detail__cell">
-								<view>快递单号</view>
-								<view class="font-weight-bold">{{order.expressNumber }}<text class="score-product-order-detail__copy" @click="copy()">复制</text></view>
+								<view>Mã vận đơn</view>
+								<view class="font-weight-bold">{{order.expressNumber }}<text class="score-product-order-detail__copy" @click="copy()">Sao chép</text></view>
 								<!-- <text class="copy" @click="copy()">复制</text> -->
 							</view>
 						</view>
@@ -96,8 +96,8 @@
 		<uv-toast ref="uToast" />
 	</view>
 	<view class="fixed-bottom flex justify-end bg-white p-2" v-if="order.havePaid > 0">
-		<view class="mr-1" v-if="order.haveDelivered ==0 && order.haveReceived == 0"><uv-button type="success"  :plain="true" size="small" text="确认收货" @click="receive(order)"></uv-button></view>
-		<view class="mr-1"><uv-button type="error" :plain="true" size="small" text="查看物流" @click="getExpresssn()"></uv-button></view>
+		<view class="mr-1" v-if="order.haveDelivered == 1 && order.haveReceived == 0"><uv-button type="success"  :plain="true" size="small" text="Đã nhận quà" @click="receive(order)"></uv-button></view>
+		<view class="mr-1"><uv-button type="error" :plain="true" size="small" text="Theo dõi giao hàng" @click="getExpresssn()"></uv-button></view>
 	</view>
 </template>
 
@@ -119,7 +119,7 @@ import {
 const main = useMainStore()
 const { proxy } = getCurrentInstance();
 const { isLogin } = storeToRefs(main)
-const title = ref('积分订详情')
+const title = ref('Chi tiết đơn đổi quà')
 
 const order = ref({
 	product: {title:'',image:''}
@@ -146,7 +146,7 @@ const  detail = async(id) =>{
 const getExpresssn = async() => {
 	if(order.value.haveDelivered == 0){
 		proxy.$refs.uToast.show({
-			message: '还未发货，暂无物流信息',
+			message: 'Quà chưa được gửi nên chưa có thông tin vận chuyển',
 			type: 'error',
 		})
 		return	
@@ -176,7 +176,7 @@ const  receive = async(order) => {
 	});
 	if (data) {
 		proxy.$refs.uToast.show({
-			message: '已签收',
+			message: 'Đã nhận quà',
 			type: 'success',
 		})
 		setTimeout(function() {

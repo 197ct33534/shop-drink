@@ -8,39 +8,39 @@
 	<view class="container address-form">
 		<list-cell :hover="false">
 			<view class="address-form__field">
-				<view class="address-form__label">收货人</view>
-				<input class="address-form__input" placeholder="请输入收货人" v-model="form.realName" placeholder-class="text-color-assist" />
+				<view class="address-form__label">Người nhận</view>
+				<input class="address-form__input" placeholder="Nhập tên người nhận" v-model="form.realName" placeholder-class="text-color-assist" />
 			</view>
 		</list-cell>
 		<list-cell :hover="false">
 			<view class="address-form__field">
-				<view class="address-form__label">联系方式</view>
-				<input class="address-form__input" placeholder="请输入收货人联系方式" v-model="form.phone" placeholder-class="text-color-assist" />
+				<view class="address-form__label">Điện thoại</view>
+				<input class="address-form__input" placeholder="Nhập số điện thoại người nhận" v-model="form.phone" placeholder-class="text-color-assist" />
 			</view>
 		</list-cell>
 		<list-cell :hover="false">
 			<view class="address-form__field">
-				<view class="address-form__label">收货地址</view>
-				<view class="address-form__input" @click="chooseLocation">{{ form.address ? form.address : '请选择收货地址' }}</view>
+				<view class="address-form__label">Địa chỉ giao hàng</view>
+				<view class="address-form__input" @click="chooseLocation">{{ form.address ? form.address : 'Vui lòng chọn địa chỉ giao hàng' }}</view>
 			</view>
 		</list-cell>
 		<list-cell :hover="false">
 			<view class="address-form__field">
-				<view class="address-form__label">详细地址</view>
-				<input class="address-form__input" placeholder="请输入收货人详细地址" v-model="form.detail" placeholder-class="text-color-assist" />
+				<view class="address-form__label">Địa chỉ chi tiết</view>
+				<input class="address-form__input" placeholder="Nhập số nhà, tầng, căn hộ" v-model="form.detail" placeholder-class="text-color-assist" />
 			</view>
 		</list-cell>
 		<list-cell :hover="false">
 			<view class="address-form__field">
-				<view class="address-form__label">默认地址</view>
+				<view class="address-form__label">Địa chỉ mặc định</view>
 				<view class="address-form__radio-group">
-					<view class="address-form__radio" :class="{ 'address-form__radio--checked': !form.isDefault }" @tap="form.isDefault = 0">否</view>
-					<view class="address-form__radio" :class="{ 'address-form__radio--checked': form.isDefault }" @tap="form.isDefault = 1">是</view>
+					<view class="address-form__radio" :class="{ 'address-form__radio--checked': !form.isDefault }" @tap="form.isDefault = 0">Không</view>
+					<view class="address-form__radio" :class="{ 'address-form__radio--checked': form.isDefault }" @tap="form.isDefault = 1">Có</view>
 				</view>
 			</view>
 		</list-cell>
 		<view class="address-form__actions">
-			<button type="primary" size="default" class="rounded-pill address-form__btn" @tap="save">保存</button>
+			<button type="primary" size="default" class="rounded-pill address-form__btn" @tap="save">Lưu</button>
 		</view>
 	</view>
 </template>
@@ -59,7 +59,7 @@ import {
 } from '@/api/address'
 const main = useMainStore()
 const { isLogin,addresses } = storeToRefs(main)
-const title = ref('编辑地址')
+const title = ref('Chỉnh sửa địa chỉ')
 
 const form = ref({
 	realName: '',
@@ -80,6 +80,11 @@ onLoad((option) => {
 })
 
 const save = async() => {
+	form.value.phone = String(form.value.phone || '').replace(/[\s.]/g, '').replace(/^\+?84/, '0')
+	if (!/^0[35789]\d{8}$/.test(form.value.phone)) {
+		uni.showToast({ title: 'Số điện thoại không hợp lệ', icon: 'none' })
+		return
+	}
 	let data = {}
 	if (form.value.hasOwnProperty('id')) {
 		data = await getAddressAddAndEdit(form.value);

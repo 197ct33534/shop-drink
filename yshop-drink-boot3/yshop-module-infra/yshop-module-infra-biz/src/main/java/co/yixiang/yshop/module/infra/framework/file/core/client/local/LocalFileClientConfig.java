@@ -17,14 +17,14 @@ public class LocalFileClientConfig implements FileClientConfig {
     /**
      * 基础路径
      */
-    @NotEmpty(message = "基础路径不能为空")
+    @NotEmpty(message = "Đường dẫn cơ sở không được để trống")
     private String basePath;
 
     /**
      * 自定义域名
      */
-    @NotEmpty(message = "domain 不能为空")
-    @URL(message = "domain 必须是 URL 格式")
+    @NotEmpty(message = "Tên miền không được để trống")
+    @URL(message = "Tên miền phải ở định dạng URL")
     private String domain;
 
 }

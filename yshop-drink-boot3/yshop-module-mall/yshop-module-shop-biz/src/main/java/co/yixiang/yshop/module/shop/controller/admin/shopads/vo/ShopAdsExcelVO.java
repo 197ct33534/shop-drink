@@ -19,19 +19,19 @@ public class ShopAdsExcelVO {
     @ExcelProperty("id")
     private Long id;
 
-    @ExcelProperty("图片")
+    @ExcelProperty("Ảnh")
     private String image;
 
-    @ExcelProperty("是否显现")
+    @ExcelProperty("Hiển thị")
     private Integer isSwitch;
 
-    @ExcelProperty("权重")
+    @ExcelProperty("Độ ưu tiên")
     private Integer weigh;
 
-    @ExcelProperty("所支持的店铺id用','区分，0代表全部")
+    @ExcelProperty("Mã quán áp dụng, cách nhau bằng dấu phẩy (0 = tất cả)")
     private String shopId;
 
-    @ExcelProperty("添加时间")
+    @ExcelProperty("Thời gian thêm")
     private LocalDateTime createTime;
 
 }

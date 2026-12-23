@@ -42,7 +42,7 @@ const rules = reactive<FormRules>({
   mobile: [
     { required: true, message: t('profile.rules.phone'), trigger: 'blur' },
     {
-      pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+      pattern: /^0[35789]\d{8}$/,
       message: t('profile.rules.truephone'),
       trigger: 'blur'
     }

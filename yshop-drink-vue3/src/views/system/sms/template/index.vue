@@ -298,7 +298,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await SmsTemplateApi.exportSmsTemplate(queryParams)
-    download.excel(data, 'mau-sms.xls')
+    download.excel(data, 'mau-sms.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

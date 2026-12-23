@@ -21,9 +21,9 @@
 		<view class="score-product-detail__intro" v-if="product.id">
 			<text class="score-product-detail__title">{{product.title}}</text>
 			<view class="score-product-detail__meta">
-				<text>积分： {{product.score}}</text>
-				<text>销量: {{product.sales}}</text>
-				<text>库存: {{product.stock}}</text>
+				<text>{{product.score}} điểm</text>
+				<text>Đã đổi: {{product.sales}}</text>
+				<text>Còn lại: {{product.stock}}</text>
 			</view>
 		</view>
 
@@ -33,7 +33,7 @@
 
 		<!-- 底部操作菜单 -->
 		<view class="fixed-bottom px-2">
-			<button class="score-product-detail__btn" @click="confirm">立即兑换</button>
+			<button class="score-product-detail__btn" @click="confirm">Đổi ngay</button>
 		</view>
 
 		<uv-toast ref="uToast" />
@@ -54,7 +54,7 @@ import {
 import cookie from '@/utils/cookie'
 const { proxy } = getCurrentInstance();
 
-const buttonText = ref("立即兑换")
+const buttonText = ref("Đổi ngay")
 const specClass = ref('none')
 const product = ref({})
 const id = ref(false)
@@ -63,7 +63,7 @@ const form = ref(
 		address: {
 			id: 0,
 			door_number: "",
-			name: "请选择收货地址",
+			name: "Chọn địa chỉ nhận quà",
 			address: "",
 			mobile: "",
 		},

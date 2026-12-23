@@ -13,11 +13,11 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ProductTypeEnum {
 
-    PINK("pink","拼团"),
+    PINK("pink","Mua chung"),
 
-    SECKILL("seckill","秒杀"),
+    SECKILL("seckill","Ưu đãi chớp nhoáng"),
 
-    COMBINATION("combination","拼团产品");
+    COMBINATION("combination","Món mua chung");
 
     private String value;
     private String desc;

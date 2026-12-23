@@ -68,6 +68,7 @@ public class CouponUserController {
     }
 
     @GetMapping("/list")
+    @PreAuthorize("@ss.hasPermission('coupon::query')")
     @Operation(summary = "获得用户领的优惠券列表")
     @Parameter(name = "id", description = "编号列表", required = true, example = "1024")
    // @PreAuthorize("@ss.hasPermission('coupon:user:query')")
@@ -77,6 +78,7 @@ public class CouponUserController {
     }
 
     @GetMapping("/page")
+    @PreAuthorize("@ss.hasPermission('coupon::query')")
     @Operation(summary = "获得用户领的优惠券分页")
     //@PreAuthorize("@ss.hasPermission('coupon:user:query')")
     public CommonResult<PageResult<CouponUserRespVO>> getUserPage(@Valid CouponUserPageReqVO pageVO) {
@@ -92,7 +94,7 @@ public class CouponUserController {
         List<CouponUserDO> list = userService.getUserList(exportReqVO);
         // 导出 Excel
         List<CouponUserExcelVO> datas = CouponUserConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "用户领的优惠券.xls", "数据", CouponUserExcelVO.class, datas);
+        ExcelUtils.write(response, "Phiếu giảm giá đã nhận.xlsx", "Dữ liệu", CouponUserExcelVO.class, datas);
     }
 
 }

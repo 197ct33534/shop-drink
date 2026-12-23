@@ -52,7 +52,7 @@ function baseRequest(options) {
       if (silent) return Promise.reject(error)
       if (error.status == 401) {
         handleLoginFailure()
-        return Promise.reject({ msg: '未登录', toLogin: true })
+        return Promise.reject({ msg: 'Bạn chưa đăng nhập', toLogin: true })
       }
       const errData = error.response && error.response.data
       if (errData && errData.status == 5109) {
@@ -78,7 +78,7 @@ function baseRequest(options) {
 	  // #endif
 	  
       if (res.status !== 200) {
-        return Promise.reject({ msg: '请求失败', res, data })
+        return Promise.reject({ msg: 'Yêu cầu thất bại', res, data })
       }
 
     

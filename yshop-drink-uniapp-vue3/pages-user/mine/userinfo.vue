@@ -9,7 +9,7 @@
 		<view class="flex-fill userinfo-page__form">
 			<list-cell :hover="false">
 				<view class="userinfo-page__field w-100 d-flex align-items-center">
-					<view class="userinfo-page__label">头像</view>
+					<view class="userinfo-page__label">Ảnh đại diện</view>
 					<view class="userinfo-page__input flex-fill">
 						<view class="userinfo-page__field userinfo-page__field--relative w-100 d-flex align-items-center">
 							<view class="userinfo-page__avatar-row d-flex align-items-center">
@@ -17,7 +17,7 @@
 									<uv-avatar :src="member.avatar" size="60"></uv-avatar>
 								</view>
 								<view v-if="!member.avatar" class="flex-1 userinfo-page__change-avatar">
-									<button size='mini' open-type="chooseAvatar" @chooseavatar="chooseavatar" type="success">更改头像</button>
+									<button size='mini' open-type="chooseAvatar" @chooseavatar="chooseavatar" type="success">Đổi ảnh</button>
 								</view>
 							</view>
 						</view>
@@ -27,53 +27,53 @@
 			</list-cell>
 			<list-cell :hover="false">
 				<view class="userinfo-page__field w-100 d-flex align-items-center">
-					<view class="userinfo-page__label">昵称</view>
+					<view class="userinfo-page__label">Tên hiển thị</view>
 					<view class="userinfo-page__input flex-fill">
-						<input type="nickname" placeholder="请填写昵称" placeholder-class="text-color-assist font-size-base" 
+						<input type="nickname" placeholder="Nhập tên hiển thị" placeholder-class="text-color-assist font-size-base" 
 						v-model="member.nickname">
 					</view>
 				</view>
 			</list-cell>
 			<list-cell :hover="false">
 				<view class="userinfo-page__field userinfo-page__field--relative w-100 d-flex align-items-center">
-					<view class="userinfo-page__label">手机号码</view>
+					<view class="userinfo-page__label">Điện thoại</view>
 					<view class="userinfo-page__input flex-fill">
-						<input type="text" v-model="member.mobile" disabled>
+						<text>{{ member.mobile }}</text>
 					</view>
 				</view>
 			</list-cell>
 			<list-cell :hover="false">
 				<view class="userinfo-page__field w-100 d-flex align-items-center">
-					<view class="userinfo-page__label">性别</view>
+					<view class="userinfo-page__label">Giới tính</view>
 					<view class="userinfo-page__input flex-fill">
 						<view class="userinfo-page__radio-group">
 							<view
 								class="userinfo-page__radio"
 								:class="{ 'userinfo-page__radio--checked': member.gender == '0' }"
 								@tap="member.gender=0"
-							>先生</view>
+							>Nam</view>
 							<view
 								class="userinfo-page__radio"
 								:class="{ 'userinfo-page__radio--checked': member.gender == '1' }"
 								@tap="member.gender=1"
-							>女士</view>
+							>Nữ</view>
 						</view>
 					</view>
 				</view>
 			</list-cell>
 			<list-cell :hover="false" :arrow="!member.birthday">
 				<view class="userinfo-page__field w-100 d-flex align-items-center">
-					<view class="userinfo-page__label">生日</view>
+					<view class="userinfo-page__label">Ngày sinh</view>
 					<view class="userinfo-page__input flex-fill">
 						<picker mode="date" :value="member.birthday" :start="startDate" :end="endDate" @change="handleDateChange">
-							{{member.birthday ? member.birthday : '无'}}
+							{{member.birthday ? member.birthday : 'Chưa cập nhật'}}
 						</picker>
 					</view>
 				</view>
 			</list-cell>
 			<list-cell :hover="false" last>
 				<view class="userinfo-page__field w-100 d-flex align-items-center">
-					<view class="userinfo-page__label">加入时间</view>
+					<view class="userinfo-page__label">Ngày tham gia</view>
 					<view class="userinfo-page__input flex-fill">
 						<input type="text" v-model="member.createTime" disabled>
 					</view>
@@ -81,7 +81,7 @@
 			</list-cell>
 		</view>
 		<view class="userinfo-page__actions d-flex align-items-center just-content-center">
-			<button type="primary" class="userinfo-page__save-btn" @tap="save">保存</button>
+			<button type="primary" class="userinfo-page__save-btn" @tap="save">Lưu</button>
 		</view>
 
 	</view>
@@ -103,7 +103,7 @@ import { VUE_APP_UPLOAD_URL } from '@/config';
 const main = useMainStore()
 const { openid, lang } = storeToRefs(main)
 
-const title = ref('用户设置')
+const title = ref('Thông tin cá nhân')
 //const currentDate = ref('')
 const date = ref('')
 const member = ref({})
@@ -170,7 +170,6 @@ const handleDateChange = (e) => {
 const save = async() => {
 	let data = await userEdit({
 		nickname: member.value.nickname,
-		mobile: member.value.mobile,
 		gender: member.value.gender,
 		birthday: member.value.birthday,
 		avatar: member.value.avatar

@@ -28,79 +28,79 @@ public class ApiErrorLogCreateReqDTO {
     /**
      * 应用名
      */
-    @NotNull(message = "应用名不能为空")
+    @NotNull(message = "Tên ứng dụng không được để trống")
     private String applicationName;
 
     /**
      * 请求方法名
      */
-    @NotNull(message = "http 请求方法不能为空")
+    @NotNull(message = "Phương thức HTTP không được để trống")
     private String requestMethod;
     /**
      * 访问地址
      */
-    @NotNull(message = "访问地址不能为空")
+    @NotNull(message = "Địa chỉ truy cập không được để trống")
     private String requestUrl;
     /**
      * 请求参数
      */
-    @NotNull(message = "请求参数不能为空")
+    @NotNull(message = "Tham số yêu cầu không được để trống")
     private String requestParams;
     /**
      * 用户 IP
      */
-    @NotNull(message = "ip 不能为空")
+    @NotNull(message = "Địa chỉ IP không được để trống")
     private String userIp;
     /**
      * 浏览器 UA
      */
-    @NotNull(message = "User-Agent 不能为空")
+    @NotNull(message = "User-Agent không được để trống")
     private String userAgent;
 
     /**
      * 异常时间
      */
-    @NotNull(message = "异常时间不能为空")
+    @NotNull(message = "Thời gian xảy ra lỗi không được để trống")
     private LocalDateTime exceptionTime;
     /**
      * 异常名
      */
-    @NotNull(message = "异常名不能为空")
+    @NotNull(message = "Tên lỗi không được để trống")
     private String exceptionName;
     /**
      * 异常发生的类全名
      */
-    @NotNull(message = "异常发生的类全名不能为空")
+    @NotNull(message = "Tên đầy đủ của lớp phát sinh lỗi không được để trống")
     private String exceptionClassName;
     /**
      * 异常发生的类文件
      */
-    @NotNull(message = "异常发生的类文件不能为空")
+    @NotNull(message = "Tệp chứa lớp phát sinh lỗi không được để trống")
     private String exceptionFileName;
     /**
      * 异常发生的方法名
      */
-    @NotNull(message = "异常发生的方法名不能为空")
+    @NotNull(message = "Tên phương thức phát sinh lỗi không được để trống")
     private String exceptionMethodName;
     /**
      * 异常发生的方法所在行
      */
-    @NotNull(message = "异常发生的方法所在行不能为空")
+    @NotNull(message = "Số dòng phát sinh lỗi không được để trống")
     private Integer exceptionLineNumber;
     /**
      * 异常的栈轨迹异常的栈轨迹
      */
-    @NotNull(message = "异常的栈轨迹不能为空")
+    @NotNull(message = "Dấu vết ngăn xếp không được để trống")
     private String exceptionStackTrace;
     /**
      * 异常导致的根消息
      */
-    @NotNull(message = "异常导致的根消息不能为空")
+    @NotNull(message = "Thông báo lỗi gốc không được để trống")
     private String exceptionRootCauseMessage;
     /**
      * 异常导致的消息
      */
-    @NotNull(message = "异常导致的消息不能为空")
+    @NotNull(message = "Thông báo lỗi không được để trống")
     private String exceptionMessage;
 
 

@@ -18,8 +18,8 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public enum AdminAfterOrderStatusEnum {
 
-	STATUS_1(1,"售后中"),
-	STATUS_2(2,"已完成");
+	STATUS_1(1,"Đang xử lý hậu mãi"),
+	STATUS_2(2,"Đã hoàn tất");
 
 
 

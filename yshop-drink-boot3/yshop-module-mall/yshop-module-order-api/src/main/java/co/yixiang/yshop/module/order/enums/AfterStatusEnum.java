@@ -11,9 +11,9 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum AfterStatusEnum {
-    STATE_0(0,"正常"),
-    STATE_1(1,"用户取消"),
-    STATE_2(2,"商家拒绝");
+    STATE_0(0,"Bình thường"),
+    STATE_1(1,"Khách đã hủy"),
+    STATE_2(2,"Quán từ chối");
 
     private Integer value;
     private String desc;

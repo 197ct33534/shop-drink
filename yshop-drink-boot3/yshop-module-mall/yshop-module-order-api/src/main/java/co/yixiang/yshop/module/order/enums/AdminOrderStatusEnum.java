@@ -18,13 +18,13 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public enum AdminOrderStatusEnum {
 
-	STATUS_0(0,"未支付"),
-	STATUS_1(1,"未发货"),
-	STATUS_2(2,"待收货"),
-	STATUS_3(3,"待评价"),
-	STATUS_4(4,"交易完成"),
-	STATUS_5(5,"已退款"),
-	STATUS_6(6,"已删除");
+	STATUS_0(0,"Chưa thanh toán"),
+	STATUS_1(1,"Chưa giao cho tài xế"),
+	STATUS_2(2,"Chờ nhận hàng"),
+	STATUS_3(3,"Chờ đánh giá"),
+	STATUS_4(4,"Giao dịch hoàn tất"),
+	STATUS_5(5,"Đã hoàn tiền"),
+	STATUS_6(6,"Đã xóa");
 
 
 

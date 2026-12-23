@@ -22,14 +22,14 @@
     >
       <el-button v-if="!disabled" type="primary">
         <Icon icon="ep:upload-filled" />
-        选取文件
+        Chọn tệp
       </el-button>
       <template v-if="isShowTip && !disabled" #tip>
         <div style="font-size: 8px">
-          大小不超过 <b style="color: #f56c6c">{{ fileSize }}MB</b>
+          Tối đa <b style="color: #f56c6c">{{ fileSize }}MB</b>
         </div>
         <div style="font-size: 8px">
-          格式为 <b style="color: #f56c6c">{{ fileType.join('/') }}</b> 的文件
+          Định dạng <b style="color: #f56c6c">{{ fileType.join('/') }}</b>
         </div>
       </template>
       <template #file="row">
@@ -43,11 +43,11 @@
               target="_blank"
               type="primary"
             >
-              下载
+              Tải xuống
             </el-link>
           </div>
           <div class="ml-10px">
-            <el-button link type="danger" @click="handleRemove(row.file)"> 删除</el-button>
+            <el-button link type="danger" @click="handleRemove(row.file)"> Xóa</el-button>
           </div>
         </div>
       </template>
@@ -88,7 +88,7 @@ const { uploadUrl, httpRequest } = useUpload()
 // 文件上传之前判断
 const beforeUpload: UploadProps['beforeUpload'] = (file: UploadRawFile) => {
   if (fileList.value.length >= props.limit) {
-    message.error(`上传文件数量不能超过${props.limit}个!`)
+    message.error(`Chỉ được tải tối đa ${props.limit} tệp`)
     return false
   }
   let fileExtension = ''
@@ -101,23 +101,23 @@ const beforeUpload: UploadProps['beforeUpload'] = (file: UploadRawFile) => {
   })
   const isLimit = file.size < props.fileSize * 1024 * 1024
   if (!isImg) {
-    message.error(`文件格式不正确, 请上传${props.fileType.join('/')}格式!`)
+    message.error(`Chỉ nhận tệp ${props.fileType.join('/')}`)
     return false
   }
   if (!isLimit) {
-    message.error(`上传文件大小不能超过${props.fileSize}MB!`)
+    message.error(`Tệp không được quá ${props.fileSize} MB`)
     return false
   }
-  message.success('正在上传文件，请稍候...')
+  message.success('Đang tải tệp lên…')
   uploadNumber.value++
 }
 // 处理上传的文件发生变化
 // const handleFileChange = (uploadFile: UploadFile): void => {
 //   uploadRef.value.data.path = uploadFile.name
 // }
-// 文件上传成功
+// 文件Đã tải lên
 const handleFileSuccess: UploadProps['onSuccess'] = (res: any): void => {
-  message.success('上传成功')
+  message.success('Đã tải lên')
   // 删除自身
   const index = fileList.value.findIndex((item) => item.response?.data === res.data)
   fileList.value.splice(index, 1)
@@ -131,11 +131,11 @@ const handleFileSuccess: UploadProps['onSuccess'] = (res: any): void => {
 }
 // 文件数超出提示
 const handleExceed: UploadProps['onExceed'] = (): void => {
-  message.error(`上传文件数量不能超过${props.limit}个!`)
+  message.error(`Chỉ được tải tối đa ${props.limit} tệp`)
 }
 // 上传错误提示
 const excelUploadError: UploadProps['onError'] = (): void => {
-  message.error('导入数据失败，请您重新上传！')
+  message.error('Chưa tải được tệp. Vui lòng thử lại.')
 }
 // 删除上传文件
 const handleRemove = (file: UploadFile) => {

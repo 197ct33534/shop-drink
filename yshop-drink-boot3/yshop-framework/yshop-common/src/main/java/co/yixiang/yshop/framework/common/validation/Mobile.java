@@ -19,7 +19,7 @@ import java.lang.annotation.*;
 )
 public @interface Mobile {
 
-    String message() default "手机号格式不正确";
+    String message() default "Số điện thoại không hợp lệ, cần 10 số bắt đầu bằng 03, 05, 07, 08 hoặc 09";
 
     Class<?>[] groups() default {};
 

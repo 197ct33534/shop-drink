@@ -29,7 +29,7 @@ public class S3FileClientConfig implements FileClientConfig {
      * 4. 七牛云：https://developer.qiniu.com/kodo/4088/s3-access-domainname
      * 5. 华为云：https://developer.huaweicloud.com/endpoint?OBS
      */
-    @NotNull(message = "endpoint 不能为空")
+    @NotNull(message = "endpoint không được để trống")
     private String endpoint;
     /**
      * 自定义域名
@@ -39,12 +39,12 @@ public class S3FileClientConfig implements FileClientConfig {
      * 4. 七牛云：https://developer.qiniu.com/kodo/8556/set-the-custom-source-domain-name
      * 5. 华为云：https://support.huaweicloud.com/usermanual-obs/obs_03_0032.html
      */
-    @URL(message = "domain 必须是 URL 格式")
+    @URL(message = "Tên miền phải ở định dạng URL")
     private String domain;
     /**
      * 存储 Bucket
      */
-    @NotNull(message = "bucket 不能为空")
+    @NotNull(message = "bucket không được để trống")
     private String bucket;
 
     /**
@@ -55,16 +55,16 @@ public class S3FileClientConfig implements FileClientConfig {
      * 4. 七牛云：https://portal.qiniu.com/user/key
      * 5. 华为云：https://support.huaweicloud.com/qs-obs/obs_qs_0005.html
      */
-    @NotNull(message = "accessKey 不能为空")
+    @NotNull(message = "accessKey không được để trống")
     private String accessKey;
     /**
      * 访问 Secret
      */
-    @NotNull(message = "accessSecret 不能为空")
+    @NotNull(message = "accessSecret không được để trống")
     private String accessSecret;
 
     @SuppressWarnings("RedundantIfStatement")
-    @AssertTrue(message = "domain 不能为空")
+    @AssertTrue(message = "Tên miền không được để trống")
     @JsonIgnore
     public boolean isDomainValid() {
         // 如果是七牛，必须带有 domain

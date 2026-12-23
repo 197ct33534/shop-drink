@@ -18,10 +18,10 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public enum ProductEnum {
 
-	TYPE_1(1,"精品推荐"),
-	TYPE_2(2,"热门榜单"),
-	TYPE_3(3,"首发新品"),
-	TYPE_4(4,"猜你喜欢");
+	TYPE_1(1,"Quán đề xuất"),
+	TYPE_2(2,"Món bán chạy"),
+	TYPE_3(3,"Món mới"),
+	TYPE_4(4,"Có thể bạn thích");
 
 
 	private Integer value;

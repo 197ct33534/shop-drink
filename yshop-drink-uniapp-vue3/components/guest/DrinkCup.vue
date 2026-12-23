@@ -1,18 +1,25 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { VUE_APP_API_URL } from '@/config/index.js'
+import { drinkImageUrl } from '@/utils/drinkImage.mjs'
 import { drinkVisual } from '@/utils/drinkVisual.js'
 
 const props = defineProps({
   name: { type: String, default: '' },
   size: { type: Number, default: 56 },
+  src: { type: String, default: '' },
   fluid: Boolean,
 })
+const photo = computed(() => drinkImageUrl(props.src, import.meta.env.VITE_MALL_API_URL || VUE_APP_API_URL))
+const failed = ref(false)
+watch(() => props.src, () => { failed.value = false })
 const visual = computed(() => drinkVisual(props.name))
 </script>
 
 <template>
   <span class="drink-cup" :style="{ width: fluid ? '100%' : size + 'px', backgroundColor: visual.tile }" aria-hidden="true">
-    <svg viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg">
+    <img v-if="photo && !failed" :key="photo" :src="photo" loading="lazy" alt="" @error="failed = true" />
+    <svg v-else viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg">
       <rect x="35" y="1" width="5" height="24" rx="2.5" fill="var(--sd-brand)" transform="rotate(14 37.5 13)" />
       <path d="M11 22 Q32 9 53 22 Z" fill="var(--sd-surface)" stroke="var(--sd-ink)" stroke-opacity=".08" />
       <rect x="8" y="20" width="48" height="7" rx="3.5" fill="var(--sd-surface)" stroke="var(--sd-ink)" stroke-opacity=".1" />
@@ -33,5 +40,6 @@ const visual = computed(() => drinkVisual(props.name))
 
 <style scoped>
 .drink-cup { position: relative; display: block; flex: none; aspect-ratio: 1; border-radius: var(--sd-r-md); }
+.drink-cup img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .drink-cup svg { position: absolute; inset: 14% 0; height: 72%; width: 100%; }
 </style>

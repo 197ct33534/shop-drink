@@ -133,6 +133,6 @@ const handleExceed = (): void => {
 /** 下载模板操作 */
 const importTemplate = async () => {
   const res = await UserApi.importUserTemplate()
-  download.excel(res, 'mau-nhap-nguoi-dung.xls')
+  download.excel(res, 'mau-nhap-nguoi-dung.xlsx')
 }
 </script>

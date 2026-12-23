@@ -33,7 +33,7 @@
 								<view class="flex flex-column">
 									<view class="font-size-medium mt-1 text-color-base">{{ good.title }}</view>
 									<view class="font-size-sm mt-1">{{ good.spec }}</view>
-									<view class="font-size-sm mt-2">×{{ good.number }}  ¥{{ good.price }}</view>
+									<view class="font-size-sm mt-2">×{{ good.number }}  {{ formatVnd(good.price) }}</view>
 								</view>
 							</view>
 						</view>
@@ -42,13 +42,13 @@
 								{{formatDateTime(item.createTime) }}
 							</view>
 							<view class="d-flex font-size-sm text-color-base align-items-center">
-								<view class="order-item__summary">{{ goodsNum(item.cartInfo) }} món · Đã trả</view>
-								<view class="font-size-lg">￥{{ item.payPrice }}</view>
+								<view class="order-item__summary">{{ goodsNum(item.cartInfo) }} món · {{ item.paid > 0 ? 'Đã trả' : 'Chưa thanh toán' }}</view>
+								<view class="font-size-lg">{{ formatVnd(item.payPrice) }}</view>
 							</view>
 						</view>
 						<view class="d-flex align-items-center justify-content-end order-item__actions">
 							<button
-								v-if="item.paid > 0 && item.status < 2 && item.refundStatus == 0"
+								v-if="item.paid > 0 && item.status == 1 && item.refundStatus == 0"
 								class="order-item__btn"
 								plain
 								size="mini"
@@ -66,13 +66,14 @@
 
 
 <script setup>
+import { formatVnd } from "@/utils/util"
 import {
   ref,
   computed
 } from 'vue'
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
-import { onLoad,onPullDownRefresh,onReachBottom} from '@dcloudio/uni-app'
+import { onLoad,onShow,onPullDownRefresh,onReachBottom} from '@dcloudio/uni-app'
 import { formatDateTime,kmUnit } from '@/utils/util'
 import {
   orderGetOrders,
@@ -116,10 +117,13 @@ onLoad(() => {
 	if(!isLogin.value) {
 		uni.navigateTo({url: '/pages-user/login/login'})
 	}
-	getOrders(false)
+})
+// Trang tab chỉ onLoad một lần, tải lại mỗi khi mở để thấy đơn vừa đặt
+onShow(() => {
+	if(isLogin.value) getOrders(true)
 })
 onPullDownRefresh(() => {
-	 getOrders(false)
+	 getOrders(true)
 })
 onReachBottom(() => {
 	getOrders(false)
@@ -133,7 +137,12 @@ const change = (e) => {
 	getOrders(true)
 }
 
+let requestId = 0
+let loading = false
 const getOrders = async(isRefresh = false) => {
+	if(loading && !isRefresh) return
+	const id = ++requestId
+	loading = true
 	uni.showLoading({
 		title: 'Đang tải'
 	})
@@ -141,14 +150,22 @@ const getOrders = async(isRefresh = false) => {
 		orders.value = []
 		page.value = 1
 	}
-	let ordersData = await orderGetOrders({page:page.value, limit:pageSize.value,type:type.value});
-
-	if(ordersData) {
-		orders.value = orders.value.concat(ordersData)
-		page.value += 1
+	try {
+		let ordersData = await orderGetOrders({page:page.value, limit:pageSize.value,type:type.value});
+		if(id !== requestId) return
+		if(ordersData) {
+			orders.value = orders.value.concat(ordersData)
+			page.value += 1
+		}
+	} catch (error) {
+		if(id === requestId) uni.showToast({title: 'Không tải được đơn hàng', icon: 'none'})
+	} finally {
+		if(id === requestId) {
+			loading = false
+			uni.stopPullDownRefresh();
+			uni.hideLoading()
+		}
 	}
-	uni.stopPullDownRefresh();
-	uni.hideLoading()
 }
 const detail = (id) => {
 	uni.navigateTo({

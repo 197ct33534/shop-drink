@@ -15,14 +15,14 @@ import jakarta.validation.constraints.*;
 public class MaterialBaseVO {
 
     @Schema(description = "类型1、图片；2、视频", required = true, example = "2")
-    @NotNull(message = "类型1、图片；2、视频不能为空")
+    @NotNull(message = "Bạn chưa chọn loại tư liệu (1 = ảnh, 2 = video)")
     private String type;
 
     @Schema(description = "分组ID", example = "21579")
     private String groupId;
 
     @Schema(description = "素材名", required = true, example = "yshop")
-    @NotNull(message = "素材名不能为空")
+    @NotNull(message = "Bạn chưa nhập tên tư liệu")
     private String name;
 
     @Schema(description = "素材链接", example = "https://www.yixiang.co")

@@ -18,32 +18,32 @@ public class DeptSaveReqVO {
     private Long id;
 
     @Schema(description = "部门名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @NotBlank(message = "部门名称不能为空")
-    @Size(max = 30, message = "部门名称长度不能超过 30 个字符")
+    @NotBlank(message = "Tên bộ phận không được để trống")
+    @Size(max = 30, message = "Tên bộ phận tối đa 30 ký tự")
     private String name;
 
     @Schema(description = "父部门 ID", example = "1024")
     private Long parentId;
 
     @Schema(description = "显示顺序", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "显示顺序不能为空")
+    @NotNull(message = "Thứ tự hiển thị không được để trống")
     private Integer sort;
 
     @Schema(description = "负责人的用户编号", example = "2048")
     private Long leaderUserId;
 
     @Schema(description = "联系电话", example = "15601691000")
-    @Size(max = 11, message = "联系电话长度不能超过11个字符")
+    @Size(max = 11, message = "Số điện thoại tối đa 11 số")
     private String phone;
 
     @Schema(description = "邮箱", example = "yshop@yixiang.co")
-    @Email(message = "邮箱格式不正确")
-    @Size(max = 50, message = "邮箱长度不能超过 50 个字符")
+    @Email(message = "Email không hợp lệ")
+    @Size(max = 50, message = "Email tối đa 50 ký tự")
     private String email;
 
     @Schema(description = "状态,见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
-    @InEnum(value = CommonStatusEnum.class, message = "修改状态必须是 {value}")
+    @NotNull(message = "Trạng thái không được để trống")
+    @InEnum(value = CommonStatusEnum.class, message = "Trạng thái mới phải là {value}")
     private Integer status;
 
 }

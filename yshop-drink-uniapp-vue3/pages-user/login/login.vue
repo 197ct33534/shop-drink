@@ -8,14 +8,14 @@
 		/>
 		<view class="login-page">
 		<view class="login-page__form">
-			<view class="login-page__title">欢迎登录</view>
+			<view class="login-page__title">Chào bạn</view>
 			
-			<input class="login-page__input u-border-bottom" type="number" v-model="mobile" placeholder="请输入手机号" />
-			<view class="login-page__tips">未注册的手机号验证后自动创建账号</view>
+			<input class="login-page__input u-border-bottom" type="text" v-model="mobile" placeholder="Nhập số điện thoại" />
+			<view class="login-page__tips">Nếu bạn chưa có tài khoản, quán sẽ tạo tài khoản sau khi xác minh số điện thoại.</view>
 
 			<view class="login-page__captcha-row">
 				<view class="login-page__captcha-col">
-					<input class="login-page__input login-page__input--captcha u-border-bottom" type="number" v-model="captcha" placeholder="请输入验证码" />
+					<input class="login-page__input login-page__input--captcha u-border-bottom" type="number" v-model="captcha" placeholder="Nhập mã OTP" />
 				</view>
 				<view class="login-page__captcha-col">
 					<button
@@ -24,27 +24,27 @@
 						@tap="getCaptcha"
 					>
 						{{captchaText}}
-						<uv-code :seconds="seconds" @end="endCaptcha" @start="startCaptcha" ref="uCode" @change="changeCapcha"></uv-code>
+						<uv-code start-text="Gửi mã" end-text="Gửi mã" change-text="Gửi lại sau Xs" :seconds="seconds" @end="endCaptcha" @start="startCaptcha" ref="uCode" @change="changeCapcha"></uv-code>
 					</button>
 				</view>
 			</view>
 			
-			<button @tap="submit" type="primary" class="login-page__btn login-page__btn--submit login-page__btn--active">登录</button>
+			<button @tap="submit" type="primary" class="login-page__btn login-page__btn--submit login-page__btn--active">Đăng nhập</button>
 			
 		</view>
 		<view class="login-page__footer">
 			<view class="login-page__oauth">
 				<!-- #ifdef MP-WEIXIN -->
 				<button type="primary" size="default" class="login-page__wechat-btn" open-type="getPhoneNumber" @getphonenumber="loginForWechatMini">
-					手机号快捷登录
+					Đăng nhập nhanh bằng số điện thoại
 				</button>
 				<!-- #endif -->
 			</view>
 			<view class="login-page__agreement">
 					<radio value="isChecked" @tap.stop="onChange" />
-					我已经阅读并遵守
-					<text class="login-page__link" @tap="serv(29,'用户协议')">《用户协议》</text>与
-						<text class="login-page__link" @tap="serv(30,'隐私政策')">《隐私政策》</text>
+					Tôi đã đọc và đồng ý với
+					<text class="login-page__link" @tap="serv(29,'Điều khoản sử dụng')">Điều khoản sử dụng</text> và
+						<text class="login-page__link" @tap="serv(30,'Chính sách bảo mật')">Chính sách bảo mật</text>
 			</view>
 		</view>
 		<uv-toast ref="uToast"></uv-toast>
@@ -66,12 +66,12 @@ import {
   userLogin
 } from '@/api/auth'
 import * as util  from '@/utils/util'
-import { mobile as testMobible } from '@/uni_modules/uv-ui-tools/libs/function/test'
+const testMobible = value => /^0[35789]\d{8}$/.test(value)
 const main = useMainStore()
-const title = ref('登录')
+const title = ref('Đăng nhập')
 const mobile = ref('')
 const captcha = ref('')
-const captchaText = ref('获取验证码')	
+const captchaText = ref('Gửi mã')	
 const password = ref('')
 const seconds = ref(60)
 const isChecked = ref(false)
@@ -80,7 +80,7 @@ const uToast = ref()
 const uCode = ref()
 
 const isCaptchaBtnActive = computed(() => {
-	return Boolean(mobile.value) && captchaText.value === '获取验证码';
+	return Boolean(mobile.value) && captchaText.value === 'Gửi mã';
 });
 
 onShow(() => {
@@ -115,7 +115,7 @@ const wechatMiniLogin = () => {
 const loginForWechatMini = async (e) => {
 	if(!isChecked.value){
 		uToast.value.show({
-			message: '请勾选下面协议',
+			message: 'Bạn cần đồng ý với điều khoản và chính sách bảo mật',
 			type: 'error'
 		});
 		return
@@ -130,7 +130,7 @@ const loginForWechatMini = async (e) => {
 			main.SET_MEMBER(data.userInfo);
 			main.SET_TOKEN(data.accessToken);
 			uToast.value.show({
-				title: '登录成功',
+				title: 'Đăng nhập thành công',
 				type: 'success'
 			});
 			setTimeout(function() {
@@ -142,9 +142,10 @@ const loginForWechatMini = async (e) => {
 
 const getCaptcha = async () => {
 			
+	mobile.value = String(mobile.value || '').replace(/[\s.]/g, '').replace(/^\+?84/, '0')
 	if (testMobible(mobile.value) == false) {
 		uToast.value.show({
-			message: '手机号码格式不对',
+			message: 'Số điện thoại không hợp lệ',
 			type: 'error'
 		});
 		return
@@ -167,7 +168,7 @@ const startCaptcha = () => {
 // 验证码结束
 const endCaptcha = () => {
 	console.log('end')
-	captchaText.value = '获取验证码';
+	captchaText.value = 'Gửi mã';
 }
 const changeCapcha = (text)  => {
 	console.log('change:' + text)
@@ -176,9 +177,10 @@ const changeCapcha = (text)  => {
 // 提交
 const submit = () => {
 	
+	mobile.value = String(mobile.value || '').replace(/[\s.]/g, '').replace(/^\+?84/, '0')
 	if (testMobible(mobile.value) == false) {
 		uToast.value.show({
-			message: '手机号码格式不对',
+			message: 'Số điện thoại không hợp lệ',
 			type: 'error'
 		});
 		return
@@ -186,7 +188,7 @@ const submit = () => {
 	
 	if(!isChecked.value){
 		uToast.value.show({
-			message: '请勾选下面协议',
+			message: 'Bạn cần đồng ý với điều khoản và chính sách bảo mật',
 			type: 'error'
 		});
 		return
@@ -224,7 +226,7 @@ const login = async () => {
 		main.SET_MEMBER(data.userInfo);
 		main.SET_TOKEN(data.accessToken);
 		uToast.value.show({
-			message: '登录成功',
+			message: 'Đăng nhập thành công',
 			type: 'success'
 		});
 		setTimeout(function() {

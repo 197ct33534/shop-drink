@@ -19,14 +19,14 @@ import static co.yixiang.yshop.framework.common.util.date.DateUtils.FORMAT_YEAR_
 public class StoreOrderBaseVO {
 
     @Schema(description = "订单号", required = true, example = "20527")
-    @NotNull(message = "订单号不能为空")
+    @NotNull(message = "Bạn chưa nhập mã đơn hàng")
     private String orderId;
 
     @Schema(description = "额外订单号", example = "12452")
     private String extendOrderId;
 
     @Schema(description = "用户id", required = true, example = "8323")
-    @NotNull(message = "用户id不能为空")
+    @NotNull(message = "Thiếu mã người dùng")
     private Long uid;
 
     @Schema(description = "用户姓名", required = true, example = "张三")

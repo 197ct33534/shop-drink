@@ -163,7 +163,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await RechargeApi.exportRecharge(queryParams)
-    download.excel(data, 'goi-nap-tien.xls')
+    download.excel(data, 'goi-nap-tien.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

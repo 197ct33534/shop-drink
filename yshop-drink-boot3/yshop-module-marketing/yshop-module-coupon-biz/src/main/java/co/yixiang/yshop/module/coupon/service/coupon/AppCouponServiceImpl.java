@@ -2,6 +2,7 @@ package co.yixiang.yshop.module.coupon.service.coupon;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import co.yixiang.yshop.framework.common.enums.ShopCommonEnum;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.framework.common.util.object.ObjectUtils;
@@ -69,6 +70,7 @@ public class AppCouponServiceImpl extends ServiceImpl<CouponMapper, CouponDO> im
         Page<CouponDO> pageModel = new Page<>(page, pagesize);
         LambdaQueryWrapperX<CouponDO> wrapper = new LambdaQueryWrapperX<>();
         wrapper.eqIfPresent(CouponDO::getShopId, shopId)
+                .eq(CouponDO::getIsSwitch, ShopCommonEnum.IS_STATUS_1.getValue())
                 .gt(CouponDO::getEndTime,nowTime)
                 .orderByDesc(CouponDO::getWeigh);
         IPage<CouponDO> pageList = this.baseMapper.selectPage(pageModel, wrapper);
@@ -96,13 +98,15 @@ public class AppCouponServiceImpl extends ServiceImpl<CouponMapper, CouponDO> im
     @Override
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void receive(Long uid, Long id, String code) {
-        CouponDO couponDO = null;
-        if(id != null){
-            couponDO = this.baseMapper.selectById(id);
-        }else {
-            couponDO = couponMapper.selectOne(CouponDO::getExchangeCode,code);
-        }
-        if(couponDO == null){
+        // 锁定优惠券行，保证发放数量与每人限领一张
+        CouponDO couponDO = id == null && StrUtil.isBlank(code) ? null
+                : couponMapper.selectOne(new LambdaQueryWrapper<CouponDO>()
+                .eq(id != null, CouponDO::getId, id)
+                .eq(id == null, CouponDO::getExchangeCode, code)
+                .orderByDesc(CouponDO::getId)
+                .last("LIMIT 1 FOR UPDATE"));
+        if(couponDO == null || !ShopCommonEnum.IS_STATUS_1.getValue().equals(couponDO.getIsSwitch())
+                || !couponDO.getEndTime().isAfter(LocalDateTime.now())){
             throw exception(COUPON_NOT_EXISTS);
         }
         if(couponDO.getReceive() >= couponDO.getDistribute()){
@@ -113,7 +117,6 @@ public class AppCouponServiceImpl extends ServiceImpl<CouponMapper, CouponDO> im
         if(couponCount > 0){
             throw exception(COUPON_RECEIVED);
         }
-
 
         CouponUserDO couponUserDO = BeanUtil.copyProperties(couponDO,CouponUserDO.class,"id");
 

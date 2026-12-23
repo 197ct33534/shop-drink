@@ -128,7 +128,8 @@ public class MemberUserServiceImpl extends ServiceImpl<MemberUserMapper,MemberUs
         AppUserQueryVo appUserQueryVo = UserConvert.INSTANCE.convert3(memberUserMapper.selectById(id));
         Long count = appCouponUserService.count(new LambdaQueryWrapper<CouponUserDO>()
                 .eq(CouponUserDO::getUserId,id)
-                .eq(CouponUserDO::getStatus, ShopCommonEnum.IS_STATUS_1));
+                .eq(CouponUserDO::getStatus, ShopCommonEnum.IS_STATUS_0.getValue())
+                .gt(CouponUserDO::getEndTime, LocalDateTime.now()));
         appUserQueryVo.setCouponCount(count);
         QueryWrapper<UserBillDO> wrapper = new QueryWrapper<>();
         wrapper.select("SUM(number) as sumAll")
@@ -152,8 +153,8 @@ public class MemberUserServiceImpl extends ServiceImpl<MemberUserMapper,MemberUs
      */
     @Override
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
-    public void decPrice(Long uid, BigDecimal payPrice) {
-        memberUserMapper.decPrice(payPrice,uid);
+    public boolean decPrice(Long uid, BigDecimal payPrice) {
+        return payPrice.signum() >= 0 && memberUserMapper.decPrice(payPrice,uid) == 1;
     }
 
     /**
@@ -162,8 +163,13 @@ public class MemberUserServiceImpl extends ServiceImpl<MemberUserMapper,MemberUs
      * @param score 积分
      */
     @Override
-    public void decScore(Long uid, Integer score) {
-        memberUserMapper.decScore(score,uid);
+    public boolean decScore(Long uid, Integer score) {
+        return score >= 0 && memberUserMapper.decScore(score,uid) == 1;
+    }
+
+    @Override
+    public void incScore(Long uid, BigDecimal score) {
+        memberUserMapper.incScore(score, uid);
     }
 
     /**
@@ -197,7 +203,7 @@ public class MemberUserServiceImpl extends ServiceImpl<MemberUserMapper,MemberUs
         userDO.setBirthday(birthday);
         userDO.setGender(gender);
         userDO.setAvatar(avatar);
-        userDO.setMobile(mobile);
+        // 手机号是登录凭据，只能通过带验证码的 updateUserMobile 修改
         memberUserMapper.updateById(userDO);
     }
 

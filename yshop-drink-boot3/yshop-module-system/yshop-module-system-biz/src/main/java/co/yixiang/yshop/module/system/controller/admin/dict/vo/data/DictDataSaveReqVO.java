@@ -17,27 +17,27 @@ public class DictDataSaveReqVO {
     private Long id;
 
     @Schema(description = "显示顺序", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "显示顺序不能为空")
+    @NotNull(message = "Thứ tự hiển thị không được để trống")
     private Integer sort;
 
     @Schema(description = "字典标签", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @NotBlank(message = "字典标签不能为空")
-    @Size(max = 100, message = "字典标签长度不能超过100个字符")
+    @NotBlank(message = "Nhãn từ điển không được để trống")
+    @Size(max = 100, message = "Nhãn từ điển tối đa 100 ký tự")
     private String label;
 
     @Schema(description = "字典值", requiredMode = Schema.RequiredMode.REQUIRED, example = "yixiang.co")
-    @NotBlank(message = "字典键值不能为空")
-    @Size(max = 100, message = "字典键值长度不能超过100个字符")
+    @NotBlank(message = "Giá trị từ điển không được để trống")
+    @Size(max = 100, message = "Giá trị từ điển tối đa 100 ký tự")
     private String value;
 
     @Schema(description = "字典类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "sys_common_sex")
-    @NotBlank(message = "字典类型不能为空")
-    @Size(max = 100, message = "字典类型长度不能超过100个字符")
+    @NotBlank(message = "Loại từ điển không được để trống")
+    @Size(max = 100, message = "Loại từ điển tối đa 100 ký tự")
     private String dictType;
 
     @Schema(description = "状态,见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
-    @InEnum(value = CommonStatusEnum.class, message = "修改状态必须是 {value}")
+    @NotNull(message = "Trạng thái không được để trống")
+    @InEnum(value = CommonStatusEnum.class, message = "Trạng thái mới phải là {value}")
     private Integer status;
 
     @Schema(description = "颜色类型,default、primary、success、info、warning、danger", example = "default")

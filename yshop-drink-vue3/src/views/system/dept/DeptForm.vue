@@ -91,7 +91,7 @@ const formRules = reactive<FormRules>({
   sort: [{ required: true, message: 'Nhập thứ tự hiển thị', trigger: 'blur' }],
   email: [{ type: 'email', message: 'Nhập địa chỉ email hợp lệ', trigger: ['blur', 'change'] }],
   phone: [
-    { pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: 'Nhập số điện thoại hợp lệ', trigger: 'blur' }
+    { pattern: /^0[35789]\d{8}$/, message: 'Nhập số điện thoại hợp lệ', trigger: 'blur' }
   ],
   status: [{ required: true, message: 'Chọn trạng thái', trigger: 'blur' }]
 })

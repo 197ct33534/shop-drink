@@ -18,10 +18,10 @@ public enum AppFromEnum {
 
 	WEIXIN_H5("weixinh5","weixinh5"),
 	H5("h5","H5"),
-	WECHAT("wechat","公众号"),
+	WECHAT("wechat","Tài khoản chính thức WeChat"),
 	APP("app","APP"),
 	PC("pc","PC"),
-	ROUNTINE("routine","小程序"),
+	ROUNTINE("routine","Mini Program"),
 	UNIAPPH5("uniappH5","uniappH5");
 
 

@@ -19,39 +19,39 @@ import static co.yixiang.yshop.framework.common.util.date.DateUtils.FORMAT_YEAR_
 public class StoreProductReplyBaseVO {
 
     @Schema(description = "用户ID", required = true, example = "12573")
-    @NotNull(message = "用户ID不能为空")
+    @NotNull(message = "Thiếu mã người dùng")
     private Long uid;
 
     @Schema(description = "订单ID", required = true, example = "5646")
-    @NotNull(message = "订单ID不能为空")
+    @NotNull(message = "Thiếu mã đơn hàng")
     private Long oid;
 
     @Schema(description = "唯一id", required = true)
-    @NotNull(message = "唯一id不能为空")
+    @NotNull(message = "Thiếu mã định danh duy nhất")
     private String unique;
 
     @Schema(description = "产品id", required = true, example = "23509")
-    @NotNull(message = "产品id不能为空")
+    @NotNull(message = "Thiếu mã món")
     private Long productId;
 
     @Schema(description = "某种商品类型(普通商品、秒杀商品）", required = true, example = "2")
-    @NotNull(message = "某种商品类型(普通商品、秒杀商品）不能为空")
+    @NotNull(message = "Bạn chưa chọn loại món (thường hoặc ưu đãi chớp nhoáng)")
     private String replyType;
 
     @Schema(description = "商品分数", required = true)
-    @NotNull(message = "商品分数不能为空")
+    @NotNull(message = "Bạn chưa chấm điểm món")
     private Integer productScore;
 
     @Schema(description = "服务分数", required = true)
-    @NotNull(message = "服务分数不能为空")
+    @NotNull(message = "Bạn chưa chấm điểm dịch vụ")
     private Integer serviceScore;
 
     @Schema(description = "评论内容", required = true)
-    @NotNull(message = "评论内容不能为空")
+    @NotNull(message = "Bạn chưa nhập nội dung đánh giá")
     private String comment;
 
     @Schema(description = "评论图片", required = true)
-    @NotNull(message = "评论图片不能为空")
+    @NotNull(message = "Bạn chưa thêm ảnh đánh giá")
     private String pics;
 
     @Schema(description = "管理员回复内容")
@@ -62,7 +62,7 @@ public class StoreProductReplyBaseVO {
     private LocalDateTime merchantReplyTime;
 
     @Schema(description = "0未回复1已回复", required = true)
-    @NotNull(message = "0未回复1已回复不能为空")
+    @NotNull(message = "Bạn chưa chọn trạng thái phản hồi (0 = chưa, 1 = rồi)")
     private Integer isReply;
 
 }

@@ -9,11 +9,11 @@ import lombok.Data;
 public class PostSimpleRespVO {
 
     @Schema(description = "岗位序号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("岗位序号")
+    @ExcelProperty("Số thứ tự chức vụ")
     private Long id;
 
     @Schema(description = "岗位名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "小土豆")
-    @ExcelProperty("岗位名称")
+    @ExcelProperty("Tên chức vụ")
     private String name;
 
 }

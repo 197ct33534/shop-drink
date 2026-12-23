@@ -11,13 +11,13 @@ import jakarta.validation.constraints.NotEmpty;
 public class UserProfileUpdatePasswordReqVO {
 
     @Schema(description = "旧密码", requiredMode = Schema.RequiredMode.REQUIRED, example = "123456")
-    @NotEmpty(message = "旧密码不能为空")
-    @Length(min = 4, max = 16, message = "密码长度为 4-16 位")
+    @NotEmpty(message = "Mật khẩu cũ không được để trống")
+    @Length(min = 4, max = 16, message = "Mật khẩu phải có từ 4 đến 16 ký tự")
     private String oldPassword;
 
     @Schema(description = "新密码", requiredMode = Schema.RequiredMode.REQUIRED, example = "654321")
-    @NotEmpty(message = "新密码不能为空")
-    @Length(min = 4, max = 16, message = "密码长度为 4-16 位")
+    @NotEmpty(message = "Mật khẩu mới không được để trống")
+    @Length(min = 4, max = 16, message = "Mật khẩu phải có từ 4 đến 16 ký tự")
     private String newPassword;
 
 }

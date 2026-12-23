@@ -18,15 +18,15 @@ public class ShopAdsBaseVO {
     private String image;
 
     @Schema(description = "是否显现", required = true)
-    @NotNull(message = "是否显现不能为空")
+    @NotNull(message = "Bạn chưa chọn chế độ hiển thị")
     private Integer isSwitch;
 
     @Schema(description = "权重", required = true)
-    @NotNull(message = "权重不能为空")
+    @NotNull(message = "Bạn chưa nhập độ ưu tiên")
     private Integer weigh;
 
     @Schema(description = "所支持的店铺id用','区分，0代表全部", required = true, example = "2901")
-    @NotNull(message = "所支持的店铺id用','区分，0代表全部不能为空")
+    @NotNull(message = "Bạn hãy nhập mã quán, cách nhau bằng dấu phẩy (0 = tất cả)")
     private String shopId;
 
     private String shopName;

@@ -10,10 +10,10 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum RelationCateEnum {
-    COMMON("common","普通商品"),
-    SECKILL("seckill","秒杀商品"),
-    BARGAIN("bargain","砍价商品"),
-    PINK("pink","拼团商品");
+    COMMON("common","Món thường"),
+    SECKILL("seckill","Món ưu đãi chớp nhoáng"),
+    BARGAIN("bargain","Món trả giá"),
+    PINK("pink","Món mua chung");
 
     private String value;
     private String desc;

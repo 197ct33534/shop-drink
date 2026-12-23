@@ -1,7 +1,6 @@
 package co.yixiang.yshop.module.store.service.storeshop;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.date.DateUtil;
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -40,13 +39,11 @@ public class StoreShopServiceImpl implements StoreShopService {
                     .apply(
                         "FIND_IN_SET ('" + val + "',admin_id)"));
            if(count > 0){
-               throw exception(new ErrorCode(1000,"管理员ID："+val+"已经绑定过其他门店，不能再次绑定"));
+               throw exception(new ErrorCode(1000,"Nhân viên ID "+val+" đã thuộc chi nhánh khác"));
            }
         });
         // 插入
         StoreShopDO shop = StoreShopConvert.INSTANCE.convert(createReqVO);
-        Integer status = doShopStatus(shop.getStartTime(),shop.getEndTime());
-        shop.setStatus(status);
         shopMapper.insert(shop);
         // 返回
         return shop.getId();
@@ -62,45 +59,16 @@ public class StoreShopServiceImpl implements StoreShopService {
                     .apply(
                             "FIND_IN_SET ('" + val + "',admin_id)"));
             if(count > 0){
-                throw exception(new ErrorCode(1000,"管理员ID："+val+"已经绑定过其他门店，不能再次绑定"));
+                throw exception(new ErrorCode(1000,"Nhân viên ID "+val+" đã thuộc chi nhánh khác"));
             }
         });
         // 校验存在
         validateShopExists(updateReqVO.getId());
         // 更新
         StoreShopDO updateObj = StoreShopConvert.INSTANCE.convert(updateReqVO);
-        Integer status = doShopStatus(updateObj.getStartTime(),updateObj.getEndTime());
-        updateObj.setStatus(status);
         shopMapper.updateById(updateObj);
     }
 
-
-    /**
-     * 处理营业时间
-     * @param startTime
-     * @param endTime
-     * @return
-     */
-    private Integer doShopStatus(Date startTime,Date endTime){
-        Date now = new Date();
-        Integer sH = DateUtil.hour(startTime,true);
-        Integer sM = DateUtil.minute(startTime);
-        Integer eH = DateUtil.hour(endTime,true);
-        Integer eM = DateUtil.minute(endTime);
-        Integer nH = DateUtil.hour(now,true);
-        Integer nM = DateUtil.minute(now);
-        if(nH < sH){
-            return 0;
-        }else if(eH < nH){
-            return 0;
-        }else if(nH == sH && sM > nM){
-            return 0;
-        }else if(eH == nH && eM < nM){
-            return 0;
-        } else{
-            return 1;
-        }
-    }
 
     @Override
     public void deleteShop(Long id) {
@@ -111,6 +79,7 @@ public class StoreShopServiceImpl implements StoreShopService {
     }
 
     private void validateShopExists(Long id) {
+        SecurityFrameworkUtils.checkShop(id);
         if (shopMapper.selectById(id) == null) {
             throw exception(SHOP_NOT_EXISTS);
         }
@@ -118,6 +87,7 @@ public class StoreShopServiceImpl implements StoreShopService {
 
     @Override
     public StoreShopDO getShop(Long id) {
+        SecurityFrameworkUtils.checkShop(id);
         return shopMapper.selectById(id);
     }
 

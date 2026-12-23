@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.system.service.user;
 
+import co.yixiang.yshop.module.store.dal.mysql.storeshop.StoreShopMapper;
 import cn.hutool.core.util.RandomUtil;
 import co.yixiang.yshop.framework.common.enums.CommonStatusEnum;
 import co.yixiang.yshop.framework.common.exception.ServiceException;
@@ -64,6 +65,8 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     @Resource
     private UserPostMapper userPostMapper;
 
+    @MockBean
+    private StoreShopMapper storeShopMapper;
     @MockBean
     private DeptService deptService;
     @MockBean

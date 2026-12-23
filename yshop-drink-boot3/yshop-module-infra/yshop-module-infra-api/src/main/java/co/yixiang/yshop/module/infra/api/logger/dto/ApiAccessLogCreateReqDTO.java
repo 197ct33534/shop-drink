@@ -28,18 +28,18 @@ public class ApiAccessLogCreateReqDTO {
     /**
      * 应用名
      */
-    @NotNull(message = "应用名不能为空")
+    @NotNull(message = "Tên ứng dụng không được để trống")
     private String applicationName;
 
     /**
      * 请求方法名
      */
-    @NotNull(message = "http 请求方法不能为空")
+    @NotNull(message = "Phương thức HTTP không được để trống")
     private String requestMethod;
     /**
      * 访问地址
      */
-    @NotNull(message = "访问地址不能为空")
+    @NotNull(message = "Địa chỉ truy cập không được để trống")
     private String requestUrl;
     /**
      * 请求参数
@@ -52,12 +52,12 @@ public class ApiAccessLogCreateReqDTO {
     /**
      * 用户 IP
      */
-    @NotNull(message = "ip 不能为空")
+    @NotNull(message = "Địa chỉ IP không được để trống")
     private String userIp;
     /**
      * 浏览器 UA
      */
-    @NotNull(message = "User-Agent 不能为空")
+    @NotNull(message = "User-Agent không được để trống")
     private String userAgent;
 
     /**
@@ -78,22 +78,22 @@ public class ApiAccessLogCreateReqDTO {
     /**
      * 开始请求时间
      */
-    @NotNull(message = "开始请求时间不能为空")
+    @NotNull(message = "Thời gian bắt đầu yêu cầu không được để trống")
     private LocalDateTime beginTime;
     /**
      * 结束请求时间
      */
-    @NotNull(message = "结束请求时间不能为空")
+    @NotNull(message = "Thời gian kết thúc yêu cầu không được để trống")
     private LocalDateTime endTime;
     /**
      * 执行时长，单位：毫秒
      */
-    @NotNull(message = "执行时长不能为空")
+    @NotNull(message = "Thời gian thực thi không được để trống")
     private Integer duration;
     /**
      * 结果码
      */
-    @NotNull(message = "错误码不能为空")
+    @NotNull(message = "Mã lỗi không được để trống")
     private Integer resultCode;
     /**
      * 结果提示

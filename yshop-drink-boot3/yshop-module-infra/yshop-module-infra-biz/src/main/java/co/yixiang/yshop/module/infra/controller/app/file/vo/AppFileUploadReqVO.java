@@ -11,7 +11,7 @@ import jakarta.validation.constraints.NotNull;
 public class AppFileUploadReqVO {
 
     @Schema(description = "文件附件", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "文件附件不能为空")
+    @NotNull(message = "Tệp đính kèm không được để trống")
     private MultipartFile file;
 
     @Schema(description = "文件附件", example = "yshopyuanma.png")

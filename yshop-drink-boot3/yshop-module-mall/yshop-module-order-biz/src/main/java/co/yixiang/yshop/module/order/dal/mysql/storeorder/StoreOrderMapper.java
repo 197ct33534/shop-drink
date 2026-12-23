@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.order.dal.mysql.storeorder;
 
+import co.yixiang.yshop.framework.common.util.object.BeanUtils;
 import java.util.*;
 
 import cn.hutool.core.util.StrUtil;
@@ -28,6 +29,11 @@ import org.apache.ibatis.annotations.Select;
 public interface StoreOrderMapper extends BaseMapperX<StoreOrderDO> {
 
     default PageResult<StoreOrderDO> selectPage(StoreOrderPageReqVO reqVO, Long shopId) {
+        return selectPage(reqVO, queryWrapper(reqVO, shopId));
+    }
+
+    /** 列表与导出共用同一组筛选条件 */
+    static LambdaQueryWrapperX<StoreOrderDO> queryWrapper(StoreOrderPageReqVO reqVO, Long shopId) {
         LambdaQueryWrapperX<StoreOrderDO> wrapper = new LambdaQueryWrapperX();
         wrapper.eqIfPresent(StoreOrderDO::getShopId, shopId)
                 .eqIfPresent(StoreOrderDO::getOrderId, reqVO.getOrderId())
@@ -104,19 +110,12 @@ public interface StoreOrderMapper extends BaseMapperX<StoreOrderDO> {
             wrapper.eq(StoreOrderDO::getPayType,reqVO.getPayStatus());
         }
 
-        return selectPage(reqVO, wrapper);
+        return wrapper;
     }
 
     default List<StoreOrderDO> selectList(StoreOrderExportReqVO reqVO, Long shopId) {
-        return selectList(new LambdaQueryWrapperX<StoreOrderDO>()
-                .eqIfPresent(StoreOrderDO::getShopId, shopId)
-                .eqIfPresent(StoreOrderDO::getOrderId, reqVO.getOrderId())
-                .likeIfPresent(StoreOrderDO::getRealName, reqVO.getRealName())
-                .eqIfPresent(StoreOrderDO::getUserPhone, reqVO.getUserPhone())
-                .eqIfPresent(StoreOrderDO::getUserAddress, reqVO.getUserAddress())
-                .betweenIfPresent(StoreOrderDO::getCreateTime, reqVO.getCreateTime())
-                .betweenIfPresent(StoreOrderDO::getPayTime, reqVO.getPayTime())
-                .orderByDesc(StoreOrderDO::getId));
+        return selectList(queryWrapper(BeanUtils.toBean(reqVO, StoreOrderPageReqVO.class), shopId)
+                .eqIfPresent(StoreOrderDO::getUserAddress, reqVO.getUserAddress()));
     }
 
 

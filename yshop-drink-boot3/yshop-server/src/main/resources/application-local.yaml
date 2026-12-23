@@ -127,6 +127,9 @@ yshop:
   access-log: # 访问日志的配置项
     enable: false
   demo: false # 关闭演示模式
+  sms-code: # Chỉ dùng trên máy demo và thử nghiệm, chưa có nhà cung cấp SMS
+    begin-code: 9999
+    end-code: 9999
 
 justauth:
   enabled: true

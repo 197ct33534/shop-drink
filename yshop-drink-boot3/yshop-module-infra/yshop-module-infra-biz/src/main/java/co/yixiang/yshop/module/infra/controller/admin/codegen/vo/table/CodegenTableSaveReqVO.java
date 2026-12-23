@@ -18,46 +18,46 @@ public class CodegenTableSaveReqVO {
     private Long id;
 
     @Schema(description = "生成场景，参见 CodegenSceneEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "导入类型不能为空")
+    @NotNull(message = "Kiểu nhập không được để trống")
     private Integer scene;
 
     @Schema(description = "表名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @NotNull(message = "表名称不能为空")
+    @NotNull(message = "Tên bảng không được để trống")
     private String tableName;
 
     @Schema(description = "表描述", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @NotNull(message = "表描述不能为空")
+    @NotNull(message = "Mô tả bảng không được để trống")
     private String tableComment;
 
     @Schema(description = "备注", example = "我是备注")
     private String remark;
 
     @Schema(description = "模块名", requiredMode = Schema.RequiredMode.REQUIRED, example = "system")
-    @NotNull(message = "模块名不能为空")
+    @NotNull(message = "Tên mô-đun không được để trống")
     private String moduleName;
 
     @Schema(description = "业务名", requiredMode = Schema.RequiredMode.REQUIRED, example = "codegen")
-    @NotNull(message = "业务名不能为空")
+    @NotNull(message = "Tên nghiệp vụ không được để trống")
     private String businessName;
 
     @Schema(description = "类名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "CodegenTable")
-    @NotNull(message = "类名称不能为空")
+    @NotNull(message = "Tên lớp không được để trống")
     private String className;
 
     @Schema(description = "类描述", requiredMode = Schema.RequiredMode.REQUIRED, example = "代码生成器的表定义")
-    @NotNull(message = "类描述不能为空")
+    @NotNull(message = "Mô tả lớp không được để trống")
     private String classComment;
 
     @Schema(description = "作者", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @NotNull(message = "作者不能为空")
+    @NotNull(message = "Tác giả không được để trống")
     private String author;
 
     @Schema(description = "模板类型，参见 CodegenTemplateTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "模板类型不能为空")
+    @NotNull(message = "Loại mẫu không được để trống")
     private Integer templateType;
 
     @Schema(description = "前端类型，参见 CodegenFrontTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "20")
-    @NotNull(message = "前端类型不能为空")
+    @NotNull(message = "Loại giao diện không được để trống")
     private Integer frontType;
 
     @Schema(description = "父菜单编号", example = "1024")
@@ -75,7 +75,7 @@ public class CodegenTableSaveReqVO {
     @Schema(description = "树表的名字字段编号", example = "16384")
     private Long treeNameColumnId;
 
-    @AssertTrue(message = "上级菜单不能为空，请前往 [修改生成配置 -> 生成信息] 界面，设置“上级菜单”字段")
+    @AssertTrue(message = "Bạn cần chọn menu cha trong phần Sửa cấu hình sinh mã → Thông tin sinh mã")
     @JsonIgnore
     public boolean isParentMenuIdValid() {
         // 生成场景为管理后台时，必须设置上级菜单，不然生成的菜单 SQL 是无父级菜单的
@@ -83,14 +83,14 @@ public class CodegenTableSaveReqVO {
                 || getParentMenuId() != null;
     }
 
-    @AssertTrue(message = "关联的父表信息不全")
+    @AssertTrue(message = "Thiếu thông tin bảng cha liên kết")
     @JsonIgnore
     public boolean isSubValid() {
         return ObjectUtil.notEqual(getTemplateType(), CodegenTemplateTypeEnum.SUB)
                 || (ObjectUtil.isAllNotEmpty(masterTableId, subJoinColumnId, subJoinMany));
     }
 
-    @AssertTrue(message = "关联的树表信息不全")
+    @AssertTrue(message = "Thiếu thông tin bảng dạng cây liên kết")
     @JsonIgnore
     public boolean isTreeValid() {
         return ObjectUtil.notEqual(templateType, CodegenTemplateTypeEnum.TREE)

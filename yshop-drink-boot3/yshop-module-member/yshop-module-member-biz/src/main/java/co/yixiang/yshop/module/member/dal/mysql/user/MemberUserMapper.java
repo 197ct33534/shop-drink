@@ -52,12 +52,16 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
     }
 
     @Update("update yshop_user set now_money=now_money-#{payPrice}" +
-            " where id=#{uid}")
+            " where id=#{uid} and now_money>=#{payPrice}")
     int decPrice(@Param("payPrice") BigDecimal payPrice, @Param("uid") Long uid);
 
     @Update("update yshop_user set integral=integral-#{score}" +
-            " where id=#{uid}")
+            " where id=#{uid} and integral>=#{score}")
     int decScore(@Param("score") Integer score, @Param("uid") Long uid);
+
+    @Update("update yshop_user set integral=integral+#{score}" +
+            " where id=#{uid}")
+    int incScore(@Param("score") BigDecimal score, @Param("uid") Long uid);
 
     @Update("update yshop_user set pay_count=pay_count+1" +
             " where id=#{uid}")

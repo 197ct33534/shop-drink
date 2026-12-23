@@ -11,10 +11,10 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum WithdrawalStatusEnum {
-    STATUS_0(0,"未审核"),
-    STATUS_1(1,"待到账"),
-    STATUS_2(2,"审核拒绝"),
-    STATUS_3(3,"已到账");
+    STATUS_0(0,"Chờ duyệt"),
+    STATUS_1(1,"Chờ tiền về tài khoản"),
+    STATUS_2(2,"Đã từ chối"),
+    STATUS_3(3,"Đã nhận tiền");
 
     private Integer value;
     private String desc;

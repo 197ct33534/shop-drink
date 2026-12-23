@@ -18,12 +18,12 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public enum BillEnum {
 
-	PM_0(0,"支出"),
-	PM_1(1,"获得"),
+	PM_0(0,"Chi"),
+	PM_1(1,"Nhận"),
 
-	STATUS_0(0,"默认"),
-	STATUS_1(1,"有效"),
-	STATUS_2(2,"无效");
+	STATUS_0(0,"Mặc định"),
+	STATUS_1(1,"Hợp lệ"),
+	STATUS_2(2,"Không hợp lệ");
 
 
 

@@ -8,19 +8,19 @@ import lombok.Data;
 @Data
 public class FileCreateReqVO {
 
-    @NotNull(message = "文件配置编号不能为空")
+    @NotNull(message = "ID cấu hình tệp không được để trống")
     @Schema(description = "文件配置编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11")
     private Long configId;
 
-    @NotNull(message = "文件路径不能为空")
+    @NotNull(message = "Đường dẫn tệp không được để trống")
     @Schema(description = "文件路径", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop.jpg")
     private String path;
 
-    @NotNull(message = "原文件名不能为空")
+    @NotNull(message = "Tên tệp gốc không được để trống")
     @Schema(description = "原文件名", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop.jpg")
     private String name;
 
-    @NotNull(message = "文件 URL不能为空")
+    @NotNull(message = "URL tệp không được để trống")
     @Schema(description = "文件 URL", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.yixiang.co/yshop.jpg")
     private String url;
 

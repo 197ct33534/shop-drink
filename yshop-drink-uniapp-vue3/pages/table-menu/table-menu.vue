@@ -51,6 +51,8 @@
         </GuestButton>
       </div>
 
+      <p v-if="orderError && !pendingOrder && !draft.length" class="alert-note" role="alert">{{ orderError }}</p>
+
       <nav v-if="categories.length" class="category-nav" aria-label="Danh mục thức uống">
         <GuestButton class="control chip" :class="{ selected: activeCategory === null }" :aria-pressed="activeCategory === null"
           @click="showCategory(null)">Tất cả</GuestButton>
@@ -73,7 +75,7 @@
         </div>
         <div class="drink-grid">
           <article v-for="item in category.goodsList" :key="item.id" class="drink-card">
-            <DrinkCup :name="item.storeName" fluid />
+            <DrinkCup :src="item.image" :name="item.storeName" fluid />
             <div class="drink-details">
               <h3>{{ item.storeName }}</h3>
               <span>{{ item.displayPrice ? 'từ ' + item.displayPrice : 'Hỏi giá tại quầy' }}</span>
@@ -111,7 +113,7 @@
         <div class="panel cart-lines">
           <article v-for="line in draft" :key="line.key" class="editable-line">
             <div class="line">
-              <DrinkCup :name="line.name" :size="52" />
+              <DrinkCup :src="imageFor(line)" :name="line.name" :size="52" />
               <div class="line-info">
                 <h3>{{ line.name }} × {{ line.quantity }}</h3>
                 <p v-if="line.options.length">{{ line.options.join(' · ') }}</p>
@@ -162,7 +164,7 @@
             <h2>{{ cupCount }} ly đã chọn</h2>
             <GuestButton class="control" :disabled="!!pendingOrder" @click="scrollToSection('#guest-cart')">Sửa món</GuestButton>
           </div>
-          <GuestOrderLines :items="reviewItems" :format-price="formatVndPrice" />
+          <GuestOrderLines :image-for="imageFor" :items="reviewItems" :format-price="formatVndPrice" />
         </div>
         <div class="panel checkout">
           <p v-if="deliveryShopId" class="amount-row"><span>Phí giao · {{ quote.distanceMeters }} m</span><strong>{{ formatVndPrice(quote.deliveryFee) }}</strong></p>
@@ -207,7 +209,7 @@
           <GuestOrderProgress :status="receipt.preparationStatus" :label="receipt.preparation" />
           <div class="panel checkout">
             <h2 v-if="receiptItems.length">Món đã gọi</h2>
-            <GuestOrderLines v-if="receiptItems.length" :items="receiptItems" :format-price="formatVndPrice" />
+            <GuestOrderLines :image-for="imageFor" v-if="receiptItems.length" :items="receiptItems" :format-price="formatVndPrice" />
             <template v-if="deliveryShopId">
               <p>{{ receipt.address }}</p>
               <p class="amount-row"><span>Phí giao · {{ receipt.distanceMeters }} m</span><strong>{{ formatVndPrice(receipt.deliveryFee) }}</strong></p>
@@ -258,7 +260,7 @@
       <div v-if="activeItem" class="option-sheet">
         <div class="sheet-handle" aria-hidden="true"></div>
         <header class="sheet-heading">
-          <DrinkCup :name="activeItem.storeName" :size="76" />
+          <DrinkCup :src="activeItem.image" :name="activeItem.storeName" :size="76" />
           <div>
             <h2 id="option-title">{{ activeItem.storeName }}</h2>
             <p>{{ activeItem.displayPrice ? 'từ ' + activeItem.displayPrice : 'Hỏi giá tại quầy' }}</p>
@@ -293,7 +295,9 @@
               <small v-if="draftSelection">Ghi chú áp dụng cho các ly có cùng tùy chọn.</small>
             </label>
             <p v-if="!allSelected" class="selection-note">Chọn đủ tùy chọn để xem giá.</p>
-            <p v-else-if="!remaining" class="alert-note">Tùy chọn này đã hết hoặc bạn đã chọn đủ số ly còn lại.</p>
+            <p v-else-if="!remaining" class="alert-note">
+              {{ cartFull ? 'Giỏ hàng đã đủ ' + maxCartLines + ' món khác nhau. Vui lòng gửi đơn này trước.' : 'Tùy chọn này đã hết hoặc bạn đã chọn đủ số ly còn lại.' }}
+            </p>
           </template>
         </div>
         <footer v-if="product && allSelected && remaining" class="sheet-footer">
@@ -316,6 +320,7 @@
 
 <script setup>
 import { computed, h, nextTick, ref, watch } from 'vue'
+import { lineImage } from '@/utils/drinkImage.mjs'
 import DrinkCup from '@/components/guest/DrinkCup.vue'
 import GuestIcon from '@/components/guest/GuestIcon.vue'
 import GuestOrderLines from '@/components/guest/GuestOrderLines.vue'
@@ -324,6 +329,7 @@ import { normalizeDrinkName } from '@/utils/drinkVisual.js'
 import '@/static/style/shop-drink-tokens.css'
 import { onLoad } from '@dcloudio/uni-app'
 import { createGuestDelivery, createGuestDeliveryVietQr, createTableOrder, createTableOrderVietQr, getGuestDeliveryReceipt, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteGuestDelivery, quoteTableMenu, resolveTable } from '@/api/goods'
+import { maxCartLines, mergeStoredOrders, orderRejection, quoteFailure, reconcileDelivery, remainingQuantity, repriceCart } from './cart.mjs'
 import { reconcileQuote, vndAmount } from './quote.mjs'
 import { getOptionGroups, resolveSelection } from './sku.mjs'
 import { compactReceiptLinks, compactReceipts, guestOrderingEnabled, hasReceiptIdentity, newOrderRequestId, parseReceipt, qrReceiptDigest } from './receipt.mjs'
@@ -397,13 +403,15 @@ const cartTotal = computed(() => {
 const canSubmitOrder = computed(() => guestOrderingEnabled && !error.value && shop.value?.currency === 'VND')
 const showCartBar = computed(() => canSubmitOrder.value && draft.value.length > 0)
 const orderLocation = computed(() => deliveryShopId.value ? 'Giao hàng mô phỏng' : tableLabel(table.value))
-const activeItem = computed(() => categories.value
-  .flatMap(category => category.goodsList).find(item => item.id === activeId.value))
-const reviewItems = computed(() => (quote.value?.items ?? []).map(line => ({
-  ...line,
-  options: draft.value.find(item => item.key === line.key)?.options ?? [],
-})))
-const receiptItems = computed(() => confirmedItems.get(viewedOrder.value?.orderId) ?? [])
+const menuItems = computed(() => categories.value
+  .flatMap(category => category.goodsList))
+const imageFor = line => lineImage(menuItems.value, line)
+const activeItem = computed(() => menuItems.value.find(item => item.id === activeId.value))
+const reviewItems = computed(() => (quote.value?.items ?? []).map(line => {
+  const item = draft.value.find(item => item.key === line.key)
+  return { ...line, productId: line.productId ?? item?.productId, options: item?.options ?? [] }
+}))
+const receiptItems = computed(() => confirmedItems.get(viewedOrder.value?.orderId) ?? receipt.value?.items ?? [])
 const groups = computed(() => {
   if (!product.value) return []
   return getOptionGroups(product.value).map(group => group.label === 'Size' ? { ...group, label: 'Cỡ ly' } : group)
@@ -412,12 +420,9 @@ const allSelected = computed(() => selections.value.length === groups.value.leng
 const selection = computed(() => product.value ? resolveSelection(product.value, groups.value, selections.value) : null)
 const selectionKey = computed(() => selection.value ? JSON.stringify([activeId.value, selection.value.sku ?? '']) : '')
 const draftSelection = computed(() => draft.value.find(line => line.key === selectionKey.value))
-const remaining = computed(() => {
-  const stock = Number(selection.value?.stock)
-  if (!Number.isSafeInteger(stock) || stock <= 0) return 0
-  const inDraft = draftSelection.value?.quantity ?? 0
-  return Math.max(0, stock - inDraft)
-})
+const cartFull = computed(() => !!selection.value && !draftSelection.value && draft.value.length >= maxCartLines)
+const remaining = computed(() => cartFull.value ? 0
+  : remainingQuantity(selection.value?.stock, draftSelection.value?.quantity ?? 0))
 const selectedPrice = computed(() => shop.value?.currency === 'VND' ? vndAmount(selection.value?.price) : null)
 const selectedTotal = computed(() => selectedPrice.value == null ? '' : formatVndPrice(selectedPrice.value * quantity.value))
 let productRequest = 0
@@ -613,49 +618,43 @@ async function loadQuote() {
     return
   }
   quotePending.value = true
+  orderError.value = ''
   try {
     if (deliveryShopId.value) {
       const destination = destinationId.value
-      const result = await quoteGuestDelivery({ shopId: deliveryShopId.value, destinationId: destination }, publicRequest)
+      const result = await quoteGuestDelivery({ shopId: deliveryShopId.value, destinationId: destination, items }, publicRequest)
       if (request !== quoteRequest) return
-      const deliveryFee = vndAmount(result?.deliveryFee)
-      const minimum = vndAmount(result?.minimumOrderAmount)
-      const subtotal = vndAmount(draft.value.reduce((total, line) => total + line.price * line.quantity, 0))
-      if (result?.simulated !== true || result.currency !== 'VND' || Number(result.shopId) !== deliveryShopId.value ||
-          result.destinationId !== destination || !Number.isSafeInteger(result.distanceMeters) ||
-          result.distanceMeters < 0 || deliveryFee == null || minimum == null || subtotal == null ||
-          draft.value.some(line => line.price == null) || vndAmount(subtotal + deliveryFee) == null) {
-        throw new Error('Invalid delivery quote')
-      }
-      if (subtotal < minimum) {
-        quoteError.value = 'Đơn giao hàng tối thiểu ' + formatVndPrice(minimum) + '.'
+      const confirmed = reconcileDelivery(result, deliveryShopId.value, destination, items)
+      if (!confirmed) throw new Error('Invalid delivery quote')
+      draft.value = repriceCart(draft.value, confirmed.items)
+      if (confirmed.subtotal < confirmed.minimum) {
+        quoteError.value = 'Đơn giao hàng tối thiểu ' + formatVndPrice(confirmed.minimum) + '.'
         return
       }
-      quote.value = {
-        items: draft.value.map(line => ({ ...line, lineTotal: line.price * line.quantity })),
-        total: subtotal + deliveryFee,
-        deliveryFee,
-        distanceMeters: result.distanceMeters,
-      }
+      quote.value = confirmed
       return
     }
     const result = await quoteTableMenu({ token, items, ...(code ? { voucherCode: code } : {}) }, publicRequest)
     if (request !== quoteRequest) return
     const confirmed = reconcileQuote(result, confirmedTable, items, Boolean(code))
     if (!confirmed) throw new Error('Invalid quote response')
+    draft.value = repriceCart(draft.value, confirmed.items)
     quote.value = { ...confirmed, ...(code ? { voucherCode: code } : {}) }
   } catch (failure) {
     if (request === quoteRequest) {
       const code = Number(failure?.data?.code ?? failure?.status)
+      const known = quoteFailure(failure)
+      if (known) {
+        quoteError.value = known
+        return
+      }
       if (deliveryShopId.value) {
         quoteError.value = code === 409 ? 'Điểm giao nằm ngoài vùng phục vụ.' : 'Không lấy được phí giao hàng. Vui lòng thử lại.'
         return
       }
       quoteError.value = code === 404
         ? 'Mã QR này không còn dùng được. Vui lòng hỏi nhân viên.'
-        : code === 400 && voucherCode.value.trim()
-          ? 'Mã giảm giá chưa áp dụng được. Hãy kiểm tra mã hoặc giá trị đơn.'
-          : 'Không lấy được báo giá. Vui lòng kiểm tra lại món hoặc hỏi nhân viên.'
+        : 'Không lấy được báo giá. Vui lòng kiểm tra lại món hoặc hỏi nhân viên.'
     }
   } finally {
     if (request === quoteRequest) {
@@ -671,9 +670,11 @@ function orderStorageKey() {
     : 'yshop:guest-orders:' + confirmedTable.shopId + ':' + confirmedTable.id
 }
 
-function storeOrders(nextPending, nextReceipts) {
+function storeOrders(nextPending, receipts, ownRequestId = pendingOrder.value?.requestId) {
   const key = orderStorageKey()
-  uni.setStorageSync(key, { pending: nextPending, receipts: nextReceipts })
+  const merged = mergeStoredOrders(uni.getStorageSync(key), nextPending, receipts, ownRequestId)
+  const nextReceipts = compactReceipts(merged.receipts)
+  uni.setStorageSync(key, { pending: merged.pending, receipts: nextReceipts })
   pendingOrder.value = nextPending
   savedReceipts.value = nextReceipts
   if (receiptDigest && nextReceipts.length) {
@@ -713,7 +714,7 @@ async function restoreOrders() {
     const pending = data?.pending
     const age = Date.now() - pending?.at
     const recent = age >= 0 && age < 7 * 24 * 60 * 60 * 1000
-    storeOrders(recent ? pending : null, compactReceipts(data?.receipts))
+    storeOrders(recent ? pending : null, compactReceipts(data?.receipts), pending?.requestId)
   } catch {
     return
   }
@@ -740,7 +741,7 @@ async function submitOrder() {
     }
   }
 
-  const { requestId, expectedTotal, items, voucherCode: quotedVoucher } = pendingOrder.value
+  const { requestId, expectedTotal, items, voucherCode: quotedVoucher, uncertain } = pendingOrder.value
   sendingOrder.value = true
   try {
     const result = deliveryShopId.value
@@ -758,21 +759,17 @@ async function submitOrder() {
     scrollToSection('#guest-orders')
     await loadReceipt(entry)
   } catch (failure) {
-    const code = Number(failure?.data?.code)
-    if (code === 1009000101 || (quotedVoucher && code === 400)) {
-      try {
-        storeOrders(null, savedReceipts.value)
-        clearQuote()
-        orderError.value = code === 400
-          ? 'Mã giảm giá chưa áp dụng được. Hãy kiểm tra mã và xem lại báo giá.'
-          : 'Giá đã thay đổi. Vui lòng xem lại báo giá trước khi gửi đơn.'
-      } catch {
-        orderError.value = 'Không cập nhật được yêu cầu đã lưu. Vui lòng gọi nhân viên.'
-      }
-    } else {
-      orderError.value = 'Chưa xác nhận được đơn. Bạn có thể thử gửi lại hoặc hỏi nhân viên.'
+    const rejection = orderRejection(failure, uncertain)
+    try {
+      storeOrders(rejection ? null : { ...pendingOrder.value, uncertain: true }, savedReceipts.value)
+      if (rejection) clearQuote()
+      orderError.value = rejection ?? 'Chưa xác nhận được đơn. Bạn có thể thử gửi lại hoặc hỏi nhân viên.'
+    } catch {
+      orderError.value = 'Không cập nhật được yêu cầu đã lưu. Vui lòng gọi nhân viên.'
     }
-    scrollToSection(pendingOrder.value ? '#guest-orders' : '#guest-order-error')
+    if (pendingOrder.value) scrollToSection('#guest-orders')
+    else if (draft.value.length) scrollToSection('#guest-order-error')
+    else goToMenu()
   } finally {
     sendingOrder.value = false
   }

@@ -22,7 +22,7 @@ import {
 } from '@/api/user'
 
 
-const title = ref('内容')
+const title = ref('Nội dung')
 const content = ref('')
 
 onLoad((option) => {

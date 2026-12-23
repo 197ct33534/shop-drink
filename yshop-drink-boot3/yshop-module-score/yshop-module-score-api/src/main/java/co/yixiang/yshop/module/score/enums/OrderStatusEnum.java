@@ -13,11 +13,11 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public enum OrderStatusEnum {
 
-    STATUS__1(-1,"全部订单"),
-    STATUS_0(0,"待发货"),
-    STATUS_1(1,"待收货"),
-    STATUS_2(2,"已完成"),
-    STATUS_6(6,"已删除");
+    STATUS__1(-1,"Tất cả đơn"),
+    STATUS_0(0,"Chờ gửi hàng"),
+    STATUS_1(1,"Chờ nhận hàng"),
+    STATUS_2(2,"Đã hoàn tất"),
+    STATUS_6(6,"Đã xóa");
 
 
 

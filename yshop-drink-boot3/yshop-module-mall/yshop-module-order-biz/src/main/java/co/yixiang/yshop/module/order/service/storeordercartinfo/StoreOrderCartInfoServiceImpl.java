@@ -13,7 +13,6 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -44,7 +43,6 @@ public class StoreOrderCartInfoServiceImpl extends ServiceImpl<StoreOrderCartInf
      * @param numbers 商品数量
      * @param specs 商品规格
      */
-    @Async
     @Override
     public void saveCartInfo(Long oid, String orderId, List<String> productIds,List<String> numbers,List<String> specs) {
         log.info("==========添加购物车商品信息start===========");

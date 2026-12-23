@@ -29,7 +29,7 @@
       <el-row>
         <el-col :span="12">
           <el-form-item label="Số điện thoại" prop="mobile">
-            <el-input v-model="formData.mobile" maxlength="11" placeholder="Nhập số điện thoại" />
+            <el-input v-model="formData.mobile" maxlength="10" placeholder="Nhập số điện thoại" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -141,7 +141,7 @@ const formRules = reactive<FormRules>({
   ],
   mobile: [
     {
-      pattern: /^(?:(?:\+|00)86)?1(?:3[\d]|4[5-79]|5[0-35-9]|6[5-7]|7[0-8]|8[\d]|9[189])\d{8}$/,
+      pattern: /^0[35789]\d{8}$/,
       message: 'Nhập số điện thoại hợp lệ',
       trigger: 'blur'
     }

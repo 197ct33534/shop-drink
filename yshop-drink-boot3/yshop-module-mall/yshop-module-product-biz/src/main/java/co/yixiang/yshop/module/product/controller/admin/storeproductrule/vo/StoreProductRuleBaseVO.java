@@ -19,11 +19,11 @@ public class StoreProductRuleBaseVO {
     private Integer id;
 
     @Schema(description = "规格名称", required = true, example = "赵六")
-    @NotNull(message = "规格名称不能为空")
+    @NotNull(message = "Bạn chưa nhập tên tùy chọn")
     private String ruleName;
 
     @Schema(description = "规格值", required = true)
-    @NotNull(message = "规格值不能为空")
+    @NotNull(message = "Bạn chưa nhập giá trị tùy chọn")
     private JSONArray ruleValue;
 
 }

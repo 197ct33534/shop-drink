@@ -12,7 +12,7 @@ import jakarta.validation.constraints.*;
 public class ServiceUpdateReqVO extends ServiceBaseVO {
 
     @Schema(description = "id", required = true, example = "6335")
-    @NotNull(message = "id不能为空")
+    @NotNull(message = "Thiếu mã định danh")
     private Long id;
 
 }

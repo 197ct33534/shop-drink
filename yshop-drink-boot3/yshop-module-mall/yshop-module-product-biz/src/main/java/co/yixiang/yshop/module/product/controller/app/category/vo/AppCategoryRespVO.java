@@ -16,15 +16,15 @@ public class AppCategoryRespVO {
     private Long id;
 
     @Schema(description = "父分类编号", required = true, example = "1")
-    @NotNull(message = "父分类编号不能为空")
+    @NotNull(message = "Thiếu mã danh mục cha")
     private Long parentId;
 
     @Schema(description = "分类名称", required = true, example = "办公文具")
-    @NotBlank(message = "分类名称不能为空")
+    @NotBlank(message = "Bạn chưa nhập tên danh mục")
     private String name;
 
     @Schema(description = "分类图片", required = true)
-    @NotBlank(message = "分类图片不能为空")
+    @NotBlank(message = "Bạn chưa chọn ảnh danh mục")
     private String picUrl;
 
     @Schema(description = "商品列表", required = true)

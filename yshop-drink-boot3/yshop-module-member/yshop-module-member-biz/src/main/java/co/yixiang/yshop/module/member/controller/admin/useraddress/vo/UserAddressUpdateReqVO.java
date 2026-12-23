@@ -13,7 +13,7 @@ import java.util.*;
 public class UserAddressUpdateReqVO extends UserAddressBaseVO {
 
     @Schema(description = "用户地址id", required = true, example = "24169")
-    @NotNull(message = "用户地址id不能为空")
+    @NotNull(message = "Thiếu mã địa chỉ")
     private Long id;
 
 }

@@ -14,7 +14,7 @@ import static co.yixiang.yshop.framework.common.util.date.DateUtils.FORMAT_YEAR_
 public class UserUpdateReqVO extends UserBaseVO {
 
     @Schema(description = "用户id", required = true, example = "16370")
-    @NotNull(message = "用户id不能为空")
+    @NotNull(message = "Thiếu mã người dùng")
     private Long id;
 
     @Schema(description = "用户密码（跟pwd）")

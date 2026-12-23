@@ -15,15 +15,15 @@ import jakarta.validation.constraints.*;
 public class ServiceBaseVO {
 
     @Schema(description = "标题", required = true, example = "张三")
-    @NotNull(message = "标题不能为空")
+    @NotNull(message = "Bạn chưa nhập tiêu đề")
     private String name;
 
     @Schema(description = "图标", required = true)
-    @NotNull(message = "图标不能为空")
+    @NotNull(message = "Bạn chưa chọn biểu tượng")
     private String image;
 
     @Schema(description = "类型:pages=页面,miniprogram=跳转小程序,menu=菜单,content=内容,call=电话", required = true, example = "1")
-    @NotNull(message = "类型不能为空")
+    @NotNull(message = "Bạn chưa chọn loại")
     private String type;
 
     @Schema(description = "详情", required = true)

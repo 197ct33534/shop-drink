@@ -154,7 +154,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await StoreProductRuleApi.exportStoreProductRule(queryParams)
-    download.excel(data, 'quy-tac-tuy-chon.xls')
+    download.excel(data, 'quy-tac-tuy-chon.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

@@ -18,11 +18,11 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public enum PayTypeEnum {
 
-	CASH("cash","现金支付"),
-	ALI("alipay","支付宝支付"),
-	WEIXIN("weixin","微信支付"),
-	YUE("yue","余额支付"),
-	INTEGRAL("integral","积分兑换");
+	CASH("cash","Tiền mặt"),
+	ALI("alipay","Alipay"),
+	WEIXIN("weixin","WeChat Pay"),
+	YUE("yue","Số dư tài khoản"),
+	INTEGRAL("integral","Đổi điểm");
 
 
 	private String value;

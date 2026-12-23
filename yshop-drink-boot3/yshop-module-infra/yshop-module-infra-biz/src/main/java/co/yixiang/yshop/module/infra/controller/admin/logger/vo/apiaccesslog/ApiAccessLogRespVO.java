@@ -16,81 +16,81 @@ import java.time.LocalDateTime;
 public class ApiAccessLogRespVO {
 
     @Schema(description = "日志主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("日志主键")
+    @ExcelProperty("ID nhật ký")
     private Long id;
 
     @Schema(description = "链路追踪编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "66600cb6-7852-11eb-9439-0242ac130002")
-    @ExcelProperty("链路追踪编号")
+    @ExcelProperty("Mã truy vết")
     private String traceId;
 
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
-    @ExcelProperty("用户编号")
+    @ExcelProperty("Mã người dùng")
     private Long userId;
 
     @Schema(description = "用户类型，参见 UserTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @ExcelProperty(value = "用户类型", converter = DictConvert.class)
+    @ExcelProperty(value = "Loại người dùng", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.USER_TYPE)
     private Integer userType;
 
     @Schema(description = "应用名", requiredMode = Schema.RequiredMode.REQUIRED, example = "dashboard")
-    @ExcelProperty("应用名")
+    @ExcelProperty("Tên ứng dụng")
     private String applicationName;
 
     @Schema(description = "请求方法名", requiredMode = Schema.RequiredMode.REQUIRED, example = "GET")
-    @ExcelProperty("请求方法名")
+    @ExcelProperty("Phương thức yêu cầu")
     private String requestMethod;
 
     @Schema(description = "请求地址", requiredMode = Schema.RequiredMode.REQUIRED, example = "/xxx/yyy")
-    @ExcelProperty("请求地址")
+    @ExcelProperty("Địa chỉ yêu cầu")
     private String requestUrl;
 
     @Schema(description = "请求参数")
-    @ExcelProperty("请求参数")
+    @ExcelProperty("Tham số yêu cầu")
     private String requestParams;
 
     @Schema(description = "响应结果")
-    @ExcelProperty("响应结果")
+    @ExcelProperty("Kết quả phản hồi")
     private String responseBody;
 
     @Schema(description = "用户 IP", requiredMode = Schema.RequiredMode.REQUIRED, example = "127.0.0.1")
-    @ExcelProperty("用户 IP")
+    @ExcelProperty("IP người dùng")
     private String userIp;
 
     @Schema(description = "浏览器 UA", requiredMode = Schema.RequiredMode.REQUIRED, example = "Mozilla/5.0")
-    @ExcelProperty("浏览器 UA")
+    @ExcelProperty("User-Agent của trình duyệt")
     private String userAgent;
 
     @Schema(description = "操作模块", requiredMode = Schema.RequiredMode.REQUIRED, example = "商品模块")
-    @ExcelProperty("操作模块")
+    @ExcelProperty("Mô-đun thao tác")
     private String operateModule;
 
     @Schema(description = "操作名", requiredMode = Schema.RequiredMode.REQUIRED, example = "创建商品")
-    @ExcelProperty("操作名")
+    @ExcelProperty("Tên thao tác")
     private String operateName;
 
     @Schema(description = "操作分类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "操作分类", converter = DictConvert.class)
+    @ExcelProperty(value = "Loại thao tác", converter = DictConvert.class)
     @DictFormat(co.yixiang.yshop.module.infra.enums.DictTypeConstants.OPERATE_TYPE)
     private Integer operateType;
 
     @Schema(description = "开始请求时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("开始请求时间")
+    @ExcelProperty("Thời gian bắt đầu yêu cầu")
     private LocalDateTime beginTime;
 
     @Schema(description = "结束请求时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("结束请求时间")
+    @ExcelProperty("Thời gian kết thúc yêu cầu")
     private LocalDateTime endTime;
 
     @Schema(description = "执行时长", requiredMode = Schema.RequiredMode.REQUIRED, example = "100")
-    @ExcelProperty("执行时长")
+    @ExcelProperty("Thời gian thực thi")
     private Integer duration;
 
     @Schema(description = "结果码", requiredMode = Schema.RequiredMode.REQUIRED, example = "0")
-    @ExcelProperty("结果码")
+    @ExcelProperty("Mã kết quả")
     private Integer resultCode;
 
     @Schema(description = "结果提示", example = "yshop，牛逼！")
-    @ExcelProperty("结果提示")
+    @ExcelProperty("Thông báo kết quả")
     private String resultMsg;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)

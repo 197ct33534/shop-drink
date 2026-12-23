@@ -15,22 +15,22 @@ import java.math.BigDecimal;
 public class StoreProductCreateReqVO extends StoreProductBaseVO {
 
     @Schema(description = "轮播图", required = true)
-    @NotNull(message = "轮播图不能为空")
+    @NotNull(message = "Bạn chưa chọn ảnh trình chiếu")
     private String sliderImage;
 
     @Schema(description = "商品简介", required = true)
-    @NotNull(message = "商品简介不能为空")
+    @NotNull(message = "Bạn chưa nhập mô tả ngắn về món")
     private String storeInfo;
 
     @Schema(description = "关键字", required = true)
-    @NotNull(message = "关键字不能为空")
+    @NotNull(message = "Bạn chưa nhập từ khóa")
     private String keyword;
 
     @Schema(description = "产品条码（一维码）")
     private String barCode;
 
     @Schema(description = "分类id", required = true, example = "4928")
-    @NotNull(message = "分类id不能为空")
+    @NotNull(message = "Thiếu mã danh mục")
     private String cateId;
 
     @Schema(description = "会员价格", example = "18248")

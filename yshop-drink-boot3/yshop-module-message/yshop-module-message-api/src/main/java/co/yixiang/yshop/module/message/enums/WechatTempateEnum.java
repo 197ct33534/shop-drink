@@ -18,12 +18,12 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum WechatTempateEnum {
-    PAY_SUCCESS("pay_success","支付成功通知"),
-    DELIVERY_SUCCESS("delivery_success","发货成功通知"),
-    REFUND_SUCCESS("refund_success","退款成功通知"),
-    RECHARGE_SUCCESS("recharge_success","充值成功通知"),
-    TEMPLATES("template","公众号模板消息"),
-    SUBSCRIBE("subscribe","小程序订阅消息");
+    PAY_SUCCESS("pay_success","Thông báo thanh toán thành công"),
+    DELIVERY_SUCCESS("delivery_success","Thông báo đã gửi hàng"),
+    REFUND_SUCCESS("refund_success","Thông báo hoàn tiền thành công"),
+    RECHARGE_SUCCESS("recharge_success","Thông báo nạp tiền thành công"),
+    TEMPLATES("template","Tin nhắn mẫu từ tài khoản chính thức WeChat"),
+    SUBSCRIBE("subscribe","Tin nhắn đăng ký từ Mini Program");
 
     private String value; //模板编号
     private String desc; //模板id

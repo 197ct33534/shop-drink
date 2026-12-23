@@ -200,23 +200,12 @@ public class AppStoreProductServiceImpl extends ServiceImpl<StoreProductMapper,S
     @Override
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void decProductStock(int num, Long productId, String unique, Long activityId, String type) {
-
-
-        int res = 0;
-        res =  storeProductAttrValueMapper.decStockIncSales(num,productId,unique);
-
-        if(res == 0) {
+        // 与扫码点餐使用相同的加锁顺序：先商品后规格，避免死锁
+        if (this.baseMapper.decStockIncSales(num, productId) == 0
+                || storeProductAttrValueMapper.decStockIncSales(num, productId, unique) == 0) {
             throw exception(PRODUCT_STOCK_LESS);
         }
-
-        int product = this.baseMapper.decStockIncSales(num, productId);
-        if (product == 0) {
-            throw exception(PRODUCT_STOCK_LESS);
-        }
-
-
     }
-
 
     /**
      * 增加库存 减少销量
@@ -227,12 +216,12 @@ public class AppStoreProductServiceImpl extends ServiceImpl<StoreProductMapper,S
      */
     @Override
     public void incProductStock(Integer num, Long productId, String unique, Long activityId, String type) {
+        //更新商品
+        this.baseMapper.incStockDecSales(num, productId);
         //处理属性sku
         if (StrUtil.isNotEmpty(unique)) {
             storeProductAttrValueMapper.incStockDecSales(num, productId, unique);
         }
-        //更新商品
-        this.baseMapper.incStockDecSales(num, productId);
     }
 
     /**
@@ -255,7 +244,7 @@ public class AppStoreProductServiceImpl extends ServiceImpl<StoreProductMapper,S
 
         int stock = this.getProductStock(productId, productAttrUnique, "");
         if (stock < cartNum) {
-            throw exception(new ErrorCode(1008003010, product.getStoreName() + "库存不足" + cartNum));
+            throw exception(new ErrorCode(1008003010, product.getStoreName() + "Không đủ hàng trong kho" + cartNum));
         }
 
     }

@@ -87,6 +87,14 @@ public interface AppStoreOrderService extends IService<StoreOrderDO> {
     void takeOrder(String orderId,Long uid);
 
     /**
+     * 门店完成订单，自取订单无需先发货
+     *
+     * @param orderId 单号
+     * @param uid     下单用户
+     */
+    void completeOrder(String orderId,Long uid);
+
+    /**
      * 申请退款
      * @param explain 退款备注
      * @param Img 图片

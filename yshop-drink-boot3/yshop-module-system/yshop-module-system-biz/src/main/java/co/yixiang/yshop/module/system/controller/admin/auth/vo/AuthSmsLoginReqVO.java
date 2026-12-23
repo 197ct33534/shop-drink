@@ -17,12 +17,12 @@ import jakarta.validation.constraints.NotEmpty;
 public class AuthSmsLoginReqVO {
 
     @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshopyuanma")
-    @NotEmpty(message = "手机号不能为空")
+    @NotEmpty(message = "Số điện thoại không được để trống")
     @Mobile
     private String mobile;
 
     @Schema(description = "短信验证码", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotEmpty(message = "验证码不能为空")
+    @NotEmpty(message = "Mã xác nhận không được để trống")
     private String code;
 
 }

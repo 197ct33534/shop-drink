@@ -12,7 +12,7 @@ import lombok.*;
 public class UserBillUpdateReqVO extends UserBillBaseVO {
 
     @Schema(description = "用户账单id", required = true, example = "22559")
-    @NotNull(message = "用户账单id不能为空")
+    @NotNull(message = "Thiếu mã giao dịch")
     private Long id;
 
 }

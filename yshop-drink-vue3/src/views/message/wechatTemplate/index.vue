@@ -162,7 +162,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await WechatTemplateApi.exportWechatTemplate(queryParams)
-    download.excel(data, 'mau-tin-wechat.xls')
+    download.excel(data, 'mau-tin-wechat.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

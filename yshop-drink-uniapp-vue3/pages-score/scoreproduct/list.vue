@@ -19,7 +19,7 @@
 						{{item.title}}
 					</view>
 					<view class="score-product-list__score">
-						消耗积分:{{item.score}}
+						{{item.score}} điểm
 					</view>
 				</view>
 			</template>
@@ -30,7 +30,7 @@
 						{{item.title}}
 					</view>
 					<view class="score-product-list__score">
-						消耗积分:{{item.score}}
+						{{item.score}} điểm
 					</view>
 				</view>
 			</template>
@@ -52,7 +52,7 @@ import {
 } from '@/api/score'
 const { proxy } = getCurrentInstance();
 
-const title = ref('积分商品')
+const title = ref('Quà đổi điểm')
 const list = ref([])
 const page = ref(1)
 const pagesize = ref(10)

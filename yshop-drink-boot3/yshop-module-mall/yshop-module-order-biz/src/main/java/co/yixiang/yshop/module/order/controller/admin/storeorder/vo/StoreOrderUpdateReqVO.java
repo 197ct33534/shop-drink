@@ -12,7 +12,7 @@ import jakarta.validation.constraints.*;
 public class StoreOrderUpdateReqVO extends StoreOrderBaseVO {
 
     @Schema(description = "订单ID", required = true, example = "31716")
-    @NotNull(message = "订单ID不能为空")
+    @NotNull(message = "Thiếu mã đơn hàng")
     private Long id;
 
     /**

@@ -7,6 +7,7 @@ import co.yixiang.yshop.module.order.dal.dataobject.ordernumber.OrderNumberDO;
 import co.yixiang.yshop.module.order.dal.mysql.ordernumber.OrderNumberMapper;
 import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService;
 import co.yixiang.yshop.module.store.service.delivery.DeliveryQuoteService;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -26,13 +28,15 @@ import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionU
 @RequiredArgsConstructor
 public class GuestTableOrderService {
     private static final ErrorCode TABLE_UNAVAILABLE = new ErrorCode(404, "Mã QR bàn không còn sử dụng được");
-    private static final ErrorCode CART_CHANGED = new ErrorCode(409, "Giá hoặc tồn kho đã thay đổi. Vui lòng kiểm tra lại.");
+    private static final ErrorCode CART_CHANGED = new ErrorCode(StoreTableQuoteService.ITEM_UNAVAILABLE_CODE,
+            "Món {} vừa hết hàng hoặc đổi giá.");
     private static final ErrorCode STALE_PRICE = new ErrorCode(1009000101, "Giá đã thay đổi. Vui lòng xem lại báo giá.");
     private static final ErrorCode REQUEST_CHANGED = new ErrorCode(409, "Mã yêu cầu đã được dùng cho một danh sách món khác.");
     private static final ErrorCode ORDERING_DISABLED = new ErrorCode(403, "Chi nhánh chưa nhận đơn qua mã QR.");
     private static final ErrorCode RECEIPT_UNAVAILABLE = new ErrorCode(404, "Không tìm thấy đơn hàng.");
     private static final ErrorCode DELIVERY_UNAVAILABLE = new ErrorCode(404, "Chi nhánh chưa nhận giao hàng.");
     private static final ErrorCode MINIMUM_ORDER = new ErrorCode(400, "Giá trị món chưa đạt mức tối thiểu để giao hàng.");
+    private static final ErrorCode ORDER_LIMIT = new ErrorCode(400, "Tổng đơn vượt hạn mức.");
     private static final BigDecimal MAX_TOTAL = BigDecimal.valueOf(999_999_999);
     private static final Pattern ORDER_ID_FORMAT = Pattern.compile("[a-f0-9]{32}");
     private static final Pattern REQUEST_ID_FORMAT = Pattern.compile("[A-Za-z0-9_-]{22,64}");
@@ -104,6 +108,20 @@ public class GuestTableOrderService {
         }
         saveSnapshots(orderId, quote, "Đã nhận đơn tại bàn", now);
         return new CreatedTableOrder(orderId, number.getId(), "VND", quote.subtotal(), quote.discount(), quote.total());
+    }
+
+    /** Prices a delivery cart from the live catalog, with the same rules as {@link #createDelivery}. */
+    @Transactional(readOnly = true)
+    public DeliveryCart quoteDelivery(AppGuestDeliveryOrderController.QuoteRequest request) {
+        var delivery = deliveryQuotes.quote(request.shopId(), request.destinationId());
+        var quote = quotes.quoteShop(request.shopId(), request.items());
+        var total = new BigDecimal(quote.total()).add(new BigDecimal(delivery.deliveryFee()));
+        if (total.compareTo(MAX_TOTAL) > 0) {
+            throw exception(ORDER_LIMIT);
+        }
+        return new DeliveryCart(request.shopId(), delivery.destinationId(), delivery.distanceMeters(), "VND",
+                quote.items(), quote.subtotal(), delivery.deliveryFee(), delivery.minimumOrderAmount(),
+                total.toPlainString(), delivery.simulated());
     }
 
     @Transactional
@@ -200,21 +218,21 @@ public class GuestTableOrderService {
                       AND (? <> '' OR price=?)
                 """, line.quantity(), line.quantity(), line.productId(), shopId, line.quantity(),
                 line.sku(), price) != 1) {
-            throw exception(CART_CHANGED);
+            throw exception(CART_CHANGED, line.name());
         }
         if (!line.sku().isEmpty() && jdbc.update("""
                 UPDATE yshop_store_product_attr_value
                 SET stock=stock-?, sales=sales+?
                 WHERE product_id=? AND BINARY sku=BINARY ? AND stock>=? AND price=?
                 """, line.quantity(), line.quantity(), line.productId(), line.sku(), line.quantity(), price) != 1) {
-            throw exception(CART_CHANGED);
+            throw exception(CART_CHANGED, line.name());
         }
     }
 
     public OrderReceipt getReceipt(AppGuestTableOrderController.ReceiptRequest request) {
         String key = receiptKey(request);
         return jdbc.query("""
-                SELECT order_id, number_id, guest_table_label, currency, total_price, coupon_price, pay_price,
+                SELECT id, order_id, number_id, guest_table_label, currency, total_price, coupon_price, pay_price,
                        status, paid, refund_status
                 FROM yshop_store_order
                 WHERE order_id=? AND uid=0 AND guest_table_id IS NOT NULL AND guest_request_key=?
@@ -225,7 +243,7 @@ public class GuestTableOrderService {
                 rs.getBigDecimal("coupon_price").toBigIntegerExact().toString(),
                 rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
                 preparationStatus(rs.getInt("status")),
-                rs.getInt("refund_status") == 2 ? "REFUNDED" : rs.getBoolean("paid") ? "PAID" : "UNPAID"),
+                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")), snapshots(rs.getLong("id"))),
                 request.orderId(), key)
                 .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
     }
@@ -233,7 +251,7 @@ public class GuestTableOrderService {
     public DeliveryReceipt getDeliveryReceipt(AppGuestTableOrderController.ReceiptRequest request) {
         String key = receiptKey(request);
         return jdbc.query("""
-                SELECT order_id, number_id, currency, total_price, pay_price, pay_postage, pay_type,
+                SELECT id, order_id, number_id, currency, total_price, pay_price, pay_postage, pay_type,
                        user_address, guest_delivery_destination_id, guest_delivery_distance_meters,
                        status, paid, refund_status
                 FROM yshop_store_order
@@ -245,9 +263,24 @@ public class GuestTableOrderService {
                 rs.getBigDecimal("pay_postage").toBigIntegerExact().toString(), rs.getString("user_address"),
                 rs.getString("guest_delivery_destination_id"), rs.getLong("guest_delivery_distance_meters"),
                 preparationStatus(rs.getInt("status")),
-                deliveryPaymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
-                rs.getString("pay_type")), request.orderId(), key)
+                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
+                rs.getString("pay_type"), snapshots(rs.getLong("id"))), request.orderId(), key)
                 .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
+    }
+
+    /** Lines saved with the order, so a receipt keeps its content after the catalog changes. */
+    private List<ReceiptLine> snapshots(long orderId) {
+        return jdbc.query("""
+                SELECT title, number, price, cart_info FROM yshop_store_order_cart_info WHERE oid=? ORDER BY id
+                """, (rs, row) -> {
+            var line = JsonUtils.parseObject(rs.getString("cart_info"), StoreTableQuoteService.QuoteLine.class);
+            var price = rs.getBigDecimal("price").toBigIntegerExact();
+            int quantity = rs.getInt("number");
+            var options = line == null || line.sku() == null || line.sku().isEmpty()
+                    ? List.<String>of() : List.of(line.sku().split(",", -1));
+            return new ReceiptLine(rs.getString("title"), quantity, options, line == null ? null : line.note(),
+                    price.toString(), price.multiply(BigInteger.valueOf(quantity)).toString());
+        }, orderId);
     }
 
     private static String receiptKey(AppGuestTableOrderController.ReceiptRequest request) {
@@ -269,7 +302,7 @@ public class GuestTableOrderService {
         };
     }
 
-    public static String deliveryPaymentStatus(boolean paid, int refundStatus) {
+    public static String paymentStatus(boolean paid, int refundStatus) {
         return switch (refundStatus) {
             case 2 -> "REFUNDED";
             case 1 -> "REFUND_REVIEW";
@@ -284,9 +317,18 @@ public class GuestTableOrderService {
 
     public record OrderReceipt(String orderId, Long numberId, String tableLabel, String currency, String subtotal,
                                String discount, String total,
-                               String preparationStatus, String paymentStatus) {}
+                               String preparationStatus, String paymentStatus, List<ReceiptLine> items) {}
+
+    public record ReceiptLine(String name, int quantity, List<String> options,
+                              @JsonInclude(JsonInclude.Include.NON_NULL) String note,
+                              String unitPrice, String lineTotal) {}
+
+    public record DeliveryCart(Integer shopId, String destinationId, long distanceMeters, String currency,
+                               List<StoreTableQuoteService.QuoteLine> items, String subtotal, String deliveryFee,
+                               String minimumOrderAmount, String total, boolean simulated) {}
 
     public record DeliveryReceipt(String orderId, Long numberId, String currency, String subtotal, String total,
                                   String deliveryFee, String address, String destinationId, long distanceMeters,
-                                  String preparationStatus, String paymentStatus, String paymentMethod) {}
+                                  String preparationStatus, String paymentStatus, String paymentMethod,
+                                  List<ReceiptLine> items) {}
 }

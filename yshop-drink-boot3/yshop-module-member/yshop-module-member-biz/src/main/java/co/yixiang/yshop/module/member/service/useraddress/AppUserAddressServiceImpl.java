@@ -14,6 +14,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 
@@ -42,7 +43,11 @@ public class AppUserAddressServiceImpl extends ServiceImpl<UserAddressMapper,Use
      * @return id 地址id
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Long addAndEdit(Long uid, AppAddressParam param){
+        if(StrUtil.isNotBlank(param.getId())){
+            requireOwned(uid, param.getId());
+        }
         if(ShopCommonEnum.ENABLE_1.getValue().equals(param.getIsDefault())){
             userAddressMapper.update(UserAddressDO.builder().isDefault(ShopCommonEnum.DEFAULT_0.getValue()).build(),
                     new LambdaQueryWrapper<UserAddressDO>().eq(UserAddressDO::getUid,uid));
@@ -74,10 +79,9 @@ public class AppUserAddressServiceImpl extends ServiceImpl<UserAddressMapper,Use
      * @param addressId 地址id
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void setDefault(Long uid,String addressId){
-        if(StrUtil.isBlank(addressId) || !NumberUtil.isNumber(addressId)){
-            throw exception(USER_ADDRESS_PARAM_NOT_EXISTS);
-        }
+        requireOwned(uid, addressId);
         UserAddressDO address = new UserAddressDO();
         address.setIsDefault(ShopCommonEnum.DEFAULT_0.getValue());
         userAddressMapper.update(address,
@@ -89,6 +93,18 @@ public class AppUserAddressServiceImpl extends ServiceImpl<UserAddressMapper,Use
         userAddressMapper.updateById(userAddress);
     }
 
+
+    @Override
+    public UserAddressDO requireOwned(Long uid, String addressId) {
+        if (!NumberUtil.isLong(addressId)) {
+            throw exception(USER_ADDRESS_PARAM_NOT_EXISTS);
+        }
+        UserAddressDO address = getById(addressId);
+        if (address == null || !address.getUid().equals(uid)) {
+            throw exception(USER_ADDRESS_NOT_EXISTS);
+        }
+        return address;
+    }
 
     /**
      * 获取用户地址

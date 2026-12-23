@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.infra.controller.app.file;
 
+import co.yixiang.yshop.framework.security.core.annotations.PreAuthenticated;
 import cn.hutool.core.io.IoUtil;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import co.yixiang.yshop.module.infra.controller.app.file.vo.AppFileUploadReqVO;
@@ -28,6 +29,7 @@ public class AppFileController {
     private FileService fileService;
 
     @PostMapping("/upload")
+    @PreAuthenticated
     @Operation(summary = "上传文件")
     public CommonResult<String> uploadFile(AppFileUploadReqVO uploadReqVO) throws Exception {
         MultipartFile file = uploadReqVO.getFile();

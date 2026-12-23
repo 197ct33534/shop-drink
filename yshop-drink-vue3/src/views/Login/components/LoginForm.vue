@@ -117,8 +117,9 @@ const loginData = reactive({
   tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE,
   loginForm: {
     tenantName: 'yshop',
-    username: 'admin',
-    password: 'admin123',
+    // Chỉ điền sẵn khi chạy dev, bản build không chứa tài khoản mẫu
+    username: import.meta.env.DEV ? 'admin' : '',
+    password: import.meta.env.DEV ? 'admin123' : '',
     captchaVerification: '',
     rememberMe: false
   }

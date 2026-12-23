@@ -15,7 +15,7 @@ const download0 = (data: Blob, fileName: string, mineType: string) => {
 const download = {
   // 下载 Excel 方法
   excel: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'application/vnd.ms-excel')
+    download0(data, fileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
   },
   // 下载 Word 方法
   word: (data: Blob, fileName: string) => {

@@ -108,7 +108,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = MissingServletRequestParameterException.class)
     public CommonResult<?> missingServletRequestParameterExceptionHandler(MissingServletRequestParameterException ex) {
         log.warn("[missingServletRequestParameterExceptionHandler]", ex);
-        return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数缺失:%s", ex.getParameterName()));
+        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Thiếu tham số: %s", ex.getParameterName()));
     }
 
     /**
@@ -119,7 +119,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public CommonResult<?> methodArgumentTypeMismatchExceptionHandler(MethodArgumentTypeMismatchException ex) {
         log.warn("[missingServletRequestParameterExceptionHandler]", ex);
-        return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数类型错误:%s", ex.getMessage()));
+        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Sai kiểu tham số: %s", ex.getMessage()));
     }
 
     /**
@@ -130,7 +130,7 @@ public class GlobalExceptionHandler {
         log.warn("[methodArgumentNotValidExceptionExceptionHandler][Request validation failed]");
         FieldError fieldError = ex.getBindingResult().getFieldError();
         assert fieldError != null; // 断言，避免告警
-        return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数不正确:%s", fieldError.getDefaultMessage()));
+        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Tham số không hợp lệ: %s", fieldError.getDefaultMessage()));
     }
 
     /**
@@ -141,7 +141,7 @@ public class GlobalExceptionHandler {
         log.warn("[handleBindException][Request binding failed]");
         FieldError fieldError = ex.getFieldError();
         assert fieldError != null; // 断言，避免告警
-        return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数不正确:%s", fieldError.getDefaultMessage()));
+        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Tham số không hợp lệ: %s", fieldError.getDefaultMessage()));
     }
 
     /**
@@ -151,7 +151,7 @@ public class GlobalExceptionHandler {
     public CommonResult<?> constraintViolationExceptionHandler(ConstraintViolationException ex) {
         log.warn("[constraintViolationExceptionHandler][Request validation failed]");
         ConstraintViolation<?> constraintViolation = ex.getConstraintViolations().iterator().next();
-        return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数不正确:%s", constraintViolation.getMessage()));
+        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Tham số không hợp lệ: %s", constraintViolation.getMessage()));
     }
 
     /**
@@ -174,7 +174,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoHandlerFoundException.class)
     public CommonResult<?> noHandlerFoundExceptionHandler(HttpServletRequest req, NoHandlerFoundException ex) {
         log.warn("[noHandlerFoundExceptionHandler]", ex);
-        return CommonResult.error(NOT_FOUND.getCode(), String.format("请求地址不存在:%s", ex.getRequestURL()));
+        return CommonResult.error(NOT_FOUND.getCode(), String.format("Không tìm thấy địa chỉ yêu cầu: %s", ex.getRequestURL()));
     }
 
     /**
@@ -185,7 +185,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public CommonResult<?> httpRequestMethodNotSupportedExceptionHandler(HttpRequestMethodNotSupportedException ex) {
         log.warn("[httpRequestMethodNotSupportedExceptionHandler]", ex);
-        return CommonResult.error(METHOD_NOT_ALLOWED.getCode(), String.format("请求方法不正确:%s", ex.getMessage()));
+        return CommonResult.error(METHOD_NOT_ALLOWED.getCode(), String.format("Phương thức yêu cầu không hợp lệ: %s", ex.getMessage()));
     }
 
     /**
@@ -300,43 +300,43 @@ public class GlobalExceptionHandler {
         if (message.contains("report_")) {
             log.error("[报表模块 yshop-module-report - 表结构未导入][参考 https://www.yixiang.co/report/ 开启]");
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                    "[报表模块 yshop-module-report - 表结构未导入][参考 https://www.yixiang.co/report/ 开启]");
+                    "[Chưa nhập cấu trúc bảng cho yshop-module-report]. Xem hướng dẫn bật tại https://www.yixiang.co/report/");
         }
         // 2. 工作流
         if (message.contains("bpm_")) {
             log.error("[工作流模块 yshop-module-bpm - 表结构未导入][参考 https://www.yixiang.co/bpm/ 开启]");
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                    "[工作流模块 yshop-module-bpm - 表结构未导入][参考 https://www.yixiang.co/bpm/ 开启]");
+                    "[Chưa nhập cấu trúc bảng cho yshop-module-bpm]. Xem hướng dẫn bật tại https://www.yixiang.co/bpm/");
         }
         // 3. 微信公众号
         if (message.contains("mp_")) {
             log.error("[微信公众号 yshop-module-mp - 表结构未导入][参考 https://www.yixiang.co/mp/build/ 开启]");
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                    "[微信公众号 yshop-module-mp - 表结构未导入][参考 https://www.yixiang.co/mp/build/ 开启]");
+                    "[Chưa nhập cấu trúc bảng cho yshop-module-mp]. Xem hướng dẫn bật tại https://www.yixiang.co/mp/build/");
         }
         // 4. 商城系统
         if (StrUtil.containsAny(message, "product_", "promotion_", "trade_")) {
             log.error("[商城系统 yshop-module-mall - 已禁用][参考 https://www.yixiang.co/mall/build/ 开启]");
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                    "[商城系统 yshop-module-mall - 已禁用][参考 https://www.yixiang.co/mall/build/ 开启]");
+                    "[Đã tắt yshop-module-mall]. Xem hướng dẫn bật tại https://www.yixiang.co/mall/build/");
         }
         // 5. ERP 系统
         if (message.contains("erp_")) {
             log.error("[ERP 系统 yshop-module-erp - 表结构未导入][参考 https://www.yixiang.co/erp/build/ 开启]");
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                    "[ERP 系统 yshop-module-erp - 表结构未导入][参考 https://www.yixiang.co/erp/build/ 开启]");
+                    "[Chưa nhập cấu trúc bảng cho yshop-module-erp]. Xem hướng dẫn bật tại https://www.yixiang.co/erp/build/");
         }
         // 6. CRM 系统
         if (message.contains("crm_")) {
             log.error("[CRM 系统 yshop-module-crm - 表结构未导入][参考 https://www.yixiang.co/crm/build/ 开启]");
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                    "[CRM 系统 yshop-module-crm - 表结构未导入][参考 https://www.yixiang.co/crm/build/ 开启]");
+                    "[Chưa nhập cấu trúc bảng cho yshop-module-crm]. Xem hướng dẫn bật tại https://www.yixiang.co/crm/build/");
         }
         // 7. 支付平台
         if (message.contains("pay_")) {
             log.error("[支付模块 yshop-module-pay - 表结构未导入][参考 https://www.yixiang.co/pay/build/ 开启]");
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                    "[支付模块 yshop-module-pay - 表结构未导入][参考 https://www.yixiang.co/pay/build/ 开启]");
+                    "[Chưa nhập cấu trúc bảng cho yshop-module-pay]. Xem hướng dẫn bật tại https://www.yixiang.co/pay/build/");
         }
         return null;
     }

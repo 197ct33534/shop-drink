@@ -41,7 +41,7 @@
 						</view>
 						<view class="mine-user__stat">
 							<view class="value font-size-extra-lg font-weight-bold text-color-base">
-								{{ isLogin ? member.nowMoney : 0 }}
+								{{ formatVnd(isLogin ? member.nowMoney : 0) }}
 							</view>
 							<view class="font-size-sm text-color-assist">Số dư</view>
 						</view>
@@ -94,7 +94,7 @@ import {
 import { useMainStore } from '@/store/store'
 import { storeToRefs } from 'pinia'
 import { onLoad,onShow} from '@dcloudio/uni-app'
-import { formatDateTime,kmUnit } from '@/utils/util'
+import { formatDateTime,formatVnd,kmUnit } from '@/utils/util'
 import {
   userGetUserInfo,
   mineService

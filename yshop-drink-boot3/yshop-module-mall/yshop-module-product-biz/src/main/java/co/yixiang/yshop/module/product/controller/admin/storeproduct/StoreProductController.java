@@ -107,11 +107,12 @@ public class StoreProductController {
         List<StoreProductDO> list = storeProductService.getStoreProductList(exportReqVO);
         // 导出 Excel
         List<StoreProductExcelVO> datas = StoreProductConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "danh-sach-mon.xls", "Sản phẩm", StoreProductExcelVO.class, datas);
+        ExcelUtils.write(response, "danh-sach-mon.xlsx", "Sản phẩm", StoreProductExcelVO.class, datas);
     }
 
     @Operation(summary = "获取商品信息")
     @GetMapping(value = "/info/{id}")
+    @PreAuthorize("@ss.hasPermission('shop:store-product:query')")
     public CommonResult<Map<String,Object>> info(@PathVariable Long id){
         Map<String, Object> result = storeProductService.getProductInfo(id);
         if (result.get("productInfo") instanceof ProductDto product) {
@@ -123,12 +124,14 @@ public class StoreProductController {
 
     @Operation(summary = "生成属性")
     @PostMapping(value = "/isFormatAttr/{id}")
+    @PreAuthorize("@ss.hasPermission('shop:store-product:query')")
     public CommonResult<Map<String,Object>> isFormatAttr(@PathVariable Long id,@RequestBody String jsonStr){
         return success(storeProductService.getFormatAttr(id,jsonStr,false));
     }
 
     @Operation(summary = "商品上架/下架")
     @GetMapping(value = "/sale")
+    @PreAuthorize("@ss.hasPermission('shop:store-product:update')")
     public CommonResult<Boolean> onSale(@RequestParam("id") Long id,@RequestParam("type") int status){
         storeProductService.onSale(id,status);
         return success(true);

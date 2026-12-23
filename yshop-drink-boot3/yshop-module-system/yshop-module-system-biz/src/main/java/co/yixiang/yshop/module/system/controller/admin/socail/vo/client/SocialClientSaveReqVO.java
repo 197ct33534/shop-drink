@@ -21,36 +21,36 @@ public class SocialClientSaveReqVO {
     private Long id;
 
     @Schema(description = "应用名", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop商城")
-    @NotNull(message = "应用名不能为空")
+    @NotNull(message = "Tên ứng dụng không được để trống")
     private String name;
 
     @Schema(description = "社交平台的类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "31")
-    @NotNull(message = "社交平台的类型不能为空")
+    @NotNull(message = "Loại mạng xã hội không được để trống")
     @InEnum(SocialTypeEnum.class)
     private Integer socialType;
 
     @Schema(description = "用户类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotNull(message = "用户类型不能为空")
+    @NotNull(message = "Loại người dùng không được để trống")
     @InEnum(UserTypeEnum.class)
     private Integer userType;
 
     @Schema(description = "客户端编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "wwd411c69a39ad2e54")
-    @NotNull(message = "客户端编号不能为空")
+    @NotNull(message = "Mã ứng dụng khách không được để trống")
     private String clientId;
 
     @Schema(description = "客户端密钥", requiredMode = Schema.RequiredMode.REQUIRED, example = "peter")
-    @NotNull(message = "客户端密钥不能为空")
+    @NotNull(message = "Khóa bí mật của ứng dụng khách không được để trống")
     private String clientSecret;
 
     @Schema(description = "授权方的网页应用编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2000045")
     private String agentId;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
+    @NotNull(message = "Trạng thái không được để trống")
     @InEnum(CommonStatusEnum.class)
     private Integer status;
 
-    @AssertTrue(message = "agentId 不能为空")
+    @AssertTrue(message = "agentId không được để trống")
     @JsonIgnore
     public boolean isAgentIdValid() {
         // 如果是企业微信，必须填写 agentId 属性

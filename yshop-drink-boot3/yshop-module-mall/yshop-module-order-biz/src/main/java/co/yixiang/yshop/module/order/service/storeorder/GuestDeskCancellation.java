@@ -53,8 +53,8 @@ public class GuestDeskCancellation {
         }
 
         // Share the order row lock with preparation and cash capture.
-        String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key IS NOT NULL"
-                + " AND pay_type IN ('cash', 'vietqr_simulated')" : "guest_table_id IS NOT NULL AND pay_type='cash'";
+        String scope = (delivery ? "order_type='takeout' AND guest_delivery_request_key IS NOT NULL"
+                : "guest_table_id IS NOT NULL") + " AND pay_type IN ('cash', 'vietqr_simulated')";
         var orders = jdbc.query("""
                 SELECT status, paid, refund_status, pay_type
                 FROM yshop_store_order

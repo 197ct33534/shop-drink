@@ -24,7 +24,7 @@ export function parseUrl(location) {
 
 const toAuth = () => {
   uni.showToast({
-    title: '暂未开放',
+    title: 'Tính năng chưa khả dụng',
     icon: 'none',
     duration: 2000,
   })

@@ -14,11 +14,11 @@ public class Demo02CategorySaveReqVO {
     private Long id;
 
     @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
-    @NotEmpty(message = "名字不能为空")
+    @NotEmpty(message = "Tên không được để trống")
     private String name;
 
     @Schema(description = "父级编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "6080")
-    @NotNull(message = "父级编号不能为空")
+    @NotNull(message = "ID cấp trên không được để trống")
     private Long parentId;
 
 }

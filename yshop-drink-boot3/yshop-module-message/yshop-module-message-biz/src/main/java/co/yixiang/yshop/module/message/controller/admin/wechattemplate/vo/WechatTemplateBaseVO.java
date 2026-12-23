@@ -15,11 +15,11 @@ import jakarta.validation.constraints.*;
 public class WechatTemplateBaseVO {
 
     @Schema(description = "模板编号", required = true)
-    @NotNull(message = "模板编号不能为空")
+    @NotNull(message = "Bạn chưa nhập mã mẫu")
     private String tempkey;
 
     @Schema(description = "模板名", required = true, example = "张三")
-    @NotNull(message = "模板名不能为空")
+    @NotNull(message = "Bạn chưa nhập tên mẫu")
     private String name;
 
     @Schema(description = "回复内容", required = true)
@@ -29,7 +29,7 @@ public class WechatTemplateBaseVO {
     private String tempid;
 
     @Schema(description = "状态", required = true, example = "1")
-    @NotNull(message = "状态不能为空")
+    @NotNull(message = "Bạn chưa chọn trạng thái")
     private Byte status;
 
     @Schema(description = "类型：template:模板消息 subscribe:订阅消息", example = "1")

@@ -21,17 +21,17 @@ public class AppUserNickVO {
     /**
      * 用户nickname
      */
-    @NotBlank(message = "用户昵称不能为空")
+    @NotBlank(message = "Bạn chưa nhập tên hiển thị")
     private String nickname;
     /**
      * 用户birthday
      */
-    @NotBlank(message = "生日不能为空")
+    @NotBlank(message = "Bạn chưa nhập ngày sinh")
     private String birthday;
     /**
      * avatar
      */
-    @NotBlank(message = "用户头像不能为空")
+    @NotBlank(message = "Bạn chưa chọn ảnh đại diện")
     private String avatar;
     /**
      * gender

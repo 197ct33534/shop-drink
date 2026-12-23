@@ -93,7 +93,7 @@ public class ShopAdsController {
         List<ShopAdsDO> list = adsService.getAdsList(exportReqVO);
         // 导出 Excel
         List<ShopAdsExcelVO> datas = ShopAdsConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "广告图管理.xls", "数据", ShopAdsExcelVO.class, datas);
+        ExcelUtils.write(response, "Ảnh quảng cáo.xlsx", "Dữ liệu", ShopAdsExcelVO.class, datas);
     }
 
 }

@@ -358,24 +358,24 @@ function timeFrom(timestamp = null, format = 'yyyy-mm-dd') {
 	let tips = ''
 	switch (true) {
 		case timer < 300:
-			tips = '刚刚'
+			tips = 'Vừa xong'
 			break
 		case timer >= 300 && timer < 3600:
-			tips = `${parseInt(timer / 60)}分钟前`
+			tips = `${parseInt(timer / 60)} phút trước`
 			break
 		case timer >= 3600 && timer < 86400:
-			tips = `${parseInt(timer / 3600)}小时前`
+			tips = `${parseInt(timer / 3600)} giờ trước`
 			break
 		case timer >= 86400 && timer < 2592000:
-			tips = `${parseInt(timer / 86400)}天前`
+			tips = `${parseInt(timer / 86400)} ngày trước`
 			break
 		default:
 			// 如果format为false，则无论什么时间戳，都显示xx之前
 			if (format === false) {
 				if (timer >= 2592000 && timer < 365 * 86400) {
-					tips = `${parseInt(timer / (86400 * 30))}个月前`
+					tips = `${parseInt(timer / (86400 * 30))} tháng trước`
 				} else {
-					tips = `${parseInt(timer / (86400 * 365))}年前`
+					tips = `${parseInt(timer / (86400 * 365))} năm trước`
 				}
 			} else {
 				tips = timeFormat(timestamp, format)

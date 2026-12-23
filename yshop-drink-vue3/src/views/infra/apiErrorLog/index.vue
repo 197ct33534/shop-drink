@@ -236,7 +236,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await ApiErrorLogApi.exportApiErrorLog(queryParams)
-    download.excel(data, 'nhat-ky-loi-api.xls')
+    download.excel(data, 'nhat-ky-loi-api.xlsx')
   } catch {
   } finally {
     exportLoading.value = false

@@ -21,7 +21,7 @@ public class AppAddressParam implements Serializable {
     private String id;
 
     @NotBlank
-    @Size(min = 1, max = 30,message = "长度超过了限制")
+    @Size(min = 1, max = 30,message = "Vượt quá độ dài cho phép")
     @Schema(description = "收货地址真实名字", required = true)
     private String realName;
 
@@ -32,7 +32,7 @@ public class AppAddressParam implements Serializable {
     private Integer isDefault;
 
     @NotBlank
-    @Size(min = 1, max = 60,message = "长度超过了限制")
+    @Size(min = 1, max = 60,message = "Vượt quá độ dài cho phép")
     @Schema(description = "收货详细地址", required = true)
     private String detail;
 

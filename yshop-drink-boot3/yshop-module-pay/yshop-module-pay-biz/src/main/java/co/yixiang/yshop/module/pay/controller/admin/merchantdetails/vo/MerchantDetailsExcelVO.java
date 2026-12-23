@@ -12,55 +12,55 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 public class MerchantDetailsExcelVO {
 
-    @ExcelProperty("列表id")
+    @ExcelProperty("ID bản ghi")
     private String detailsId;
 
-    @ExcelProperty("支付类型(支付渠道) 详情查看com.egzosn.pay.spring.boot.core.merchant.PaymentPlatform对应子类，aliPay 支付宝， wxPay微信..等等")
+    @ExcelProperty("Kênh thanh toán (aliPay = Alipay, wxPay = WeChat Pay)")
     private String payType;
 
-    @ExcelProperty("应用id")
+    @ExcelProperty("ID ứng dụng")
     private String appid;
 
-    @ExcelProperty("商户id，商户号，合作伙伴id等等")
+    @ExcelProperty("Mã đơn vị chấp nhận thanh toán hoặc mã đối tác")
     private String mchId;
 
-    @ExcelProperty("当前面私钥公钥为证书类型的时候，这里必填，可选值:PATH,STR,INPUT_STREAM,CLASS_PATH,URL")
+    @ExcelProperty("Nguồn chứng chỉ (bắt buộc nếu dùng chứng chỉ cho khóa riêng hoặc khóa công khai, chọn PATH, STR, INPUT_STREAM, CLASS_PATH hoặc URL)")
     private String certStoreType;
 
-    @ExcelProperty("私钥或私钥证书")
+    @ExcelProperty("Khóa riêng hoặc chứng chỉ khóa riêng")
     private String keyPrivate;
 
-    @ExcelProperty("公钥或公钥证书")
+    @ExcelProperty("Khóa công khai hoặc chứng chỉ khóa công khai")
     private String keyPublic;
 
-    @ExcelProperty("key证书,附加证书使用，如SSL证书，或者银联根级证书方面")
+    @ExcelProperty("Chứng chỉ bổ sung (SSL, chứng chỉ gốc UnionPay)")
     private String keyCert;
 
-    @ExcelProperty("私钥证书或key证书的密码")
+    @ExcelProperty("Mật khẩu chứng chỉ khóa riêng hoặc chứng chỉ key")
     private String keyCertPwd;
 
-    @ExcelProperty("异步回调")
+    @ExcelProperty("URL nhận thông báo bất đồng bộ")
     private String notifyUrl;
 
-    @ExcelProperty("同步回调地址，大部分用于付款成功后页面转跳")
+    @ExcelProperty("URL chuyển hướng sau khi thanh toán thành công")
     private String returnUrl;
 
-    @ExcelProperty("签名方式,目前已实现多种签名方式详情查看com.egzosn.pay.common.util.sign.encrypt。MD5,RSA等等")
+    @ExcelProperty("Phương thức ký (MD5, RSA, ...)")
     private String signType;
 
-    @ExcelProperty("收款账号，暂时只有支付宝部分使用，可根据开发者自行使用")
+    @ExcelProperty("Tài khoản nhận tiền (hiện dùng cho Alipay)")
     private String seller;
 
-    @ExcelProperty("子appid")
+    @ExcelProperty("ID ứng dụng con")
     private String subAppId;
 
-    @ExcelProperty("子商户id")
+    @ExcelProperty("ID đơn vị chấp nhận thanh toán con")
     private String subMchId;
 
-    @ExcelProperty("编码类型，大部分为utf-8")
+    @ExcelProperty("Bảng mã (thường là UTF-8)")
     private String inputCharset;
 
-    @ExcelProperty("是否为测试环境: 0 否，1 测试环境")
+    @ExcelProperty("Môi trường thử nghiệm (0 = không, 1 = có)")
     private Integer isTest;
 
 }

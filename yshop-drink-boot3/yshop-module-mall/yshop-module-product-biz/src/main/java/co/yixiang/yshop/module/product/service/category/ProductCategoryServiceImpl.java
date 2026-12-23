@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.product.service.category;
 
+import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import co.yixiang.yshop.framework.common.enums.CommonStatusEnum;
 import co.yixiang.yshop.module.product.controller.admin.category.vo.ProductCategoryCreateReqVO;
 import co.yixiang.yshop.module.product.controller.admin.category.vo.ProductCategoryListReqVO;
@@ -44,6 +45,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
 
         // 插入
         ProductCategoryDO category = ProductCategoryConvert.INSTANCE.convert(createReqVO);
+        SecurityFrameworkUtils.checkShop(createReqVO.getShopId());
         StoreShopDO storeShopDO = storeShopMapper.selectById(createReqVO.getShopId());
         category.setShopName(storeShopDO.getName());
         productCategoryMapper.insert(category);
@@ -60,6 +62,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
 
         // 更新
         ProductCategoryDO updateObj = ProductCategoryConvert.INSTANCE.convert(updateReqVO);
+        SecurityFrameworkUtils.checkShop(updateObj.getShopId());
         StoreShopDO storeShopDO = storeShopMapper.selectById(updateObj.getShopId());
         updateObj.setShopName(storeShopDO.getName());
         productCategoryMapper.updateById(updateObj);
@@ -102,6 +105,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
         if (category == null) {
             throw exception(CATEGORY_NOT_EXISTS);
         }
+        SecurityFrameworkUtils.checkShop(category.getShopId());
     }
 
     @Override

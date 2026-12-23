@@ -56,6 +56,7 @@ public interface StoreProductMapper extends BaseMapperX<StoreProductDO> {
         return selectList(new LambdaQueryWrapperX<StoreProductDO>()
                 .likeIfPresent(StoreProductDO::getStoreName, reqVO.getStoreName())
                 .eqIfPresent(StoreProductDO::getIsPostage, reqVO.getIsPostage())
+                .eqIfPresent(StoreProductDO::getShopId, SecurityFrameworkUtils.getLoginUserShopId())
                 .orderByDesc(StoreProductDO::getId));
     }
 

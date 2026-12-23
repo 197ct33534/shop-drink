@@ -65,7 +65,7 @@ public class AppCouponController {
                 .lt(CouponUserDO::getStartTime,nowTime)
                 .gt(CouponUserDO::getEndTime,nowTime)
                 .and(i->i.eq(CouponUserDO::getType,type).or().eq(CouponUserDO::getType,0))
-                .eq(CouponUserDO::getStatus, ShopCommonEnum.IS_STATUS_0));
+                .eq(CouponUserDO::getStatus, ShopCommonEnum.IS_STATUS_0.getValue()));
 
         return success(count);
     }

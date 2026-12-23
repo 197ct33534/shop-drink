@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.product.service.storeproduct;
 
+import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
@@ -88,6 +89,9 @@ public class StoreProductServiceImpl extends ServiceImpl<StoreProductMapper,Stor
         validateStoreProductExists(updateReqVO.getId());
         // 更新
         StoreProductDO updateObj = StoreProductConvert.INSTANCE.convert(updateReqVO);
+        if (updateObj.getShopId() != null) {
+            SecurityFrameworkUtils.checkShop(updateObj.getShopId());
+        }
         storeProductMapper.updateById(updateObj);
     }
 
@@ -100,19 +104,27 @@ public class StoreProductServiceImpl extends ServiceImpl<StoreProductMapper,Stor
     }
 
     private void validateStoreProductExists(Long id) {
-        if (storeProductMapper.selectById(id) == null) {
+        StoreProductDO product = storeProductMapper.selectById(id);
+        if (product == null) {
             throw exception(STORE_PRODUCT_NOT_EXISTS);
         }
+        SecurityFrameworkUtils.checkShop(product.getShopId());
     }
 
     @Override
     public StoreProductDO getStoreProduct(Long id) {
-        return storeProductMapper.selectById(id);
+        StoreProductDO product = storeProductMapper.selectById(id);
+        if (product != null) {
+            SecurityFrameworkUtils.checkShop(product.getShopId());
+        }
+        return product;
     }
 
     @Override
     public List<StoreProductDO> getStoreProductList(Collection<Long> ids) {
-        return storeProductMapper.selectBatchIds(ids);
+        List<StoreProductDO> products = storeProductMapper.selectBatchIds(ids);
+        products.forEach(product -> SecurityFrameworkUtils.checkShop(product.getShopId()));
+        return products;
     }
 
     @Override
@@ -456,6 +468,10 @@ public class StoreProductServiceImpl extends ServiceImpl<StoreProductMapper,Stor
     @Transactional(rollbackFor = Exception.class)
     public void insertAndEditYxStoreProduct(StoreProductDto storeProductDto) {
         //storeProductDto.setDescription(RegexUtil.converProductDescription(storeProductDto.getDescription()));
+        SecurityFrameworkUtils.checkShop(storeProductDto.getShopId());
+        if (storeProductDto.getId() != null && storeProductDto.getId() > 0) {
+            validateStoreProductExists(storeProductDto.getId());
+        }
         ProductResultDto resultDTO = this.computedProduct(storeProductDto.getAttrs());
 
         //添加商品
@@ -520,6 +536,7 @@ public class StoreProductServiceImpl extends ServiceImpl<StoreProductMapper,Stor
         }
 
         //处理商品详情
+        validateStoreProductExists(id);
         StoreProductDO storeProduct = storeProductMapper.selectById(id);
         ProductDto productDto = new ProductDto();
         BeanUtil.copyProperties(storeProduct,productDto,"sliderImage");
@@ -558,6 +575,7 @@ public class StoreProductServiceImpl extends ServiceImpl<StoreProductMapper,Stor
      */
     @Override
     public void onSale(Long id, Integer status) {
+        validateStoreProductExists(id);
         if (ShopCommonEnum.SHOW_1.getValue().equals(status)) {
             status = ShopCommonEnum.SHOW_0.getValue();
         } else {

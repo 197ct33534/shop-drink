@@ -20,12 +20,12 @@ import jakarta.validation.constraints.NotNull;
 public class AuthSmsSendReqVO {
 
     @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshopyuanma")
-    @NotEmpty(message = "手机号不能为空")
+    @NotEmpty(message = "Số điện thoại không được để trống")
     @Mobile
     private String mobile;
 
     @Schema(description = "短信场景", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "发送场景不能为空")
+    @NotNull(message = "Mục đích gửi không được để trống")
     @InEnum(SmsSceneEnum.class)
     private Integer scene;
 

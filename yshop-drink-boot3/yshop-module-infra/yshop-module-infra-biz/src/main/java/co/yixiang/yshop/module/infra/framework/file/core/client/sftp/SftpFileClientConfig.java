@@ -18,35 +18,35 @@ public class SftpFileClientConfig implements FileClientConfig {
     /**
      * 基础路径
      */
-    @NotEmpty(message = "基础路径不能为空")
+    @NotEmpty(message = "Đường dẫn cơ sở không được để trống")
     private String basePath;
 
     /**
      * 自定义域名
      */
-    @NotEmpty(message = "domain 不能为空")
-    @URL(message = "domain 必须是 URL 格式")
+    @NotEmpty(message = "Tên miền không được để trống")
+    @URL(message = "Tên miền phải ở định dạng URL")
     private String domain;
 
     /**
      * 主机地址
      */
-    @NotEmpty(message = "host 不能为空")
+    @NotEmpty(message = "Máy chủ không được để trống")
     private String host;
     /**
      * 主机端口
      */
-    @NotNull(message = "port 不能为空")
+    @NotNull(message = "Cổng không được để trống")
     private Integer port;
     /**
      * 用户名
      */
-    @NotEmpty(message = "用户名不能为空")
+    @NotEmpty(message = "Tên người dùng không được để trống")
     private String username;
     /**
      * 密码
      */
-    @NotEmpty(message = "密码不能为空")
+    @NotEmpty(message = "Mật khẩu không được để trống")
     private String password;
 
 }

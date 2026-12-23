@@ -31,6 +31,15 @@ public class AppGuestDeliveryOrderController {
 
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
+    @PostMapping("/orders/quote")
+    public CommonResult<GuestTableOrderService.DeliveryCart> quote(
+            @RequestBody @Valid QuoteRequest request, HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
+        return success(orders.quoteDelivery(request));
+    }
+
+    @PermitAll
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PostMapping("/orders")
     public CommonResult<GuestTableOrderService.CreatedOrder> create(
             @RequestBody @Valid CreateRequest request, HttpServletResponse response) {
@@ -55,6 +64,11 @@ public class AppGuestDeliveryOrderController {
         response.setHeader("Cache-Control", "no-store");
         return success(vietQr.createDelivery(request));
     }
+
+    public record QuoteRequest(
+            @NotNull @Positive Integer shopId,
+            @NotBlank @Pattern(regexp = "[a-z0-9-]{1,48}") String destinationId,
+            @NotEmpty @Size(max = 50) List<@NotNull @Valid ItemRequest> items) {}
 
     public record CreateRequest(
             @NotNull @Positive Integer shopId,

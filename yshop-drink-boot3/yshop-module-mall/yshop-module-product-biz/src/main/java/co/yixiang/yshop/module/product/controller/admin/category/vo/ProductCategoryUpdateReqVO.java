@@ -14,7 +14,7 @@ import jakarta.validation.constraints.NotNull;
 public class ProductCategoryUpdateReqVO extends ProductCategoryBaseVO {
 
     @Schema(description = "分类编号", required = true, example = "2")
-    @NotNull(message = "分类编号不能为空")
+    @NotNull(message = "Thiếu mã danh mục")
     private Long id;
 
 }

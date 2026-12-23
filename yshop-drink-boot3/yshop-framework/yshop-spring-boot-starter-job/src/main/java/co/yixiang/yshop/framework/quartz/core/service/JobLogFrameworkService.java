@@ -21,11 +21,11 @@ public interface JobLogFrameworkService {
      * @param executeIndex    第几次执行
      * @return Job 日志的编号
      */
-    Long createJobLog(@NotNull(message = "任务编号不能为空") Long jobId,
-                      @NotNull(message = "开始时间") LocalDateTime beginTime,
-                      @NotEmpty(message = "Job 处理器的名字不能为空") String jobHandlerName,
+    Long createJobLog(@NotNull(message = "Mã tác vụ không được để trống") Long jobId,
+                      @NotNull(message = "Thiếu thời gian bắt đầu") LocalDateTime beginTime,
+                      @NotEmpty(message = "Tên bộ xử lý tác vụ không được để trống") String jobHandlerName,
                       String jobHandlerParam,
-                      @NotNull(message = "第几次执行不能为空") Integer executeIndex);
+                      @NotNull(message = "Lần chạy không được để trống") Integer executeIndex);
 
     /**
      * 更新 Job 日志的执行结果
@@ -36,8 +36,8 @@ public interface JobLogFrameworkService {
      * @param success  是否成功
      * @param result   成功数据
      */
-    void updateJobLogResultAsync(@NotNull(message = "日志编号不能为空") Long logId,
-                                 @NotNull(message = "结束时间不能为空") LocalDateTime endTime,
-                                 @NotNull(message = "运行时长不能为空") Integer duration,
+    void updateJobLogResultAsync(@NotNull(message = "Mã nhật ký không được để trống") Long logId,
+                                 @NotNull(message = "Thời gian kết thúc không được để trống") LocalDateTime endTime,
+                                 @NotNull(message = "Thời lượng chạy không được để trống") Integer duration,
                                  boolean success, String result);
 }

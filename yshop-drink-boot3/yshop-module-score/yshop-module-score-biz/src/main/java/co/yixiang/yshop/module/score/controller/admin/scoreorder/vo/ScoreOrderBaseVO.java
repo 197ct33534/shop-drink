@@ -15,26 +15,26 @@ import jakarta.validation.constraints.*;
 public class ScoreOrderBaseVO {
 
     @Schema(description = "用户id", required = true, example = "28397")
-    @NotNull(message = "用户id不能为空")
+    @NotNull(message = "Thiếu mã người dùng")
     private Long uid;
 
     @Schema(description = "订单编号", required = true, example = "28397")
     private String orderId;
 
     @Schema(description = "商品id", required = true, example = "31639")
-    @NotNull(message = "商品id不能为空")
+    @NotNull(message = "Thiếu mã món")
     private Long productId;
 
     @Schema(description = "数量", required = true)
-    @NotNull(message = "数量不能为空")
+    @NotNull(message = "Bạn chưa nhập số lượng")
     private Integer number;
 
     @Schema(description = "单个商品积分", required = true)
-    @NotNull(message = "单个商品积分不能为空")
+    @NotNull(message = "Thiếu số điểm cho mỗi phần quà")
     private Integer score;
 
     @Schema(description = "总消耗积分", required = true)
-    @NotNull(message = "总消耗积分不能为空")
+    @NotNull(message = "Thiếu tổng số điểm đã dùng")
     private Integer totalScore;
 
     @Schema(description = "下单ip")
@@ -44,11 +44,11 @@ public class ScoreOrderBaseVO {
     private String expressSn;
 
     @Schema(description = "快递编号", required = true)
-    @NotNull(message = "快递编号不能为空")
+    @NotNull(message = "Bạn chưa nhập mã vận đơn")
     private String expressNumber;
 
     @Schema(description = "快递公司", required = true)
-    @NotNull(message = "快递公司不能为空")
+    @NotNull(message = "Bạn chưa chọn đơn vị vận chuyển")
     private String expressCompany;
 
     @Schema(description = "收货名称", example = "王五")
@@ -61,19 +61,19 @@ public class ScoreOrderBaseVO {
     private String customerAddress;
 
     @Schema(description = "订单状态:0=取消订单,1=正常啊", required = true, example = "1")
-    @NotNull(message = "订单状态:0=取消订单,1=正常啊不能为空")
+    @NotNull(message = "Bạn chưa chọn trạng thái đơn (0 = đã hủy, 1 = bình thường)")
     private Boolean status;
 
     @Schema(description = "已支付:0=否", required = true, example = "12822")
-    @NotNull(message = "已支付:0=否不能为空")
+    @NotNull(message = "Thiếu trạng thái thanh toán (0 = chưa thanh toán)")
     private Integer havePaid;
 
     @Schema(description = "已发货:0=否", required = true)
-    @NotNull(message = "已发货:0=否不能为空")
+    @NotNull(message = "Thiếu trạng thái gửi hàng (0 = chưa gửi)")
     private Integer haveDelivered;
 
     @Schema(description = "已收货:0=否", required = true)
-    @NotNull(message = "已收货:0=否不能为空")
+    @NotNull(message = "Thiếu trạng thái nhận hàng (0 = chưa nhận)")
     private Integer haveReceived;
 
 }

@@ -20,29 +20,29 @@ public class SmsChannelProperties {
     /**
      * 渠道编号
      */
-    @NotNull(message = "短信渠道 ID 不能为空")
+    @NotNull(message = "ID kênh SMS không được để trống")
     private Long id;
     /**
      * 短信签名
      */
-    @NotEmpty(message = "短信签名不能为空")
+    @NotEmpty(message = "Chữ ký SMS không được để trống")
     private String signature;
     /**
      * 渠道编码
      *
      * 枚举 {@link SmsChannelEnum}
      */
-    @NotEmpty(message = "渠道编码不能为空")
+    @NotEmpty(message = "Mã kênh không được để trống")
     private String code;
     /**
      * 短信 API 的账号
      */
-    @NotEmpty(message = "短信 API 的账号不能为空")
+    @NotEmpty(message = "Tài khoản API SMS không được để trống")
     private String apiKey;
     /**
      * 短信 API 的密钥
      */
-    @NotEmpty(message = "短信 API 的密钥不能为空")
+    @NotEmpty(message = "Khóa API SMS không được để trống")
     private String apiSecret;
     /**
      * 短信发送回调 URL

@@ -92,7 +92,7 @@ public class WechatTemplateController {
         List<WechatTemplateDO> list = wechatTemplateService.getWechatTemplateList(exportReqVO);
         // 导出 Excel
         List<WechatTemplateExcelVO> datas = WechatTemplateConvert.INSTANCE.convertList02(list);
-        ExcelUtils.write(response, "微信模板.xls", "数据", WechatTemplateExcelVO.class, datas);
+        ExcelUtils.write(response, "Mẫu tin nhắn WeChat.xlsx", "Dữ liệu", WechatTemplateExcelVO.class, datas);
     }
 
 }

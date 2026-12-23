@@ -20,7 +20,7 @@ import java.util.Map;
 
 import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTableOrderService.deliveryPaymentStatus;
+import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTableOrderService.paymentStatus;
 import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTableOrderService.preparationStatus;
 
 @Service
@@ -71,7 +71,7 @@ public class GuestDeskOrderQuery {
                 rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), rs.getLong("shop_id"),
                 rs.getString("currency"), rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
                 preparationStatus(rs.getInt("status")),
-                deliveryPaymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
+                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
                 rs.getObject("create_time", LocalDateTime.class), rs.getString("user_address"),
                 rs.getLong("guest_delivery_distance_meters"), rs.getBigDecimal("pay_postage").toBigIntegerExact().toString(),
                 rs.getString("pay_type"), new ArrayList<>()), shopId, page.getPageSize(),
@@ -93,7 +93,7 @@ public class GuestDeskOrderQuery {
         var rows = active.getList().stream().map(order -> new QueuedGuestOrder(
                 order.id(), order.orderId(), order.numberId(), order.shopId(), order.tableId(), order.tableLabel(),
                 order.currency(), order.total(), order.preparationStatus(), order.paymentStatus(), order.createTime(),
-                itemsByOrder.get(order.id()))).toList();
+                order.paymentMethod(), itemsByOrder.get(order.id()))).toList();
         return new PageResult<>(rows, active.getTotal());
     }
 
@@ -135,13 +135,13 @@ public class GuestDeskOrderQuery {
         parameters.add((page.getPageNo() - 1L) * page.getPageSize());
         var orders = jdbc.query("""
                 SELECT id, order_id, number_id, shop_id, guest_table_id, guest_table_label,
-                       currency, pay_price, status, paid, refund_status, create_time
+                       currency, pay_price, status, paid, refund_status, create_time, pay_type
                 """ + where + ordering + " LIMIT ? OFFSET ?", (rs, row) -> new UnpaidGuestOrder(
                 rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), rs.getLong("shop_id"),
                 rs.getLong("guest_table_id"), rs.getString("guest_table_label"), rs.getString("currency"),
                 rs.getBigDecimal("pay_price").toBigIntegerExact().toString(), preparationStatus(rs.getInt("status")),
-                rs.getInt("refund_status") == 2 ? "REFUNDED" : rs.getBoolean("paid") ? "PAID" : "UNPAID",
-                rs.getObject("create_time", LocalDateTime.class)), parameters.toArray());
+                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
+                rs.getObject("create_time", LocalDateTime.class), rs.getString("pay_type")), parameters.toArray());
         return new PageResult<>(orders, count);
     }
 
@@ -183,11 +183,12 @@ public class GuestDeskOrderQuery {
                                 String paymentMethod, List<QueueItem> items) {}
     public record UnpaidGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,
-                                   String paymentStatus, LocalDateTime createTime) {}
+                                   String paymentStatus, LocalDateTime createTime, String paymentMethod) {}
 
     public record QueuedGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,
-                                   String paymentStatus, LocalDateTime createTime, List<QueueItem> items) {}
+                                   String paymentStatus, LocalDateTime createTime, String paymentMethod,
+                                   List<QueueItem> items) {}
 
     public record QueueItem(String title, int quantity, String sku, List<String> options, String unitPrice, String note) {}
 }

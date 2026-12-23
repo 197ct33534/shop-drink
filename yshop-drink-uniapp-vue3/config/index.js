@@ -1,5 +1,7 @@
 const DEV_API_URL = 'http://localhost:48081/app-api'
-const PROD_API_URL = 'https://apidc.yixiang.co/app-api'
+// App và Mini Program phải khai báo địa chỉ API của quán khi build, ví dụ VITE_MALL_API_URL=https://ten-mien/app-api.
+// Để trống thì không gọi được API, tránh gửi dữ liệu khách sang máy chủ khác. Bản H5 luôn dùng cùng tên miền.
+const PROD_API_URL = import.meta.env.VITE_MALL_API_URL || ''
 
 // #ifdef H5
 export const VUE_APP_API_URL =
@@ -26,25 +28,25 @@ const orderListStatus = {}
 // -1:已退款
 
 export const orderStatus = {
-  0: '未支付',
-  1: '待发货',
-  2: '待收货',
-  3: '待评价',
-  4: '已完成',
-  5: '退款中',
-  6: '已退款',
-  7: '退款',
+  0: 'Chưa thanh toán',
+  1: 'Chờ gửi',
+  2: 'Chờ nhận',
+  3: 'Chờ đánh giá',
+  4: 'Hoàn tất',
+  5: 'Đang hoàn tiền',
+  6: 'Đã hoàn tiền',
+  7: 'Hoàn tiền',
 }
 
 export const orderReStatus = {
-  0: '等待买家付款',
+  0: 'Chờ thanh toán',
   // 1: '等待卖家发货',
-  1: '卖家已发货',
-  2: '等待买家待评价',
-  3: '订单已完成',
-  4: '订单退款中',
-  5: '订单已退款',
-  6: '退款已完成',
+  1: 'Đã gửi hàng',
+  2: 'Chờ bạn đánh giá',
+  3: 'Đơn đã hoàn tất',
+  4: 'Đang hoàn tiền',
+  5: 'Đã hoàn tiền',
+  6: 'Đã hoàn tiền',
 }
 
 // export const orderReStatus = {
