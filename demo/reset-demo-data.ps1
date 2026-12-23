@@ -2,6 +2,7 @@
 param(
     [Alias('WhatIf')][switch]$DryRun,
     [switch]$Force,
+    [switch]$SalesOnly,
     [string]$Schema
 )
 
@@ -21,7 +22,17 @@ $required = @(
     'vn-demo-admin-data.sql'
     'vn-demo-tables.sql'
 )
-$optional = @('demo-01-simplify-menu.sql', 'demo-02-sales-history.sql')
+$optional = @(
+    'demo-01-simplify-menu.sql'
+    'demo-03-1-images.sql'
+    'demo-03-2-shop-menu.sql'
+    'demo-03-3-people.sql'
+    'demo-02-sales-history.sql'
+)
+if ($SalesOnly) {
+    $required = @('demo-02-sales-history.sql')
+    $optional = @()
+}
 $files = foreach ($name in ($required + $optional)) {
     $file = Join-Path $sqlDir $name
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) {
@@ -44,7 +55,11 @@ if ($DryRun) {
 }
 
 if (!$Force) {
-    Write-Host 'Lệnh này dọn lịch sử kiểm thử và nạp lại dữ liệu mẫu. Hãy sao lưu schema trước.'
+    if ($SalesOnly) {
+        Write-Host 'Chỉ thay lịch sử bán hàng do demo-02 tạo đến thời điểm hiện tại. Giữ nguyên dữ liệu khác.'
+    } else {
+        Write-Host 'Lệnh này dọn lịch sử kiểm thử và nạp lại dữ liệu mẫu. Hãy sao lưu schema trước.'
+    }
     $answer = Read-Host "Nhập tên schema $($config.DB_SCHEMA) để xác nhận"
     if ($answer -cne $config.DB_SCHEMA) {
         Write-Host 'Đã hủy. Chưa nạp dữ liệu.'
@@ -62,7 +77,7 @@ try {
         Write-Host "Đang nạp $(Split-Path -Leaf $file)..."
         Invoke-DemoMySql $config $client -SqlFile $file
     }
-    Write-Host 'Đã nạp xong dữ liệu Quán mẫu Sài Gòn.'
+    Write-Host 'Đã nạp xong dữ liệu Tiệm Trà Nhà Gạo.'
 } finally {
     $lock.Dispose()
 }

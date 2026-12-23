@@ -353,5 +353,5 @@ if ($ip) {
     Write-Host 'Chưa tìm được IP mạng nội bộ. Điền DEMO_LAN_IP bằng IPv4 của máy rồi chạy lại để quét QR bằng điện thoại.'
 }
 Write-Host 'Thu ngân: vncashier. Pha chế: vnbarista. Mật khẩu mẫu chung: YshopVnLocal2026.'
-Write-Host 'Dùng tài khoản quản trị đã chuẩn bị để mở danh sách chi nhánh → Quán mẫu Sài Gòn → Bàn & QR → Bàn 01–04.'
+Write-Host 'Dùng tài khoản quản trị đã chuẩn bị để mở danh sách chi nhánh → Tiệm Trà Nhà Gạo → Bàn & QR → Bàn 01–04.'
 if ($OpenBrowser) { Start-Process $adminUrl }

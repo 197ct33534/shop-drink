@@ -1,6 +1,6 @@
 # Menu quản trị cho buổi demo
 
-Áp dụng cho schema demo của **Quán mẫu Sài Gòn** (`91001`). Cấu hình menu dùng chung cho toàn schema. Mỗi tài khoản vẫn thấy các mục theo vai trò được cấp.
+Áp dụng cho schema demo của **Tiệm Trà Nhà Gạo** (`91001`). Cấu hình menu dùng chung cho toàn schema. Mỗi tài khoản vẫn thấy các mục theo vai trò được cấp.
 
 ## Menu hiển thị
 
@@ -9,7 +9,7 @@
 | Trang chủ | Tổng quan số đơn, thành viên và tổng tiền. Đây là tuyến `/index` có sẵn của Admin. |
 | Cửa hàng → Đơn hàng | Quầy pha chế (`/mall/order/store-order-work`) có hàng đợi và tab **Tem từng ly** để in qua trình duyệt. Quản lý đơn hàng (`/mall/order/store-order`) có ghi nhận tiền mặt, tab **Đối soát ca** theo chi nhánh và tab **Ngoại lệ VietQR** khi bật VietQR mô phỏng. |
 | Cửa hàng → Thực đơn | Danh mục, bộ tùy chọn món và danh sách món. Chỉnh SKU, size, đường, đá và topping trong biểu mẫu món. |
-| Cửa hàng → Chi nhánh | Mở **Bàn & QR** tại dòng **Quán mẫu Sài Gòn** để lấy QR của **Bàn 01** đến **Bàn 04**. |
+| Cửa hàng → Chi nhánh | Mở **Bàn & QR** tại dòng **Tiệm Trà Nhà Gạo** để lấy QR của **Bàn 01** đến **Bàn 04**. |
 | Cửa hàng → Mã ưu đãi | Quản lý phiếu giảm giá. |
 | Cửa hàng → Khách hàng | Danh sách thành viên. |
 | Đổi điểm | Quản lý phần thưởng và đơn đổi điểm. |

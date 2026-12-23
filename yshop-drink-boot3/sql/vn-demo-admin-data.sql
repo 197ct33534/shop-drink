@@ -1,8 +1,8 @@
 -- Dữ liệu tham chiếu của quán mẫu. Chọn schema fixture trước khi chạy.
-SET NAMES utf8mb4;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 START TRANSACTION;
 SET @demo_shop = (SELECT id FROM yshop_store_shop WHERE id = 91001
-  AND BINARY name = 'Quán mẫu Sài Gòn' AND admin_id = '91001,91002' AND deleted = 0);
+  AND BINARY name IN ('Quán mẫu Sài Gòn', 'Tiệm Trà Nhà Gạo') AND admin_id = '91001,91002' AND deleted = 0);
 
 UPDATE yshop_store_shop
 SET address = '12 đường Nguyễn Huệ (địa chỉ minh họa)', address_map = 'TP. Hồ Chí Minh',

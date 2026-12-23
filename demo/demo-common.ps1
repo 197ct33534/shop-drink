@@ -92,18 +92,19 @@ function Invoke-DemoMySql {
     }
     $port = Get-DemoPort $Config 'DB_PORT'
     $arguments = @('--no-defaults', '--no-login-paths', '--protocol=TCP', '--host=127.0.0.1',
-        "--port=$port", "--user=$($Config.DB_USER)", "--database=$($Config.DB_SCHEMA)",
+        "--port=$port", "--user=$($Config.DB_USER)",
         '--connect-timeout=5', '--default-character-set=utf8mb4', '--batch', '--binary-mode',
         '--one-database')
+    # Tên schema phải đứng cuối. Dùng --database cùng --one-database thì mysql bỏ qua mọi câu lệnh mà vẫn trả mã 0.
     $previousPassword = $env:MYSQL_PWD
     try {
         $env:MYSQL_PWD = $Config.DB_PASSWORD
         if ($SqlFile) {
-            $process = Start-Process -FilePath $Client -ArgumentList (Join-NativeArguments $arguments) `
+            $process = Start-Process -FilePath $Client -ArgumentList (Join-NativeArguments ($arguments + $Config.DB_SCHEMA)) `
                 -RedirectStandardInput $SqlFile -NoNewWindow -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "MySQL báo lỗi khi nạp $SqlFile (mã $($process.ExitCode))." }
         } else {
-            $result = & $Client @arguments --skip-column-names "--execute=$Query"
+            $result = & $Client @arguments --skip-column-names "--execute=$Query" $Config.DB_SCHEMA
             if ($LASTEXITCODE -ne 0) {
                 throw 'Không kết nối được MySQL/schema mẫu. Mở MySQL trong Laragon và kiểm tra cổng, tên schema, tài khoản.'
             }

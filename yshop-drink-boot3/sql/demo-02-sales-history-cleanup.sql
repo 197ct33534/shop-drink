@@ -12,14 +12,14 @@ START TRANSACTION;
 
 -- Khóa cùng một dòng chi nhánh trong cả hai tệp để các lượt nạp và dọn không chạy chồng nhau.
 SET @demo02_shop = NULL;
-SELECT id INTO @demo02_shop FROM yshop_store_shop WHERE id = 91001 FOR UPDATE;
+SELECT id INTO @demo02_shop FROM yshop_store_shop WHERE id = 91001 AND admin_id = '91001,91002' FOR UPDATE;
 
 -- BẮT ĐẦU KHỐI DỌN DỮ LIỆU CHUNG
 -- Dùng hai dấu băm nội bộ của bộ mẫu. Ghi chú hiển thị có thể được sửa trong Admin.
 INSERT INTO demo02_owned_orders (id, order_code, number_id)
 SELECT id, order_id, number_id
 FROM yshop_store_order
-WHERE shop_id = 91001 AND uid = 0 AND order_type = 'desk'
+WHERE shop_id = @demo02_shop AND uid = 0 AND order_type = 'desk'
   AND guest_request_key = SHA2(CONCAT('demo-02-sales-history:91001:key:', order_id), 256)
   AND guest_request_hash = SHA2(CONCAT('demo-02-sales-history:91001:hash:', order_id), 256)
 FOR UPDATE;

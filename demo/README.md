@@ -1,10 +1,20 @@
-# Chạy demo Quán mẫu Sài Gòn trên Windows
+# Chạy demo Tiệm Trà Nhà Gạo trên Windows
 
 ## Chuẩn bị một lần
 
-1. Nhờ người cài đặt bật MySQL trong Laragon và chuẩn bị **schema riêng cho demo** theo [hướng dẫn Laragon](../yshop-drink-boot3/script/docker/Docker-HOWTO.md). Cần seed, fixture Việt Nam, món hai topping, các migration QR, đơn hàng, POS, VietQR, tem, giao hàng, và cấu hình giao hàng mẫu. Chuẩn bị sẵn tài khoản Admin có quyền mở danh sách chi nhánh.
+1. Nhờ người cài đặt bật MySQL trong Laragon và chuẩn bị **schema riêng cho demo** theo [hướng dẫn Laragon](../yshop-drink-boot3/script/docker/Docker-HOWTO.md). Cần seed, fixture Việt Nam, món Trà sữa trân châu thạch cà phê, các migration QR, đơn hàng, POS, VietQR, tem, giao hàng, và cấu hình giao hàng mẫu. Chuẩn bị sẵn tài khoản Admin có quyền mở danh sách chi nhánh.
 2. Sao chép `demo.local.env.example` thành `demo.local.env` trong thư mục này. Điền `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA` và cổng MySQL. Nếu máy có nhiều card mạng, điền IPv4 của Wi-Fi vào `DEMO_LAN_IP`. Giữ tệp này trên máy demo.
 3. Máy cần Java 17, Node.js và Admin đã có `node_modules`. Cần Maven khi launcher phải build backend. H5 repo dùng cấu trúc UniApp HBuilderX và không có lệnh npm để chạy H5. Launcher dùng bộ CLI UniApp Vue 3 đã cài, có `@dcloudio/vite-plugin-uni`, `@dcloudio/uni-app`, `@dcloudio/uni-h5`, Vue, Sass, Less và phụ thuộc trong [package.json H5](../yshop-drink-uniapp-vue3/package.json). Nếu máy chưa có bộ công cụ kiểm thử cạnh repo trong `.yshop-h5-verification`, nhờ người cài chỉ `H5_TOOLCHAIN` tới thư mục dự án CLI đã chuẩn bị. Launcher không cài thêm gói.
+
+## Cập nhật doanh số trước buổi demo
+
+Dữ liệu của Tiệm Trà Nhà Gạo là hư cấu. Quán có 18 món thuộc 5 nhóm, trong đó có ba món đá xay mới gồm Matcha đá xay, Bánh quy kem đá xay và Sô-cô-la đá xay.
+
+Bật MySQL rồi chạy lệnh sau từ thư mục gốc để cập nhật doanh số 14 ngày tính đến hôm nay. Tùy chọn `-SalesOnly` giữ nguyên các dữ liệu khác.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\reset-demo-data.ps1 -SalesOnly
+```
 
 ## Trước buổi demo 15 phút
 
@@ -21,7 +31,7 @@
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\start-demo.ps1 -OpenBrowser
    ```
 
-4. Dùng tài khoản quản trị đã chuẩn bị, mở danh sách chi nhánh, chọn **Quán mẫu Sài Gòn → Bàn & QR**, rồi chọn **Bàn 01** đến **Bàn 04** để mở liên kết hoặc tải mã. Kiểm tra mã bằng điện thoại trước buổi demo. Liên kết phải bắt đầu bằng địa chỉ H5 trên mạng nội bộ mà launcher in ra. Nếu không mở được, kiểm tra `DEMO_LAN_IP`, cổng Admin trong tường lửa Windows và khả năng các thiết bị cùng Wi-Fi kết nối với nhau.
+4. Dùng tài khoản quản trị đã chuẩn bị, mở danh sách chi nhánh, chọn **Tiệm Trà Nhà Gạo → Bàn & QR**, rồi chọn **Bàn 01** đến **Bàn 04** để mở liên kết hoặc tải mã. Kiểm tra mã bằng điện thoại trước buổi demo. Liên kết phải bắt đầu bằng địa chỉ H5 trên mạng nội bộ mà launcher in ra. Nếu không mở được, kiểm tra `DEMO_LAN_IP`, cổng Admin trong tường lửa Windows và khả năng các thiết bị cùng Wi-Fi kết nối với nhau.
 5. Thử gửi một ly từ điện thoại. Dùng `vnbarista` để mở quầy pha chế và tem từng ly, dùng `vncashier` để ghi nhận tiền mặt và xem đối soát ca. Hai tài khoản dùng mật khẩu mẫu `YshopVnLocal2026`. Có thể lưu tem PDF qua hộp thoại in của trình duyệt. Với VietQR mô phỏng, khách mở yêu cầu thanh toán từ biên nhận. Để ghi nhận chuyển khoản thử, người cài đặt cần đặt khóa riêng `VIETQR_CHECKSUM_KEY` và gửi webhook đã ký như trong [hướng dẫn VietQR](../yshop-drink-boot3/script/docker/Docker-HOWTO.md#vietqr-mô-phỏng).
 
 ## Chuyển sang chỉ xem thực đơn

@@ -1,4 +1,4 @@
--- Nạp lịch sử bán hàng cho Quán mẫu Sài Gòn trên MySQL 8.4.
+-- Nạp lịch sử bán hàng cho Tiệm Trà Nhà Gạo trên MySQL 8.4.
 -- Xem demo-02-sales-history.md. Chạy ở chế độ batch và dừng khi gặp lỗi.
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -12,7 +12,7 @@ START TRANSACTION;
 
 -- Khóa cùng một dòng chi nhánh trong cả hai tệp để các lượt nạp và dọn không chạy chồng nhau.
 SET @demo02_shop = NULL;
-SELECT id INTO @demo02_shop FROM yshop_store_shop WHERE id = 91001 FOR UPDATE;
+SELECT id INTO @demo02_shop FROM yshop_store_shop WHERE id = 91001 AND admin_id = '91001,91002' FOR UPDATE;
 
 -- Dùng đồng hồ UTC của máy chủ, quy đổi một lần sang giờ Việt Nam.
 SET @demo02_now = CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00');
@@ -26,14 +26,19 @@ WHERE shop_id = @demo02_shop AND enabled = b'1'
 
 CREATE TEMPORARY TABLE demo02_skus ENGINE=InnoDB AS
 SELECT p.id AS product_id, p.store_name AS title, a.sku, a.price,
-       ROW_NUMBER() OVER (PARTITION BY p.id ORDER BY BINARY a.sku) AS sku_no,
-       COUNT(*) OVER (PARTITION BY p.id) AS sku_count
+       CASE WHEN p.id IN (91001, 91006)
+                 AND (FIND_IN_SET('100%', a.sku) OR FIND_IN_SET('70%', a.sku) OR FIND_IN_SET('50%', a.sku))
+                 AND NOT FIND_IN_SET('Không đá', a.sku) THEN 4 ELSE 1 END AS weight,
+       a.`unique` = LEFT(SHA2(CONCAT('demo-03:', p.id, ':', a.sku), 256), 32) AS is_extra,
+       COUNT(*) OVER (PARTITION BY p.id, a.`unique` = LEFT(SHA2(CONCAT('demo-03:', p.id, ':', a.sku), 256), 32)) AS sku_count
 FROM yshop_store_product p
 JOIN yshop_store_product_attr_value a ON a.product_id = p.id
 WHERE p.shop_id = @demo02_shop AND p.tenant_id = 1 AND p.is_show = 1 AND p.deleted = b'0'
   AND a.price > 0 AND a.price = FLOOR(a.price)
   AND (
-    (p.id = 91001 AND a.`unique` = LEFT(SHA2(CONCAT('vn-local-fixture:91001:', a.sku), 256), 32))
+    ((p.id IN (91001, 91006) OR (p.id BETWEEN 91107 AND 91116 AND BINARY a.sku IN ('M', 'L')))
+      AND a.`unique` = LEFT(SHA2(CONCAT('demo-03:', p.id, ':', a.sku), 256), 32))
+    OR (p.id = 91001 AND a.`unique` = LEFT(SHA2(CONCAT('vn-local-fixture:91001:', a.sku), 256), 32))
     OR (p.id = 91006 AND a.`unique` = LEFT(SHA2(CONCAT('vnd-06:91006:', a.sku), 256), 32))
     OR (p.id BETWEEN 91101 AND 91106 AND BINARY a.sku IN ('M', 'L')
         AND a.`unique` = LEFT(SHA2(CONCAT('vn-catalog-refresh:', p.id, ':', a.sku), 256), 32))
@@ -48,20 +53,31 @@ CREATE TEMPORARY TABLE demo02_fixture_check (
 INSERT INTO demo02_fixture_check
 SELECT EXISTS (
   SELECT 1 FROM yshop_store_shop
-  WHERE id = @demo02_shop AND BINARY name = 'Quán mẫu Sài Gòn'
+  WHERE id = @demo02_shop AND BINARY name IN ('Quán mẫu Sài Gòn', 'Tiệm Trà Nhà Gạo')
     AND admin_id = '91001,91002' AND status = 1 AND deleted = b'0'
 )
 AND (SELECT COUNT(*) FROM demo02_tables) = 4
 AND (SELECT COUNT(*) FROM demo02_skus
-     WHERE (product_id = 91001 AND sku_count = 16) OR (product_id = 91006 AND sku_count = 1)
-        OR (product_id BETWEEN 91101 AND 91106 AND sku_count = 2)) = 29;
+     WHERE is_extra = 0 AND ((product_id = 91001 AND sku_count = 16) OR (product_id = 91006 AND sku_count = 1)
+        OR (product_id BETWEEN 91101 AND 91106 AND sku_count = 2))) = 29;
+
+SELECT GROUP_CONCAT(DISTINCT product_id) INTO @demo02_menu FROM demo02_skus;
+CREATE TEMPORARY TABLE demo02_choices ENGINE=InnoDB AS
+WITH weighted AS (
+  SELECT product_id, title, sku, price,
+         IF(MAX(is_extra) OVER (PARTITION BY product_id), weight, 1) AS weight
+  FROM demo02_skus
+)
+SELECT s.*, SUM(weight) OVER (PARTITION BY product_id ORDER BY BINARY sku) AS sku_no,
+       SUM(weight) OVER (PARTITION BY product_id) AS total_weight
+FROM weighted s;
 
 -- BẮT ĐẦU KHỐI DỌN DỮ LIỆU CHUNG
 -- Dùng hai dấu băm nội bộ của bộ mẫu. Ghi chú hiển thị có thể được sửa trong Admin.
 INSERT INTO demo02_owned_orders (id, order_code, number_id)
 SELECT id, order_id, number_id
 FROM yshop_store_order
-WHERE shop_id = 91001 AND uid = 0 AND order_type = 'desk'
+WHERE shop_id = @demo02_shop AND uid = 0 AND order_type = 'desk'
   AND guest_request_key = SHA2(CONCAT('demo-02-sales-history:91001:key:', order_id), 256)
   AND guest_request_hash = SHA2(CONCAT('demo-02-sales-history:91001:hash:', order_id), 256)
 FOR UPDATE;
@@ -112,6 +128,7 @@ WITH RECURSIVE seq(n) AS (
 ),
 dates AS (
   SELECT DATE_SUB(CAST(@demo02_today AS DATE), INTERVAL n DAY) AS sale_date FROM seq WHERE n <= 14
+  UNION ALL SELECT CAST(@demo02_today AS DATE)
 ),
 patterns AS (
   SELECT sale_date, WEEKDAY(sale_date) AS weekday_no,
@@ -138,10 +155,6 @@ times AS (
            END, TIMESTAMP(sale_date)) AS ordered_at,
          pattern_no IN (1, 6, 10) AND order_no = 1 AS refunded
   FROM daily
-  UNION ALL
-  SELECT CAST(@demo02_today AS DATE), 14, n, TIMESTAMP(@demo02_today,
-         ELT(n, '07:02:00', '07:23:00', '07:45:00', '08:13:00', '08:40:00', '11:15:00')), 0
-  FROM seq WHERE n <= 6
 ),
 draws AS (
   SELECT CAST(MD5(CONCAT('demo-02-sales-history:91001:', sale_date, ':', order_no))
@@ -175,20 +188,31 @@ WITH cup_slots AS (
 draws AS (
   SELECT o.order_code, slot,
          MOD(CRC32(CONCAT('mon:', o.pattern_no, ':', o.order_no, ':', slot)), 100) AS product_draw,
+         MOD(CRC32(CONCAT('mo-rong:', o.pattern_no, ':', o.order_no, ':', slot)), 100) AS extra_draw,
          CRC32(CONCAT('sku:', o.pattern_no, ':', o.order_no, ':', slot)) AS sku_draw
   FROM demo02_orders o JOIN cup_slots ON slot <= o.cups
 ),
+candidates AS (
+  SELECT draws.*,
+         CASE WHEN extra_draw < 7 THEN 91107 WHEN extra_draw < 11 THEN 91108
+              WHEN extra_draw < 16 THEN 91109 WHEN extra_draw < 20 THEN 91110
+              WHEN extra_draw < 23 THEN 91111 WHEN extra_draw < 28 THEN 91112
+              WHEN extra_draw < 33 THEN 91113 WHEN extra_draw < 35 THEN 91114
+              WHEN extra_draw < 37 THEN 91115 WHEN extra_draw < 39 THEN 91116 END AS extra_id
+  FROM draws
+),
 products AS (
   SELECT order_code, slot, sku_draw,
-         CASE WHEN product_draw < 32 THEN 91001 WHEN product_draw < 57 THEN 91103
+         CASE WHEN FIND_IN_SET(extra_id, @demo02_menu) THEN extra_id
+              WHEN product_draw < 32 THEN 91001 WHEN product_draw < 57 THEN 91103
               WHEN product_draw < 68 THEN 91101 WHEN product_draw < 76 THEN 91104
               WHEN product_draw < 84 THEN 91102 WHEN product_draw < 91 THEN 91105
               WHEN product_draw < 96 THEN 91106 ELSE 91006 END AS product_id
-  FROM draws
+  FROM candidates
 )
 SELECT d.order_code, d.slot, s.product_id, s.sku_no, s.title, s.sku, s.price
-FROM products d JOIN demo02_skus s ON s.product_id = d.product_id
-  AND s.sku_no = 1 + MOD(d.sku_draw, s.sku_count);
+FROM products d JOIN demo02_choices s ON s.product_id = d.product_id
+  AND MOD(d.sku_draw, s.total_weight) BETWEEN s.sku_no - s.weight AND s.sku_no - 1;
 
 -- Gộp các ly trùng món và SKU thành một dòng như hợp đồng báo giá.
 CREATE TEMPORARY TABLE demo02_lines ENGINE=InnoDB AS
@@ -209,7 +233,7 @@ INSERT INTO yshop_store_order (
 )
 SELECT d.order_code, s.id, s.name, 0, d.cups, t.amount, t.amount, 1, d.paid_at, d.pay_type,
        IF(d.refunded, -2, 3), IF(d.refunded, 2, 0), IF(d.refunded, t.amount, 0),
-       'desk', '', 'Lịch sử bán hàng mẫu', 0, n.id, d.ordered_at, d.final_at,
+       'desk', '', NULL, 0, n.id, d.ordered_at, d.final_at,
        d.table_id, d.table_label, 'VND',
        SHA2(CONCAT('demo-02-sales-history:91001:key:', d.order_code), 256),
        SHA2(CONCAT('demo-02-sales-history:91001:hash:', d.order_code), 256)
@@ -228,7 +252,13 @@ INSERT INTO yshop_store_order_cart_info
 SELECT o.id, o.order_code, l.product_id,
        JSON_OBJECT('productId', l.product_id, 'sku', l.sku, 'quantity', l.quantity,
                    'name', l.title, 'unitPrice', CAST(CAST(l.price AS UNSIGNED) AS CHAR),
-                   'lineTotal', CAST(CAST(l.price * l.quantity AS UNSIGNED) AS CHAR), 'note', NULL),
+                   'lineTotal', CAST(CAST(l.price * l.quantity AS UNSIGNED) AS CHAR), 'note',
+                   CASE MOD(CRC32(CONCAT(o.order_code, ':', l.product_id, ':', l.sku)), 50)
+                     WHEN 0 THEN 'Cho mình xin thêm ống hút'
+                     WHEN 1 THEN 'Cho mình ly mang đi nhé'
+                     WHEN 2 THEN IF(l.product_id IN (91001, 91006, 91112, 91114, 91115, 91116),
+                                    NULL, 'Ít ngọt giúp mình')
+                   END),
        l.title, l.quantity, l.price, REPLACE(l.sku, ',', '|')
 FROM demo02_written o JOIN demo02_lines l ON l.order_code = o.order_code
 ORDER BY o.id, l.product_id, l.sku_no;
@@ -246,7 +276,8 @@ FROM demo02_written WHERE refunded;
 
 INSERT INTO yshop_store_guest_cancel_log
   (order_id, actor_id, previous_status, reason, restocked, refunded_amount, canceled_at)
-SELECT id, 91001, 0, 'Khách đặt trùng đơn', b'0', pay_price, final_at
+SELECT id, 91001, 0, CASE pattern_no WHEN 1 THEN 'Khách đặt trùng đơn'
+       WHEN 6 THEN 'Khách đổi món' ELSE 'Khách đổi ý, xin hủy đơn' END, b'0', pay_price, final_at
 FROM demo02_written WHERE refunded;
 
 INSERT INTO yshop_store_guest_vietqr_intent
@@ -296,5 +327,5 @@ CROSS JOIN (
 ORDER BY j.id, steps.lag_seconds;
 
 COMMIT;
-DROP TEMPORARY TABLE demo02_owned_orders, demo02_tables, demo02_skus, demo02_fixture_check,
+DROP TEMPORARY TABLE demo02_owned_orders, demo02_tables, demo02_skus, demo02_choices, demo02_fixture_check,
   demo02_orders, demo02_cups, demo02_lines, demo02_totals, demo02_written;

@@ -4,7 +4,7 @@ Shop Drink phát triển từ [yshop-drink](https://github.com/guchengwuyue/ysho
 
 ## Dữ liệu mẫu Việt Nam trên Laragon
 
-**Quán mẫu Sài Gòn** (chi nhánh `91001`) có bốn bàn QR và tám món thuộc bốn nhóm. Hai món trà sữa dùng để thử đường, đá và topping. Sáu món còn lại có size M và L, gồm trà đào cam sả, trà vải, cà phê sữa đá, bạc xỉu, matcha latte và ca cao sữa. Giá size M của sáu món từ 32.000 đến 45.000 ₫, size L thêm 5.000 ₫.
+**Tiệm Trà Nhà Gạo** (chi nhánh `91001`) có bốn bàn QR và 18 món thuộc năm nhóm gồm Trà sữa, Trà trái cây, Cà phê, Matcha và ca cao, Đá xay. Giá từ 28.000 ₫ cho cà phê đen đá size M. Cả 10 món mới đều có hai size M và L, size L thêm 7.000 ₫.
 
 Trong Admin, mở danh sách bàn của chi nhánh và lấy mã QR của **Bàn 01** đến **Bàn 04** để đặt thử. Phiếu giảm 5.000 ₫ cho đơn từ 50.000 ₫ và phần thưởng trà sữa 100 điểm được tạo ở trạng thái chưa phát hành.
 
@@ -17,6 +17,8 @@ Trong Admin, mở danh sách bàn của chi nhánh và lấy mã QR của **Bàn
 5. [Tạo bốn bàn với mã QR riêng](yshop-drink-boot3/sql/vn-demo-tables.sql). Chạy lại sẽ giữ nguyên mã QR từng bàn.
 
 ## Đã kiểm tra trên Laragon
+
+Trong các kết quả dưới đây, Quán mẫu Sài Gòn là tên cũ của chi nhánh `91001`, nay là Tiệm Trà Nhà Gạo.
 
 - **Giỏ hàng H5 tại Bàn 02.** Thêm một rồi hai ly cà phê sữa đá M tạo một dòng ba ly dùng ghi chú mới nhất. Một ly L giữ ghi chú riêng. Tổng tiền là 133.000 ₫, còn 96.000 ₫ khi xóa ly L. Xóa dòng cuối đưa khách về thực đơn với giỏ trống.
 - **Phân quyền tại quầy.** Pha chế mở được hàng chờ và tem từng ly. Thu ngân mở được lịch sử đơn và đối soát ca. Khi mở trực tiếp đường dẫn của vai trò kia, cả hai phiên Chrome đều chuyển sang trang 404 tiếng Việt và không hiển thị dữ liệu đơn.

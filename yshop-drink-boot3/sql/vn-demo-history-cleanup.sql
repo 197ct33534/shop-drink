@@ -2,7 +2,7 @@
 -- Chạy từng tệp bằng mysql ở chế độ batch. Không dùng --force.
 -- Mỗi tập ID phải còn đúng dấu vân tay bên dưới. Tập đã đổi được giữ lại.
 -- Mã đơn và token bàn của fixture chỉ tham gia vào hàm băm.
-SET NAMES utf8mb4;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET @old_concat_len = @@session.group_concat_max_len;
 SET SESSION group_concat_max_len = 1048576;
 CREATE TEMPORARY TABLE demo_history_candidates (
@@ -110,7 +110,7 @@ INSERT INTO demo_history_expected VALUES ('test_table_restored','f713b1a8c91ce57
 CREATE TEMPORARY TABLE demo_history_verified AS
 SELECT c.kind FROM demo_history_candidates c JOIN demo_history_expected e ON e.kind=c.kind
 WHERE EXISTS (SELECT 1 FROM yshop_store_shop
-              WHERE id=91001 AND BINARY name='Quán mẫu Sài Gòn'
+              WHERE id=91001 AND BINARY name IN ('Quán mẫu Sài Gòn', 'Tiệm Trà Nhà Gạo')
                 AND admin_id='91001,91002' AND deleted=b'0')
 GROUP BY c.kind,e.fingerprint
 HAVING SHA2(GROUP_CONCAT(c.fingerprint ORDER BY c.id SEPARATOR ''),256)=e.fingerprint;

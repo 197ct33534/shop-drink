@@ -64,7 +64,7 @@ START TRANSACTION;
 SET @vn_catalog_shop = NULL;
 SELECT id INTO @vn_catalog_shop
 FROM yshop_store_shop
-WHERE id = 91001 AND BINARY name = 'Quán mẫu Sài Gòn' AND admin_id = '91001,91002' AND deleted = b'0'
+WHERE id = 91001 AND BINARY name IN ('Quán mẫu Sài Gòn', 'Tiệm Trà Nhà Gạo') AND admin_id = '91001,91002' AND deleted = b'0'
 FOR UPDATE;
 
 -- Biểu tượng ly trung tính thu nhỏ từ static/images/tabBar/drink.png, dùng chung khi chưa có ảnh món.

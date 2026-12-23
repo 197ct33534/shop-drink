@@ -1,6 +1,6 @@
-﻿# Ảnh QR cho thẻ dựng bàn
+# Ảnh QR cho thẻ dựng bàn
 
-1. Trong Admin, mở **Chi nhánh** → **Quán mẫu Sài Gòn** → **Bàn & QR**. Chọn **Xem QR** → **Tải ảnh PNG** cho từng bàn.
+1. Trong Admin, mở **Chi nhánh** → **Tiệm Trà Nhà Gạo** → **Bàn & QR**. Chọn **Xem QR** → **Tải ảnh PNG** cho từng bàn.
 2. Lưu ảnh gốc vào thư mục này và đặt đúng tên theo bảng. Giữ nguyên phần lề trắng quanh mã để điện thoại dễ quét.
 
    | Bàn | Tệp ảnh |

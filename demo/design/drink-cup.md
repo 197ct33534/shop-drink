@@ -1,6 +1,8 @@
 # Hình ly đồ uống (drink cup)
 
-Hình chủ đạo của sản phẩm. Dùng cùng một SVG ở H5 (thẻ món, giỏ, biên nhận), Admin (top món trên Tổng quan, dòng món ở quầy pha chế) và tài liệu bán hàng. Không dùng ảnh mẫu, không dùng emoji.
+Trên thực đơn H5, ưu tiên ảnh thật của món ở thẻ món, phần chọn tùy chọn, giỏ hàng, bước xác nhận và biên nhận. Ảnh phủ kín ô vuông bo góc. Khi thiếu ảnh, gặp ảnh giữ chỗ hoặc tải ảnh lỗi, dùng hình ly SVG theo tên món.
+
+Admin (top món trên Tổng quan, dòng món ở quầy pha chế) và tài liệu bán hàng dùng cùng hình ly SVG. Không dùng emoji.
 
 ## Chọn màu theo tên món
 
