@@ -18,6 +18,9 @@ Trong Admin, mở danh sách bàn của chi nhánh và lấy mã QR của **Bàn
 
 ## Đã kiểm tra trên Laragon
 
+- **QR và thực đơn Quán mẫu Sài Gòn.** Trên Chrome ở kích thước điện thoại, ảnh QR từ Admin của cả bốn bàn đều mở đúng bàn, hiện đủ 4 nhóm và 8 món. Logic chọn món H5 và API báo giá khớp cả 29 SKU. Chọn mỗi SKU một ly cho tổng 1.185.000 ₫. Sau đơn #1128, tồn kho còn 418 ly.
+- **Excel và tem đơn #1128.** Lọc theo ngày tạo hoặc thời điểm thanh toán đều xuất đúng một dòng cho đơn này. Giờ tạo, giờ thu và số tiền mặt 76.000 ₫ khớp MySQL. Đã sửa lỗi lặp chữ “Bàn” và kiểm tra lại PDF 50 × 30 mm. Cả hai tem đều ghi “Bàn 01”, ly 1/2 là cà phê sữa đá M và ly 2/2 là trà đào cam sả L.
+
 - **Quán mẫu Sài Gòn · Đơn #1128 trên `master_min`.** Đã giải mã ảnh QR Bàn 01 từ Admin và mở liên kết bằng Chrome ở kích thước điện thoại. Khách đặt một cà phê sữa đá M (32.000 ₫) và một trà đào cam sả L (44.000 ₫). Quầy nhận đơn, bắt đầu pha, báo món sẵn sàng, thu tiền mặt và giao món. H5 cập nhật biên nhận thành **Đã thanh toán**. Mỗi SKU đã chọn giảm một ly và hàng đợi tạo hai tem. Sổ quỹ và màn Đối soát ca cùng ghi nhận đúng một lượt thu 76.000 ₫, hoàn 0 ₫, thực thu **76.000 ₫**.
 
 - **LOC-01 · Tìm kiếm menu tiếng Việt.** Chrome xác nhận tìm được bằng nhãn có dấu hoặc không dấu, tên gốc và đường dẫn. Kết quả hiển thị nhãn tiếng Việt và mở đúng màn. Thu ngân chỉ thấy màn trong phạm vi quyền.

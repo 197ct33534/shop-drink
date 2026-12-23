@@ -34,7 +34,7 @@ export function renderCupLabels(cups: readonly CupLabel[], media = defaultMedia)
       <div class="content">
         <div class="heading"><strong>Đơn #${escapeHtml(cup.orderNumber)}</strong>
           <span>Ly ${escapeHtml(cup.cupNumber)}/${escapeHtml(cup.totalCups)}</span></div>
-        <div>Bàn ${escapeHtml(cup.tableLabel)}</div>
+        <div>${/^Bàn(?:\s|$)/i.test(cup.tableLabel) ? '' : 'Bàn '}${escapeHtml(cup.tableLabel)}</div>
         <div class="title">${escapeHtml(cup.title)}</div>
         <div>${cup.options.map(escapeHtml).join(' · ')}</div>
       </div>
