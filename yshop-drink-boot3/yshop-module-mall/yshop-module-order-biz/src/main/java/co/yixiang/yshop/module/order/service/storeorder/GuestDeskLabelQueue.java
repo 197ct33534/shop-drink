@@ -60,7 +60,7 @@ public class GuestDeskLabelQueue {
             if (item == null || item.sku() == null || row.getInt("number") <= 0) {
                 throw exception(INVALID_SNAPSHOT);
             }
-            String options = JsonUtils.toJsonString(item.sku().isEmpty() ? List.of() : List.of(item.sku().split(",", -1)));
+            String options = JsonUtils.toJsonString(item.optionLabels());
             return new LabelLine(row.getString("title"), row.getInt("number"), options);
         }, orderId);
         int total = lines.stream().mapToInt(LabelLine::quantity).sum();

@@ -110,7 +110,7 @@ public class GuestDeskOrderQuery {
                 """ + placeholders + ") ORDER BY oid, id", rs -> {
             var snapshot = JsonUtils.parseObject(rs.getString("cart_info"), QuoteLine.class);
             String sku = snapshot != null && snapshot.sku() != null ? snapshot.sku() : "";
-            var options = sku.isEmpty() ? List.<String>of() : List.of(sku.split(",", -1));
+            var options = snapshot == null ? List.<String>of() : snapshot.optionLabels();
             var item = new QueueItem(rs.getString("title"), rs.getInt("number"), sku, options,
                     rs.getBigDecimal("price").toBigIntegerExact().toString(), snapshot == null ? null : snapshot.note());
             itemsByOrder.get(rs.getLong("oid")).add(item);

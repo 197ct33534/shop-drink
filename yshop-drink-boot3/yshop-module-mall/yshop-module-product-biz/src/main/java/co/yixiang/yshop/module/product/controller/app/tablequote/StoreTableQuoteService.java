@@ -2,8 +2,10 @@ package co.yixiang.yshop.module.product.controller.app.tablequote;
 
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.module.product.dal.dataobject.storeproduct.StoreProductDO;
+import co.yixiang.yshop.module.product.dal.dataobject.storeproductattr.StoreProductAttrDO;
 import co.yixiang.yshop.module.product.dal.dataobject.storeproductattrvalue.StoreProductAttrValueDO;
 import co.yixiang.yshop.module.product.dal.mysql.storeproduct.StoreProductMapper;
+import co.yixiang.yshop.module.product.dal.mysql.storeproductattr.StoreProductAttrMapper;
 import co.yixiang.yshop.module.product.dal.mysql.storeproductattrvalue.StoreProductAttrValueMapper;
 import co.yixiang.yshop.module.store.config.CatalogCurrency;
 import co.yixiang.yshop.module.store.service.storetable.StoreTableService;
@@ -57,6 +59,7 @@ public class StoreTableQuoteService {
     private final CatalogCurrency catalogCurrency;
     private final StoreProductMapper products;
     private final StoreProductAttrValueMapper variants;
+    private final StoreProductAttrMapper attributes;
 
     @PostConstruct
     void validateVoucherConfig() {
@@ -106,9 +109,23 @@ public class StoreTableQuoteService {
                 throw exception(AMOUNT_LIMIT);
             }
             lines.add(new QuoteLine(item.productId(), selection.sku(), item.quantity(), product.getStoreName(),
-                    price.toPlainString(), lineTotal.toPlainString(), item.note()));
+                    price.toPlainString(), lineTotal.toPlainString(), item.note(),
+                    optionLabels(item.productId(), selection.sku())));
         }
         return new Quote(null, shopId, "VND", lines, total.toPlainString(), "0", total.toPlainString());
+    }
+
+    private List<String> optionLabels(Long productId, String sku) {
+        var values = splitSku(sku);
+        if (values.stream().noneMatch(OptionLabels::needsName)) {
+            return values;
+        }
+        return OptionLabels.of(values, attributes.selectList(Wrappers.<StoreProductAttrDO>lambdaQuery()
+                .eq(StoreProductAttrDO::getProductId, productId).orderByAsc(StoreProductAttrDO::getId)));
+    }
+
+    private static List<String> splitSku(String sku) {
+        return sku == null || sku.isEmpty() ? List.of() : List.of(sku.split(",", -1));
     }
 
     private BigDecimal voucherDiscount(long shopId, BigDecimal subtotal, String requestedVoucher) {
@@ -176,5 +193,10 @@ public class StoreTableQuoteService {
                         String subtotal, String discount, String total) {}
 
     public record QuoteLine(Long productId, String sku, Integer quantity, String name, String unitPrice, String lineTotal,
-                            String note) {}
+                            String note, List<String> options) {
+        /** Options for staff and guests to read. Orders saved before labels existed fall back to the SKU values. */
+        public List<String> optionLabels() {
+            return options == null ? splitSku(sku) : options;
+        }
+    }
 }

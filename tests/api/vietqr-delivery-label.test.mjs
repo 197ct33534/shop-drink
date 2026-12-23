@@ -199,6 +199,22 @@ async function jobs(o) {
 const act = (id, action, attempt, reason, token = barista) =>
   desk('label-state', { id, action, attempt, reason }, token)
 
+test('Phần trăm đường ghi rõ tên trên hàng chờ, tem và biên nhận, giữ nguyên sau khi sửa món', async () => {
+  const item = product({ skus: [{ sku: '50%,Ít đá,M,Trân châu', price: 40000, stock: 5 }] })
+  sql(`INSERT INTO yshop_store_product_attr (product_id,attr_name,attr_values) VALUES
+    (${item.id},'Size','M,L'),(${item.id},'Đường','100%,50%,0%'),(${item.id},'Đá','Ít đá,Không đá'),(${item.id},'Topping','Trân châu')`)
+  const options = ['50% đường', 'Ít đá', 'M', 'Trân châu']
+  const o = { ...await tableOrder({ items: [{ item }] }), item, kind: 'table' }
+  await check(o)
+  sql(`UPDATE yshop_store_product_attr SET attr_name='Độ ngọt' WHERE product_id=${item.id} AND attr_name='Đường'`)
+  assert.deepEqual((await receipt(o)).items[0].options, options)
+  const queued = await check(admin('GET', `/order/store-order/guest-queue?shopId=${SHOP}&tableId=${num(
+    `SELECT guest_table_id FROM yshop_store_order WHERE id=${o.id}`)}&pageNo=1&pageSize=10`, { token: barista }))
+  fields(queued.list[0].items[0], { sku: item.sku, options })
+  await prepare(o, 'PREPARING')
+  assert.deepEqual((await jobs(o))[0].options, options)
+})
+
 test('Mỗi ly có tem đánh số, tùy chọn và phân trang, hủy đơn thì ẩn tem', async () => {
   const o = await order(3, 'M,Trân châu')
   assert.deepEqual(await jobs(o), [])

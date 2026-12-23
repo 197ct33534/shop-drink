@@ -276,8 +276,7 @@ public class GuestTableOrderService {
             var line = JsonUtils.parseObject(rs.getString("cart_info"), StoreTableQuoteService.QuoteLine.class);
             var price = rs.getBigDecimal("price").toBigIntegerExact();
             int quantity = rs.getInt("number");
-            var options = line == null || line.sku() == null || line.sku().isEmpty()
-                    ? List.<String>of() : List.of(line.sku().split(",", -1));
+            var options = line == null ? List.<String>of() : line.optionLabels();
             return new ReceiptLine(rs.getString("title"), quantity, options, line == null ? null : line.note(),
                     price.toString(), price.multiply(BigInteger.valueOf(quantity)).toString());
         }, orderId);
