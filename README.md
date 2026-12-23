@@ -18,6 +18,8 @@ Trong Admin, mở danh sách bàn của chi nhánh và lấy mã QR của **Bàn
 
 ## Đã kiểm tra trên Laragon
 
+- **Quán mẫu Sài Gòn · Đơn #1128 trên `master_min`.** Đã giải mã ảnh QR Bàn 01 từ Admin và mở liên kết bằng Chrome ở kích thước điện thoại. Khách đặt một cà phê sữa đá M (32.000 ₫) và một trà đào cam sả L (44.000 ₫). Quầy nhận đơn, bắt đầu pha, báo món sẵn sàng, thu tiền mặt và giao món. H5 cập nhật biên nhận thành **Đã thanh toán**. Mỗi SKU đã chọn giảm một ly và hàng đợi tạo hai tem. Sổ quỹ và màn Đối soát ca cùng ghi nhận đúng một lượt thu 76.000 ₫, hoàn 0 ₫, thực thu **76.000 ₫**.
+
 - **LOC-01 · Tìm kiếm menu tiếng Việt.** Chrome xác nhận tìm được bằng nhãn có dấu hoặc không dấu, tên gốc và đường dẫn. Kết quả hiển thị nhãn tiếng Việt và mở đúng màn. Thu ngân chỉ thấy màn trong phạm vi quyền.
 - **Admin production đã kiểm tra tìm menu trên Laragon.** Trên bản build `78d3907`, quản trị viên tìm được Khu vực bằng chữ có dấu, không dấu và chữ hoa. Thu ngân tìm được màn Đơn hàng theo đường dẫn đã cấp quyền và không thấy màn Khu vực.
 
