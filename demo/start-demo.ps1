@@ -327,6 +327,10 @@ try {
         $env:SALES_PHONE = $config.SALES_PHONE
         $env:SALES_EMAIL = $config.SALES_EMAIL
         $env:SALES_ADDRESS = $config.SALES_ADDRESS
+        $env:SALES_BUSINESS = $config.SALES_BUSINESS
+        $env:SALES_AREA = $config.SALES_AREA
+        $env:SALES_HOURS = $config.SALES_HOURS
+        $env:SALES_DATA_POLICY = $config.SALES_DATA_POLICY
         & $node (Join-Path $DemoDir 'gioi-thieu-config.mjs')
         if ($LASTEXITCODE -ne 0) { throw "mã $LASTEXITCODE" }
     } catch { Write-Host "Chưa tạo được nút dùng thử cho trang giới thiệu ($($_.Exception.Message))." }

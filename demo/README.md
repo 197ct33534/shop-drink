@@ -48,7 +48,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\reset-demo-data.p
 
 Khi demo đang chạy, mở `http://127.0.0.1:5173/gioi-thieu.html`, hoặc địa chỉ Wi-Fi mà launcher in ra để xem trên điện thoại. Trang có cách vận hành, giá, câu hỏi thường gặp và nút mở thực đơn Bàn 01. Trên laptop, chủ quán quét mã ngay trên trang.
 
-Điền `SALES_NAME` và `SALES_PHONE` (số Zalo) trong `demo.local.env` rồi khởi động lại demo để hiện nút **Nhắn Zalo** và **Gọi điện**. `SALES_EMAIL` và `SALES_ADDRESS` là tùy chọn, hiện ở chân trang. Launcher ghi cấu hình vào `yshop-drink-vue3/public/gioi-thieu/config.js`, tệp này không đưa vào git. Giá trên trang phải khớp [gói dịch vụ](sales/goi-dich-vu-de-xuat.md).
+Điền `SALES_NAME` và `SALES_PHONE` (số Zalo) trong `demo.local.env` rồi khởi động lại demo để hiện nút **Nhắn Zalo** và **Gọi điện**. Chân trang hiện thêm `SALES_BUSINESS` (tên công ty hoặc hộ kinh doanh, mã số thuế), `SALES_ADDRESS`, `SALES_AREA`, `SALES_EMAIL` và `SALES_HOURS` nếu có điền. `SALES_DATA_POLICY` là cam kết về sao lưu, thời gian lưu và trả dữ liệu, hiện trong mục hỏi đáp. Chỉ ghi điều đã làm được. Dòng nào để trống thì trang không hiện. Launcher ghi cấu hình vào `yshop-drink-vue3/public/gioi-thieu/config.js`, tệp này không đưa vào git. Giá trên trang phải khớp [gói dịch vụ](sales/goi-dich-vu-de-xuat.md).
 
 ## Chuyển sang chỉ xem thực đơn
 

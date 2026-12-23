@@ -6,8 +6,10 @@ import { fileURLToPath } from 'node:url'
 
 const adminDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'yshop-drink-vue3')
 const QRCode = createRequire(path.join(adminDir, 'package.json'))('qrcode')
-const { INTRO_TABLE_TOKEN = '', INTRO_H5_BASE = '', SALES_NAME = '', SALES_PHONE = '', SALES_EMAIL = '', SALES_ADDRESS = '' } = process.env
-const config = { name: SALES_NAME.trim(), phone: SALES_PHONE.replace(/\D/g, ''), email: SALES_EMAIL.trim(), address: SALES_ADDRESS.trim() }
+const { INTRO_TABLE_TOKEN = '', INTRO_H5_BASE = '', SALES_NAME = '', SALES_PHONE = '', SALES_EMAIL = '', SALES_ADDRESS = '',
+  SALES_BUSINESS = '', SALES_AREA = '', SALES_HOURS = '', SALES_DATA_POLICY = '' } = process.env
+const config = { name: SALES_NAME.trim(), phone: SALES_PHONE.replace(/\D/g, ''), email: SALES_EMAIL.trim(), address: SALES_ADDRESS.trim(),
+  business: SALES_BUSINESS.trim(), area: SALES_AREA.trim(), hours: SALES_HOURS.trim(), dataPolicy: SALES_DATA_POLICY.trim() }
 if (/^[\w-]{43}$/.test(INTRO_TABLE_TOKEN)) {
   const menu = `#/pages/table-menu/table-menu?token=${INTRO_TABLE_TOKEN}`
   config.tryUrl = `/h5/${menu}`
