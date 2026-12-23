@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>PCL Khách thành viên: đăng nhập, đặt món, voucher, đổi điểm</title>
+<style>
+  body { font-family: "Segoe UI", Meiryo, sans-serif; margin: 24px; color: #202124; background: #fff; }
+  .bar { margin-bottom: 16px; }
+  button { font-size: 15px; padding: 9px 18px; cursor: pointer; border: 1px solid #4a7; background: #e6f4ea; border-radius: 6px; }
+  .hint { font-size: 13px; color: #5f6368; margin-top: 8px; line-height: 1.6; }
+  table { border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #9BA7B0; padding: 6px 9px; vertical-align: top; text-align: left; }
+  th { background: #D9EAD3; }
+  td { background: #DDEBF7; }
+  tr.data td { background: #FFE8B3; }
+  tr.note td { background: #F1F3F4; }
+  td:nth-child(1) { min-width: 130px; max-width: 160px; }
+  td:nth-child(2) { min-width: 180px; max-width: 240px; }
+  td:nth-child(4) { width: 50px; text-align: center; }
+  td:nth-child(5) { min-width: 280px; font-family: Consolas, monospace; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="copy">Copy toàn bộ bảng</button>
+  <div class="hint">
+    12 case test, 4 case tạo data (dòng màu vàng, chạy trước).<br>
+    Bấm nút rồi dán vào Google Sheets / Excel. Nếu nút không chạy: bôi đen riêng bảng rồi Ctrl+C.
+  </div>
+</div>
+<table id="pcl">
+<thead><tr><th>機能名<br>Function</th><th>テスト項目<br>Test case</th><th>確認項目<br>Confirmation Items</th><th>ケース数<br>Count of</th><th>確認URL・データ<br>Confirmation data</th></tr></thead>
+<tbody>
+<tr class="note"><td>Phạm vi</td><td>ATTENTION: luồng thành viên chưa mở bán</td><td>Tài liệu dự án ghi luồng thành viên để giai đoạn sau, nhưng API đang chạy. Cần Business chốt mở hay tắt. Chưa có nhà cung cấp SMS: ở profile local mã OTP cố định, xem sms-code trong application-local.yaml. Trước khi gửi mã phải chạy sql/sec-02-disable-sample-sms.sql để số điện thoại không đi tới kênh SMS mẫu.</td><td>1</td><td></td></tr>
+<tr class="data"><td>Dữ liệu</td><td>[TẠO DATA] D1: Tạo khách thử có số dư 500.000 đ và 100 điểm</td><td>Bước test:<br>1. Mở trang đăng nhập H5, nhập 0912122301, đồng ý điều khoản, bấm &quot;Gửi mã&quot;, nhập OTP của môi trường local, bấm &quot;Đăng nhập&quot;.<br>2. Admin: Khách hàng &gt; Người dùng, tìm 0912122301, bấm &quot;Thêm thao tác&quot; &gt; &quot;Điểm và số dư&quot;, cộng 500000 số dư và 100 điểm.<br><br>Kết quả đúng:<br>1. Báo &quot;Đăng nhập thành công&quot;. Trang Tài khoản hiện số dư 500.000 đ và 100 điểm.<br><br>Detail: Dọn: đưa số dư và điểm về 0.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-user/login/login<br>SELECT id, mobile, now_money, integral FROM yshop_user WHERE mobile=&#x27;0912122301&#x27;;</td></tr>
+<tr class="data"><td>Dữ liệu</td><td>[TẠO DATA] D2: Tạo voucher giảm 10.000 đ cho đơn từ 30.000 đ</td><td>Bước test:<br>1. Admin: Cửa hàng &gt; Mã ưu đãi, bấm &quot;Thêm mã&quot;.<br>2. Chi nhánh: Quán mẫu Sài Gòn. Hình thức: Mọi hình thức. Tên: PCL1223-Giảm 10K. Giá trị đơn tối thiểu 30000. Mức giảm 10000. Bắt đầu hôm nay, kết thúc sau 7 ngày. Số lượng phát hành 2. Giới hạn mỗi khách 1. Trạng thái: Hiển thị. Bấm &quot;Lưu&quot;.<br><br>Kết quả đúng:<br>1. Mã có trong danh sách, &quot;Đang hiển thị&quot;, Đã nhận = 0.<br><br>Detail: Dọn: sửa trạng thái thành &quot;Ẩn&quot;.</td><td>1</td><td>http://127.0.0.1:5173/mall/coupons</td></tr>
+<tr class="data"><td>Dữ liệu</td><td>[TẠO DATA] D3: Tạo hai địa chỉ: trong vùng và ngoài vùng</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br><br>Bước test:<br>1. Khách thử vào Tài khoản &gt; địa chỉ, thêm địa chỉ gần Quận 1 (người nhận PCL1223 Gần, điện thoại 0912122301).<br>2. Thêm địa chỉ ở Biên Hòa (người nhận PCL1223 Xa).<br><br>Kết quả đúng:<br>1. Hai địa chỉ có trong danh sách và có tọa độ.<br><br>Detail: ATTENTION: chọn vị trí trên bản đồ cần khóa bản đồ. Chưa có khóa thì người kỹ thuật nhập tọa độ trong DB thử.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-user/address/address<br>SELECT id, real_name, latitude, longitude FROM yshop_user_address WHERE real_name LIKE &#x27;PCL1223%&#x27;;</td></tr>
+<tr class="case"><td>Đăng nhập</td><td>Số điện thoại sai chuẩn Việt Nam bị từ chối</td><td>Bước test:<br>1. Nhập lần lượt 13800138000, 0123456789, 091212230.<br><br>Kết quả đúng:<br>1. Báo &quot;Số điện thoại không hợp lệ&quot; và không gửi mã.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-user/login/login</td></tr>
+<tr class="case"><td>Đăng nhập</td><td>OTP sai, OTP đã dùng và gửi lại quá nhanh đều bị từ chối</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br><br>Bước test:<br>1. Gửi mã cho 0912122301, nhập mã sai.<br>2. Nhập mã đúng và đăng nhập. Đăng xuất, nhập lại mã vừa dùng.<br>3. Bấm gửi mã lần hai trong vòng 1 phút.<br><br>Kết quả đúng:<br>1. Ba trường hợp đều báo lỗi, chỉ mã đúng lần đầu đăng nhập được.<br><br>Why it matters: Lỗi ở đây là mất tài khoản và số dư của khách.<br><br>Detail: tests/api/authorization.test.mjs</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-user/login/login</td></tr>
+<tr class="case"><td>Voucher</td><td>Nhận voucher một lần, không vượt giới hạn mỗi khách</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br>- D2: Tạo voucher giảm 10.000 đ cho đơn từ 30.000 đ<br><br>Bước test:<br>1. Mở trang mã giảm giá, tab Chưa nhận, bấm &quot;Nhận ngay&quot; ở PCL1223-Giảm 10K.<br>2. Tải lại và thử nhận lần hai.<br><br>Kết quả đúng:<br>1. Lần đầu báo &quot;Đã nhận voucher&quot;. Voucher sang tab &quot;Voucher của bạn&quot;.<br>2. Lần hai không nhận được. Admin hiện Đã nhận = 1.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-user/coupons/coupons<br>http://127.0.0.1:5173/mall/coupons</td></tr>
+<tr class="case"><td>Đặt món đến lấy</td><td>Trả bằng số dư: trừ đúng một lần</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br><br>Bước test:<br>1. Đặt 1 ly PCL1223-Trà đào cỡ M, chọn &quot;Đến lấy&quot;, số điện thoại 0912122301, không chọn voucher.<br>2. Cách thanh toán: số dư. Bấm &quot;Thanh toán&quot;, rồi bấm liên tiếp nút xác nhận.<br><br>Kết quả đúng:<br>1. Tổng 30.000 đ. Số dư từ 500.000 đ còn 470.000 đ. Chỉ có một đơn, &quot;Đã trả&quot;.<br><br>Why it matters: Bấm hai lần mà trừ hai lần là mất tiền khách.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-checkout/pay/pay<br>SELECT now_money FROM yshop_user WHERE mobile=&#x27;0912122301&#x27;;</td></tr>
+<tr class="case"><td>Đặt giao hàng</td><td>Phí giao và voucher tính đúng</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br>- D2: Tạo voucher giảm 10.000 đ cho đơn từ 30.000 đ<br>- D3: Tạo hai địa chỉ: trong vùng và ngoài vùng<br><br>Bước test:<br>1. Đặt 1 ly L (36.000 đ), chọn &quot;Giao hàng&quot; tới PCL1223 Gần, chọn voucher PCL1223-Giảm 10K, trả bằng số dư.<br><br>Kết quả đúng:<br>1. 36.000 + 15.000 − 10.000 = 41.000 đ. Voucher chuyển sang &quot;Đã dùng&quot;.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-checkout/pay/pay<br>SELECT order_id, total_price, freight_price, coupon_price, pay_price FROM yshop_store_order WHERE order_id=&#x27;&lt;mã đơn&gt;&#x27;;</td></tr>
+<tr class="case"><td>Đặt giao hàng</td><td>Địa chỉ ngoài bán kính bị từ chối</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br>- D3: Tạo hai địa chỉ: trong vùng và ngoài vùng<br><br>Bước test:<br>1. Đặt 1 ly L giao tới PCL1223 Xa.<br><br>Kết quả đúng:<br>1. Báo &quot;Địa chỉ đã chọn nằm ngoài vùng giao hàng&quot; hoặc &quot;Địa chỉ nằm ngoài phạm vi giao hàng của quán&quot;. Không có đơn, không trừ tiền.<br><br>Detail: ATTENTION: địa chỉ không có tọa độ thì hệ thống không kiểm được và vẫn nhận đơn.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-checkout/pay/pay</td></tr>
+<tr class="case"><td>Đặt món</td><td>Quán tạm ngưng thì không đặt được</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br><br>Bước test:<br>1. Admin sửa Quán mẫu Sài Gòn, Hoạt động: Không, bấm &quot;Lưu&quot;.<br>2. Khách đặt 1 ly đến lấy.<br>3. Sửa lại Hoạt động: Có.<br><br>Kết quả đúng:<br>1. Đơn bị chặn, máy chủ trả &quot;Quán đang tạm ngưng nhận đơn&quot;.<br><br>Detail: Đang sửa dữ liệu có sẵn. Giá trị gốc: Hoạt động = Có. ATTENTION: giờ mở cửa không tự chặn đơn, quán phải tự tắt.</td><td>1</td><td>http://127.0.0.1:5173/mall/shop<br>http://127.0.0.1:5173/h5/#/pages/menu/menu</td></tr>
+<tr class="case"><td>Đặt món</td><td>Số dư không đủ thì không trả được</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br><br>Bước test:<br>1. Admin đưa số dư khách về 10000 bằng &quot;Điểm và số dư&quot;.<br>2. Đặt 1 ly M trả bằng số dư. Sau đó cộng lại số dư cũ.<br><br>Kết quả đúng:<br>1. Báo &quot;Số dư không đủ&quot;. Số dư vẫn 10.000 đ, đơn chưa thanh toán.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-checkout/pay/pay</td></tr>
+<tr class="case"><td>Hoàn tiền</td><td>Khách yêu cầu và Admin hoàn đúng một lần</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br><br>Bước test:<br>1. Khách mở chi tiết đơn đã trả, bấm &quot;Yêu cầu hoàn tiền&quot;, nhập lý do, gửi.<br>2. Admin: Quản lý đơn, &quot;Thêm thao tác&quot; &gt; hoàn tiền, nhập số tiền lớn hơn số đã trả rồi xác nhận. Nhập đúng số đã trả rồi xác nhận.<br>3. Thử hoàn lần nữa.<br><br>Kết quả đúng:<br>1. Khách thấy &quot;Đã gửi yêu cầu&quot;.<br>2. Số tiền lớn hơn: &quot;Số tiền hoàn không hợp lệ&quot;. Đúng số tiền: số dư khách tăng đúng số đã trả.<br>3. Lần nữa: &quot;Đơn đã hoàn tiền&quot;.<br><br>Why it matters: Hoàn hai lần là mất tiền của quán.</td><td>1</td><td>http://127.0.0.1:5173/mall/order/store-order<br>SELECT now_money FROM yshop_user WHERE mobile=&#x27;0912122301&#x27;;</td></tr>
+<tr class="case"><td>Quyền riêng tư</td><td>Khách không xem được đơn và địa chỉ của khách khác</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br>- D3: Tạo hai địa chỉ: trong vùng và ngoài vùng<br><br>Bước test:<br>1. Đăng nhập bằng khách thử thứ hai (0912122302).<br>2. Mở lại đường dẫn chi tiết đơn và sửa địa chỉ của khách thứ nhất.<br><br>Kết quả đúng:<br>1. Không thấy dữ liệu của khách thứ nhất, không sửa hay xóa được.<br><br>Why it matters: Lộ số điện thoại và địa chỉ khách.<br><br>Detail: tests/api/member-order.test.mjs</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages/order/order</td></tr>
+<tr class="data"><td>Dữ liệu</td><td>[TẠO DATA] D4: Tạo quà đổi 60 điểm, tồn kho 1</td><td>Bước test:<br>1. Admin: Đổi điểm &gt; quản lý quà, thêm quà PCL1223-Ly sứ, Điểm cần đổi 60, Tồn kho 1, Trạng thái Hiển thị, chọn ảnh, bấm &quot;Lưu&quot;.<br><br>Kết quả đúng:<br>1. Quà hiện ở trang đổi điểm của khách.<br><br>Detail: Dọn: sửa trạng thái thành &quot;Ẩn&quot;.</td><td>1</td><td>http://127.0.0.1:5173/score/product</td></tr>
+<tr class="case"><td>Đổi điểm</td><td>Đổi quà trừ đúng điểm, hết quà hoặc thiếu điểm thì từ chối</td><td>Data dùng:<br>- D1: Tạo khách thử có số dư 500.000 đ và 100 điểm<br>- D4: Tạo quà đổi 60 điểm, tồn kho 1<br><br>Bước test:<br>1. Khách có 100 điểm đổi PCL1223-Ly sứ, bấm &quot;Đổi ngay&quot;.<br>2. Đổi thêm lần nữa.<br><br>Kết quả đúng:<br>1. Lần đầu còn 40 điểm, tồn kho quà 0, có đơn &quot;Chờ gửi&quot;.<br>2. Lần hai bị từ chối, điểm vẫn 40.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages-score/scoreproduct/list<br>SELECT integral FROM yshop_user WHERE mobile=&#x27;0912122301&#x27;;</td></tr>
+<tr class="case"><td>Điểm thưởng</td><td>Thực đơn ghi đúng số điểm món được tặng</td><td>Bước test:<br>1. Admin sửa PCL1223-Trà đào, Điểm thưởng: 5, lưu. Khách mở món này và một món không cấu hình điểm.<br><br>Kết quả đúng:<br>1. Món có cấu hình ghi &quot;Nhận 5 điểm&quot;. Món kia không ghi gì.<br><br>Why it matters: Bản cũ luôn ghi &quot;Nhận 10 điểm&quot; dù khách không được điểm nào.<br><br>Detail: ATTENTION: điểm cộng theo món, không nhân số ly. Cần Business xác nhận.</td><td>1</td><td>http://127.0.0.1:5173/h5/#/pages/menu/menu</td></tr>
+</tbody>
+</table>
+<script>
+// Range + execCommand also works when the page is opened from file://, where navigator.clipboard may not.
+document.getElementById('copy').addEventListener('click', function () {
+  var range = document.createRange();
+  range.selectNode(document.getElementById('pcl'));
+  var selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  var copied = false;
+  try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+  selection.removeAllRanges();
+  this.textContent = copied ? 'Đã copy, dán vào Sheets / Excel' : 'Không copy được, hãy bôi đen bảng rồi Ctrl+C';
+});
+</script>
+</body>
+</html>

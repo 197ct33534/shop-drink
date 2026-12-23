@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>PCL Khách quét QR và gọi món tại bàn</title>
+<style>
+  body { font-family: "Segoe UI", Meiryo, sans-serif; margin: 24px; color: #202124; background: #fff; }
+  .bar { margin-bottom: 16px; }
+  button { font-size: 15px; padding: 9px 18px; cursor: pointer; border: 1px solid #4a7; background: #e6f4ea; border-radius: 6px; }
+  .hint { font-size: 13px; color: #5f6368; margin-top: 8px; line-height: 1.6; }
+  table { border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #9BA7B0; padding: 6px 9px; vertical-align: top; text-align: left; }
+  th { background: #D9EAD3; }
+  td { background: #DDEBF7; }
+  tr.data td { background: #FFE8B3; }
+  tr.note td { background: #F1F3F4; }
+  td:nth-child(1) { min-width: 130px; max-width: 160px; }
+  td:nth-child(2) { min-width: 180px; max-width: 240px; }
+  td:nth-child(4) { width: 50px; text-align: center; }
+  td:nth-child(5) { min-width: 280px; font-family: Consolas, monospace; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="copy">Copy toàn bộ bảng</button>
+  <div class="hint">
+    16 case test, 2 case tạo data (dòng màu vàng, chạy trước).<br>
+    Bấm nút rồi dán vào Google Sheets / Excel. Nếu nút không chạy: bôi đen riêng bảng rồi Ctrl+C.
+  </div>
+</div>
+<table id="pcl">
+<thead><tr><th>機能名<br>Function</th><th>テスト項目<br>Test case</th><th>確認項目<br>Confirmation Items</th><th>ケース数<br>Count of</th><th>確認URL・データ<br>Confirmation data</th></tr></thead>
+<tbody>
+<tr class="data"><td>Dữ liệu</td><td>[TẠO DATA] D1: Tạo món thử giá 30.000, tồn kho 5</td><td>Bước test:<br>1. Đăng nhập Admin bằng tài khoản quản trị. Vào Cửa hàng &gt; Thực đơn &gt; Quản lý món, bấm &quot;Thêm mới&quot;.<br>2. Chi nhánh bán: Quán mẫu Sài Gòn. Tên món: PCL1223-Trà đào. Danh mục món: chọn một danh mục đang bật. Từ khóa: PCL1223. Đơn vị bán: ly. Chọn một ảnh ở &quot;Ảnh đại diện&quot; và &quot;Ảnh trưng bày&quot;.<br>3. Trạng thái bán: Đang bán. Tùy chọn món: Nhiều SKU. Bấm &quot;Thêm nhóm tùy chọn&quot;, nhóm &quot;Cỡ ly&quot; với giá trị M và L, rồi bấm &quot;Tạo các SKU&quot;.<br>4. SKU M: giá bán 30000, tồn kho 5. SKU L: giá bán 36000, tồn kho 5. Bấm &quot;Lưu&quot;.<br><br>Kết quả đúng:<br>1. Món PCL1223-Trà đào có trong danh sách, cột Trạng thái là &quot;Đang bán&quot;.<br>2. Mở thực đơn Bàn 01 trên điện thoại thấy món này.<br><br>Detail: Hết tồn kho thì mở lại món và nhập 5. Dọn: đổi món sang &quot;Ngừng bán&quot; sau khi chạy xong cả bộ.</td><td>1</td><td>http://127.0.0.1:5173/mall/product/store-product<br>SELECT id, store_name, stock, is_show FROM yshop_store_product WHERE store_name=&#x27;PCL1223-Trà đào&#x27; AND deleted=0;</td></tr>
+<tr class="data"><td>Dữ liệu</td><td>[TẠO DATA] D2: Tạo bàn thử và mở mã QR</td><td>Bước test:<br>1. Vào Cửa hàng &gt; Chi nhánh, tại Quán mẫu Sài Gòn bấm &quot;Bàn &amp; QR&quot;.<br>2. Nhập Tên bàn: PCL1223-01 rồi thêm bàn.<br>3. Tại dòng PCL1223-01 bấm &quot;Xem QR&quot;, bấm &quot;Sao chép&quot; để lấy liên kết.<br><br>Kết quả đúng:<br>1. Bàn PCL1223-01 có trong danh sách và nút &quot;Tắt bàn&quot; hiện ra.<br>2. Mở liên kết vừa sao chép thấy thực đơn, tên bàn ở đầu trang.<br><br>Detail: Dọn: bấm &quot;Tắt bàn&quot; sau khi chạy xong.</td><td>1</td><td>http://127.0.0.1:5173/mall/shop<br>SELECT id, label, enabled FROM yshop_store_table WHERE label=&#x27;PCL1223-01&#x27;;</td></tr>
+<tr class="case"><td>Mở thực đơn bằng QR</td><td>Quét mã bàn đang bật thì mở đúng thực đơn và tên bàn</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Quét mã QR của bàn PCL1223-01 bằng điện thoại cùng mạng Wi-Fi.<br><br>Kết quả đúng:<br>1. Trang thực đơn hiện tên bàn PCL1223-01, danh mục và giá VND dạng 30.000 đ.<br>2. Không có chữ Trung Quốc trên trang.</td><td>1</td><td>Liên kết lấy từ D2</td></tr>
+<tr class="case"><td>Mở thực đơn bằng QR</td><td>Mã QR sai thì báo hỏi nhân viên</td><td>Data dùng:<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Mở liên kết của D2, sửa vài ký tự cuối của phần token rồi tải lại.<br><br>Kết quả đúng:<br>1. Trang báo &quot;Mã QR này không còn dùng được. Vui lòng hỏi nhân viên.&quot;<br>2. Không thấy món và không gửi được đơn.</td><td>1</td><td>Liên kết D2 đã sửa token</td></tr>
+<tr class="case"><td>Mở thực đơn bằng QR</td><td>Tắt bàn thì mã đang dán không dùng được, bật lại thì dùng được</td><td>Data dùng:<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Trong &quot;Bàn &amp; QR&quot; bấm &quot;Tắt bàn&quot; ở PCL1223-01 và xác nhận.<br>2. Tải lại thực đơn trên điện thoại.<br>3. Bấm &quot;Bật bàn&quot; rồi tải lại thực đơn.<br><br>Kết quả đúng:<br>1. Hộp xác nhận ghi &quot;Tắt bàn này? Khách sẽ không mở được thực đơn từ mã QR.&quot;<br>2. Khi tắt: báo &quot;Mã QR này không còn dùng được. Vui lòng hỏi nhân viên.&quot;<br>3. Khi bật lại: thực đơn mở bình thường.</td><td>1</td><td>http://127.0.0.1:5173/mall/shop</td></tr>
+<tr class="case"><td>Mở thực đơn bằng QR</td><td>Đổi mã thì mã cũ hết hiệu lực, mã mới dùng được</td><td>Data dùng:<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Sao chép liên kết hiện tại của PCL1223-01.<br>2. Bấm &quot;Đổi mã&quot; và xác nhận.<br>3. Mở liên kết cũ, sau đó mở liên kết mới từ &quot;Xem QR&quot;.<br><br>Kết quả đúng:<br>1. Hộp xác nhận ghi &quot;Đổi mã QR? Mã đang dán tại bàn sẽ hết hiệu lực.&quot;<br>2. Liên kết cũ báo mã không còn dùng được. Liên kết mới mở được thực đơn.<br><br>Why it matters: Mã bị chụp lại và phát tán thì quán đổi mã để chặn đơn phá.<br><br>Detail: Từ case này dùng liên kết mới của D2.</td><td>1</td><td>http://127.0.0.1:5173/mall/shop</td></tr>
+<tr class="case"><td>Chọn món</td><td>Phải chọn đủ tùy chọn mới thêm được vào giỏ</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Bấm &quot;Chọn&quot; ở PCL1223-Trà đào, chưa chọn cỡ ly.<br>2. Chọn cỡ L.<br><br>Kết quả đúng:<br>1. Lúc đầu hiện &quot;Chọn đủ tùy chọn để xem giá.&quot;<br>2. Sau khi chọn L, giá là 36.000 đ và nút &quot;Thêm vào giỏ&quot; bấm được.<br><br>Detail: pages/table-menu/goods.js</td><td>1</td><td>Liên kết D2</td></tr>
+<tr class="case"><td>Chọn món</td><td>Không thêm quá tồn kho</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Chọn PCL1223-Trà đào cỡ M, bấm &quot;Tăng số lượng&quot; nhiều lần.<br><br>Kết quả đúng:<br>1. Số lượng dừng ở 5.<br>2. Mở lại món cỡ M sau khi đã có 5 ly trong giỏ thì hiện &quot;Tùy chọn này đã hết hoặc bạn đã chọn đủ số ly còn lại.&quot;<br><br>Why it matters: Bán quá tồn thì quán phải hủy đơn và hoàn tiền.</td><td>1</td><td>Liên kết D2</td></tr>
+<tr class="case"><td>Chọn món</td><td>Ghi chú món tối đa 120 ký tự, một dòng</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Thêm món cỡ M, nhập ghi chú 121 ký tự.<br>2. Sửa còn &quot;Ít ngọt giúp mình&quot;.<br><br>Kết quả đúng:<br>1. Với 121 ký tự: báo &quot;Ghi chú chỉ dùng văn bản một dòng, tối đa 120 ký tự.&quot; hoặc ô nhập không nhận thêm.<br>2. Với ghi chú ngắn: lưu được và hiện trong giỏ.</td><td>1</td><td>Liên kết D2</td></tr>
+<tr class="case"><td>Giỏ hàng</td><td>Sửa món, giảm số lượng và xóa món cập nhật đúng tiền</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Thêm 2 ly M và 1 ly L vào giỏ, bấm &quot;Xem giỏ hàng&quot;.<br>2. Giảm M còn 1 ly.<br>3. Giảm L về 0.<br><br>Kết quả đúng:<br>1. Tạm tính lần lượt 96.000 đ, 66.000 đ, 30.000 đ.</td><td>1</td><td>Liên kết D2</td></tr>
+<tr class="case"><td>Gửi đơn</td><td>Gửi đơn thành công, thấy biên nhận và số nhận món</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Giỏ có 2 ly M. Bấm &quot;Xem tổng tiền&quot;.<br>2. Kiểm tra tổng tiền rồi bấm &quot;Gửi đơn cho quán&quot;.<br><br>Kết quả đúng:<br>1. Tổng tiền 60.000 đ.<br>2. Hiện &quot;Quán đã nhận đơn của bạn&quot;, số nhận món, món đã gọi và &quot;Thanh toán tiền mặt tại quầy.&quot;<br>3. DB: có một đơn, paid = 0, pay_price = 60000. Tồn kho cỡ M giảm 2.</td><td>1</td><td>SELECT order_id, status, paid, pay_price, number_id FROM yshop_store_order WHERE order_id=&#x27;&lt;mã đơn&gt;&#x27;;<br>SELECT sku, stock FROM yshop_store_product_attr_value WHERE product_id=&lt;id của D1&gt;;</td></tr>
+<tr class="case"><td>Gửi đơn</td><td>Tải lại trang vẫn xem lại được đơn</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Ngay sau case trên, tải lại trang trên điện thoại.<br>2. Bấm &quot;Xem đơn của bạn&quot;.<br><br>Kết quả đúng:<br>1. Biên nhận hiện lại đúng số nhận món, món và tổng tiền.<br><br>Why it matters: Khách lỡ đóng trang vẫn cần số nhận món.</td><td>1</td><td>Liên kết D2</td></tr>
+<tr class="case"><td>Gửi đơn</td><td>Mất mạng giữa lúc gửi rồi gửi lại không tạo hai đơn</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Giỏ có 1 ly M, bấm &quot;Xem tổng tiền&quot;.<br>2. Bật chế độ máy bay rồi bấm &quot;Gửi đơn cho quán&quot;.<br>3. Tắt chế độ máy bay, bấm &quot;Thử gửi lại&quot;.<br><br>Kết quả đúng:<br>1. Khi mất mạng: báo &quot;Chưa xác nhận được đơn. Bạn có thể thử gửi lại hoặc hỏi nhân viên.&quot;<br>2. Sau khi gửi lại: chỉ có một đơn mới cho bàn này.<br><br>Why it matters: Trùng đơn làm quán pha dư và khách trả dư tiền.<br><br>Detail: requestId giữ nguyên khi gửi lại</td><td>1</td><td>SELECT COUNT(*) FROM yshop_store_order WHERE guest_table_id=&lt;id bàn D2&gt; AND create_time &gt; NOW() - INTERVAL 10 MINUTE;</td></tr>
+<tr class="case"><td>Gửi đơn</td><td>Quán đổi giá sau khi khách xem tổng tiền thì phải xem lại giá</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Giỏ có 1 ly M, bấm &quot;Xem tổng tiền&quot; thấy 30.000 đ.<br>2. Trên Admin sửa giá SKU M thành 32000 và lưu.<br>3. Trên điện thoại bấm &quot;Gửi đơn cho quán&quot;.<br>4. Bấm lại &quot;Xem tổng tiền&quot; rồi gửi.<br>5. Trả giá SKU M về 30000.<br><br>Kết quả đúng:<br>1. Lần gửi đầu bị chặn: &quot;Giá đã thay đổi. Vui lòng xem lại báo giá trước khi gửi đơn.&quot; Không có đơn mới.<br>2. Sau khi xem lại: tổng tiền 32.000 đ và gửi được.<br><br>Why it matters: Khách không bị tính giá khác với giá đã thấy.</td><td>1</td><td>http://127.0.0.1:5173/mall/product/store-product<br>SELECT order_id, status, paid, pay_type, pay_price FROM yshop_store_order WHERE order_id=&#x27;&lt;mã đơn&gt;&#x27;;</td></tr>
+<tr class="case"><td>Gửi đơn</td><td>Món hết hàng sau khi khách xem tổng tiền thì nêu tên món và mở lại giỏ</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Giỏ có 3 ly M, bấm &quot;Xem tổng tiền&quot;.<br>2. Trên Admin sửa tồn kho SKU M còn 1 và lưu.<br>3. Trên điện thoại bấm &quot;Gửi đơn cho quán&quot;.<br>4. Giảm còn 1 ly, xem lại tổng tiền và gửi. Trả tồn kho M về 5.<br><br>Kết quả đúng:<br>1. Lần đầu bị chặn, thông báo có tên PCL1223-Trà đào. Khách sửa được giỏ, không mất món khác.<br>2. Sau khi giảm còn 1 ly thì gửi được.</td><td>1</td><td>http://127.0.0.1:5173/mall/product/store-product</td></tr>
+<tr class="case"><td>Gửi đơn</td><td>Quán ẩn món thì khách không gửi được món đó</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Giỏ có 1 ly M, đã xem tổng tiền.<br>2. Trên Admin đổi món sang &quot;Ngừng bán&quot;.<br>3. Bấm &quot;Gửi đơn cho quán&quot;. Sau đó đổi món về &quot;Đang bán&quot;.<br><br>Kết quả đúng:<br>1. Đơn bị chặn, thông báo nêu món không còn bán. Không có đơn mới.</td><td>1</td><td>http://127.0.0.1:5173/mall/product/store-product</td></tr>
+<tr class="case"><td>Theo dõi đơn</td><td>Trạng thái pha chế cập nhật trên điện thoại khách</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Gửi một đơn 1 ly M.<br>2. Pha chế bấm &quot;Bắt đầu pha chế&quot; rồi &quot;Món đã sẵn sàng&quot;.<br>3. Khách bấm &quot;Cập nhật trạng thái đơn&quot; sau mỗi bước.<br><br>Kết quả đúng:<br>1. Khách lần lượt thấy trạng thái chờ pha chế, đang pha chế, sẵn sàng.</td><td>1</td><td>Liên kết D2<br>http://127.0.0.1:5173/mall/order/store-order-work</td></tr>
+<tr class="case"><td>Thanh toán VietQR mô phỏng</td><td>Khách mở được mã VietQR của đơn chưa trả tiền</td><td>Data dùng:<br>- D1: Tạo món thử giá 30.000, tồn kho 5<br>- D2: Tạo bàn thử và mở mã QR<br><br>Bước test:<br>1. Gửi một đơn 1 ly M, tại biên nhận bấm &quot;Xem mã VietQR&quot;.<br><br>Kết quả đúng:<br>1. Hiện mã, số tiền 30.000 đ, chữ &quot;VietQR mô phỏng&quot; và &quot;Vui lòng không chuyển tiền.&quot;<br>2. Trạng thái là &quot;Đang chờ xác nhận chuyển khoản&quot;.<br><br>Why it matters: Bản hiện tại chỉ mô phỏng, khách không được chuyển tiền thật.</td><td>1</td><td>Liên kết D2</td></tr>
+</tbody>
+</table>
+<script>
+// Range + execCommand also works when the page is opened from file://, where navigator.clipboard may not.
+document.getElementById('copy').addEventListener('click', function () {
+  var range = document.createRange();
+  range.selectNode(document.getElementById('pcl'));
+  var selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  var copied = false;
+  try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+  selection.removeAllRanges();
+  this.textContent = copied ? 'Đã copy, dán vào Sheets / Excel' : 'Không copy được, hãy bôi đen bảng rồi Ctrl+C';
+});
+</script>
+</body>
+</html>

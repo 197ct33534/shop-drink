@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>PCL Quản trị: món, ảnh, chi nhánh, voucher, phân quyền, báo cáo</title>
+<style>
+  body { font-family: "Segoe UI", Meiryo, sans-serif; margin: 24px; color: #202124; background: #fff; }
+  .bar { margin-bottom: 16px; }
+  button { font-size: 15px; padding: 9px 18px; cursor: pointer; border: 1px solid #4a7; background: #e6f4ea; border-radius: 6px; }
+  .hint { font-size: 13px; color: #5f6368; margin-top: 8px; line-height: 1.6; }
+  table { border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #9BA7B0; padding: 6px 9px; vertical-align: top; text-align: left; }
+  th { background: #D9EAD3; }
+  td { background: #DDEBF7; }
+  tr.data td { background: #FFE8B3; }
+  tr.note td { background: #F1F3F4; }
+  td:nth-child(1) { min-width: 130px; max-width: 160px; }
+  td:nth-child(2) { min-width: 180px; max-width: 240px; }
+  td:nth-child(4) { width: 50px; text-align: center; }
+  td:nth-child(5) { min-width: 280px; font-family: Consolas, monospace; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="copy">Copy toàn bộ bảng</button>
+  <div class="hint">
+    13 case test, 2 case tạo data (dòng màu vàng, chạy trước).<br>
+    Bấm nút rồi dán vào Google Sheets / Excel. Nếu nút không chạy: bôi đen riêng bảng rồi Ctrl+C.
+  </div>
+</div>
+<table id="pcl">
+<thead><tr><th>機能名<br>Function</th><th>テスト項目<br>Test case</th><th>確認項目<br>Confirmation Items</th><th>ケース数<br>Count of</th><th>確認URL・データ<br>Confirmation data</th></tr></thead>
+<tbody>
+<tr class="data"><td>Dữ liệu</td><td>[TẠO DATA] D1: Tạo chi nhánh phụ và quản lý chi nhánh</td><td>Bước test:<br>1. Admin tổng: Cửa hàng &gt; Chi nhánh, bấm &quot;Thêm mới&quot;. Tên PCL1223-Chi nhánh 2, điện thoại 0912122303, bán kính giao hàng 0, đơn tối thiểu 0, phí giao 0, Hoạt động: Có. Nhập đủ ô bắt buộc.<br>2. Hệ thống &gt; người dùng: thêm pcl1223ql, số điện thoại 0912122304, vai trò có quyền món, voucher và đơn. Đặt mật khẩu thử riêng.<br>3. Mở lại PCL1223-Chi nhánh 2, chọn Người quản lý là tài khoản vừa tạo, bấm &quot;Lưu&quot;.<br><br>Kết quả đúng:<br>1. Đăng nhập pcl1223ql thấy dữ liệu của PCL1223-Chi nhánh 2.<br><br>Detail: Dọn: tắt Hoạt động của chi nhánh và khóa tài khoản.</td><td>1</td><td>http://127.0.0.1:5173/mall/shop</td></tr>
+<tr class="data"><td>Dữ liệu</td><td>[TẠO DATA] D2: Chuẩn bị tệp ảnh để tải lên</td><td>Bước test:<br>1. Chuẩn bị PCL1223-a.png và PCL1223-b.png dưới 2 MB, PCL1223-to.jpg trên 2 MB, PCL1223.txt.<br><br>Kết quả đúng:<br>1. Đủ bốn tệp trên máy.</td><td>1</td><td>Thư mục trên máy tester</td></tr>
+<tr class="case"><td>Thư viện ảnh</td><td>Tải hai ảnh liên tiếp, ảnh hiện ngay và khách xem được</td><td>Data dùng:<br>- D2: Chuẩn bị tệp ảnh để tải lên<br><br>Bước test:<br>1. Quản lý món &gt; &quot;Thêm mới&quot;, bấm ô ảnh để mở &quot;Thư viện ảnh&quot;.<br>2. Bấm &quot;Tải ảnh lên&quot;, chọn PCL1223-a.png. Đợi xong rồi tải PCL1223-b.png.<br><br>Kết quả đúng:<br>1. Sau mỗi lần tải, ảnh mới hiện ngay trong thư viện, không cần mở lại.<br>2. Ảnh xem được, không hiện chữ &quot;LỖI&quot;. Đường dẫn bắt đầu bằng /admin-api/infra/file/.<br><br>Why it matters: Bản cũ trỏ ảnh về localhost:48081, khách không thấy ảnh món.<br><br>Detail: DB cài từ trước phải chạy sql/loc-03-file-domain.sql rồi khởi động lại backend.</td><td>1</td><td>http://127.0.0.1:5173/mall/product/store-product<br>SELECT name, url FROM infra_file ORDER BY id DESC LIMIT 2;</td></tr>
+<tr class="case"><td>Thư viện ảnh</td><td>Tệp sai loại và ảnh quá 2 MB bị từ chối, có thông báo</td><td>Data dùng:<br>- D2: Chuẩn bị tệp ảnh để tải lên<br><br>Bước test:<br>1. Tải PCL1223.txt, rồi tải PCL1223-to.jpg.<br><br>Kết quả đúng:<br>1. Lần lượt báo &quot;Chỉ nhận ảnh JPG, JPEG, PNG hoặc GIF&quot; và &quot;Ảnh không được quá 2 MB&quot;.</td><td>1</td><td>http://127.0.0.1:5173/mall/product/store-product</td></tr>
+<tr class="case"><td>Quản lý món</td><td>Thiếu ô bắt buộc thì không lưu</td><td>Bước test:<br>1. Bấm &quot;Thêm mới&quot; rồi bấm &quot;Lưu&quot; ngay.<br><br>Kết quả đúng:<br>1. Hiện các thông báo &quot;Chọn chi nhánh&quot;, &quot;Nhập tên món&quot;, &quot;Chọn danh mục&quot;, &quot;Chọn ảnh món&quot;. Không có món mới.</td><td>1</td><td>http://127.0.0.1:5173/mall/product/store-product</td></tr>
+<tr class="case"><td>Quản lý món</td><td>Đổi giá có hiệu lực trên thực đơn khách, đơn cũ giữ giá cũ</td><td>Bước test:<br>1. Gửi một đơn 1 ly PCL1223-Trà đào cỡ M (file 01).<br>2. Sửa giá M thành 33000 và lưu.<br>3. Mở lại thực đơn và biên nhận cũ. Trả giá về 30000.<br><br>Kết quả đúng:<br>1. Thực đơn hiện 33.000 đ. Biên nhận cũ vẫn 30.000 đ.</td><td>1</td><td>http://127.0.0.1:5173/mall/product/store-product</td></tr>
+<tr class="case"><td>Chi nhánh</td><td>Lưu chi nhánh không làm đổi trạng thái mở cửa</td><td>Data dùng:<br>- D1: Tạo chi nhánh phụ và quản lý chi nhánh<br><br>Bước test:<br>1. Ngoài giờ mở cửa, mở PCL1223-Chi nhánh 2, giữ Hoạt động: Có, bấm &quot;Lưu&quot;.<br><br>Kết quả đúng:<br>1. Cột Hoạt động vẫn là &quot;Có&quot;.<br><br>Why it matters: Bản cũ tự đổi trạng thái theo giờ bấm Lưu.</td><td>1</td><td>http://127.0.0.1:5173/mall/shop<br>SELECT status FROM yshop_store_shop WHERE name=&#x27;PCL1223-Chi nhánh 2&#x27;;</td></tr>
+<tr class="case"><td>Chi nhánh</td><td>Số điện thoại phải đúng chuẩn Việt Nam</td><td>Data dùng:<br>- D1: Tạo chi nhánh phụ và quản lý chi nhánh<br><br>Bước test:<br>1. Sửa số điện thoại chi nhánh hoặc nhân viên thành 13800138000 rồi lưu. Sau đó nhập 0912122303.<br><br>Kết quả đúng:<br>1. Lần đầu báo &quot;Số điện thoại không hợp lệ, cần 10 số bắt đầu bằng 03, 05, 07, 08 hoặc 09&quot;. Lần sau lưu được.</td><td>1</td><td>http://127.0.0.1:5173/mall/shop</td></tr>
+<tr class="case"><td>Voucher</td><td>Ngày kết thúc, số lượng và giới hạn mỗi khách có tác dụng</td><td>Bước test:<br>1. Tạo mã PCL1223-Hết hạn với ngày kết thúc hôm qua. Tạo mã PCL1223-Hết lượt với số lượng phát hành 1.<br>2. Khách A nhận PCL1223-Hết lượt. Khách B thử nhận. Cả hai thử nhận PCL1223-Hết hạn.<br><br>Kết quả đúng:<br>1. Khách A nhận được một mã. Các lần còn lại bị từ chối. Admin hiện Đã nhận = 1.<br><br>Detail: Dọn: sửa hai mã thành &quot;Ẩn&quot;. ATTENTION: ô &quot;Điểm cần đổi&quot; hiện không trừ điểm của khách.</td><td>1</td><td>http://127.0.0.1:5173/mall/coupons</td></tr>
+<tr class="case"><td>Phân quyền chi nhánh</td><td>Quản lý chi nhánh chỉ thấy và sửa dữ liệu của mình</td><td>Data dùng:<br>- D1: Tạo chi nhánh phụ và quản lý chi nhánh<br><br>Bước test:<br>1. Đăng nhập pcl1223ql. Mở Quản lý món, Mã ưu đãi, Quản lý đơn, Chi nhánh.<br>2. Thử thêm món cho Quán mẫu Sài Gòn.<br><br>Kết quả đúng:<br>1. Chỉ thấy dữ liệu của PCL1223-Chi nhánh 2.<br>2. Không lưu được cho chi nhánh khác: &quot;Bạn không có quyền thực hiện thao tác này&quot; hoặc không có chi nhánh để chọn.<br><br>Why it matters: Chi nhánh này sửa giá của chi nhánh kia là lỗi nghiêm trọng khi bán cho chuỗi.<br><br>Detail: tests/api/authorization.test.mjs</td><td>1</td><td>http://127.0.0.1:5173/mall/product/store-product<br>http://127.0.0.1:5173/mall/coupons<br>http://127.0.0.1:5173/mall/order/store-order</td></tr>
+<tr class="case"><td>Phân quyền chi nhánh</td><td>Khóa nhân viên thì phiên cũ không dùng được</td><td>Data dùng:<br>- D1: Tạo chi nhánh phụ và quản lý chi nhánh<br><br>Bước test:<br>1. pcl1223ql đang đăng nhập. Admin tổng khóa tài khoản này.<br>2. Trên trình duyệt của pcl1223ql, tải lại và đăng nhập lại. Sau đó mở khóa.<br><br>Kết quả đúng:<br>1. Đăng nhập lại báo &quot;Tài khoản đã bị khóa&quot;.<br><br>Detail: ATTENTION: phiên đang mở có thể còn dùng tới khi token hết hạn. Ghi lại thời gian thực tế.</td><td>1</td><td>http://127.0.0.1:5173/system/user</td></tr>
+<tr class="case"><td>Quản lý đơn</td><td>Đơn khách quét QR không có nút mà máy chủ từ chối</td><td>Bước test:<br>1. Mở Quản lý đơn &gt; Tất cả đơn, xem một đơn khách tại bàn và một đơn thành viên.<br><br>Kết quả đúng:<br>1. Đơn tại bàn không có sửa, in phiếu, hoàn tiền, xóa ở menu này. Đơn thành viên vẫn có.<br><br>Detail: isMemberOrder trong storeOrder/index.vue</td><td>1</td><td>http://127.0.0.1:5173/mall/order/store-order</td></tr>
+<tr class="case"><td>Quản lý đơn</td><td>Lọc theo VietQR và trạng thái hoàn tiền ra đúng đơn</td><td>Bước test:<br>1. Chọn Phương thức thanh toán &quot;VietQR (mô phỏng)&quot;. Sau đó chọn Trạng thái &quot;Đơn hoàn tiền&quot;.<br><br>Kết quả đúng:<br>1. Mỗi lần lọc về trang 1, chỉ còn đơn đúng điều kiện.</td><td>1</td><td>http://127.0.0.1:5173/mall/order/store-order</td></tr>
+<tr class="case"><td>Tổng quan</td><td>Số đơn và doanh thu tăng đúng sau một đơn đã thu tiền</td><td>Bước test:<br>1. Ghi lại số đơn, số ly và doanh thu hôm nay ở Trang chủ.<br>2. Gửi và thu tiền mặt một đơn 3 ly cỡ M (90.000 đ). Tải lại Trang chủ.<br><br>Kết quả đúng:<br>1. Tăng đúng 1 đơn, 3 ly, 90.000 đ.<br><br>Detail: ATTENTION: đơn VietQR đã hủy và chờ hoàn vẫn nằm trong doanh thu.</td><td>1</td><td>http://127.0.0.1:5173/index</td></tr>
+<tr class="case"><td>Ngôn ngữ</td><td>Menu, thông báo và hộp thoại đều là tiếng Việt</td><td>Bước test:<br>1. Đi qua mọi trang trong Cửa hàng, Đổi điểm, Thanh toán, Giao hàng. Mở form thêm mới và hộp xóa ở mỗi trang.<br><br>Kết quả đúng:<br>1. Không có chữ Trung Quốc, tiền hiện dạng 30.000 đ, ngày dạng 23/12/2026.<br><br>Detail: ATTENTION: các trang Hệ thống (vai trò, phòng ban, từ điển, chức danh) còn tên tiếng Trung từ dữ liệu gốc.</td><td>1</td><td>http://127.0.0.1:5173/index</td></tr>
+</tbody>
+</table>
+<script>
+// Range + execCommand also works when the page is opened from file://, where navigator.clipboard may not.
+document.getElementById('copy').addEventListener('click', function () {
+  var range = document.createRange();
+  range.selectNode(document.getElementById('pcl'));
+  var selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  var copied = false;
+  try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+  selection.removeAllRanges();
+  this.textContent = copied ? 'Đã copy, dán vào Sheets / Excel' : 'Không copy được, hãy bôi đen bảng rồi Ctrl+C';
+});
+</script>
+</body>
+</html>

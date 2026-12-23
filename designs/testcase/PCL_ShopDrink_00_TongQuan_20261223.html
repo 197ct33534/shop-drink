@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>PCL Shop Drink · Tổng quan</title>
+<style>
+  body { font-family: "Segoe UI", Meiryo, sans-serif; margin: 24px; color: #202124; background: #fff; }
+  .bar { margin-bottom: 16px; }
+  button { font-size: 15px; padding: 9px 18px; cursor: pointer; border: 1px solid #4a7; background: #e6f4ea; border-radius: 6px; }
+  .hint { font-size: 13px; color: #5f6368; margin-top: 8px; line-height: 1.6; }
+  table { border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #9BA7B0; padding: 6px 9px; vertical-align: top; text-align: left; }
+  th { background: #D9EAD3; }
+  td { background: #DDEBF7; }
+  tr.data td { background: #FFE8B3; }
+  tr.note td { background: #F1F3F4; }
+  td:nth-child(1) { min-width: 130px; max-width: 160px; }
+  td:nth-child(2) { min-width: 180px; max-width: 240px; }
+  td:nth-child(4) { width: 50px; text-align: center; }
+  td:nth-child(5) { min-width: 280px; font-family: Consolas, monospace; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="copy">Copy toàn bộ bảng</button>
+  <div class="hint">
+    0 case test, 0 case tạo data (dòng màu vàng, chạy trước).<br>
+    Bấm nút rồi dán vào Google Sheets / Excel. Nếu nút không chạy: bôi đen riêng bảng rồi Ctrl+C.
+  </div>
+</div>
+<table id="pcl">
+<thead><tr><th>機能名<br>Function</th><th>テスト項目<br>Test case</th><th>確認項目<br>Confirmation Items</th><th>ケース数<br>Count of</th><th>確認URL・データ<br>Confirmation data</th></tr></thead>
+<tbody>
+<tr class="note"><td>1. Môi trường</td><td>Phiên bản</td><td>Branch master_min, commit gốc 8ce11c5 cộng các thay đổi chưa commit ngày 23/12/2026.</td><td>1</td><td></td></tr>
+<tr class="note"><td>1. Môi trường</td><td>Khởi động</td><td>Bật MySQL trong Laragon, rồi từ thư mục gốc chạy:<br>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\start-demo.ps1 -OpenBrowser<br>Admin: http://127.0.0.1:5173. Trang khách: http://127.0.0.1:5173/h5/. Trên điện thoại dùng địa chỉ Wi-Fi mà lệnh in ra.</td><td>1</td><td></td></tr>
+<tr class="note"><td>1. Môi trường</td><td>Thay đổi DB phải chạy trước (DB cài từ trước 23/12/2026)</td><td>1) sql/loc-03-file-domain.sql: ảnh tải lên không còn trỏ về localhost:48081.<br>2) sql/sec-02-disable-sample-sms.sql: tắt kênh SMS mẫu đang gửi số điện thoại và OTP ra ngoài.<br>Sao lưu schema trước, chạy xong khởi động lại backend.</td><td>1</td><td></td></tr>
+<tr class="note"><td>1. Môi trường</td><td>Tài khoản theo quyền</td><td>Admin tổng: tài khoản quản trị của môi trường. Thu ngân: vncashier. Pha chế: vnbarista. Quản lý chi nhánh: pcl1223ql (tạo ở file 05). Khách thành viên: 0912122301 (tạo ở file 04). Mật khẩu mẫu xem demo/README.md.</td><td>1</td><td></td></tr>
+<tr class="note"><td>1. Môi trường</td><td>Dữ liệu thử</td><td>Mọi dữ liệu thử dùng tiền tố PCL1223-. Tìm theo tiền tố này để dọn. Không chạy trên DB của quán đang bán.</td><td>1</td><td></td></tr>
+<tr class="note"><td>2. Thứ tự chạy</td><td>1. PCL Khách quét QR và gọi món tại bàn</td><td>Phạm vi: Quét QR, chọn món, giỏ, gửi đơn, VietQR mô phỏng.<br>Số case: 16 case test, 2 case tạo data.<br>Tệp: designs/testcase/PCL_ShopDrink_01_QuetQR_GoiMon_20261223.html</td><td>16</td><td></td></tr>
+<tr class="note"><td>2. Thứ tự chạy</td><td>2. PCL Quầy pha chế, thu ngân, đối soát ca và tem</td><td>Phạm vi: Pha chế, thu tiền, hủy, đối soát ca, ngoại lệ VietQR, tem. Cần món và bàn của file 01.<br>Số case: 16 case test, 3 case tạo data.<br>Tệp: designs/testcase/PCL_ShopDrink_02_Quay_ThuNgan_PhaChe_20261223.html</td><td>16</td><td></td></tr>
+<tr class="note"><td>2. Thứ tự chạy</td><td>3. PCL Đặt giao hàng mô phỏng (khách không đăng nhập)</td><td>Phạm vi: Đặt giao hàng không đăng nhập. Cần món của file 01.<br>Số case: 6 case test, 1 case tạo data.<br>Tệp: designs/testcase/PCL_ShopDrink_03_GiaoHang_MoPhong_20261223.html</td><td>6</td><td></td></tr>
+<tr class="note"><td>2. Thứ tự chạy</td><td>4. PCL Khách thành viên: đăng nhập, đặt món, voucher, đổi điểm</td><td>Phạm vi: OTP, voucher, số dư, hoàn tiền, đổi điểm. Cần món của file 01.<br>Số case: 12 case test, 4 case tạo data.<br>Tệp: designs/testcase/PCL_ShopDrink_04_KhachThanhVien_20261223.html</td><td>12</td><td></td></tr>
+<tr class="note"><td>2. Thứ tự chạy</td><td>5. PCL Quản trị: món, ảnh, chi nhánh, voucher, phân quyền, báo cáo</td><td>Phạm vi: Món, ảnh, chi nhánh, voucher, phân quyền, báo cáo.<br>Số case: 13 case test, 2 case tạo data.<br>Tệp: designs/testcase/PCL_ShopDrink_05_QuanTri_PhanQuyen_20261223.html</td><td>13</td><td></td></tr>
+<tr class="note"><td>3. Case sửa dữ liệu có sẵn</td><td>File 04: &quot;Quán tạm ngưng thì không đặt được&quot;</td><td>Sửa Hoạt động của Quán mẫu Sài Gòn từ Có thành Không. Chạy xong phải sửa lại thành Có, nếu không khách không đặt được.</td><td>1</td><td></td></tr>
+<tr class="note"><td>3. Case sửa dữ liệu có sẵn</td><td>File 01 và 05: các case đổi giá, đổi tồn kho</td><td>Chỉ sửa món PCL1223-Trà đào. Giá gốc: M 30000, L 36000. Tồn kho gốc 5.</td><td>1</td><td></td></tr>
+<tr class="note"><td>4. ATTENTION: lỗi hoặc thiếu đã biết</td><td>Khoản VietQR chờ hoàn không đóng được</td><td>Hủy đơn đã trả VietQR đưa khoản tiền vào &quot;Chờ đối soát hoàn tiền&quot;, nhưng chưa có thao tác đóng. Doanh thu và đối soát ca vẫn tính khoản này.</td><td>1</td><td></td></tr>
+<tr class="note"><td>4. ATTENTION: lỗi hoặc thiếu đã biết</td><td>Giao dịch VietQR không khớp đơn nào</td><td>Giao dịch có mã đơn lạ được lưu nhưng không gắn chi nhánh, nên không hiện ở Ngoại lệ VietQR.</td><td>1</td><td></td></tr>
+<tr class="note"><td>4. ATTENTION: lỗi hoặc thiếu đã biết</td><td>Chưa nối dịch vụ thật</td><td>Chưa có cổng thanh toán, nhà cung cấp SMS, bản đồ và máy in tem thật. VietQR và giao hàng đều là mô phỏng.</td><td>1</td><td></td></tr>
+<tr class="note"><td>4. ATTENTION: lỗi hoặc thiếu đã biết</td><td>Địa chỉ không có tọa độ</td><td>Đơn thành viên giao tới địa chỉ không có tọa độ không kiểm được bán kính và vẫn được nhận.</td><td>1</td><td></td></tr>
+<tr class="note"><td>5. Cần Business xác nhận</td><td>Có mở luồng thành viên khi bán không</td><td>Nếu chưa mở thì nên tắt API thành viên. Nếu mở thì cần SMS thật và giới hạn số lần nhập OTP sai.</td><td>1</td><td></td></tr>
+<tr class="note"><td>5. Cần Business xác nhận</td><td>Giờ mở cửa có tự chặn đơn không</td><td>Hiện quán phải tự tắt Hoạt động khi đóng cửa.</td><td>1</td><td></td></tr>
+<tr class="note"><td>5. Cần Business xác nhận</td><td>Điểm thưởng tính theo món hay theo số ly</td><td>Hiện mua 5 ly cùng món chỉ được điểm một lần.</td><td>1</td><td></td></tr>
+<tr class="note"><td>5. Cần Business xác nhận</td><td>Voucher có trừ điểm khi đổi không</td><td>Form có ô &quot;Điểm cần đổi&quot; nhưng nhận voucher không trừ điểm.</td><td>1</td><td></td></tr>
+<tr class="note"><td>6. Tình trạng chạy</td><td>Phần đã có test tự động và phần chờ tester</td><td>Test tự động ngày 23/12/2026 trên schema riêng: 154 test API, 13 test tệp JS và cấu hình, 499 test JUnit đều qua, 4 JUnit bỏ qua. Cách chạy: tests/README.md.<br>Các case trong PCL này chưa được tester chạy từng bước trên môi trường demo. Bộ PCL không ghi kết quả thay tester.</td><td>1</td><td></td></tr>
+</tbody>
+</table>
+<script>
+// Range + execCommand also works when the page is opened from file://, where navigator.clipboard may not.
+document.getElementById('copy').addEventListener('click', function () {
+  var range = document.createRange();
+  range.selectNode(document.getElementById('pcl'));
+  var selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  var copied = false;
+  try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+  selection.removeAllRanges();
+  this.textContent = copied ? 'Đã copy, dán vào Sheets / Excel' : 'Không copy được, hãy bôi đen bảng rồi Ctrl+C';
+});
+</script>
+</body>
+</html>
