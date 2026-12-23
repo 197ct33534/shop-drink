@@ -2,6 +2,12 @@ import en from './en'
 
 export default {
   ...en,
+  error: {
+    noPermission: 'Bạn không có quyền truy cập trang này.',
+    pageError: 'Không tìm thấy trang bạn yêu cầu.',
+    networkError: 'Máy chủ gặp lỗi. Vui lòng thử lại sau.',
+    returnToHome: 'Về trang chủ'
+  },
   analysis: {
     newUser: 'Người dùng mới',
     unreadInformation: 'Tin chưa đọc',
