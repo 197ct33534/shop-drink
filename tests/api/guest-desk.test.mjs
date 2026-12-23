@@ -139,12 +139,16 @@ const base = '/order/store-order/'
 const put = async ({ id, shopId }, action, role, fields) =>
   admin('PUT', base + 'guest-' + action, { token: await staff(role), body: { id, shopId, ...fields } })
 const cash = (o, role = 'vncashier', amount = o.total) => put(o, 'cash', role, { amount })
+const transfer = (o, role = 'vncashier', amount = o.total) => put(o, 'transfer', role, { amount })
 const prep = (o, preparationStatus = 'PREPARING', role = 'vnbarista') =>
   put(o, 'prepare', role, { preparationStatus })
 const cancel = (o, expectedPaymentStatus = 'UNPAID', expectedPreparationStatus = 'PENDING',
   reason = 'Khách đổi ý') => put(o, 'cancel', 'admin', { reason, expectedPaymentStatus, expectedPreparationStatus })
 const ledger = o => sql(`SELECT event_type,CAST(amount AS UNSIGNED) FROM yshop_store_guest_cash_ledger
   WHERE order_id=${o.id} ORDER BY event_type`)
+const methods = o => sql(`SELECT event_type,method,CAST(amount AS UNSIGNED) FROM yshop_store_guest_cash_ledger
+  WHERE order_id=${o.id} ORDER BY event_type`)
+const payType = o => sql(`SELECT paid,pay_type FROM yshop_store_order WHERE id=${o.id}`)[0]
 
 test('Pha chế không nhảy bước, lùi bước hoặc ghi lặp', async () => {
   const o = await order()
@@ -162,6 +166,10 @@ for (const [name, run, code] of [
   ['Thu ngân sai chi nhánh', o => cash({ ...o, shopId: SHOP + 1 }), 403],
   ['Pha chế sai chi nhánh', o => prep({ ...o, shopId: SHOP + 1 }), 403],
   ['Thu sai số tiền', o => cash(o, 'vncashier', '30001'), 409],
+  ['Pha chế không được ghi nhận chuyển khoản', o => transfer(o, 'vnbarista'), 403],
+  ['Ghi nhận chuyển khoản sai chi nhánh', o => transfer({ ...o, shopId: SHOP + 1 }), 403],
+  ['Chuyển khoản thiếu tiền', o => transfer(o, 'vncashier', '29999'), 409],
+  ['Chuyển khoản thừa tiền', o => transfer(o, 'vncashier', '30001'), 409],
 ]) test(name, async () => {
   const o = await order()
   check(await run(o), code)
@@ -174,6 +182,55 @@ test('Hai lần thu đồng thời chỉ ghi sổ một lần', async () => {
   await staff('vncashier')
   for (const r of await Promise.all([cash(o), cash(o)])) assert.equal(check(r).paymentStatus, 'PAID')
   assert.deepEqual(ledger(o), [['CAPTURE', '30000']])
+})
+
+test('Ghi nhận chuyển khoản lưu phương thức, người xác nhận và thời điểm, bấm lại không ghi thêm', async () => {
+  const o = await order()
+  const first = check(await transfer(o))
+  assert.deepEqual([first.id, first.amount, first.currency, first.paymentStatus, first.paymentMethod],
+    [o.id, '30000', 'VND', 'PAID', 'bank_transfer'])
+  for (const r of await Promise.all([transfer(o), transfer(o)])) assert.deepEqual(check(r), first)
+  assert.deepEqual(methods(o), [['CAPTURE', 'bank_transfer', '30000']])
+  assert.deepEqual(payType(o), ['1', 'bank_transfer'])
+  assert.deepEqual(sql(`SELECT u.username, l.occurred_at=o.pay_time FROM yshop_store_guest_cash_ledger l
+    JOIN system_users u ON u.id=l.actor_id JOIN yshop_store_order o ON o.id=l.order_id WHERE o.id=${o.id}`),
+  [['vncashier', '1']])
+  assert.equal(check(await post('orders/receipt', { orderId: o.orderId, requestId: o.requestId })).paymentStatus, 'PAID')
+})
+
+for (const [name, first, second, method] of [
+  ['tiền mặt không ghi thêm chuyển khoản', cash, transfer, 'cash'],
+  ['chuyển khoản không ghi thêm tiền mặt', transfer, cash, 'bank_transfer'],
+]) test('Đơn đã thu bằng ' + name, async () => {
+  const o = await order()
+  check(await first(o))
+  const rejected = await second(o)
+  check(rejected, 409)
+  assert.match(rejected.msg, method === 'cash' ? /tiền mặt/ : /chuyển khoản/)
+  assert.deepEqual(methods(o), [['CAPTURE', method, '30000']])
+  assert.deepEqual(payType(o), ['1', method])
+})
+
+test('Thu tiền mặt và chuyển khoản cùng lúc chỉ một bên được ghi', async () => {
+  const o = await order()
+  await staff('vncashier')
+  const results = await Promise.all([cash(o), transfer(o), cash(o), transfer(o)])
+  const won = results.filter(r => r.code === 0)
+  assert.equal(won.length, 2, JSON.stringify(results.map(r => r.code)))
+  assert.equal(new Set(won.map(r => r.data.paymentMethod)).size, 1)
+  for (const r of results) assert.ok([0, 409].includes(r.code), r.text)
+  assert.deepEqual(methods(o), [['CAPTURE', won[0].data.paymentMethod, '30000']])
+})
+
+test('Hủy đơn đã chuyển khoản ghi hoàn đúng phương thức, một lần', async () => {
+  const o = await order(2)
+  check(await transfer(o))
+  check(await cancel(o), 409)
+  const data = check(await cancel(o, 'PAID'))
+  assert.deepEqual([data.paymentStatus, data.refundedAmount], ['REFUNDED', '60000'])
+  assert.deepEqual(check(await cancel(o, 'PAID')), data)
+  assert.deepEqual(methods(o), [['CAPTURE', 'bank_transfer', '60000'], ['REFUND', 'bank_transfer', '60000']])
+  check(await transfer(o), 409)
 })
 
 for (const [name, paid, started] of [
@@ -196,21 +253,21 @@ for (const [name, paid, started] of [
 
 for (const [name, first, next] of [
   ['Hủy với trạng thái pha chế cũ', prep, cancel], ['Hủy với trạng thái thu tiền cũ', cash, cancel],
-  ['Không thu đơn đã hủy', cancel, cash], ['Không pha đơn đã hủy', cancel, prep],
+  ['Không thu đơn đã hủy', cancel, cash], ['Không nhận chuyển khoản cho đơn đã hủy', cancel, transfer], ['Không pha đơn đã hủy', cancel, prep],
 ]) test(name, async () => {
   const o = await order()
   check(await first(o))
   check(await next(o), 409)
 })
 
-async function isolated() {
+async function isolated(shared) {
   // Chỉ chi nhánh cấu hình VND mới báo giá được. Tách dữ liệu trước khi thu tiền.
   const o = await order(3)
-  const shopId = o.item.id
-  sql(`INSERT INTO yshop_store_shop (id,name,mobile,images,address,address_map,start_time,end_time,lng,lat,notice,status,admin_id)
+  const shopId = shared ?? o.item.id
+  if (!shared) sql(`INSERT INTO yshop_store_shop (id,name,mobile,images,address,address_map,start_time,end_time,lng,lat,notice,status,admin_id)
     SELECT ${shopId},'QA ${shopId}',mobile,images,address,address_map,start_time,end_time,lng,lat,notice,status,''
-    FROM yshop_store_shop WHERE id=${SHOP};
-    UPDATE yshop_store_table SET shop_id=${shopId} WHERE id=${o.at.id};
+    FROM yshop_store_shop WHERE id=${SHOP}`)
+  sql(`UPDATE yshop_store_table SET shop_id=${shopId} WHERE id=${o.at.id};
     UPDATE yshop_store_product SET shop_id=${shopId} WHERE id=${o.item.id};
     UPDATE yshop_store_order SET shop_id=${shopId} WHERE id=${o.id}`)
   return { ...o, shopId }
@@ -236,6 +293,62 @@ test('Đối soát ca tính thu và hoàn đúng một lần, lấy đầu bỏ 
     assert.deepEqual([s.currency,s.captureCount,s.refundCount,s.gross,s.refund,s.net],
       ['VND',c,r,String(c*90000),String(r*90000),String((c-r)*90000)])
   }
+})
+
+test('Đối soát trộn hai phương thức: tiền mặt thực thu đúng bằng tiền trong két', async () => {
+  const paid = await isolated(), { shopId } = paid
+  const [refunded, moved, returned] = await Promise.all([1, 2, 3].map(() => isolated(shopId)))
+  check(await cash(paid, 'admin'))
+  check(await cash(refunded, 'admin'))
+  check(await cancel(refunded, 'PAID'))
+  check(await transfer(moved, 'admin'))
+  check(await transfer(returned, 'admin'))
+  check(await cancel(returned, 'PAID'))
+  const ids = [paid, refunded, moved, returned].map(o => o.id)
+  sql(`UPDATE yshop_store_guest_cash_ledger SET occurred_at=IF(event_type='CAPTURE',
+    '2026-01-01 08:00:00','2026-01-01 09:00:00') WHERE order_id IN (${ids})`)
+  const time = h => '2026-01-01T' + h + ':00:00'
+  const line = (captureCount, refundCount) => ({ captureCount, refundCount, gross: String(captureCount * 90000),
+    refund: String(refundCount * 90000), net: String((captureCount - refundCount) * 90000) })
+  for (const [from, to, c, r] of [['08', '09', 2, 0], ['09', '10', 0, 1], ['08', '10', 2, 1], ['10', '11', 0, 0]]) {
+    const { gross, refund, net, captureCount, refundCount, transfer } =
+      check(await shift(shopId, time(from), time(to)))
+    assert.deepEqual({ gross, refund, net, captureCount, refundCount }, line(c, r))
+    assert.deepEqual(transfer, line(c, r))
+  }
+})
+
+test('Đơn chuyển khoản không làm tăng tiền mặt trong ca', async () => {
+  const o = await isolated()
+  check(await transfer(o, 'admin'))
+  sql(`UPDATE yshop_store_guest_cash_ledger SET occurred_at='2026-01-01 08:00:00' WHERE order_id=${o.id}`)
+  const s = check(await shift(o.shopId, '2026-01-01T08:00:00', '2026-01-01T09:00:00'))
+  assert.deepEqual([s.gross, s.refund, s.net, s.captureCount], ['0', '0', '0', 0])
+  assert.equal(s.transfer.net, '90000')
+})
+
+test('Bút toán ghi trước khi có cột phương thức vẫn là tiền mặt', async () => {
+  const o = await isolated()
+  sql(`UPDATE yshop_store_order SET paid=1,pay_time='2026-01-01 08:00:00' WHERE id=${o.id};
+    INSERT INTO yshop_store_guest_cash_ledger (order_id,shop_id,actor_id,event_type,event_key,currency,amount,occurred_at)
+    VALUES (${o.id},${o.shopId},1,'CAPTURE','capture','VND',90000,'2026-01-01 08:00:00')`)
+  const s = check(await shift(o.shopId, '2026-01-01T08:00:00', '2026-01-01T09:00:00'))
+  assert.deepEqual([s.net, s.transfer.net], ['90000', '0'])
+  check(await cancel(o, 'PAID'))
+  assert.deepEqual(methods(o), [['CAPTURE', 'cash', '90000'], ['REFUND', 'cash', '90000']])
+})
+
+test('Tổng quan tính cả chuyển khoản vào doanh thu và trừ khi hoàn', async () => {
+  const o = await isolated()
+  const today = async () => {
+    const d = check(await get('dashboard?shopId=' + o.shopId))
+    return [d.revenue.at(-1).net, d.today.orders]
+  }
+  assert.deepEqual(await today(), ['0', 0])
+  check(await transfer(o, 'admin'))
+  assert.deepEqual(await today(), ['90000', 1])
+  check(await cancel(o, 'PAID'))
+  assert.deepEqual(await today(), ['0', 0])
 })
 
 test('Tổng quan chi nhánh tăng đúng một đơn, ba ly và 90.000 đồng', async () => {

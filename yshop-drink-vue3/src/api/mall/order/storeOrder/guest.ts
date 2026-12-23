@@ -12,6 +12,7 @@ export interface GuestOrderTable {
 }
 
 export type GuestPaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED' | 'REFUND_REVIEW'
+export type GuestPaymentMethod = 'cash' | 'bank_transfer' | 'vietqr_simulated'
 export type GuestPreparationStatus = 'PENDING' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELED'
 
 interface GuestOrderItem {
@@ -34,7 +35,7 @@ export interface GuestDeskOrder {
   total: string
   preparationStatus: GuestPreparationStatus
   paymentStatus: GuestPaymentStatus
-  paymentMethod: 'cash' | 'vietqr_simulated'
+  paymentMethod: GuestPaymentMethod
   createTime: Date
   items?: GuestOrderItem[]
 }
@@ -69,14 +70,20 @@ export const setGuestPreparationStatus = (
   data: { id, shopId, preparationStatus }
 })
 
+interface GuestCapture {
+  id: number
+  currency: 'VND'
+  amount: string
+  paymentStatus: 'PAID'
+  paymentMethod: 'cash' | 'bank_transfer'
+  paidAt: string
+}
+
 export const confirmGuestCash = (id: number, shopId: number, amount: string) =>
-  request.put<{
-    id: number
-    currency: 'VND'
-    amount: string
-    paymentStatus: 'PAID'
-    paidAt: string
-  }>({ url: route + '/guest-cash', data: { id, shopId, amount } })
+  request.put<GuestCapture>({ url: route + '/guest-cash', data: { id, shopId, amount } })
+
+export const confirmGuestTransfer = (id: number, shopId: number, amount: string) =>
+  request.put<GuestCapture>({ url: route + '/guest-transfer', data: { id, shopId, amount } })
 
 export const getGuestOrderHistory = (params: GuestOrderQuery) =>
   request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-history', params })
@@ -97,16 +104,21 @@ export const cancelGuestOrder = (data: {
     reason: string
   }>({ url: route + '/guest-cancel', data })
 
-export interface GuestCashShift {
-  shopId: number
-  from: string
-  to: string
-  currency: 'VND'
+interface GuestShiftTotals {
   gross: string
   refund: string
   net: string
   captureCount: number
   refundCount: number
+}
+
+/** Các số ở cấp ngoài chỉ là tiền mặt. Chuyển khoản nằm riêng trong `transfer`. */
+export interface GuestCashShift extends GuestShiftTotals {
+  shopId: number
+  from: string
+  to: string
+  currency: 'VND'
+  transfer: GuestShiftTotals
   vietQr?: {
     settled: string
     settledCount: number

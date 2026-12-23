@@ -19,6 +19,8 @@ import java.util.stream.Stream;
 public enum PayTypeEnum {
 
 	CASH("cash","Tiền mặt"),
+	BANK_TRANSFER("bank_transfer","Chuyển khoản"),
+	VIETQR_SIMULATED("vietqr_simulated","VietQR (mô phỏng)"),
 	ALI("alipay","Alipay"),
 	WEIXIN("weixin","WeChat Pay"),
 	YUE("yue","Số dư tài khoản"),
@@ -33,6 +35,12 @@ public enum PayTypeEnum {
 				.filter(p -> p.value.equals(value))
 				.findAny()
 				.orElse(null);
+	}
+
+	/** Tên hiển thị cho người dùng. Giữ nguyên giá trị lạ để không giấu dữ liệu. */
+	public static String describe(String value) {
+		PayTypeEnum type = toType(value);
+		return type == null ? value : type.desc;
 	}
 
 

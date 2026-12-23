@@ -6,6 +6,16 @@
 2. Sao chép `demo.local.env.example` thành `demo.local.env` trong thư mục này. Điền `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA` và cổng MySQL. Nếu máy có nhiều card mạng, điền IPv4 của Wi-Fi vào `DEMO_LAN_IP`. Giữ tệp này trên máy demo.
 3. Máy cần Java 17, Node.js và Admin đã có `node_modules`. Cần Maven khi launcher phải build backend. H5 repo dùng cấu trúc UniApp HBuilderX và không có lệnh npm để chạy H5. Launcher dùng bộ CLI UniApp Vue 3 đã cài, có `@dcloudio/vite-plugin-uni`, `@dcloudio/uni-app`, `@dcloudio/uni-h5`, Vue, Sass, Less và phụ thuộc trong [package.json H5](../yshop-drink-uniapp-vue3/package.json). Nếu máy chưa có bộ công cụ kiểm thử cạnh repo trong `.yshop-h5-verification`, nhờ người cài chỉ `H5_TOOLCHAIN` tới thư mục dự án CLI đã chuẩn bị. Launcher không cài thêm gói.
 
+## Cập nhật schema demo đã có
+
+Bản có nút **Đã nhận chuyển khoản** cần thêm một cột trong sổ thu tiền. Thiếu cột này, thu tiền mặt, hủy đơn đã thu, đối soát ca và Tổng quan quán đều báo lỗi. Sao lưu schema rồi chạy [migration chuyển khoản](../yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql) **trước** khi khởi động lại demo. Thay cổng, tài khoản và tên schema theo `demo.local.env`.
+
+```powershell
+mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql"
+```
+
+Có thể chạy lại nhiều lần. Các khoản đã ghi trước đó được giữ nguyên và tính là tiền mặt. Bản backend cũ vẫn chạy được trên schema đã cập nhật.
+
 ## Cập nhật doanh số trước buổi demo
 
 Dữ liệu của Tiệm Trà Nhà Gạo là hư cấu. Quán có 18 món thuộc 5 nhóm, trong đó có ba món đá xay mới gồm Matcha đá xay, Bánh quy kem đá xay và Sô-cô-la đá xay.
@@ -32,7 +42,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\reset-demo-data.p
    ```
 
 4. Dùng tài khoản quản trị đã chuẩn bị, mở danh sách chi nhánh, chọn **Tiệm Trà Nhà Gạo → Bàn & QR**, rồi chọn **Bàn 01** đến **Bàn 04** để mở liên kết hoặc tải mã. Kiểm tra mã bằng điện thoại trước buổi demo. Liên kết phải bắt đầu bằng địa chỉ H5 trên mạng nội bộ mà launcher in ra. Nếu không mở được, kiểm tra `DEMO_LAN_IP`, cổng Admin trong tường lửa Windows và khả năng các thiết bị cùng Wi-Fi kết nối với nhau.
-5. Thử gửi một ly từ điện thoại. Dùng `vnbarista` để mở quầy pha chế và tem từng ly, dùng `vncashier` để ghi nhận tiền mặt và xem đối soát ca. Hai tài khoản dùng mật khẩu mẫu `YshopVnLocal2026`. Có thể lưu tem PDF qua hộp thoại in của trình duyệt. Với VietQR mô phỏng, khách mở yêu cầu thanh toán từ biên nhận. Để ghi nhận chuyển khoản thử, người cài đặt cần đặt khóa riêng `VIETQR_CHECKSUM_KEY` và gửi webhook đã ký như trong [hướng dẫn VietQR](../yshop-drink-boot3/script/docker/Docker-HOWTO.md#vietqr-mô-phỏng).
+5. Thử gửi một ly từ điện thoại. Dùng `vnbarista` để mở quầy pha chế và tem từng ly, dùng `vncashier` để ghi nhận tiền mặt hoặc chuyển khoản và xem đối soát ca. Nút **Đã nhận chuyển khoản** chỉ ghi lại việc thu ngân đã thấy tiền vào tài khoản của quán, hệ thống không kiểm tra với ngân hàng. Trong ca, chuyển khoản có dòng thu và hoàn riêng, còn **Tiền mặt thực thu** chỉ tính tiền trong két. Hai tài khoản dùng mật khẩu mẫu `YshopVnLocal2026`. Có thể lưu tem PDF qua hộp thoại in của trình duyệt. Với VietQR mô phỏng, khách mở yêu cầu thanh toán từ biên nhận. Để ghi nhận chuyển khoản thử, người cài đặt cần đặt khóa riêng `VIETQR_CHECKSUM_KEY` và gửi webhook đã ký như trong [hướng dẫn VietQR](../yshop-drink-boot3/script/docker/Docker-HOWTO.md#vietqr-mô-phỏng).
 
 ## Trang giới thiệu cho chủ quán
 

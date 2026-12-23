@@ -27,6 +27,7 @@ const receipt = o => check(lookup(o, 'receipt'))
 const change = (o, action, body, token) =>
   desk((o.kind === 'delivery' ? 'delivery-' : '') + action, { id: o.id, ...body }, token)
 const cash = o => check(change(o, 'cash', { amount: o.total }))
+const transfer = o => check(change(o, 'transfer', { amount: o.total }))
 const prepare = (o, preparationStatus) => check(change(o, 'prepare', { preparationStatus }, barista))
 const cancel = (o, expectedPaymentStatus, expectedPreparationStatus = 'PENDING') =>
   check(change(o, 'cancel', { expectedPaymentStatus, expectedPreparationStatus, reason: 'Khách đổi ý' }))
@@ -61,7 +62,7 @@ test('VietQR từ chối chữ ký sai và nội dung bị sửa', async () => {
   fields(await receipt(o), { paymentStatus: 'UNPAID' })
 })
 
-for (const [name, patch, reason] of [
+for (const [name, patch, reason, pay = cash] of [
   ['thiếu tiền', { amount: '29999' }, 'AMOUNT_MISMATCH'],
   ['thừa tiền', { amount: '30001' }, 'AMOUNT_MISMATCH'],
   ['sai người nhận', { receiver: 'SIM-SHOP-2' }, 'RECEIVER_MISMATCH'],
@@ -70,11 +71,12 @@ for (const [name, patch, reason] of [
   ['không có đơn', { orderCode: '9007199254740991' }, 'ORDER_NOT_FOUND'],
   ['quá 15 phút', {}, 'EXPIRED'],
   ['đã thu tiền mặt', {}, 'ALREADY_PAID'],
+  ['đã nhận chuyển khoản', {}, 'ALREADY_PAID', transfer],
   ['đơn đã hủy', {}, 'ORDER_CLOSED'],
 ]) test('VietQR chuyển rà soát khi ' + name, async () => {
   const o = await order(), e = await intent(o)
   if (reason === 'EXPIRED') sql(`UPDATE yshop_store_guest_vietqr_intent SET created_at=created_at-INTERVAL 16 MINUTE WHERE order_id=${o.id}`)
-  if (reason === 'ALREADY_PAID') await cash(o)
+  if (reason === 'ALREADY_PAID') await pay(o)
   if (reason === 'ORDER_CLOSED') {
     await cancel(o, 'UNPAID')
     await check(lookup(o, 'vietqr'), 409)
@@ -176,15 +178,34 @@ test('Giao hàng đặt lại không trùng, thu đủ phí và hoàn tất pha 
   }
 })
 
-for (const [method, paymentStatus, refundedAmount] of [
-  ['tiền mặt', 'REFUNDED', '50000'], ['VietQR', 'REFUND_REVIEW', '0'],
+test('Giao hàng nhận chuyển khoản đủ cả phí, bấm lại không ghi trùng, không lẫn với đơn tại bàn', async () => {
+  const o = await delivery(), atTable = await order()
+  await check(change(o, 'transfer', { amount: '35000' }), 409)
+  await check(change(o, 'transfer', { amount: '50000' }, barista), 403)
+  await check(change({ ...o, kind: 'table' }, 'transfer', { amount: '50000' }), 404)
+  await check(change({ ...atTable, kind: 'delivery' }, 'transfer', { amount: atTable.total }), 404)
+  const first = await transfer(o)
+  fields(first, { amount: '50000', paymentStatus: 'PAID', paymentMethod: 'bank_transfer' })
+  assert.deepEqual(await transfer(o), first)
+  await check(change(o, 'cash', { amount: '50000' }), 409)
+  fields(await receipt(o), { paymentStatus: 'PAID', paymentMethod: 'bank_transfer', total: '50000' })
+  fields((await check(page('delivery-history'))).list.find(r => r.id === o.id),
+    { paymentStatus: 'PAID', paymentMethod: 'bank_transfer' })
+  assert.deepEqual(books(o), [['CAPTURE', 'bank_transfer', '50000']])
+})
+
+const books = o => sql(`SELECT event_type,method,CAST(amount AS UNSIGNED) FROM yshop_store_guest_cash_ledger
+  WHERE order_id=${o.id} ORDER BY event_type`)
+for (const [method, paymentStatus, refundedAmount, ledgerMethod] of [
+  ['chuyển khoản', 'REFUNDED', '50000', 'bank_transfer'], ['tiền mặt', 'REFUNDED', '50000', 'cash'], ['VietQR', 'REFUND_REVIEW', '0'],
 ]) test('Hủy đơn giao hàng đã trả bằng ' + method, async () => {
   const o = await delivery()
   if (method === 'VietQR') assert.deepEqual(await check(vietQrWebhook(await intent(o))), settled)
-  else await cash(o)
+  else await (method === 'chuyển khoản' ? transfer : cash)(o)
   fields(await receipt(o), { paymentStatus: 'PAID' })
   fields(await cancel(o, 'PAID'), { paymentStatus, refundedAmount })
   fields(await receipt(o), { paymentStatus, preparationStatus: 'CANCELED' })
+  assert.deepEqual(books(o), ledgerMethod ? ['CAPTURE', 'REFUND'].map(event => [event, ledgerMethod, '50000']) : [])
 })
 
 const labels = (n, size = 100) => check(page('label-queue', n, size, barista))

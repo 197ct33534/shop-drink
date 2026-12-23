@@ -38,6 +38,7 @@
         <el-radio-button label="alipay">Alipay</el-radio-button>
         <el-radio-button label="yue">Thanh toán bằng số dư</el-radio-button>
         <el-radio-button label="cash">Tiền mặt</el-radio-button>
+        <el-radio-button label="bank_transfer">Chuyển khoản</el-radio-button>
         <el-radio-button label="vietqr_simulated">VietQR (mô phỏng)</el-radio-button>
       </el-radio-group>
     </el-form-item>
@@ -161,6 +162,7 @@
            <span v-if="scope.row.payType=='weixin'">WeChat Pay</span>
            <span v-if="scope.row.payType=='alipay'">Alipay</span>
            <span v-if="scope.row.payType=='cash'">Tiền mặt</span>
+           <span v-if="scope.row.payType=='bank_transfer'">Chuyển khoản</span>
            <span v-if="scope.row.payType=='vietqr_simulated'">VietQR (mô phỏng)</span>
           </span>
           <span v-else></span>

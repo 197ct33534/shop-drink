@@ -52,9 +52,9 @@ public class GuestDeskCancellation {
             throw exception(new ErrorCode(400, "Vui lòng nhập lý do hủy hợp lệ."));
         }
 
-        // Share the order row lock with preparation and cash capture.
+        // Share the order row lock with preparation and payment capture.
         String scope = (delivery ? "order_type='takeout' AND guest_delivery_request_key IS NOT NULL"
-                : "guest_table_id IS NOT NULL") + " AND pay_type IN ('cash', 'vietqr_simulated')";
+                : "guest_table_id IS NOT NULL") + " AND pay_type IN ('cash', 'bank_transfer', 'vietqr_simulated')";
         var orders = jdbc.query("""
                 SELECT status, paid, refund_status, pay_type
                 FROM yshop_store_order
@@ -124,21 +124,22 @@ public class GuestDeskCancellation {
     }
 
     private BigDecimal refund(Long orderId, Long shopId, Long actorId, LocalDateTime now) {
-        var captures = jdbc.queryForList("""
-                SELECT amount FROM yshop_store_guest_cash_ledger
+        var captures = jdbc.query("""
+                SELECT method, amount FROM yshop_store_guest_cash_ledger
                 WHERE order_id=? AND shop_id=? AND event_key='capture'
                   AND event_type='CAPTURE' AND currency='VND'
-                """, BigDecimal.class, orderId, shopId);
+                """, (rs, row) -> new Captured(rs.getString("method"), rs.getBigDecimal("amount")), orderId, shopId);
         if (captures.size() != 1) {
             throw exception(CANCEL_UNAVAILABLE);
         }
-        var amount = captures.get(0);
+        // Tiền thu bằng phương thức nào thì ghi hoàn bằng phương thức đó để ca không lệch.
+        var captured = captures.get(0);
         jdbc.update("""
                 INSERT INTO yshop_store_guest_cash_ledger
-                    (order_id, shop_id, actor_id, event_type, event_key, currency, amount, occurred_at)
-                VALUES (?, ?, ?, 'REFUND', 'refund', 'VND', ?, ?)
-                """, orderId, shopId, actorId, amount, now);
-        return amount;
+                    (order_id, shop_id, actor_id, event_type, method, event_key, currency, amount, occurred_at)
+                VALUES (?, ?, ?, 'REFUND', ?, 'refund', 'VND', ?, ?)
+                """, orderId, shopId, actorId, captured.method(), captured.amount(), now);
+        return captured.amount();
     }
 
     private void restoreStock(Long orderId, Long shopId) {
@@ -182,6 +183,7 @@ public class GuestDeskCancellation {
     }
 
     private record Order(int status, boolean paid, int refundStatus, String payType) {}
+    private record Captured(String method, BigDecimal amount) {}
     private record ReservedLine(Long productId, int quantity, String sku) {}
 
     public record Result(Long id, String preparationStatus, String paymentStatus, String refundedAmount,

@@ -2,6 +2,7 @@ package co.yixiang.yshop.module.order.service.storeorder;
 
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
+import co.yixiang.yshop.module.order.enums.PayTypeEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 
 import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -24,6 +26,8 @@ public class GuestDeskCash {
     private static final ErrorCode CAPTURE_UNAVAILABLE = new ErrorCode(409, "Không thể ghi nhận thu tiền cho đơn này.");
     private static final ErrorCode INVALID_SHIFT = new ErrorCode(400, "Khoảng đối soát phải lớn hơn 0 và không quá 24 giờ.");
 
+    private static final Totals NO_TOTALS = new Totals("0", "0", "0", 0, 0);
+
     private final JdbcTemplate jdbc;
     private final GuestDeskOrderQuery guestOrders;
 
@@ -31,16 +35,16 @@ public class GuestDeskCash {
     private String vietQrMode;
 
     @Transactional
-    public Capture capture(Long orderId, Long requestedShop, String amount) {
-        return capture(orderId, requestedShop, amount, false);
+    public Capture capture(Long orderId, Long requestedShop, String amount, PayTypeEnum method) {
+        return capture(orderId, requestedShop, amount, method, false);
     }
 
     @Transactional
-    public Capture captureDelivery(Long orderId, Long requestedShop, String amount) {
-        return capture(orderId, requestedShop, amount, true);
+    public Capture captureDelivery(Long orderId, Long requestedShop, String amount, PayTypeEnum method) {
+        return capture(orderId, requestedShop, amount, method, true);
     }
 
-    private Capture capture(Long orderId, Long requestedShop, String amount, boolean delivery) {
+    private Capture capture(Long orderId, Long requestedShop, String amount, PayTypeEnum method, boolean delivery) {
         Long shopId = guestOrders.requireShop(requestedShop);
         Long actorId = SecurityFrameworkUtils.getLoginUserId();
         if (actorId == null) {
@@ -54,9 +58,9 @@ public class GuestDeskCash {
                 FROM yshop_store_order
                 WHERE id=? AND shop_id=? AND uid=0
                   AND %s
-                  AND currency='VND' AND pay_type='cash' AND COALESCE(is_system_del,0)=0
+                  AND currency='VND' AND pay_type IN ('cash', 'bank_transfer') AND COALESCE(is_system_del,0)=0
                 FOR UPDATE
-                """.formatted(scope), (rs, row) -> new CashOrder(rs.getBigDecimal("pay_price"), rs.getBoolean("paid"),
+                """.formatted(scope), (rs, row) -> new DueOrder(rs.getBigDecimal("pay_price"), rs.getBoolean("paid"),
                 rs.getInt("status"), rs.getInt("refund_status")), orderId, shopId);
         if (orders.isEmpty()) {
             throw exception(delivery ? new ErrorCode(404, "Không tìm thấy đơn giao hàng chờ thu tiền.") : ORDER_UNAVAILABLE);
@@ -72,33 +76,39 @@ public class GuestDeskCash {
 
         if (order.paid()) {
             // All captures use the order lock. Recover the persisted time on a same-amount retry.
-            return jdbc.query("""
-                    SELECT amount, occurred_at FROM yshop_store_guest_cash_ledger
+            var captured = jdbc.query("""
+                    SELECT method, amount, occurred_at FROM yshop_store_guest_cash_ledger
                     WHERE order_id=? AND event_key='capture'
                     """, (rs, row) -> new Capture(orderId, "VND",
-                    rs.getBigDecimal("amount").toBigIntegerExact().toString(), "PAID",
+                    rs.getBigDecimal("amount").toBigIntegerExact().toString(), "PAID", rs.getString("method"),
                     rs.getObject("occurred_at", LocalDateTime.class)), orderId)
                     .stream().findFirst().orElseThrow(() -> exception(CAPTURE_UNAVAILABLE));
+            if (!method.getValue().equals(captured.paymentMethod())) {
+                throw exception(new ErrorCode(409, "Đơn này đã được thu bằng "
+                        + PayTypeEnum.describe(captured.paymentMethod()).toLowerCase() + "."));
+            }
+            return captured;
         }
 
         var now = LocalDateTime.now().withNano(0);
         if (jdbc.update("""
-                UPDATE yshop_store_order SET paid=1, pay_time=?, update_time=?
+                UPDATE yshop_store_order SET paid=1, pay_type=?, pay_time=?, update_time=?
                 WHERE id=? AND shop_id=? AND paid=0
-                """, now, now, orderId, shopId) != 1) {
+                """, method.getValue(), now, now, orderId, shopId) != 1) {
             throw exception(CAPTURE_UNAVAILABLE);
         }
         jdbc.update("""
                 INSERT INTO yshop_store_guest_cash_ledger
-                    (order_id, shop_id, actor_id, event_type, event_key, currency, amount, occurred_at)
-                VALUES (?, ?, ?, 'CAPTURE', 'capture', 'VND', ?, ?)
-                """, orderId, shopId, actorId, received, now);
-        return new Capture(orderId, "VND", amount, "PAID", now);
+                    (order_id, shop_id, actor_id, event_type, method, event_key, currency, amount, occurred_at)
+                VALUES (?, ?, ?, 'CAPTURE', ?, 'capture', 'VND', ?, ?)
+                """, orderId, shopId, actorId, method.getValue(), received, now);
+        return new Capture(orderId, "VND", amount, "PAID", method.getValue(), now);
     }
 
-    private record CashOrder(BigDecimal due, boolean paid, int status, int refundStatus) {}
+    private record DueOrder(BigDecimal due, boolean paid, int status, int refundStatus) {}
 
-    public record Capture(Long id, String currency, String amount, String paymentStatus, LocalDateTime paidAt) {}
+    public record Capture(Long id, String currency, String amount, String paymentStatus,
+                          String paymentMethod, LocalDateTime paidAt) {}
 
     @Transactional(readOnly = true)
     public Shift reconcile(Long requestedShop, LocalDateTime from, LocalDateTime to) {
@@ -107,20 +117,30 @@ public class GuestDeskCash {
             throw exception(INVALID_SHIFT);
         }
         var vietQr = "simulated".equals(vietQrMode) ? reconcileVietQr(shopId, from, to) : null;
-        return jdbc.queryForObject("""
-                SELECT COALESCE(SUM(CASE WHEN event_type='CAPTURE' THEN amount END),0) AS gross,
+        var totals = jdbc.query("""
+                SELECT method,
+                       COALESCE(SUM(CASE WHEN event_type='CAPTURE' THEN amount END),0) AS gross,
                        COALESCE(SUM(CASE WHEN event_type='REFUND' THEN amount END),0) AS refunded,
                        COUNT(CASE WHEN event_type='CAPTURE' THEN 1 END) AS capture_count,
                        COUNT(CASE WHEN event_type='REFUND' THEN 1 END) AS refund_count
                 FROM yshop_store_guest_cash_ledger
                 WHERE shop_id=? AND currency='VND' AND occurred_at>=? AND occurred_at<?
-                """, (rs, row) -> {
-            var gross = rs.getBigDecimal("gross").toBigIntegerExact();
-            var refund = rs.getBigDecimal("refunded").toBigIntegerExact();
-            return new Shift(shopId, from, to, "VND", gross.toString(), refund.toString(),
-                    gross.subtract(refund).toString(), rs.getLong("capture_count"), rs.getLong("refund_count"),
-                    vietQr);
+                GROUP BY method
+                """, rs -> {
+            var byMethod = new HashMap<String, Totals>();
+            while (rs.next()) {
+                var gross = rs.getBigDecimal("gross").toBigIntegerExact();
+                var refund = rs.getBigDecimal("refunded").toBigIntegerExact();
+                byMethod.put(rs.getString("method"), new Totals(gross.toString(), refund.toString(),
+                        gross.subtract(refund).toString(), rs.getLong("capture_count"), rs.getLong("refund_count")));
+            }
+            return byMethod;
         }, shopId, from, to);
+        // Các số ở cấp ngoài chỉ là tiền mặt, để thu ngân so thẳng với tiền đếm trong két.
+        var cash = totals.getOrDefault(PayTypeEnum.CASH.getValue(), NO_TOTALS);
+        return new Shift(shopId, from, to, "VND", cash.gross(), cash.refund(), cash.net(),
+                cash.captureCount(), cash.refundCount(),
+                totals.getOrDefault(PayTypeEnum.BANK_TRANSFER.getValue(), NO_TOTALS), vietQr);
     }
 
     private VietQrShift reconcileVietQr(Long shopId, LocalDateTime from, LocalDateTime to) {
@@ -138,7 +158,10 @@ public class GuestDeskCash {
 
     public record Shift(Long shopId, LocalDateTime from, LocalDateTime to, String currency,
                         String gross, String refund, String net, long captureCount, long refundCount,
+                        Totals transfer,
                         @JsonInclude(JsonInclude.Include.NON_NULL) VietQrShift vietQr) {}
+
+    public record Totals(String gross, String refund, String net, long captureCount, long refundCount) {}
 
     public record VietQrShift(String settled, long settledCount, String review, long reviewCount,
                              boolean simulated) {}

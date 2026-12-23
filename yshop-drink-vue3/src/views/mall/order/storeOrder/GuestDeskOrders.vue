@@ -77,6 +77,9 @@
           <DeskBadge :tone="paymentTone[row.paymentStatus as GuestDeskOrder['paymentStatus']]">
             {{ paymentLabels[row.paymentStatus] ?? 'Chưa rõ' }}
           </DeskBadge>
+          <p v-if="row.paymentStatus !== 'UNPAID'" class="desk-subtle">
+            {{ paymentMethodLabels[row.paymentMethod as GuestPaymentMethod] ?? 'Chưa rõ phương thức' }}
+          </p>
         </template>
       </el-table-column>
       <el-table-column label="Số tiền phải trả" min-width="140">
@@ -85,17 +88,25 @@
       <el-table-column label="Giờ đặt đơn" min-width="155">
         <template #default="{ row }">{{ formatDate(row.createTime, 'DD/MM/YYYY HH:mm') }}</template>
       </el-table-column>
-      <el-table-column v-if="canCollectCash" label="Thu tiền tại quầy" min-width="165">
+      <el-table-column v-if="canCollectCash" label="Thu tiền tại quầy" min-width="205">
         <template #default="{ row }">
-          <el-button
-            v-if="cashAmount(row)"
-            class="desk-cta"
-            :loading="collectingId === row.id"
-            :disabled="collectingId !== undefined"
-            @click="collectCash(row)"
-          >
-            Thu tiền mặt
-          </el-button>
+          <div v-if="dueAmount(row)" class="desk-pay-actions">
+            <el-button
+              class="desk-cta"
+              :loading="collecting?.id === row.id && collecting.method === 'cash'"
+              :disabled="collecting !== undefined"
+              @click="collect(row, 'cash')"
+            >
+              Thu tiền mặt
+            </el-button>
+            <el-button
+              :loading="collecting?.id === row.id && collecting.method === 'bank_transfer'"
+              :disabled="collecting !== undefined"
+              @click="collect(row, 'bank_transfer')"
+            >
+              Đã nhận chuyển khoản
+            </el-button>
+          </div>
         </template>
       </el-table-column>
       <el-table-column v-if="canCancel" label="Hủy đơn" min-width="145">
@@ -106,7 +117,7 @@
             link
             @click="openCancellation(row)"
           >
-            {{ refundsCash(row) ? 'Hủy và hoàn tiền' : 'Hủy đơn' }}
+            {{ refundsAtDesk(row) ? 'Hủy và hoàn tiền' : 'Hủy đơn' }}
           </el-button>
         </template>
       </el-table-column>
@@ -123,10 +134,15 @@
     >
       <template v-if="selectedCancellation">
         <p>Mã đơn {{ selectedCancellation.orderId }} · {{ selectedCancellation.tableLabel }}</p>
-        <p v-if="refundsCash(selectedCancellation)">
+        <p v-if="refundsAtDesk(selectedCancellation) && selectedCancellation.paymentMethod === 'cash'">
           Hoàn
           {{ formatMoney(selectedCancellation.total, selectedCancellation.currency) }}
           bằng tiền mặt cho khách. Hệ thống ghi nhận khoản hoàn, thu ngân trả tiền trực tiếp.
+        </p>
+        <p v-else-if="refundsAtDesk(selectedCancellation)">
+          Chuyển khoản trả khách
+          {{ formatMoney(selectedCancellation.total, selectedCancellation.currency) }}.
+          Hệ thống chỉ ghi nhận khoản hoàn, quán tự chuyển tiền. Không lấy tiền mặt trong két.
         </p>
         <p v-else-if="selectedCancellation.paymentStatus === 'PAID'">
           Khách đã chuyển khoản VietQR. Không trả tiền mặt tại quầy, giao dịch sẽ được đưa vào đối soát hoàn tiền.
@@ -154,7 +170,7 @@
           :disabled="!cancelReason.trim()"
           @click="submitCancellation"
         >
-          {{ selectedCancellation && refundsCash(selectedCancellation) ? 'Xác nhận hủy và hoàn tiền' : 'Xác nhận hủy' }}
+          {{ selectedCancellation && refundsAtDesk(selectedCancellation) ? 'Xác nhận hủy và hoàn tiền' : 'Xác nhận hủy' }}
         </el-button>
       </template>
     </el-dialog>
@@ -172,6 +188,8 @@ import {
   getGuestPreparationQueue,
   setGuestPreparationStatus,
   confirmGuestCash,
+  confirmGuestTransfer,
+  type GuestPaymentMethod,
   type GuestPreparationStatus,
   type GuestOrderShop,
   type GuestOrderTable,
@@ -183,7 +201,7 @@ import { checkPermi } from '@/utils/permission'
 import PreparationBoard from './guestDesk/PreparationBoard.vue'
 import DeskBadge from './guestDesk/DeskBadge.vue'
 import DeskEmpty from './guestDesk/DeskEmpty.vue'
-import { paymentTone, preparationTone } from './guestDesk/status'
+import { paymentMethodLabels, paymentTone, preparationTone, transferPrompt } from './guestDesk/status'
 
 const props = defineProps<{ queue?: boolean; history?: boolean }>()
 const route = useRoute()
@@ -192,7 +210,7 @@ const canCollectCash = computed(() => !props.queue && !props.history && checkPer
 const canCancel = computed(() => !props.queue && checkPermi(['order:store-order:guest-cancel']))
 const message = useMessage()
 const preparingId = ref<number>()
-const collectingId = ref<number>()
+const collecting = ref<{ id: number; method: 'cash' | 'bank_transfer' }>()
 const selectedCancellation = ref<GuestDeskOrder>()
 const cancelDialog = ref(false)
 const cancelReason = ref('')
@@ -315,37 +333,41 @@ const advancePreparation = async (order: GuestDeskOrder) => {
   }
 }
 
-const cashAmount = (order: GuestDeskOrder) => {
+const dueAmount = (order: GuestDeskOrder) => {
   if (order.currency !== 'VND' || order.paymentStatus !== 'UNPAID') return
   const amount = normalizeVndAmount(order.total)
   return amount === '0' ? undefined : amount
 }
 
-const collectCash = async (order: GuestDeskOrder) => {
-  const amount = cashAmount(order)
-  if (!canCollectCash.value || !amount || collectingId.value !== undefined) return
-  collectingId.value = order.id
+const collect = async (order: GuestDeskOrder, method: 'cash' | 'bank_transfer') => {
+  const amount = dueAmount(order)
+  if (!canCollectCash.value || !amount || collecting.value !== undefined) return
+  const transfer = method === 'bank_transfer'
+  const money = formatMoney(amount, 'VND')
+  collecting.value = { id: order.id, method }
   try {
-    await message.confirm(
-      `Xác nhận đã nhận ${formatMoney(amount, 'VND')} tiền mặt cho đơn ${order.orderId}?`
-    )
+    await message.confirm(transfer
+      ? transferPrompt(money, order.orderId)
+      : `Xác nhận đã nhận ${money} tiền mặt cho đơn ${order.orderId}?`)
   } catch {
-    collectingId.value = undefined
+    collecting.value = undefined
     return
   }
 
   try {
-    await confirmGuestCash(order.id, order.shopId, amount)
-    message.success('Đã xác nhận thu tiền mặt')
+    await (transfer ? confirmGuestTransfer : confirmGuestCash)(order.id, order.shopId, amount)
+    message.success(transfer ? 'Đã ghi nhận chuyển khoản' : 'Đã xác nhận thu tiền mặt')
   } catch {
     // The API client reports the error. Refresh to reflect any concurrent payment.
   } finally {
     if (shopId.value === order.shopId) await loadOrders()
-    collectingId.value = undefined
+    collecting.value = undefined
   }
 }
 
-const refundsCash = (order: GuestDeskOrder) => order.paymentStatus === 'PAID' && order.paymentMethod === 'cash'
+// VietQR mô phỏng được hoàn qua bước đối soát riêng.
+const refundsAtDesk = (order: GuestDeskOrder) =>
+  order.paymentStatus === 'PAID' && order.paymentMethod !== 'vietqr_simulated'
 
 const isCancelable = (order: GuestDeskOrder): order is GuestDeskOrder & {
   preparationStatus: Exclude<GuestPreparationStatus, 'CANCELED'>

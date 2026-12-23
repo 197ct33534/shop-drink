@@ -323,6 +323,16 @@
   margin-left: 0;
 }
 
+.desk-pay-actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--sd-s2);
+}
+
+.desk-pay-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
 .desk-review-status {
   display: grid;
   justify-items: start;
@@ -371,6 +381,16 @@
 .desk-metric .desk-subtle {
   display: block;
   font-weight: normal;
+}
+
+.desk-panel h3 {
+  margin: var(--sd-s5) 0 0;
+  font-size: var(--sd-fs-body);
+  font-weight: var(--sd-fw-semi);
+}
+
+.desk-panel h3 + .desk-metrics {
+  margin-top: var(--sd-s2);
 }
 
 .desk-review-summary {

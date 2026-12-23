@@ -5,7 +5,6 @@ export interface GuestDeliveryOrder extends Omit<GuestDeskOrder, 'tableId' | 'ta
   address: string
   distanceMeters: number
   deliveryFee: string
-  paymentMethod: 'cash' | 'vietqr_simulated'
   paymentStatus: GuestPaymentStatus
 }
 
@@ -16,6 +15,9 @@ export const getGuestDeliveryOrders = (params: { shopId: number; pageNo: number;
 
 export const confirmDeliveryCash = (id: number, shopId: number, amount: string) =>
   request.put({ url: route + '-cash', data: { id, shopId, amount } })
+
+export const confirmDeliveryTransfer = (id: number, shopId: number, amount: string) =>
+  request.put({ url: route + '-transfer', data: { id, shopId, amount } })
 
 export const setDeliveryPreparation = (id: number, shopId: number, preparationStatus: GuestPreparationStatus) =>
   request.put({ url: route + '-prepare', data: { id, shopId, preparationStatus } })

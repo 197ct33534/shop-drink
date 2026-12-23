@@ -13,6 +13,8 @@
 2. Chạy `yshop-drink-boot3/sql/loc-03-file-domain.sql` và `sec-02-disable-sample-sms.sql`. Nếu kênh SMS mẫu còn bật, test OTP tự bỏ qua để không gửi số điện thoại ra ngoài.
 3. Chạy backend ở cổng riêng với Redis riêng, profile `local`, `VND_PILOT_SHOP_IDS=91001`, bật đơn tại bàn, hàng đợi tem, `YSHOP_GUEST_VIETQR_MODE=simulated` và `YSHOP_DELIVERY_MAP_MODE=simulated`.
 
+4. Schema sao chép từ bản cũ cần chạy thêm `yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql` trước khi bật backend.
+
 ## Biến môi trường
 
 | Biến | Ý nghĩa | Mặc định |

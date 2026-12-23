@@ -119,7 +119,7 @@
           <div class="panel-heading">
             <div>
               <h2>Doanh thu 7 ngày</h2>
-              <p>Tiền mặt và VietQR mô phỏng, sau khi trừ tiền hoàn.</p>
+              <p>Tiền mặt, chuyển khoản và VietQR mô phỏng, sau khi trừ tiền hoàn.</p>
             </div>
             <span v-if="!emptyRevenue" class="chart-key"><span></span>Hôm nay</span>
           </div>

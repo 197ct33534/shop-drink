@@ -58,9 +58,15 @@
             </el-button>
           </div>
           <div>
-            <el-button v-if="canCollect && cashAmount(row)" type="primary" link
-              :disabled="busyId !== undefined" @click="collect(row)">
+            <el-button v-if="canCollect && dueAmount(row)" type="primary" link
+              :disabled="busyId !== undefined" @click="collect(row, 'cash')">
               Ghi nhận thu tiền mặt
+            </el-button>
+          </div>
+          <div>
+            <el-button v-if="canCollect && dueAmount(row)" type="primary" link
+              :disabled="busyId !== undefined" @click="collect(row, 'bank_transfer')">
+              Đã nhận chuyển khoản
             </el-button>
           </div>
           <div>
@@ -79,6 +85,10 @@
         <p>Mã đơn {{ selectedOrder.orderId }}</p>
         <p v-if="selectedOrder.paymentStatus === 'PAID' && selectedOrder.paymentMethod === 'cash'">
           Hoàn {{ formatMoney(selectedOrder.total, selectedOrder.currency) }} cho khách bằng tiền mặt.
+        </p>
+        <p v-else-if="selectedOrder.paymentStatus === 'PAID' && selectedOrder.paymentMethod === 'bank_transfer'">
+          Chuyển khoản trả khách {{ formatMoney(selectedOrder.total, selectedOrder.currency) }}.
+          Hệ thống chỉ ghi nhận khoản hoàn, quán tự chuyển tiền.
         </p>
         <p v-else-if="selectedOrder.paymentStatus === 'PAID'">Giao dịch VietQR mô phỏng sẽ được đưa vào đối soát.</p>
         <p v-if="selectedOrder.paymentStatus === 'UNPAID' && selectedOrder.preparationStatus === 'PENDING'">
@@ -105,6 +115,7 @@ import { getGuestOrderShops, type GuestOrderShop, type GuestPreparationStatus } 
 import {
   cancelDeliveryOrder,
   confirmDeliveryCash,
+  confirmDeliveryTransfer,
   getGuestDeliveryOrders,
   setDeliveryPreparation,
   type GuestDeliveryOrder
@@ -112,9 +123,14 @@ import {
 import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
+import { transferPrompt } from './guestDesk/status'
 
 const distance = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 })
-const paymentMethods: Record<string, string> = { cash: 'Tiền mặt khi giao', vietqr_simulated: 'VietQR mô phỏng' }
+const paymentMethods: Record<string, string> = {
+  cash: 'Tiền mặt khi giao',
+  bank_transfer: 'Chuyển khoản',
+  vietqr_simulated: 'VietQR mô phỏng'
+}
 const paymentLabels: Record<string, string> = {
   UNPAID: 'Chưa thanh toán',
   PAID: 'Đã thanh toán',
@@ -177,7 +193,7 @@ const nextPreparation = (row: GuestDeliveryOrder) => preparation[row.preparation
 const isCancelable = (row: GuestDeliveryOrder) =>
   row.preparationStatus !== 'CANCELED' &&
   (row.paymentStatus === 'UNPAID' || row.paymentStatus === 'PAID')
-const cashAmount = (row: GuestDeliveryOrder) =>
+const dueAmount = (row: GuestDeliveryOrder) =>
   row.paymentMethod === 'cash' && row.paymentStatus === 'UNPAID' && row.preparationStatus !== 'CANCELED'
     ? normalizeVndAmount(row.total)
     : null
@@ -201,15 +217,20 @@ const advance = async (row: GuestDeliveryOrder) => {
   }
 }
 
-const collect = async (row: GuestDeliveryOrder) => {
-  const amount = cashAmount(row)
+const collect = async (row: GuestDeliveryOrder, method: 'cash' | 'bank_transfer') => {
+  const amount = dueAmount(row)
   if (!amount) return
+  const transfer = method === 'bank_transfer'
+  const money = formatMoney(amount, row.currency)
   try {
-    await message.confirm(`Xác nhận đã thu ${formatMoney(amount, row.currency)} cho đơn ${row.orderId}?`)
+    await message.confirm(transfer
+      ? transferPrompt(money, row.orderId)
+      : `Xác nhận đã thu ${money} tiền mặt cho đơn ${row.orderId}?`)
   } catch {
     return
   }
-  await runAction(row, () => confirmDeliveryCash(row.id, row.shopId, amount), 'Đã ghi nhận thu tiền mặt')
+  await runAction(row, () => (transfer ? confirmDeliveryTransfer : confirmDeliveryCash)(row.id, row.shopId, amount),
+    transfer ? 'Đã ghi nhận chuyển khoản' : 'Đã ghi nhận thu tiền mặt')
 }
 
 const openCancel = (row: GuestDeliveryOrder) => {

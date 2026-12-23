@@ -66,6 +66,8 @@
            <span v-if="DetailData.payType=='weixin'">WeChat Pay</span>
            <span v-if="DetailData.payType=='alipay'">Alipay</span>
            <span v-if="DetailData.payType=='cash'">Tiền mặt</span>
+           <span v-if="DetailData.payType=='bank_transfer'">Chuyển khoản</span>
+           <span v-if="DetailData.payType=='vietqr_simulated'">VietQR (mô phỏng)</span>
           </span>
           <span v-else>--</span>
         </el-descriptions-item>

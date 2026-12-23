@@ -29,18 +29,20 @@ const exportOrders = async (token, query) => {
 const token = await staff('admin'); const name = 'Khách xuất ' + uid().slice(0, 8)
 const item = product({ price: 35000 }); const orders = {}
 for (const [key, change] of Object.entries({
-  unpaid: 'paid=0', cash: "paid=1,pay_type='cash',status=0", done: "paid=1,pay_type='cash',status=3", refunded: "paid=1,pay_type='vietqr_simulated',refund_status=2" })) {
+  unpaid: 'paid=0', cash: "paid=1,pay_type='cash',status=0", done: "paid=1,pay_type='cash',status=3", refunded: "paid=1,pay_type='vietqr_simulated',refund_status=2",
+  transfer: "paid=1,pay_type='bank_transfer',status=3" })) {
   const created = await tableOrder({ items: [{ item }] }); assert.equal(created.code, 0, created.msg)
   sql(`UPDATE yshop_store_order SET ${change},real_name='${name}' WHERE id=${created.id}`); orders[key] = created.orderId
 }
 const cases = [
-  ['Tất cả', {}, ['unpaid', 'cash', 'done', 'refunded']],
+  ['Tất cả', {}, ['unpaid', 'cash', 'done', 'refunded', 'transfer']],
   ['Chưa thanh toán', { orderStatus: 0 }, ['unpaid']],
   ['Đang pha chế', { orderStatus: 1 }, ['cash']],
-  ['Đã nhận món', { orderStatus: 4 }, ['done']],
+  ['Đã nhận món', { orderStatus: 4 }, ['done', 'transfer']],
   ['Đơn hoàn tiền', { orderStatus: 5 }, ['refunded']],
   ['Tiền mặt', { payStatus: 'cash' }, ['unpaid', 'cash', 'done']],
   ['VietQR', { payStatus: 'vietqr_simulated' }, ['refunded']],
+  ['Chuyển khoản', { payStatus: 'bank_transfer' }, ['transfer']],
   ['Giao hàng', { orderType: 'takeout' }, []],
 ]
 for (const [label, filter, expected] of cases) test(`Lọc "${label}": danh sách và Excel khớp nhau`, async () => {
@@ -51,6 +53,16 @@ for (const [label, filter, expected] of cases) test(`Lọc "${label}": danh sác
   assert.deepEqual(page.data.list.map(row => row.orderId).sort(), wanted)
   const { text } = await exportOrders(token, query)
   assert.deepEqual(Object.values(orders).filter(id => text.includes(id)).sort(), wanted)
+})
+
+test('Excel ghi phương thức thanh toán bằng tiếng Việt, tách chuyển khoản khỏi tiền mặt', async () => {
+  const methods = async payStatus => {
+    const { text } = await exportOrders(token, { realName: name, payStatus })
+    return ['Tiền mặt', 'Chuyển khoản', 'VietQR (mô phỏng)', 'bank_transfer', 'vietqr_simulated'].filter(label => text.includes(label))
+  }
+  assert.deepEqual(await methods('cash'), ['Tiền mặt'])
+  assert.deepEqual(await methods('bank_transfer'), ['Chuyển khoản'])
+  assert.deepEqual(await methods('vietqr_simulated'), ['VietQR (mô phỏng)'])
 })
 
 test('Tệp Excel có đuôi xlsx đúng định dạng và tiêu đề tiếng Việt', async () => {

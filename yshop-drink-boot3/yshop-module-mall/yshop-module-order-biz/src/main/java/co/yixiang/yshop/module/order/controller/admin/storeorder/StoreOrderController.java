@@ -11,6 +11,7 @@ import co.yixiang.yshop.module.order.convert.storeorder.StoreOrderConvert;
 import co.yixiang.yshop.module.order.dal.dataobject.storeorder.StoreOrderDO;
 import co.yixiang.yshop.module.order.dal.dataobject.storeorderstatus.StoreOrderStatusDO;
 import co.yixiang.yshop.module.order.dal.redis.order.AsyncCountRedisDAO;
+import co.yixiang.yshop.module.order.enums.PayTypeEnum;
 import co.yixiang.yshop.module.order.service.storeorder.AsyncStoreOrderService;
 import co.yixiang.yshop.module.order.service.storeorder.StoreOrderService;
 import co.yixiang.yshop.module.order.service.storeorder.dto.OrderTimeDataDto;
@@ -126,6 +127,7 @@ public class StoreOrderController {
         List<StoreOrderDO> list = storeOrderService.getStoreOrderList(exportReqVO);
         // 导出 Excel
         List<StoreOrderExcelVO> datas = StoreOrderConvert.INSTANCE.convertList02(list);
+        datas.forEach(row -> row.setPayType(PayTypeEnum.describe(row.getPayType())));
         ExcelUtils.write(response, "don-hang.xlsx", "Đơn hàng", StoreOrderExcelVO.class, datas);
     }
 

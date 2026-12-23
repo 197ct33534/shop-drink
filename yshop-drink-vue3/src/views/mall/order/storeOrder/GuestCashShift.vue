@@ -31,19 +31,13 @@
     </el-form>
     <p class="desk-subtle">Giờ Việt Nam (UTC+7). Khoảng đối soát tối đa 24 giờ.</p>
     <template v-if="result">
+      <h3>Tiền mặt</h3>
       <dl class="desk-metrics">
         <div class="desk-metric" data-tone="done">
           <dt>Tiền mặt đã thu</dt>
           <dd>
             {{ formatMoney(result.gross, result.currency) }}
             <span class="desk-subtle">{{ result.captureCount }} lượt thu</span>
-          </dd>
-        </div>
-        <div v-if="result.vietQr" class="desk-metric" data-tone="done">
-          <dt>VietQR mô phỏng đã ghi nhận</dt>
-          <dd>
-            {{ formatMoney(result.vietQr.settled, result.currency) }}
-            <span class="desk-subtle">{{ result.vietQr.settledCount }} giao dịch</span>
           </dd>
         </div>
         <div class="desk-metric" data-tone="danger">
@@ -55,7 +49,34 @@
         </div>
         <div class="desk-metric desk-metric--net">
           <dt>Tiền mặt thực thu</dt>
-          <dd>{{ formatMoney(result.net, result.currency) }}</dd>
+          <dd>
+            {{ formatMoney(result.net, result.currency) }}
+            <span class="desk-subtle">Không gồm chuyển khoản</span>
+          </dd>
+        </div>
+      </dl>
+      <h3>Chuyển khoản</h3>
+      <dl class="desk-metrics">
+        <div class="desk-metric" data-tone="done">
+          <dt>Chuyển khoản đã nhận</dt>
+          <dd>
+            {{ formatMoney(result.transfer.gross, result.currency) }}
+            <span class="desk-subtle">{{ result.transfer.captureCount }} lượt nhận</span>
+          </dd>
+        </div>
+        <div class="desk-metric" data-tone="danger">
+          <dt>Chuyển khoản đã hoàn</dt>
+          <dd>
+            {{ formatMoney(result.transfer.refund, result.currency) }}
+            <span class="desk-subtle">{{ result.transfer.refundCount }} lượt hoàn</span>
+          </dd>
+        </div>
+        <div v-if="result.vietQr" class="desk-metric" data-tone="done">
+          <dt>VietQR mô phỏng đã ghi nhận</dt>
+          <dd>
+            {{ formatMoney(result.vietQr.settled, result.currency) }}
+            <span class="desk-subtle">{{ result.vietQr.settledCount }} giao dịch</span>
+          </dd>
         </div>
       </dl>
       <div v-if="result.vietQr" class="desk-review-summary">

@@ -68,7 +68,8 @@ public class OwnerDashboardService {
     private RevenueDay revenue(Long shopId, LocalDate day) {
         var shift = cash.reconcile(shopId, day.atStartOfDay(), day.plusDays(1).atStartOfDay());
         var settled = shift.vietQr() == null ? BigInteger.ZERO : new BigInteger(shift.vietQr().settled());
-        return new RevenueDay(day.toString(), new BigInteger(shift.net()).add(settled).toString());
+        return new RevenueDay(day.toString(), new BigInteger(shift.net())
+                .add(new BigInteger(shift.transfer().net())).add(settled).toString());
     }
 
     private List<TopDrink> topDrinks(Long shopId, LocalDateTime from, LocalDateTime to) {

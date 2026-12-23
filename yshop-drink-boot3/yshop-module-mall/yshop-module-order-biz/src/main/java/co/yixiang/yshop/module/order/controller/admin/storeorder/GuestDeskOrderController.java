@@ -3,6 +3,7 @@ package co.yixiang.yshop.module.order.controller.admin.storeorder;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import co.yixiang.yshop.framework.common.pojo.PageParam;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
+import co.yixiang.yshop.module.order.enums.PayTypeEnum;
 import co.yixiang.yshop.module.order.service.storeorder.GuestDeskOrderQuery;
 import co.yixiang.yshop.module.order.service.storeorder.GuestDeskLabelQueue;
 import co.yixiang.yshop.module.order.service.storeorder.GuestDeskPreparation;
@@ -115,13 +116,26 @@ public class GuestDeskOrderController {
     @PutMapping("/guest-cash")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
     public CommonResult<GuestDeskCash.Capture> captureCash(@RequestBody @Valid CaptureCash request) {
-        return success(cash.capture(request.id(), request.shopId(), request.amount()));
+        return success(cash.capture(request.id(), request.shopId(), request.amount(), PayTypeEnum.CASH));
     }
 
     @PutMapping("/guest-delivery-cash")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
     public CommonResult<GuestDeskCash.Capture> captureDeliveryCash(@RequestBody @Valid CaptureCash request) {
-        return success(cash.captureDelivery(request.id(), request.shopId(), request.amount()));
+        return success(cash.captureDelivery(request.id(), request.shopId(), request.amount(), PayTypeEnum.CASH));
+    }
+
+    // Thu ngân đã thấy tiền vào tài khoản của quán. Dùng chung quyền thu tiền với tiền mặt.
+    @PutMapping("/guest-transfer")
+    @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
+    public CommonResult<GuestDeskCash.Capture> captureTransfer(@RequestBody @Valid CaptureCash request) {
+        return success(cash.capture(request.id(), request.shopId(), request.amount(), PayTypeEnum.BANK_TRANSFER));
+    }
+
+    @PutMapping("/guest-delivery-transfer")
+    @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
+    public CommonResult<GuestDeskCash.Capture> captureDeliveryTransfer(@RequestBody @Valid CaptureCash request) {
+        return success(cash.captureDelivery(request.id(), request.shopId(), request.amount(), PayTypeEnum.BANK_TRANSFER));
     }
 
     @GetMapping("/guest-cash-shift")
