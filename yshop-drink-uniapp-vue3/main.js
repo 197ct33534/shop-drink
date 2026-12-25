@@ -4,6 +4,7 @@
  * @LastEditors: Gaoxs
  * @Description:
  */
+import '@/utils/memberApp'
 import util from '@/utils'
 
 import App from './App'

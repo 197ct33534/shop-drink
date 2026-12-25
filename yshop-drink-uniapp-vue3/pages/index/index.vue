@@ -64,8 +64,7 @@
 							Dùng điểm thưởng để đổi quà
 						</view>
 					</view>
-					<view class="index-card__action index-card__action--with-icon" @tap="goScore">
-						<image src="/static/images/jifen.png" class="index-card__action-icon"></image>
+					<view class="index-card__action" @tap="goScore">
 						<text>Xem quà</text>
 					</view>
 				</view>

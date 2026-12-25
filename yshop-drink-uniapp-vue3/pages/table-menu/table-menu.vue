@@ -440,7 +440,9 @@ onLoad((query) => {
     return
   }
   if (typeof qrToken !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(qrToken)) {
-    error.value = 'Mã QR không hợp lệ. Vui lòng quét lại mã trên bàn.'
+    error.value = qrToken
+      ? 'Mã QR không hợp lệ. Vui lòng quét lại mã trên bàn.'
+      : 'Vui lòng quét mã QR trên bàn để xem thực đơn và gọi món.'
     loading.value = false
     return
   }
@@ -499,6 +501,12 @@ function scrollToSection(selector) {
 
 watch(activeId, (id) => {
   const dialog = optionDialog.value
+  // iOS dưới 15.4 chưa có <dialog>: bật tắt thuộc tính open, bảng chọn vẫn hiện nhờ CSS.
+  if (typeof dialog.showModal !== 'function') {
+    dialog.classList.add('no-modal')
+    dialog.toggleAttribute('open', id !== null)
+    return
+  }
   if (id !== null && !dialog.open) dialog.showModal()
   if (id === null && dialog.open) dialog.close()
 }, { flush: 'post' })
@@ -1133,6 +1141,7 @@ async function loadMenu() {
 }
 .option-dialog[open] { animation: sheet-up var(--sd-dur) var(--sd-ease) both; }
 .option-dialog::backdrop { background: color-mix(in srgb, var(--sd-ink) 55%, transparent); }
+.option-dialog.no-modal[open] { z-index: 10; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.55); }
 :global(body:has(.option-dialog[open])) { overflow: hidden; }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 .option-sheet {

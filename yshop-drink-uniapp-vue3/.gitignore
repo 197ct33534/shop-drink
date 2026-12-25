@@ -42,3 +42,4 @@ dev-stats.json
 .cursor/
 #忽略openspec目录
 openspec/
+.env*.local

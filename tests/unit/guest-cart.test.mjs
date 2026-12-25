@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mergeStoredOrders, orderRejection, quoteFailure, reconcileDelivery, remainingQuantity, repriceCart } from '../../yshop-drink-uniapp-vue3/pages/table-menu/cart.mjs'
 import { reconcileQuote, vndAmount } from '../../yshop-drink-uniapp-vue3/pages/table-menu/quote.mjs'
-import { resolveSelection } from '../../yshop-drink-uniapp-vue3/pages/table-menu/sku.mjs'
+import { getOptionGroups, resolveSelection } from '../../yshop-drink-uniapp-vue3/pages/table-menu/sku.mjs'
 
 const reject = (code, msg) => ({ data: { code, msg } })
 
@@ -62,6 +62,19 @@ test('Báo giá tại bàn: từ chối thiếu món, sai tổng, sai ghi chú, 
   for (const change of [{ total: '24999' }, { discount: '30000', total: '0' }, { tableId: 4 }, { items: [{ ...quote.items[0], note: 'Khác' }] }]) {
     assert.equal(reconcileQuote({ ...quote, ...change }, at, requested, true), null)
   }
+})
+
+test('Món không có tùy chọn: không có nhóm để chọn, SKU gửi đi là chuỗi rỗng và khớp với báo giá', () => {
+  // Đúng dạng backend trả cho món lưu với "Tùy chọn món: không": không nhóm nào, một dòng giá với SKU rỗng.
+  const product = { id: 7, productAttr: [], productValue: { '': { sku: '', price: 25000, stock: 9 } } }
+  const groups = getOptionGroups(product)
+  assert.deepEqual(groups, [])
+  const selected = resolveSelection(product, groups, [])
+  assert.deepEqual(selected, { sku: '', price: 25000, stock: 9 })
+  const requested = [{ productId: 7, sku: selected.sku, quantity: 2 }]
+  const quote = { currency: 'VND', tableId: 3, shopId: 91001, total: '50000', items: [
+    { productId: 7, sku: '', quantity: 2, name: 'Cà phê đen', unitPrice: '25000', lineTotal: '50000', note: null, options: [] }] }
+  assert.equal(reconcileQuote(quote, { id: 3, shopId: 91001 }, requested).total, 50000)
 })
 
 test('Chọn SKU không phụ thuộc thứ tự tùy chọn, tiền VND là số nguyên không âm', () => {

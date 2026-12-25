@@ -642,6 +642,8 @@ const handleCartClear = () => { //清空购物车
 	uni.showModal({
 		title: 'Xác nhận',
 		content: 'Bạn muốn bỏ hết món trong giỏ?',
+		confirmText: 'Bỏ hết',
+		cancelText: 'Hủy',
 		success: ({
 			confirm
 		}) => {

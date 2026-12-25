@@ -25,7 +25,7 @@ onLaunch(() => {
 onShow(() => {
    
 	// #ifdef H5
-	if (isWeixin() && location.hash.split('?')[0] !== '#/pages/table-menu/table-menu') {
+	if (APP_ID && isWeixin() && location.hash.split('?')[0] !== '#/pages/table-menu/table-menu') {
 		oAuth()
 	}
 	// #endif

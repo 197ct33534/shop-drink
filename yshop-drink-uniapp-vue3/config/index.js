@@ -13,9 +13,9 @@ export const VUE_APP_API_URL =
   process.env.NODE_ENV === 'development' ? DEV_API_URL : PROD_API_URL
 // #endif
 
-export const VUE_APP_RESOURCES_URL = 'https://h5.yixiang.co/static'
 export const VUE_APP_UPLOAD_URL = VUE_APP_API_URL + '/infra/file/upload'
-export const APP_ID = 'wxdbdbc123c8c30b45'
+// Điền App ID của quán nếu dùng đăng nhập WeChat. Để trống thì không chuyển hướng sang WeChat.
+export const APP_ID = ''
 
 const orderListStatus = {}
 

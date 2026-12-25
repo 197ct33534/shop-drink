@@ -23,6 +23,9 @@ const paymentLabels = {
   REFUND_REVIEW: 'Đang kiểm tra hoàn tiền',
 }
 
+// Object.hasOwn chưa có trên iOS dưới 15.4 và WebView Android dưới 93.
+const hasLabel = (labels, key) => Object.prototype.hasOwnProperty.call(labels, key)
+
 export function newOrderRequestId() {
   return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),
     byte => byte.toString(16).padStart(2, '0')).join('')
@@ -49,8 +52,8 @@ function receiptLines(items) {
 
 export function parseReceipt(value, orderId) {
   if (!hasReceiptIdentity(value) || value.orderId !== orderId ||
-      !Object.hasOwn(preparationLabels, value.preparationStatus) ||
-      !Object.hasOwn(paymentLabels, value.paymentStatus) ||
+      !hasLabel(preparationLabels, value.preparationStatus) ||
+      !hasLabel(paymentLabels, value.paymentStatus) ||
       typeof value.tableLabel !== 'string' || !value.tableLabel.trim()) return null
   const discount = vndAmount(value.discount ?? 0)
   const subtotal = vndAmount(value.subtotal ?? value.total)
