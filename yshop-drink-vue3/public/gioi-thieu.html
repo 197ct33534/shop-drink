@@ -319,7 +319,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
     <article class="stop stop-wide">
       <div>
         <h3>Cuối ca, đếm két rồi so một con số</h3>
-        <p>Chọn giờ bàn giao là thấy tiền mặt đã thu, đã hoàn và thực thu của chi nhánh. Khoản khách chuyển vào tài khoản của quán có dòng riêng, nên số tiền mặt thực thu đem so thẳng với tiền bán hàng trong két.</p>
+        <p>Chọn giờ bàn giao là thấy tiền mặt đã thu, đã hoàn và thực thu của chi nhánh. Khoản khách chuyển vào tài khoản của quán có dòng riêng, nên số tiền mặt thực thu đem so thẳng với tiền bán hàng trong két. Số này chỉ gồm các đơn gọi qua mã QR; đơn nhân viên nhận ngoài luồng QR thì quán cộng riêng.</p>
         <p class="note">Giao diện thật, số liệu là ví dụ.</p>
       </div>
       <picture>
@@ -358,7 +358,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
           </ul>
           <h3>Chưa có</h3>
           <ul>
-            <li>Chuyển bàn, gộp bàn</li><li>Sơ đồ bàn trống, bàn đang có khách</li>
+            <li>Nhập đơn tại quầy cho khách không quét mã, đơn mang đi</li><li>Hóa đơn điện tử, in phiếu tính tiền cho khách</li><li>Chuyển bàn, gộp bàn</li><li>Sơ đồ bàn trống, bàn đang có khách</li>
           </ul>
         </div>
       </div>
@@ -397,7 +397,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
     <div class="ask-grid">
       <div>
         <details open><summary>Khách chuyển khoản được không?</summary><p>Được. Khách chuyển vào tài khoản của quán, thu ngân xem tiền vào trong ứng dụng ngân hàng rồi bấm “Đã nhận chuyển khoản” ở đúng đơn. Cuối ca, khoản này nằm riêng với tiền mặt nên két không bị lệch. Shop Drink chưa tự kiểm tra với ngân hàng. VietQR tự xác nhận sẽ mở sau khi kiểm tra giao dịch thật với tài khoản nhận tiền của quán, nên hiện chưa có ngày hẹn.</p></details>
-        <details><summary>Quán tự thêm topping được không?</summary><p>Được, và sửa theo từng món. Mở món trong thực đơn, thêm topping rồi đặt giá cho lựa chọn mới. Các lựa chọn cũ giữ nguyên giá. Nếu một topping dùng ở nhiều món thì cần sửa ở từng món đó.</p></details>
+        <details><summary>Quán tự thêm topping được không?</summary><p>Được, và sửa theo từng món. Mở món trong thực đơn, thêm topping rồi đặt giá và số lượng còn bán cho lựa chọn mới. Các lựa chọn cũ giữ nguyên giá. Mỗi lựa chọn có số lượng còn bán riêng, bán hết thì khách không chọn được cho tới khi quán nhập thêm. Nếu một topping dùng ở nhiều món thì cần sửa ở từng món đó.</p></details>
         <details><summary>Khách chuyển bàn hoặc ngồi gộp thì sao?</summary><p>Hiện chưa có chuyển bàn, gộp bàn hay sơ đồ bàn trống. Mỗi đơn ghi theo bàn khách đã quét mã. Khách đổi chỗ thì quét mã ở bàn mới cho lần gọi sau và báo quầy nếu còn ly chưa giao. Lúc tính tiền, thu ngân lọc các đơn chưa trả theo bàn rồi thu từng đơn.</p></details>
         <details><summary>Dữ liệu của quán được giữ thế nào?</summary><p>Khách gọi tại bàn không phải để lại tên hay số điện thoại. Nhân viên chỉ xem được chi nhánh mình được giao. Chủ quán tự xuất được đơn gọi bằng QR ra Excel, theo từng chi nhánh hoặc từng bàn. Tài khoản chưa được cấp quyền thì không xuất được. <span data-policy></span></p></details>
       </div>

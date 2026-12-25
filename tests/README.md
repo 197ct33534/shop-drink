@@ -11,7 +11,7 @@
 
 1. Sao chép schema fixture sang schema mới, ví dụ `yshop_claude_test`.
 2. Chạy `yshop-drink-boot3/sql/loc-03-file-domain.sql` và `sec-02-disable-sample-sms.sql`. Nếu kênh SMS mẫu còn bật, test OTP tự bỏ qua để không gửi số điện thoại ra ngoài.
-3. Chạy backend ở cổng riêng với Redis riêng, profile `local`, `VND_PILOT_SHOP_IDS=91001`, bật đơn tại bàn, hàng đợi tem, `YSHOP_GUEST_VIETQR_MODE=simulated` và `YSHOP_DELIVERY_MAP_MODE=simulated`.
+3. Chạy backend ở cổng riêng với Redis riêng, profile `local`, `VND_PILOT_SHOP_IDS=91001` (hoặc `*` cho mọi chi nhánh), bật đơn tại bàn, hàng đợi tem, `YSHOP_GUEST_VIETQR_MODE=simulated` và `YSHOP_DELIVERY_MAP_MODE=simulated`.
 
 4. Schema sao chép từ bản cũ cần chạy thêm `yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql` trước khi bật backend.
 
@@ -37,3 +37,5 @@ node --test "tests/api/*.test.mjs"
 ```
 
 Test cho tester chạy tay nằm ở `designs/testcase/`, bắt đầu từ tệp `00_TongQuan`.
+
+Bộ `04_KhachThanhVien` cần bản H5 build với `VITE_MEMBER_APP_ENABLED=true`. Mặc định luồng này tắt.

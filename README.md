@@ -78,6 +78,18 @@ Trong các kết quả dưới đây, Quán mẫu Sài Gòn là tên cũ của c
 
 Xem [hướng dẫn chạy với Laragon](yshop-drink-boot3/script/docker/Docker-HOWTO.md) để nhập dữ liệu mẫu, chạy migration theo thứ tự và mở môi trường thử nghiệm riêng. Các tính năng gửi đơn từ H5 và hàng đợi tem dùng cờ cấu hình để bật ở môi trường thử nghiệm. Bảng giá mẫu cũ và đơn lịch sử giữ nguyên đơn vị đã biết. Quy ước cho đơn mới xem tại [hợp đồng VND](yshop-drink-boot3/sql/vnd-contract.md).
 
+## Bản chạy thật và bản demo
+
+| | Demo | Quán chạy thật |
+| --- | --- | --- |
+| Backend | profile `local` | profile `prod`, xem [hướng dẫn cài cho quán mới](yshop-drink-boot3/script/install/README.md) |
+| Dữ liệu | Tiệm Trà Nhà Gạo, số liệu hư cấu | Cơ sở dữ liệu trống bằng tiếng Việt, có sẵn ba vai trò Quản lý chi nhánh, Thu ngân, Pha chế |
+| VietQR và giao hàng | Mô phỏng | Tắt. Máy chủ không khởi động nếu còn bật mô phỏng |
+| Mật khẩu | Mật khẩu mẫu trong tài liệu demo | Máy chủ không khởi động nếu còn mật khẩu đã công khai |
+| Khách thành viên | Tắt | Tắt |
+
+Luồng khách thành viên (đăng nhập SMS, ví, điểm) chưa mở bán. Để kiểm thử, build H5 với `VITE_MEMBER_APP_ENABLED=true`. Các cờ khác của H5 nằm trong [.env.example](yshop-drink-uniapp-vue3/.env.example).
+
 ## Tiếp theo
 
 - Tích hợp môi trường thật của payOS cho VietQR động. Cần kênh nhận tiền đã xác thực của quán, webhook HTTPS và kiểm tra một giao dịch thật trước khi mở cho khách. [Môi trường thử payOS](https://payos.vn/docs/moi-truong-test/)
