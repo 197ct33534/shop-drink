@@ -66,20 +66,49 @@ export function manager({ roleId = 2, shop = SHOP } = {}) {
   return token
 }
 
-let sequence = Date.now() % 1_000_000_000
-/** Món riêng cho từng test để các tệp chạy song song không tranh tồn kho. */
+/**
+ * Món riêng cho từng test để các tệp chạy song song không tranh tồn kho.
+ * Mã món do chính bảng món cấp (AUTO_INCREMENT) nên không trùng giữa các tệp chạy song song, giữa các lần chạy,
+ * hay với món lưu qua API. Test cần một chi nhánh riêng thì lấy mã của một món vừa tạo làm mã chi nhánh.
+ */
 export function product({ price = 30000, stock = 50, skus, shop = SHOP, show = 1, name } = {}) {
-  const id = 1_000_000_000 + (sequence++ % 900_000_000) + Math.floor(Math.random() * 1000) * 1000
   const variants = skus ?? [{ sku: 'M', price, stock }]
   const total = variants.reduce((sum, item) => sum + item.stock, 0)
-  const title = name ?? 'Món test ' + id
-  sql(`INSERT INTO yshop_store_product (id,shop_id,shop_name,image,slider_image,store_name,store_info,keyword,cate_id,
+  const id = num(`START TRANSACTION;
+    INSERT INTO yshop_store_product (shop_id,shop_name,image,slider_image,store_name,store_info,keyword,cate_id,
       price,stock,sales,is_show,spec_type,give_integral,description)
-    VALUES (${id},${shop},'','','','${title}','','','${shop}',${variants[0].price},${total},0,${show},1,0,'');
+    VALUES (${shop},'','','','${name ?? ''}','','','${shop}',${variants[0].price},${total},0,${show},1,0,'');
+    SET @id = LAST_INSERT_ID();
+    UPDATE yshop_store_product SET store_name=CONCAT('Món test ', @id) WHERE id=@id AND store_name='';
     INSERT INTO yshop_store_product_attr_value (product_id,sku,stock,sales,price,\`unique\`,cost)
-    VALUES ${variants.map(v => `(${id},'${v.sku}',${v.stock},0,${v.price},'${uid()}',0)`).join(',')};`)
-  return { id, title, sku: variants[0].sku, price: variants[0].price }
+    VALUES ${variants.map(v => `(@id,'${v.sku}',${v.stock},0,${v.price},'${uid()}',0)`).join(',')};
+    COMMIT;
+    SELECT @id`)
+  return { id, title: name ?? 'Món test ' + id, sku: variants[0].sku, price: variants[0].price }
 }
+/** Món không có tùy chọn, lưu qua trang quản trị như chủ quán vẫn làm. */
+export async function plainProduct({ price = 25000, stock = 9 } = {}) {
+  const title = 'Cà phê đen ' + uid().slice(0, 8)
+  const saved = await admin('POST', '/product/store-product/create', { token: await staff('admin'), body: {
+    shopId: SHOP, image: '/qa.png', slider_image: ['/qa.png'], store_name: title, cate_id: String(SHOP), keyword: '',
+    unit_name: 'ly', store_info: '', description: 'Món không có tùy chọn', ficti: 0, give_integral: 0, sort: 0, is_show: 1,
+    price, otPrice: price, stock: 0, is_new: 0, postage: 0, is_postage: 0, is_sub: 0, is_integral: 0, id: 0, spec_type: 0,
+    temp_id: '', items: [], attrs: [{ pic: '', price, cost: 0, ot_price: price, stock, bar_code: '', integral: 0 }] } })
+  if (saved.code !== 0) throw new Error('Không lưu được món: ' + saved.msg)
+  return { id: num(`SELECT id FROM yshop_store_product WHERE store_name='${title}'`), title, sku: '', price }
+}
+/** Món không có tùy chọn lưu từ trước khi Việt hóa: nhóm và dòng giá giữ chỗ còn mang tên gốc. */
+export function legacyPlainProduct({ price = 25000, stock = 9 } = {}) {
+  const item = product({ price, stock, skus: [{ sku: '默认', price, stock }] })
+  sql(`UPDATE yshop_store_product SET spec_type=0 WHERE id=${item.id};
+    INSERT INTO yshop_store_product_attr (product_id,attr_name,attr_values) VALUES (${item.id},'规格','默认')`)
+  return { ...item, sku: '' }
+}
+/** Chữ không được lọt ra màn hình hay giấy in: chữ Hán và tên nhóm giữ chỗ. */
+export const PLACEHOLDER_TEXT = /[\u3400-\u9fff]|Quy cách|Mặc định/
+/** Dòng giá của món không có tùy chọn: [SKU lưu trong kho, tồn kho, đã bán]. */
+export const plainVariant = item => sql(`SELECT sku,stock,sales FROM yshop_store_product_attr_value WHERE product_id=${item.id}`)
+
 export const stockOf = item => ({
   product: num(`SELECT stock FROM yshop_store_product WHERE id=${item.id}`),
   sku: num(`SELECT stock FROM yshop_store_product_attr_value WHERE product_id=${item.id} AND sku='${item.sku}'`),

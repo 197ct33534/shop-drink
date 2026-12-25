@@ -1,10 +1,12 @@
 package co.yixiang.yshop.module.product.service.storeproductattr;
 
+import cn.hutool.core.bean.BeanUtil;
 import co.yixiang.yshop.module.product.controller.app.product.vo.AppStoreProductAttrQueryVo;
 import co.yixiang.yshop.module.product.convert.storeproductattr.StoreProductAttrConvert;
 import co.yixiang.yshop.module.product.dal.dataobject.storeproductattr.StoreProductAttrDO;
 import co.yixiang.yshop.module.product.dal.dataobject.storeproductattrvalue.StoreProductAttrValueDO;
 import co.yixiang.yshop.module.product.dal.mysql.storeproductattr.StoreProductAttrMapper;
+import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import co.yixiang.yshop.module.product.service.storeproduct.dto.AttrValueDto;
 import co.yixiang.yshop.module.product.service.storeproductattrvalue.StoreProductAttrValueService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -47,6 +49,13 @@ public class AppStoreProductAttrServiceImpl extends ServiceImpl<StoreProductAttr
                         .eq(StoreProductAttrValueDO::getProductId,productId));
 
 
+        // Món không có tùy chọn chỉ có một dòng giá giữ chỗ: khách không phải chọn gì,
+        // nên không trả nhóm nào và trả dòng giá với SKU rỗng, đúng như báo giá và đơn hàng nhận.
+        boolean plain = productAttrValues.size() == 1 && DefaultOption.isValue(productAttrValues.get(0).getSku());
+        if (plain) {
+            storeProductAttrs = Collections.emptyList();
+            productAttrValues = List.of(BeanUtil.copyProperties(productAttrValues.get(0), StoreProductAttrValueDO.class).setSku(""));
+        }
         Map<String, StoreProductAttrValueDO> map = productAttrValues.stream()
                 .collect(Collectors.toMap(StoreProductAttrValueDO::getSku, p -> p));
 

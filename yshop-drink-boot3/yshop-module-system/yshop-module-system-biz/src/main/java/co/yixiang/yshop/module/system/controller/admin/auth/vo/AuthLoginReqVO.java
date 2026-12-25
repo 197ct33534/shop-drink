@@ -23,7 +23,7 @@ public class AuthLoginReqVO {
 
     @Schema(description = "账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshopyuanma")
     @NotEmpty(message = "Tên đăng nhập không được để trống")
-    @Length(min = 4, max = 16, message = "Tên đăng nhập phải có từ 4 đến 16 ký tự")
+    @Length(min = 4, max = 30, message = "Tên đăng nhập phải có từ 4 đến 30 ký tự")
     @Pattern(regexp = "^[A-Za-z0-9]+$", message = "Tên đăng nhập chỉ được chứa chữ cái và chữ số")
     private String username;
 

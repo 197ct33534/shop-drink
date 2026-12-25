@@ -43,6 +43,26 @@ class OptionLabelsTest {
         assertEquals(List.of("50%", "M"), old.optionLabels());
     }
 
+    @Test
+    void printsNothingForADrinkWithoutOptions() {
+        // Đơn mới lưu SKU rỗng. Đơn cũ còn lưu giá trị giữ chỗ, có hoặc không có danh sách nhãn.
+        for (var line : List.of(line("", List.of()), line("", null),
+                line("默认", List.of("默认")), line("默认", null),
+                line("Mặc định", List.of("Mặc định")), line("Mặc định", null))) {
+            assertEquals(List.of(), line.optionLabels(), line.sku());
+        }
+    }
+
+    @Test
+    void keepsAPlaceholderNameThatIsOneOfSeveralOptions() {
+        assertEquals(List.of("Mặc định", "M"), line("Mặc định,M", null).optionLabels());
+        assertEquals(List.of("Mặc định", "Trân châu"), line("Mặc định,Trân châu", List.of("Mặc định", "Trân châu")).optionLabels());
+    }
+
+    private static StoreTableQuoteService.QuoteLine line(String sku, List<String> options) {
+        return new StoreTableQuoteService.QuoteLine(1L, sku, 1, "Cà phê đen", "25000", "25000", null, options);
+    }
+
     private static StoreProductAttrDO attribute(String name, String values) {
         return StoreProductAttrDO.builder().attrName(name).attrValues(values).build();
     }

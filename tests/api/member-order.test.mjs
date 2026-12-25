@@ -1,7 +1,8 @@
 // Luồng khách thành viên: đơn hàng, voucher, địa chỉ, số dư, điểm.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { SHOP, app, admin, member, memberToken, num, one, product, sql, staff, stockOf, uid } from './lib.mjs'
+import { SHOP, app, admin, member, memberToken, num, one, product, sql, staff, stockOf, uid,
+  plainProduct, legacyPlainProduct, plainVariant, PLACEHOLDER_TEXT } from './lib.mjs'
 
 const DELIVERY_FEE = num(`SELECT delivery_price FROM yshop_store_shop WHERE id=${SHOP}`)
 const parallel = (times, action) => Promise.all(Array.from({ length: times }, (_, index) => action(index)))
@@ -53,6 +54,25 @@ test('Đơn đến lấy: đúng tổng tiền, trừ kho, trả bằng số dư
   assert.equal(moneyOf(user), 40000)
   const detail = await app('GET', '/order/detail/' + created.data.orderId, { token })
   assert.equal(detail.data.cartInfo.length, 1)
+})
+
+// App thành viên gửi quy cách rỗng cho món không có tùy chọn. App mở từ trước khi nâng cấp còn gửi giá trị giữ chỗ.
+for (const [name, make, spec] of [
+  ['lưu qua trang quản trị', plainProduct, ''],
+  ['lưu từ trước khi Việt hóa', legacyPlainProduct, ''],
+  ['app còn gửi giá trị giữ chỗ cũ', legacyPlainProduct, '默认'],
+]) test(`Món không có tùy chọn (${name}): đặt, xem đơn và hủy như mọi món, đơn không ghi quy cách`, async () => {
+  const { token } = customer(); const item = { ...await make(), sku: spec }
+  const left = () => [...plainVariant(item)[0].slice(1), one(`SELECT stock FROM yshop_store_product WHERE id=${item.id}`)]
+  const created = await order(token, [{ item, quantity: 2 }])
+  assert.equal(created.code, 0, created.msg)
+  assert.equal(row(created.data.orderId).total, 50000)
+  assert.deepEqual(left(), ['7', '2', '7'])
+  const detail = await app('GET', '/order/detail/' + created.data.orderId, { token })
+  assert.deepEqual(detail.data.cartInfo.map(line => [line.title, line.spec]), [[item.title, '']])
+  assert.doesNotMatch(JSON.stringify(detail.data.cartInfo), PLACEHOLDER_TEXT)
+  assert.equal((await app('POST', '/order/cancel', { token, body: { id: created.data.orderId } })).code, 0)
+  assert.deepEqual(left(), ['9', '0', '9'])
 })
 
 test('Đơn giao hàng cộng phí giao và dùng địa chỉ của chính khách', async () => {

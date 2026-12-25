@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.StrUtil;
 import co.yixiang.yshop.framework.common.enums.CommonStatusEnum;
+import co.yixiang.yshop.framework.common.enums.UserTypeEnum;
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.framework.common.exception.ServiceException;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
@@ -27,6 +28,7 @@ import co.yixiang.yshop.module.system.dal.mysql.dept.UserPostMapper;
 import co.yixiang.yshop.module.system.dal.mysql.user.AdminUserMapper;
 import co.yixiang.yshop.module.system.service.dept.DeptService;
 import co.yixiang.yshop.module.system.service.dept.PostService;
+import co.yixiang.yshop.module.system.service.oauth2.OAuth2TokenService;
 import co.yixiang.yshop.module.system.service.permission.PermissionService;
 import co.yixiang.yshop.module.system.service.tenant.TenantService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -36,7 +38,6 @@ import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -61,8 +62,6 @@ import static co.yixiang.yshop.module.system.enums.LogRecordConstants.*;
 @Slf4j
 public class AdminUserServiceImpl implements AdminUserService {
 
-    @Value("${sys.user.init-password:yshopyuanma}")
-    private String userInitPassword;
 
     @Resource
     private AdminUserMapper userMapper;
@@ -78,6 +77,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Resource
     @Lazy // 延迟，避免循环依赖报错
     private TenantService tenantService;
+
+    @Resource
+    @Lazy // OAuth2TokenService cũng dùng AdminUserService
+    private OAuth2TokenService oauth2TokenService;
 
     @Resource
     private UserPostMapper userPostMapper;
@@ -206,10 +209,10 @@ public class AdminUserServiceImpl implements AdminUserService {
         updateObj.setId(id);
         updateObj.setPassword(encodePassword(password)); // 加密密码
         userMapper.updateById(updateObj);
+        oauth2TokenService.removeUserTokens(id, UserTypeEnum.ADMIN.getValue());
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("user", user);
-        LogRecordContext.putVariable("newPassword", updateObj.getPassword());
     }
 
     @Override
@@ -221,6 +224,9 @@ public class AdminUserServiceImpl implements AdminUserService {
         updateObj.setId(id);
         updateObj.setStatus(status);
         userMapper.updateById(updateObj);
+        if (CommonStatusEnum.isDisable(status)) {
+            oauth2TokenService.removeUserTokens(id, UserTypeEnum.ADMIN.getValue());
+        }
     }
 
     @Override
@@ -239,6 +245,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         permissionService.processUserDeleted(id);
         // 2.2 删除用户岗位
         userPostMapper.deleteByUserId(id);
+        oauth2TokenService.removeUserTokens(id, UserTypeEnum.ADMIN.getValue());
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("user", user);
@@ -248,7 +255,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         StoreShopDO storeShopDO = storeShopMapper.selectOne(new LambdaQueryWrapper<StoreShopDO>()
                 .apply(userId > 0, "FIND_IN_SET ('" + userId + "',admin_id)"));
         if(storeShopDO != null){
-            throw exception(new ErrorCode(20241013,"当前门店下：" + storeShopDO.getName() + "绑定等有管理员不可以删除"));
+            throw exception(new ErrorCode(20241013,"Nhân viên đang thuộc chi nhánh " + storeShopDO.getName() + ". Bỏ nhân viên khỏi ô Nhân viên của chi nhánh trước khi xóa."));
         }
 
     }
@@ -462,8 +469,10 @@ public class AdminUserServiceImpl implements AdminUserService {
             // 判断如果不存在，在进行插入
             AdminUserDO existUser = userMapper.selectByUsername(importUser.getUsername());
             if (existUser == null) {
+                // Không có mật khẩu mặc định dùng chung: mỗi tài khoản nhập từ Excel nhận một mật khẩu ngẫu nhiên
+                // không ai biết và không ghi ra đâu cả. Quản lý đặt mật khẩu cho nhân viên bằng nút Đặt lại mật khẩu.
                 userMapper.insert(BeanUtils.toBean(importUser, AdminUserDO.class)
-                        .setPassword(encodePassword(userInitPassword)).setPostIds(new HashSet<>())); // 设置默认密码及空岗位编号数组
+                        .setPassword(encodePassword(UUID.randomUUID().toString())).setPostIds(new HashSet<>()));
                 respVO.getCreateUsernames().add(importUser.getUsername());
                 return;
             }

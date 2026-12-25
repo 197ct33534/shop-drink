@@ -50,5 +50,10 @@ public class StoreProductAttrValueServiceImpl  extends ServiceImpl<StoreProductA
         return storeProductAttrValueMapper.selectBatchIds(ids);
     }
 
+    @Override
+    public StoreProductAttrValueDO getBySku(Long productId, String sku) {
+        return storeProductAttrValueMapper.selectBySku(productId, sku);
+    }
+
 
 }

@@ -12,10 +12,11 @@ public interface ErrorCodeConstants {
     // ========== AUTH 模块 1-002-000-000 ==========
     ErrorCode AUTH_LOGIN_BAD_CREDENTIALS = new ErrorCode(1_002_000_000, "Sai tài khoản hoặc mật khẩu");
     ErrorCode AUTH_LOGIN_USER_DISABLED = new ErrorCode(1_002_000_001, "Tài khoản đã bị khóa");
-    ErrorCode AUTH_LOGIN_CAPTCHA_CODE_ERROR = new ErrorCode(1_002_000_004, "Mã xác nhận không hợp lệ. Lý do: {}");
+    ErrorCode AUTH_LOGIN_CAPTCHA_CODE_ERROR = new ErrorCode(1_002_000_004, "Mã xác nhận không đúng hoặc đã hết hạn. Vui lòng thử lại.");
     ErrorCode AUTH_THIRD_LOGIN_NOT_BIND = new ErrorCode(1_002_000_005, "Bạn cần liên kết tài khoản");
     ErrorCode AUTH_TOKEN_EXPIRED = new ErrorCode(1_002_000_006, "Token đã hết hạn");
     ErrorCode AUTH_MOBILE_NOT_EXISTS = new ErrorCode(1_002_000_007, "Không tìm thấy số điện thoại");
+    ErrorCode AUTH_STAFF_WITHOUT_SHOP = new ErrorCode(1_002_000_008, "Tài khoản chưa được gắn với chi nhánh nào. Vui lòng báo quản lý.");
 
     // ========== 菜单模块 1-002-001-000 ==========
     ErrorCode MENU_NAME_DUPLICATE = new ErrorCode(1_002_001_000, "Tên menu đã tồn tại");

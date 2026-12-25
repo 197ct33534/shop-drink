@@ -15,6 +15,7 @@ import co.yixiang.yshop.module.product.dal.dataobject.category.ProductCategoryDO
 import co.yixiang.yshop.module.product.dal.dataobject.storeproductattrresult.StoreProductAttrResultDO;
 import co.yixiang.yshop.module.product.dal.dataobject.storeproductattrvalue.StoreProductAttrValueDO;
 import co.yixiang.yshop.module.product.dal.dataobject.storeproductrule.StoreProductRuleDO;
+import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import co.yixiang.yshop.module.product.enums.product.SpecTypeEnum;
 import co.yixiang.yshop.module.product.service.category.ProductCategoryService;
 import co.yixiang.yshop.module.product.service.storeproduct.dto.*;
@@ -287,49 +288,49 @@ public class StoreProductServiceImpl extends ServiceImpl<StoreProductMapper,Stor
      * @param align         align
      */
     private void addMap(Map<String, Object> headerMap, List<Map<String, Object>> headerMapList, String align, boolean isActivity) {
-        headerMap.put("title", "图片");
+        headerMap.put("title", "Ảnh");
         headerMap.put("slot", "pic");
         headerMap.put("align", align);
         headerMap.put("minWidth", 80);
         headerMapList.add(ObjectUtil.clone(headerMap));
 
-        headerMap.put("title", "售价");
+        headerMap.put("title", "Giá bán");
         headerMap.put("slot", "price");
         headerMap.put("align", align);
         headerMap.put("minWidth", 120);
         headerMapList.add(ObjectUtil.clone(headerMap));
 
-        headerMap.put("title", "成本价");
+        headerMap.put("title", "Giá vốn");
         headerMap.put("slot", "cost");
         headerMap.put("align", align);
         headerMap.put("minWidth", 140);
         headerMapList.add(ObjectUtil.clone(headerMap));
 
-        headerMap.put("title", "原价");
+        headerMap.put("title", "Giá gốc");
         headerMap.put("slot", "ot_price");
         headerMap.put("align", align);
         headerMap.put("minWidth", 140);
         headerMapList.add(ObjectUtil.clone(headerMap));
 
-        headerMap.put("title", "库存");
+        headerMap.put("title", "Tồn kho");
         headerMap.put("slot", "stock");
         headerMap.put("align", align);
         headerMap.put("minWidth", 140);
         headerMapList.add(ObjectUtil.clone(headerMap));
 
-        headerMap.put("title", "产品编号");
+        headerMap.put("title", "Mã món");
         headerMap.put("slot", "bar_code");
         headerMap.put("align", align);
         headerMap.put("minWidth", 140);
         headerMapList.add(ObjectUtil.clone(headerMap));
 
-        headerMap.put("title", "重量(KG)");
+        headerMap.put("title", "Khối lượng (kg)");
         headerMap.put("slot", "weight");
         headerMap.put("align", align);
         headerMap.put("minWidth", 140);
         headerMapList.add(ObjectUtil.clone(headerMap));
 
-        headerMap.put("title", "体积(m³)");
+        headerMap.put("title", "Thể tích (m³)");
         headerMap.put("slot", "volume");
         headerMap.put("align", align);
         headerMap.put("minWidth", 140);
@@ -337,32 +338,32 @@ public class StoreProductServiceImpl extends ServiceImpl<StoreProductMapper,Stor
 
 
         if (isActivity) {
-            headerMap.put("title", "拼团价");
+            headerMap.put("title", "Giá mua chung");
             headerMap.put("slot", "pink_price");
             headerMap.put("align", align);
             headerMap.put("minWidth", 140);
             headerMapList.add(ObjectUtil.clone(headerMap));
 
-            headerMap.put("title", "拼团活动库存");
+            headerMap.put("title", "Tồn kho mua chung");
             headerMap.put("slot", "pink_stock");
             headerMap.put("align", align);
             headerMap.put("minWidth", 140);
             headerMapList.add(ObjectUtil.clone(headerMap));
 
-            headerMap.put("title", "秒杀价");
+            headerMap.put("title", "Giá flash sale");
             headerMap.put("slot", "seckill_price");
             headerMap.put("align", align);
             headerMap.put("minWidth", 140);
             headerMapList.add(ObjectUtil.clone(headerMap));
 
-            headerMap.put("title", "秒杀活动库存");
+            headerMap.put("title", "Tồn kho flash sale");
             headerMap.put("slot", "seckill_stock");
             headerMap.put("align", align);
             headerMap.put("minWidth", 140);
             headerMapList.add(ObjectUtil.clone(headerMap));
         }
 
-        headerMap.put("title", "操作");
+        headerMap.put("title", "Thao tác");
         headerMap.put("slot", "action");
         headerMap.put("align", align);
         headerMap.put("minWidth", 70);
@@ -496,16 +497,16 @@ public class StoreProductServiceImpl extends ServiceImpl<StoreProductMapper,Stor
         //处理单sKu
         if (SpecTypeEnum.TYPE_0.getValue().equals(storeProductDto.getSpecType())) {
             FromatDetailDto fromatDetailDto = FromatDetailDto.builder()
-                    .value("规格")
+                    .value(DefaultOption.NAME)
                     .detailValue("")
                     .attrHidden("")
-                    .detail(ListUtil.toList("默认"))
+                    .detail(ListUtil.toList(DefaultOption.VALUE))
                     .build();
             List<ProductFormatDto> attrs = storeProductDto.getAttrs();
             ProductFormatDto productFormatDto = attrs.get(0);
-            productFormatDto.setValue1("规格");
+            productFormatDto.setValue1(DefaultOption.NAME);
             Map<String, String> map = new HashMap<>();
-            map.put("规格", "默认");
+            map.put(DefaultOption.NAME, DefaultOption.VALUE);
             productFormatDto.setDetail(map);
             storeProductAttrService.insertYxStoreProductAttr(ListUtil.toList(fromatDetailDto),
                     ListUtil.toList(productFormatDto), yxStoreProduct.getId());
@@ -601,7 +602,7 @@ public class StoreProductServiceImpl extends ServiceImpl<StoreProductMapper,Stor
                 .barCode(result.getBarCode())
                 .weight(result.getWeight().doubleValue())
                 .volume(result.getVolume().doubleValue())
-                .value1("规格")
+                .value1(DefaultOption.NAME)
                 .integral(result.getIntegral())
                 .brokerage(result.getBrokerage().doubleValue())
                 .brokerageTwo(result.getBrokerageTwo().doubleValue())

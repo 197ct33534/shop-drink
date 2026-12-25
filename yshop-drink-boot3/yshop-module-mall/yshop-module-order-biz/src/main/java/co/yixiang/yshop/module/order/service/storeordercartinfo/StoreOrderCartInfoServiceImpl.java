@@ -6,10 +6,10 @@ import co.yixiang.yshop.module.order.dal.dataobject.storeordercartinfo.StoreOrde
 import co.yixiang.yshop.module.order.dal.mysql.storeordercartinfo.StoreOrderCartInfoMapper;
 import co.yixiang.yshop.module.product.dal.dataobject.storeproduct.StoreProductDO;
 import co.yixiang.yshop.module.product.dal.dataobject.storeproductattrvalue.StoreProductAttrValueDO;
+import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import co.yixiang.yshop.module.product.service.storeproduct.AppStoreProductService;
 import co.yixiang.yshop.module.product.service.storeproductattrvalue.StoreProductAttrValueService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -53,9 +53,7 @@ public class StoreOrderCartInfoServiceImpl extends ServiceImpl<StoreOrderCartInf
             StoreProductDO storeProductDO = appStoreProductService.getById(productIds.get(i));
 
             StoreProductAttrValueDO storeProductAttrValue = storeProductAttrValueService
-                    .getOne(Wrappers.<StoreProductAttrValueDO>lambdaQuery()
-                            .eq(StoreProductAttrValueDO::getSku, newSku)
-                            .eq(StoreProductAttrValueDO::getProductId, productIds.get(i)));
+                    .getBySku(Long.valueOf(productIds.get(i)), newSku);
             StoreOrderCartInfoDO info = new StoreOrderCartInfoDO();
             info.setOid(oid);
             info.setOrderId(orderId);
@@ -67,7 +65,8 @@ public class StoreOrderCartInfoServiceImpl extends ServiceImpl<StoreOrderCartInf
             info.setTitle(storeProductDO.getStoreName());
             info.setImage(storeProductDO.getImage());
             info.setNumber(Integer.valueOf(numbers.get(i)));
-            info.setSpec(specs.get(i));
+            // Món không có tùy chọn không in quy cách trên đơn
+            info.setSpec(DefaultOption.matches(newSku) ? "" : specs.get(i));
             info.setPrice(storeProductAttrValue.getPrice());
             list.add(info);
 

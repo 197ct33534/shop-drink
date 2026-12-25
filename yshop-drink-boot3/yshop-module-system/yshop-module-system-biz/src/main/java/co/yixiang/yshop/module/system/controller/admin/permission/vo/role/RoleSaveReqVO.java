@@ -18,22 +18,22 @@ public class RoleSaveReqVO {
     @Schema(description = "角色名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "管理员")
     @NotBlank(message = "Tên vai trò không được để trống")
     @Size(max = 30, message = "Tên vai trò tối đa 30 ký tự")
-    @DiffLogField(name = "角色名称")
+    @DiffLogField(name = "Tên vai trò")
     private String name;
 
     @NotBlank(message = "Mã vai trò không được để trống")
     @Size(max = 100, message = "Mã vai trò tối đa 100 ký tự")
     @Schema(description = "角色编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "ADMIN")
-    @DiffLogField(name = "角色标志")
+    @DiffLogField(name = "Mã vai trò")
     private String code;
 
     @Schema(description = "显示顺序", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     @NotNull(message = "Thứ tự hiển thị không được để trống")
-    @DiffLogField(name = "显示顺序")
+    @DiffLogField(name = "Thứ tự hiển thị")
     private Integer sort;
 
     @Schema(description = "备注", example = "我是一个角色")
-    @DiffLogField(name = "备注")
+    @DiffLogField(name = "Ghi chú")
     private String remark;
 
 }

@@ -1,11 +1,21 @@
 // Phân quyền và cách ly chi nhánh. Lỗi nghiệp vụ trả HTTP 200 kèm mã trong thân JSON.
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { admin, app, staff, product, manager, member, memberToken, sql, one, num, uid, SHOP } from './lib.mjs'
 
 const FORBIDDEN = 403
 const UNAUTHORIZED = 401
-const OTHER = Number(one(`SELECT id FROM yshop_store_shop WHERE id<>${SHOP} AND deleted=0 ORDER BY id DESC LIMIT 1`))
+// Chi nhánh thứ hai của riêng bộ test này: schema mới dựng chỉ có một chi nhánh đang hoạt động.
+// Mã chi nhánh lấy từ mã của một món vừa tạo, như các bộ test khác, nên không trùng với chi nhánh nào.
+const OTHER = product().id
+sql(`INSERT INTO yshop_store_shop (id,name,mobile,images,address,address_map,start_time,end_time,lng,lat,notice,status,admin_id)
+  SELECT ${OTHER},'QA ${OTHER}',mobile,images,address,address_map,start_time,end_time,lng,lat,notice,status,''
+  FROM yshop_store_shop WHERE id=${SHOP}`)
+after(() => sql(`DELETE FROM yshop_store_product_attr_value WHERE product_id IN (SELECT id FROM yshop_store_product WHERE shop_id=${OTHER});
+  DELETE FROM yshop_store_product WHERE shop_id=${OTHER};
+  DELETE FROM yshop_store_product_category WHERE shop_id=${OTHER};
+  DELETE FROM yshop_coupon WHERE shop_id='${OTHER}';
+  DELETE FROM yshop_store_shop WHERE id=${OTHER}`))
 
 const blocked = (result, label) => assert.ok([FORBIDDEN, UNAUTHORIZED].includes(result.code), `${label}: ${result.code} ${result.msg}`)
 
@@ -124,4 +134,120 @@ test('Đăng nhập bằng OTP: mã sai và mã đã dùng bị từ chối, s�
   assert.notEqual((await login(code === '1234' ? '4321' : '1234')).code, 0)
   const first = await login(code); assert.equal(first.code, 0, first.msg); assert.ok(first.data.accessToken)
   assert.notEqual((await login(code)).code, 0, 'mã chỉ dùng một lần')
+})
+
+// ---- Phiên đăng nhập của nhân viên ----
+
+const NO_SHOP = 1002000008
+/** Nhân viên tạo qua trang quản trị: có mật khẩu để đăng nhập, có vai trò, và có thể thuộc một chi nhánh. */
+async function newStaff({ roleId = 2, shop } = {}) {
+  const token = await staff('admin'); const username = 'qa' + uid().slice(0, 12); const password = 'Test1234'
+  const created = await admin('POST', '/system/user/create', { token, body: { username, nickname: 'Nhân viên test', password,
+    mobile: '03' + String(10_000_000 + Math.floor(Math.random() * 89_999_999)), email: '', sex: 0, postIds: [], remark: '' } })
+  assert.equal(created.code, 0, created.msg)
+  const assigned = await admin('POST', '/system/permission/assign-user-role', { token, body: { userId: created.data, roleIds: [roleId] } })
+  assert.equal(assigned.code, 0, assigned.msg)
+  if (shop) attach(created.data, shop)
+  return { id: created.data, username, password }
+}
+// Ô "Nhân viên" của chi nhánh lưu danh sách mã tài khoản, cách nhau bằng dấu phẩy.
+const attach = (id, shop) => sql(`UPDATE yshop_store_shop SET admin_id=TRIM(BOTH ',' FROM CONCAT(IFNULL(admin_id,''), ',', ${id})) WHERE id=${shop}`)
+const detach = (id, shop) => sql(`UPDATE yshop_store_shop SET admin_id=TRIM(BOTH ',' FROM REPLACE(CONCAT(',', IFNULL(admin_id,''), ','), ',${id},', ',')) WHERE id=${shop}`)
+const login = ({ username, password }) => admin('POST', '/system/auth/login', { body: { username, password } })
+const renew = refreshToken => admin('POST', '/system/auth/refresh-token?refreshToken=' + refreshToken, {})
+const whoAmI = token => admin('GET', '/system/auth/get-permission-info', { token })
+const noSession = (result, label) => { assert.notEqual(result.code, 0, label); assert.doesNotMatch(result.text, /accessToken/, label) }
+
+test('Nhân viên có vai trò nhưng chưa thuộc chi nhánh nào không vào được trang quản trị', async () => {
+  const person = await newStaff()
+  const refused = await login(person)
+  assert.equal(refused.code, NO_SHOP, refused.msg)
+  assert.equal(refused.msg, 'Tài khoản chưa được gắn với chi nhánh nào. Vui lòng báo quản lý.')
+  noSession(refused, 'đăng nhập')
+  assert.equal(num(`SELECT COUNT(*) FROM system_oauth2_access_token WHERE user_id=${person.id}`), 0)
+
+  // Phiên cấp từ trước khi có quy tắc này ghi chi nhánh 0 hoặc để trống: trước đây xem và sửa được mọi chi nhánh.
+  const own = product(); const other = product({ shop: OTHER })
+  const shown = () => sql(`SELECT is_show+0 FROM yshop_store_product WHERE id IN (${own.id},${other.id}) ORDER BY id`)
+  const before = shown()
+  for (const shop of [0, 'NULL']) {
+    const token = manager({ shop })
+    for (const [method, path] of [['GET', '/store/shop/page?pageNo=1&pageSize=10'], ['GET', `/store/shop/get?id=${OTHER}`],
+      ['GET', '/product/store-product/page?pageNo=1&pageSize=10'], ['GET', `/product/store-product/get?id=${other.id}`],
+      ['GET', `/product/store-product/sale?id=${own.id}&type=1`], ['GET', `/product/store-product/sale?id=${other.id}&type=1`],
+      ['GET', '/system/auth/get-permission-info']]) {
+      const result = await admin(method, path, { token })
+      assert.equal(result.code, UNAUTHORIZED, `phiên ghi chi nhánh ${shop}, ${path}: ${result.code} ${result.msg}`)
+      assert.equal(result.data ?? null, null, path)
+    }
+  }
+  assert.deepEqual(shown(), before)
+
+  // Gắn vào một chi nhánh: đăng nhập được và chỉ thấy chi nhánh đó.
+  attach(person.id, OTHER)
+  const session = await login(person); assert.equal(session.code, 0, session.msg)
+  const token = session.data.accessToken
+  assert.deepEqual((await admin('GET', '/store/shop/page?pageNo=1&pageSize=100', { token })).data.list.map(shop => shop.id), [OTHER])
+  assert.equal((await admin('GET', `/store/shop/get?id=${OTHER}`, { token })).code, 0)
+  assert.equal((await admin('GET', `/store/shop/get?id=${SHOP}`, { token })).code, FORBIDDEN)
+  assert.equal((await admin('GET', `/product/store-product/sale?id=${own.id}&type=1`, { token })).code, FORBIDDEN)
+  assert.deepEqual(shown(), before)
+
+  // Quản trị cấp cao không thuộc chi nhánh nào và vẫn thấy mọi chi nhánh.
+  const boss = await staff('admin')
+  assert.equal(num(`SELECT COUNT(*) FROM yshop_store_shop WHERE FIND_IN_SET(1, admin_id)`), 0)
+  for (const id of [SHOP, OTHER]) assert.equal((await admin('GET', `/store/shop/get?id=${id}`, { token: boss })).data.id, id)
+
+  // Bị bỏ khỏi chi nhánh: làm mới phiên hay đăng nhập lại đều không đổi được sang phiên xem mọi chi nhánh.
+  detach(person.id, OTHER)
+  const renewed = await renew(session.data.refreshToken)
+  assert.equal(renewed.code, NO_SHOP, renewed.msg); noSession(renewed, 'làm mới phiên')
+  assert.equal((await login(person)).code, NO_SHOP)
+})
+
+test('Nhân viên không đăng nhập được bằng mã SMS', async () => {
+  // Hai địa chỉ này từng cấp phiên cho bất kỳ ai biết số điện thoại của nhân viên và mã gửi về máy đó.
+  const mobile = one(`SELECT mobile FROM system_users WHERE username='vncashier'`) || '0901234567'
+  const codes = () => num(`SELECT COUNT(*) FROM system_sms_code WHERE mobile='${mobile}'`)
+  const sessions = () => num('SELECT COUNT(*) FROM system_oauth2_access_token WHERE user_type=2')
+  const before = [codes(), sessions()]
+  for (const [path, body] of [['/system/auth/send-sms-code', { mobile, scene: 21 }], ['/system/auth/sms-login', { mobile, code: '9999' }]]) {
+    const result = await admin('POST', path, { body })
+    assert.ok([UNAUTHORIZED, 404, 405].includes(result.code), `${path}: ${result.code} ${result.msg}`)
+    noSession(result, path)
+  }
+  assert.deepEqual([codes(), sessions()], before)
+})
+
+test('Khóa tài khoản thu ngân thì phiên đang mở và mã làm mới phiên đều hết hiệu lực', async () => {
+  const cashier = num(`SELECT id FROM system_role WHERE code='vn_fixture_cashier' AND deleted=0`)
+  const person = await newStaff({ roleId: cashier, shop: OTHER })
+  try {
+    const session = await login(person); assert.equal(session.code, 0, session.msg)
+    const { accessToken, refreshToken } = session.data
+    assert.equal((await whoAmI(accessToken)).code, 0)
+
+    const locked = await admin('PUT', '/system/user/update-status', { token: await staff('admin'), body: { id: person.id, status: 1 } })
+    assert.equal(locked.code, 0, locked.msg)
+    assert.equal((await whoAmI(accessToken)).code, UNAUTHORIZED)
+    noSession(await renew(refreshToken), 'làm mới phiên sau khi khóa')
+    assert.equal((await whoAmI(accessToken)).code, UNAUTHORIZED)
+    const again = await login(person); noSession(again, 'đăng nhập sau khi khóa'); assert.match(again.msg, /khóa/)
+    assert.equal(num(`SELECT COUNT(*) FROM system_oauth2_access_token WHERE user_id=${person.id} AND deleted=0`), 0)
+    assert.equal(num(`SELECT COUNT(*) FROM system_oauth2_refresh_token WHERE user_id=${person.id} AND deleted=0`), 0)
+  } finally { detach(person.id, OTHER) }
+})
+
+test('Đặt lại mật khẩu cho nhân viên thì phiên đăng nhập bằng mật khẩu cũ hết hiệu lực', async () => {
+  const person = await newStaff({ shop: OTHER })
+  try {
+    const session = await login(person); assert.equal(session.code, 0, session.msg)
+    const reset = await admin('PUT', '/system/user/update-password', { token: await staff('admin'), body: { id: person.id, password: 'Moi12345' } })
+    assert.equal(reset.code, 0, reset.msg)
+    assert.equal((await whoAmI(session.data.accessToken)).code, UNAUTHORIZED)
+    noSession(await renew(session.data.refreshToken), 'làm mới phiên sau khi đặt lại mật khẩu')
+    noSession(await login(person), 'mật khẩu cũ')
+    const fresh = await login({ ...person, password: 'Moi12345' }); assert.equal(fresh.code, 0, fresh.msg)
+    assert.equal((await whoAmI(fresh.data.accessToken)).code, 0)
+  } finally { detach(person.id, OTHER) }
 })

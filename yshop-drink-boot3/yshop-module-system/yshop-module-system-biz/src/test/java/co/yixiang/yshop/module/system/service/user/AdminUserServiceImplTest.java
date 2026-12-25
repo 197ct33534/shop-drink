@@ -3,6 +3,7 @@ package co.yixiang.yshop.module.system.service.user;
 import co.yixiang.yshop.module.store.dal.mysql.storeshop.StoreShopMapper;
 import cn.hutool.core.util.RandomUtil;
 import co.yixiang.yshop.framework.common.enums.CommonStatusEnum;
+import co.yixiang.yshop.framework.common.enums.UserTypeEnum;
 import co.yixiang.yshop.framework.common.exception.ServiceException;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.framework.common.util.collection.ArrayUtils;
@@ -22,6 +23,7 @@ import co.yixiang.yshop.module.system.dal.mysql.user.AdminUserMapper;
 import co.yixiang.yshop.module.system.enums.common.SexEnum;
 import co.yixiang.yshop.module.system.service.dept.DeptService;
 import co.yixiang.yshop.module.system.service.dept.PostService;
+import co.yixiang.yshop.module.system.service.oauth2.OAuth2TokenService;
 import co.yixiang.yshop.module.system.service.permission.PermissionService;
 import co.yixiang.yshop.module.system.service.tenant.TenantService;
 import org.junit.jupiter.api.Test;
@@ -79,6 +81,8 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     private TenantService tenantService;
     @MockBean
     private FileApi fileApi;
+    @MockBean
+    private OAuth2TokenService oauth2TokenService;
 
     @Test
     public void testCreatUser_success() {
@@ -273,6 +277,8 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // 断言
         AdminUserDO user = userMapper.selectById(userId);
         assertEquals("encode:" + password, user.getPassword());
+        // Đặt lại mật khẩu thì các phiên đang đăng nhập bằng mật khẩu cũ phải hết hiệu lực
+        verify(oauth2TokenService).removeUserTokens(userId, UserTypeEnum.ADMIN.getValue());
     }
 
     @Test
@@ -292,6 +298,22 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
+    public void testUpdateUserStatus_disableSignsTheAccountOut() {
+        AdminUserDO dbUser = randomAdminUserDO();
+        userMapper.insert(dbUser);
+        Long userId = dbUser.getId();
+
+        // Mở lại tài khoản không đụng tới phiên nào
+        userService.updateUserStatus(userId, CommonStatusEnum.ENABLE.getStatus());
+        verify(oauth2TokenService, never()).removeUserTokens(any(), any());
+
+        // Khóa tài khoản: access token và refresh token của nhân viên đó bị xóa ngay
+        userService.updateUserStatus(userId, CommonStatusEnum.DISABLE.getStatus());
+        assertEquals(CommonStatusEnum.DISABLE.getStatus(), userMapper.selectById(userId).getStatus());
+        verify(oauth2TokenService).removeUserTokens(userId, UserTypeEnum.ADMIN.getValue());
+    }
+
+    @Test
     public void testDeleteUser_success(){
         // mock 数据
         AdminUserDO dbUser = randomAdminUserDO();
@@ -305,6 +327,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         assertNull(userMapper.selectById(userId));
         // 校验调用次数
         verify(permissionService, times(1)).processUserDeleted(eq(userId));
+        verify(oauth2TokenService).removeUserTokens(userId, UserTypeEnum.ADMIN.getValue());
     }
 
     @Test
@@ -452,7 +475,8 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         });
         when(deptService.getDept(eq(dept.getId()))).thenReturn(dept);
         // mock passwordEncoder 的方法
-        when(passwordEncoder.encode(eq("yshopyuanma"))).thenReturn("java");
+        when(passwordEncoder.encode(anyString())).then(
+                (Answer<String>) invocationOnMock -> "encode:" + invocationOnMock.getArgument(0));
 
         // 调用
         UserImportRespVO respVO = userService.importUserList(newArrayList(importUser), true);
@@ -460,9 +484,37 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         assertEquals(1, respVO.getCreateUsernames().size());
         AdminUserDO user = userMapper.selectByUsername(respVO.getCreateUsernames().get(0));
         assertPojoEquals(importUser, user);
-        assertEquals("java", user.getPassword());
+        // Không còn mật khẩu mặc định dùng chung: mật khẩu là một chuỗi ngẫu nhiên
+        assertTrue(user.getPassword().matches("encode:[0-9a-f-]{36}"), user.getPassword());
         assertEquals(0, respVO.getUpdateUsernames().size());
         assertEquals(0, respVO.getFailureUsernames().size());
+    }
+
+    /**
+     * Hai tài khoản nhập cùng một tệp không dùng chung mật khẩu
+     */
+    @Test
+    public void testImportUserList_eachAccountGetsItsOwnRandomPassword() {
+        List<UserImportExcelVO> importUsers = newArrayList(randomPojo(UserImportExcelVO.class, o -> {
+            o.setStatus(CommonStatusEnum.ENABLE.getStatus());
+            o.setSex(randomEle(SexEnum.values()).getSex());
+            o.setDeptId(null);
+        }), randomPojo(UserImportExcelVO.class, o -> {
+            o.setStatus(CommonStatusEnum.ENABLE.getStatus());
+            o.setSex(randomEle(SexEnum.values()).getSex());
+            o.setDeptId(null);
+        }));
+        when(passwordEncoder.encode(anyString())).then(
+                (Answer<String>) invocationOnMock -> "encode:" + invocationOnMock.getArgument(0));
+
+        UserImportRespVO respVO = userService.importUserList(importUsers, false);
+
+        assertEquals(2, respVO.getCreateUsernames().size(), respVO.getFailureUsernames().toString());
+        String first = userMapper.selectByUsername(importUsers.get(0).getUsername()).getPassword();
+        String second = userMapper.selectByUsername(importUsers.get(1).getUsername()).getPassword();
+        assertNotEquals(first, second);
+        assertNotEquals("encode:yshopyuanma", first);
+        assertNotEquals("encode:yshopyuanma", second);
     }
 
     /**

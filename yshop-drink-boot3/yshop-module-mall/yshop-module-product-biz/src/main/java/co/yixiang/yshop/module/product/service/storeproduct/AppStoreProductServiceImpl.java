@@ -15,6 +15,7 @@ import co.yixiang.yshop.module.product.dal.dataobject.storeproduct.StoreProductD
 import co.yixiang.yshop.module.product.dal.dataobject.storeproductattrvalue.StoreProductAttrValueDO;
 import co.yixiang.yshop.module.product.dal.mysql.storeproduct.StoreProductMapper;
 import co.yixiang.yshop.module.product.dal.mysql.storeproductattrvalue.StoreProductAttrValueMapper;
+import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import co.yixiang.yshop.module.product.enums.product.ProductEnum;
 import co.yixiang.yshop.module.product.enums.product.ProductTypeEnum;
 import co.yixiang.yshop.module.product.service.category.ProductCategoryService;
@@ -202,7 +203,7 @@ public class AppStoreProductServiceImpl extends ServiceImpl<StoreProductMapper,S
     public void decProductStock(int num, Long productId, String unique, Long activityId, String type) {
         // 与扫码点餐使用相同的加锁顺序：先商品后规格，避免死锁
         if (this.baseMapper.decStockIncSales(num, productId) == 0
-                || storeProductAttrValueMapper.decStockIncSales(num, productId, unique) == 0) {
+                || storeProductAttrValueMapper.decStockIncSales(num, productId, storedSku(productId, unique)) == 0) {
             throw exception(PRODUCT_STOCK_LESS);
         }
     }
@@ -219,9 +220,22 @@ public class AppStoreProductServiceImpl extends ServiceImpl<StoreProductMapper,S
         //更新商品
         this.baseMapper.incStockDecSales(num, productId);
         //处理属性sku
-        if (StrUtil.isNotEmpty(unique)) {
-            storeProductAttrValueMapper.incStockDecSales(num, productId, unique);
+        String sku = storedSku(productId, unique);
+        if (StrUtil.isNotEmpty(sku)) {
+            storeProductAttrValueMapper.incStockDecSales(num, productId, sku);
         }
+    }
+
+    /**
+     * SKU đang lưu của dòng giá khách đã chọn. Món không có tùy chọn gửi SKU rỗng,
+     * đơn cũ còn ghi giá trị giữ chỗ: cả hai đều là dòng giá giữ chỗ của món.
+     */
+    private String storedSku(Long productId, String unique) {
+        if (!DefaultOption.matches(unique)) {
+            return unique;
+        }
+        StoreProductAttrValueDO value = storeProductAttrValueMapper.selectBySku(productId, unique);
+        return value == null ? unique : value.getSku();
     }
 
     /**

@@ -7,6 +7,7 @@ import co.yixiang.yshop.module.product.dal.dataobject.storeproductattrvalue.Stor
 import co.yixiang.yshop.module.product.dal.mysql.storeproduct.StoreProductMapper;
 import co.yixiang.yshop.module.product.dal.mysql.storeproductattr.StoreProductAttrMapper;
 import co.yixiang.yshop.module.product.dal.mysql.storeproductattrvalue.StoreProductAttrValueMapper;
+import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import co.yixiang.yshop.module.store.config.CatalogCurrency;
 import co.yixiang.yshop.module.store.service.storetable.StoreTableService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -151,23 +152,32 @@ public class StoreTableQuoteService {
 
     private PriceSelection priceFor(StoreProductDO product, String sku, int quantity) {
         boolean simple = Integer.valueOf(0).equals(product.getSpecType());
-        if (!simple && (!Integer.valueOf(1).equals(product.getSpecType()) || sku.isEmpty())) {
+        if (!simple && !Integer.valueOf(1).equals(product.getSpecType())) {
             throw exception(ITEM_UNAVAILABLE, product.getStoreName());
         }
+        // Khách gửi SKU rỗng cho món không có tùy chọn, hoặc giá trị giữ chỗ nếu mở trang từ trước khi đổi tên.
+        boolean plain = DefaultOption.matches(sku);
         List<StoreProductAttrValueDO> matches = variants.selectList(Wrappers.<StoreProductAttrValueDO>lambdaQuery()
                         .eq(StoreProductAttrValueDO::getProductId, product.getId())
-                        .eq(!simple, StoreProductAttrValueDO::getSku, sku));
+                        .eq(!simple && !plain, StoreProductAttrValueDO::getSku, sku));
         if (simple && matches.isEmpty() && sku.isEmpty()) {
             return new PriceSelection(sku, availableVnd(product, product.getPrice(), product.getStock(), quantity));
         }
-        if (!simple) {
-            matches = matches.stream().filter(variant -> sku.equals(variant.getSku())).toList();
+        var only = matches.size() == 1 ? matches.get(0) : null;
+        boolean placeholder = only != null && DefaultOption.isValue(only.getSku());
+        StoreProductAttrValueDO variant;
+        if (only != null && (placeholder ? plain : simple && sku.isEmpty())) {
+            variant = only;
+        } else if (simple && only == null || sku.isEmpty()) {
+            variant = null;
+        } else {
+            variant = matches.stream().filter(match -> sku.equals(match.getSku())).findFirst().orElse(null);
         }
-        if (matches.size() != 1 || (!sku.isEmpty() && !sku.equals(matches.get(0).getSku()))) {
+        if (variant == null) {
             throw exception(ITEM_UNAVAILABLE, product.getStoreName());
         }
-        var variant = matches.get(0);
-        return new PriceSelection(variant.getSku() == null ? "" : variant.getSku(),
+        // Dòng giá giữ chỗ không phải là tùy chọn: báo giá, đơn và biên nhận không mang tên của nó.
+        return new PriceSelection(variant.getSku() == null || variant == only && placeholder ? "" : variant.getSku(),
                 availableVnd(product, variant.getPrice(), variant.getStock(), quantity));
     }
 
@@ -194,9 +204,13 @@ public class StoreTableQuoteService {
 
     public record QuoteLine(Long productId, String sku, Integer quantity, String name, String unitPrice, String lineTotal,
                             String note, List<String> options) {
-        /** Options for staff and guests to read. Orders saved before labels existed fall back to the SKU values. */
+        /**
+         * Options for staff and guests to read. Orders saved before labels existed fall back to the SKU values.
+         * Đơn cũ của món không có tùy chọn còn lưu giá trị giữ chỗ: không in ra.
+         */
         public List<String> optionLabels() {
-            return options == null ? splitSku(sku) : options;
+            var labels = options == null ? splitSku(sku) : options;
+            return labels.size() == 1 && DefaultOption.isValue(labels.get(0)) ? List.of() : labels;
         }
     }
 }

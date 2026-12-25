@@ -37,5 +37,14 @@ public interface StoreProductAttrValueService extends IService<StoreProductAttrV
      */
     List<StoreProductAttrValueDO> getStoreProductAttrValueList(Collection<Long> ids);
 
+    /**
+     * Dòng giá theo SKU khách gửi. SKU trống hoặc giá trị giữ chỗ là món không có tùy chọn.
+     *
+     * @param productId 商品id
+     * @param sku sku
+     * @return 商品属性值，không có thì trả null
+     */
+    StoreProductAttrValueDO getBySku(Long productId, String sku);
+
 
 }

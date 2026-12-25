@@ -187,7 +187,10 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         if (!response.isSuccess()) {
             // 创建登录失败日志（验证码不正确)
             createLoginLog(null, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME, LoginResultEnum.CAPTCHA_CODE_ERROR);
-            throw exception(AUTH_LOGIN_CAPTCHA_CODE_ERROR, response.getRepMsg());
+            // Thư viện captcha trả lý do bằng tiếng Trung: chỉ ghi vào log, không hiện cho người dùng
+            log.warn("[validateCaptcha][username({}) captcha rejected: {} {}]", reqVO.getUsername(),
+                    response.getRepCode(), response.getRepMsg());
+            throw exception(AUTH_LOGIN_CAPTCHA_CODE_ERROR);
         }
     }
 

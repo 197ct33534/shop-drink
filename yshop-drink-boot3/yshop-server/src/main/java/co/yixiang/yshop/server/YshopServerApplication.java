@@ -16,7 +16,13 @@ public class YshopServerApplication {
 
     public static void main(String[] args){
         TimeZone.setDefault(TimeZone.getTimeZone(DateUtils.TIME_ZONE_DEFAULT));
-        SpringApplication.run(YshopServerApplication.class, args);
+        try {
+            SpringApplication.run(YshopServerApplication.class, args);
+        } catch (Throwable failure) {
+            // Spring đã ghi lý do vào log. Thoát hẳn để Docker thấy backend chưa chạy: nếu không,
+            // luồng dọn bộ nhớ của thư viện captcha giữ tiến trình sống dù backend không phục vụ được.
+            System.exit(1);
+        }
     }
 
 }

@@ -43,7 +43,7 @@ public class ShopAdsServiceImpl implements ShopAdsService {
         ShopAdsDO ads = ShopAdsConvert.INSTANCE.convert(createReqVO);
         StoreShopDO storeShopDO = storeShopMapper.selectById(createReqVO.getShopId());
         if(storeShopDO == null){
-            ads.setShopName("全部");
+            ads.setShopName("Tất cả");
         }else{
             ads.setShopName(storeShopDO.getName());
         }
@@ -59,7 +59,7 @@ public class ShopAdsServiceImpl implements ShopAdsService {
         ShopAdsDO updateObj = ShopAdsConvert.INSTANCE.convert(updateReqVO);
         StoreShopDO storeShopDO= storeShopMapper.selectById(updateReqVO.getShopId());
         if(storeShopDO == null){
-            updateObj.setShopName("全部");
+            updateObj.setShopName("Tất cả");
         }else{
             updateObj.setShopName(storeShopDO.getName());
         }

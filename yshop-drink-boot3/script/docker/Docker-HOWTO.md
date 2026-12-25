@@ -131,6 +131,8 @@ Mẫu thử dùng khổ 50 × 30 mm. Khi có Xprinter, chọn đúng máy và kh
    Có thể nhập thêm [thông báo mẫu tiếng Việt](../../sql/loc-02-vn-demo-notices.sql). Script chỉ cập nhật ba thông báo gốc trong schema fixture nếu tiêu đề và nội dung vẫn khớp dữ liệu mẫu.
 
    Với schema đã cài từ trước, chạy [địa chỉ ảnh tải lên](../../sql/loc-03-file-domain.sql) rồi khởi động lại backend. Nếu thiếu bước này, ảnh tải lên từ Admin vẫn trỏ về `http://localhost:48081` và khách không xem được.
+
+   Với schema đã cài từ trước, chạy tiếp [nhãn mặc định tiếng Việt](../../sql/loc-04-default-option-label.sql) sau `loc-03`. Món lưu với "Tùy chọn món: không" có một nhóm và một dòng giá giữ chỗ trong kho dữ liệu; script đổi tên cũ `规格`/`默认` thành `Quy cách`/`Mặc định`, xóa chữ `默认` khỏi các dòng món của đơn cũ và đổi nhãn `全部` của quảng cáo thành `Tất cả`. Backend ẩn nhóm giữ chỗ này khỏi thực đơn, biên nhận, hàng chờ pha chế, tem và tệp Excel dù tên cũ hay mới, nên có thể chạy script trước hoặc sau khi cập nhật backend, và chạy lại nhiều lần vẫn an toàn.
 2. Để giữ môi trường mặc định, chạy thêm JAR ở cổng `48082` và Redis database `13`. Đặt thông tin đăng nhập MySQL theo môi trường local của bạn.
 
    ```powershell
@@ -140,6 +142,20 @@ Mẫu thử dùng khổ 50 × 30 mm. Khi có Xprinter, chọn đúng máy và kh
 3. Kiểm tra `GET /app-api/product/products?shopId=91001` qua cổng `48082`. Chi nhánh mẫu có một món với 16 tổ hợp size, đường, đá và topping. Hai tài khoản local trong fixture chỉ có quyền đọc đơn. Dùng tài khoản quản trị để tạo hai bàn `VN-01` và `VN-02` cho chi nhánh `91001` sau khi chạy migration danh mục bàn.
 4. Khi thử giao diện với fixture, đặt `VITE_BASE_URL=http://localhost:48082` và `VITE_UPLOAD_URL=http://localhost:48082/admin-api/infra/file/upload` trước khi chạy hoặc build Admin. Với bản H5 đã build, chuyển tiếp `/app-api/` tới cổng `48082` và mở liên kết QR do Admin cấp.
 5. Để thử hiển thị giá VND của danh mục, đặt `VND_PILOT_SHOP_IDS=91001` cho tiến trình Spring Boot fixture. Chỉ thêm mã chi nhánh có bảng giá đã nhập theo đồng. Fixture còn dữ liệu mẫu của các chi nhánh cũ, vì vậy cấu hình định dạng tiền toàn cục của Admin phải để trống khi thử dữ liệu hỗn hợp.
+
+   `VND_PILOT_SHOP_IDS` nhận một trong ba dạng:
+
+   | Giá trị | Chi nhánh bán theo đồng |
+   | --- | --- |
+   | để trống (mặc định) | Chưa chi nhánh nào. Báo giá, đơn tại bàn và đơn giao hàng VND đều bị từ chối. |
+   | `91001` hoặc `91001,91002` | Chỉ các chi nhánh có mã trong danh sách. Mã là số nguyên dương, cách nhau bằng dấu phẩy. |
+   | `*` hoặc `all` (không phân biệt hoa thường) | Mọi chi nhánh, kể cả chi nhánh tạo sau này. |
+
+   Chỉ dùng `*` cho bản triển khai mà toàn bộ bảng giá trong schema đã nhập theo đồng, đúng như [quy ước tính tiền VND](../../sql/vnd-contract.md) yêu cầu triển khai và schema riêng cho VND. Schema còn chi nhánh dùng bảng giá cũ thì liệt kê từng mã. Giá trị sai dạng, ví dụ `91001;91002`, `abc`, `0` hoặc thừa dấu phẩy, làm backend dừng ngay lúc khởi động với thông báo `VND_PILOT_SHOP_IDS không hợp lệ` kèm giá trị đã đặt, thay vì chạy mà không chi nhánh nào bán được.
+
+6. Tài khoản nhân viên phải thuộc một chi nhánh. Trong Admin, mở chi nhánh và chọn nhân viên ở ô **Nhân viên** trước khi giao tài khoản. Nhân viên có vai trò nhưng chưa thuộc chi nhánh nào sẽ thấy thông báo "Tài khoản chưa được gắn với chi nhánh nào. Vui lòng báo quản lý." khi đăng nhập, và phiên đang mở của họ ngừng hoạt động. Chỉ tài khoản có vai trò `super_admin` xem được mọi chi nhánh mà không cần gắn.
+
+7. Nhân viên nhập từ tệp Excel không có mật khẩu mặc định. Mỗi tài khoản nhận một mật khẩu ngẫu nhiên không ai biết, nên quản lý bấm **Đặt lại mật khẩu** cho từng người rồi mới giao tài khoản. Khóa tài khoản, xóa tài khoản hoặc đặt lại mật khẩu sẽ đăng xuất nhân viên đó khỏi mọi thiết bị.
 
 ### Bảng giá VND mẫu
 

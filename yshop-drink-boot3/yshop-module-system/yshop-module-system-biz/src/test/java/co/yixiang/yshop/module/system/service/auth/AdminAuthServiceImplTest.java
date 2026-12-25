@@ -313,8 +313,9 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
             return true;
         }))).thenReturn(ResponseModel.errorMsg("就是不对"));
 
-        // 调用, 并断言异常
-        assertServiceException(() -> authService.validateCaptcha(reqVO), AUTH_LOGIN_CAPTCHA_CODE_ERROR, "就是不对");
+        // 调用, 并断言异常：thông báo cho người dùng không kèm lý do của thư viện captcha
+        assertServiceException(() -> authService.validateCaptcha(reqVO), AUTH_LOGIN_CAPTCHA_CODE_ERROR);
+        assertEquals("Mã xác nhận không đúng hoặc đã hết hạn. Vui lòng thử lại.", AUTH_LOGIN_CAPTCHA_CODE_ERROR.getMsg());
         // 校验调用参数
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_USERNAME.getType())

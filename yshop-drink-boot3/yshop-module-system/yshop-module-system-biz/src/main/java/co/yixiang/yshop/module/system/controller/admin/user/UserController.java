@@ -147,10 +147,10 @@ public class UserController {
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<UserImportExcelVO> list = Arrays.asList(
-                UserImportExcelVO.builder().username("yshop").deptId(1L).email("yshop@yixiang.co").mobile("15601691300")
-                        .nickname("yshop").status(CommonStatusEnum.ENABLE.getStatus()).sex(SexEnum.MALE.getSex()).build(),
-                UserImportExcelVO.builder().username("yuanma").deptId(2L).email("yuanma@yixiang.co").mobile("15601701300")
-                        .nickname("源码").status(CommonStatusEnum.DISABLE.getStatus()).sex(SexEnum.FEMALE.getSex()).build()
+                UserImportExcelVO.builder().username("nhanvien01").deptId(1L).email("nhanvien01@example.com").mobile("0901234567")
+                        .nickname("Nguyễn Văn A").status(CommonStatusEnum.ENABLE.getStatus()).sex(SexEnum.MALE.getSex()).build(),
+                UserImportExcelVO.builder().username("nhanvien02").deptId(2L).email("nhanvien02@example.com").mobile("0912345678")
+                        .nickname("Trần Thị B").status(CommonStatusEnum.DISABLE.getStatus()).sex(SexEnum.FEMALE.getSex()).build()
         );
         // 输出
         ExcelUtils.write(response, "Mẫu nhập người dùng.xlsx", "Danh sách người dùng", UserImportExcelVO.class, list);

@@ -25,43 +25,43 @@ public class UserSaveReqVO {
     @NotBlank(message = "Tên đăng nhập không được để trống")
     @Pattern(regexp = "^[a-zA-Z0-9]{4,30}$", message = "Tên đăng nhập chỉ được chứa chữ cái và chữ số")
     @Size(min = 4, max = 30, message = "Tên đăng nhập phải có từ 4 đến 30 ký tự")
-    @DiffLogField(name = "用户账号")
+    @DiffLogField(name = "Tên đăng nhập")
     private String username;
 
     @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "yshop")
     @Size(max = 30, message = "Tên hiển thị tối đa 30 ký tự")
-    @DiffLogField(name = "用户昵称")
+    @DiffLogField(name = "Tên hiển thị")
     private String nickname;
 
     @Schema(description = "备注", example = "我是一个用户")
-    @DiffLogField(name = "备注")
+    @DiffLogField(name = "Ghi chú")
     private String remark;
 
     @Schema(description = "部门编号", example = "我是一个用户")
-    @DiffLogField(name = "部门", function = DeptParseFunction.NAME)
+    @DiffLogField(name = "Bộ phận", function = DeptParseFunction.NAME)
     private Long deptId;
 
     @Schema(description = "岗位编号数组", example = "1")
-    @DiffLogField(name = "岗位", function = PostParseFunction.NAME)
+    @DiffLogField(name = "Chức vụ", function = PostParseFunction.NAME)
     private Set<Long> postIds;
 
     @Schema(description = "用户邮箱", example = "yshop@yixiang.co")
     @Email(message = "Email không hợp lệ")
     @Size(max = 50, message = "Email tối đa 50 ký tự")
-    @DiffLogField(name = "用户邮箱")
+    @DiffLogField(name = "Email")
     private String email;
 
     @Schema(description = "手机号码", example = "15601691300")
     @Mobile
-    @DiffLogField(name = "手机号码")
+    @DiffLogField(name = "Số điện thoại")
     private String mobile;
 
     @Schema(description = "用户性别，参见 SexEnum 枚举类", example = "1")
-    @DiffLogField(name = "用户性别", function = SexParseFunction.NAME)
+    @DiffLogField(name = "Giới tính", function = SexParseFunction.NAME)
     private Integer sex;
 
     @Schema(description = "用户头像", example = "https://www.yixiang.co/xxx.png")
-    @DiffLogField(name = "用户头像")
+    @DiffLogField(name = "Ảnh đại diện")
     private String avatar;
 
     // ========== 仅【创建】时，需要传递的字段 ==========

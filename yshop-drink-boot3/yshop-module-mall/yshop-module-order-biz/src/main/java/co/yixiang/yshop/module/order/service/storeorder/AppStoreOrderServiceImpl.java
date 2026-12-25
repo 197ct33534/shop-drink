@@ -345,9 +345,7 @@ public class AppStoreOrderServiceImpl extends ServiceImpl<StoreOrderMapper,Store
                 || product.getShopId() == null || product.getShopId().longValue() != shopId) {
             throw exception(INVALID_PRODUCT);
         }
-        StoreProductAttrValueDO sku = storeProductAttrValueService.getOne(Wrappers.<StoreProductAttrValueDO>lambdaQuery()
-                .eq(StoreProductAttrValueDO::getSku, line.sku())
-                .eq(StoreProductAttrValueDO::getProductId, line.productId()), false);
+        StoreProductAttrValueDO sku = storeProductAttrValueService.getBySku(line.productId(), line.sku());
         if (sku == null || sku.getPrice() == null || sku.getPrice().signum() < 0) {
             throw exception(INVALID_PRODUCT);
         }

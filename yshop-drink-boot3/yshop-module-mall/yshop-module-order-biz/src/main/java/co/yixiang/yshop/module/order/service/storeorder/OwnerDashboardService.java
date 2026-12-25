@@ -5,6 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -66,10 +67,21 @@ public class OwnerDashboardService {
     }
 
     private RevenueDay revenue(Long shopId, LocalDate day) {
-        var shift = cash.reconcile(shopId, day.atStartOfDay(), day.plusDays(1).atStartOfDay());
-        var settled = shift.vietQr() == null ? BigInteger.ZERO : new BigInteger(shift.vietQr().settled());
+        LocalDateTime from = day.atStartOfDay();
+        LocalDateTime to = day.plusDays(1).atStartOfDay();
+        var shift = cash.reconcile(shopId, from, to);
+        // Ca thu ngân ghi mọi khoản VietQR đã nhận. Doanh thu chỉ tính đơn còn hiệu lực như ô "hôm nay":
+        // đơn đã hủy đang chờ hoàn hoặc đã hoàn tiền không còn là doanh thu, và VietQR không có dòng hoàn trong sổ quầy.
+        var settled = shift.vietQr() == null ? BigDecimal.ZERO : jdbc.queryForObject("""
+                SELECT COALESCE(SUM(e.amount),0)
+                FROM yshop_store_guest_vietqr_event e
+                JOIN yshop_store_order o ON o.id=e.order_id
+                WHERE e.shop_id=? AND e.currency='VND' AND e.outcome='SETTLED'
+                  AND e.received_at>=? AND e.received_at<?
+                  AND o.status>=0 AND o.refund_status=0
+                """, BigDecimal.class, shopId, from, to);
         return new RevenueDay(day.toString(), new BigInteger(shift.net())
-                .add(new BigInteger(shift.transfer().net())).add(settled).toString());
+                .add(new BigInteger(shift.transfer().net())).add(settled.toBigIntegerExact()).toString());
     }
 
     private List<TopDrink> topDrinks(Long shopId, LocalDateTime from, LocalDateTime to) {

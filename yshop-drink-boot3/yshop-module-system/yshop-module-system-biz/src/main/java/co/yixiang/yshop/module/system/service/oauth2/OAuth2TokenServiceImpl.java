@@ -21,6 +21,8 @@ import co.yixiang.yshop.module.system.dal.dataobject.user.AdminUserDO;
 import co.yixiang.yshop.module.system.dal.mysql.oauth2.OAuth2AccessTokenMapper;
 import co.yixiang.yshop.module.system.dal.mysql.oauth2.OAuth2RefreshTokenMapper;
 import co.yixiang.yshop.module.system.dal.redis.oauth2.OAuth2AccessTokenRedisDAO;
+import co.yixiang.yshop.module.system.enums.permission.RoleCodeEnum;
+import co.yixiang.yshop.module.system.service.permission.PermissionService;
 import co.yixiang.yshop.module.system.service.user.AdminUserService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.annotation.Resource;
@@ -33,8 +35,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception0;
 import static co.yixiang.yshop.framework.common.util.collection.CollectionUtils.convertSet;
+import static co.yixiang.yshop.module.system.enums.ErrorCodeConstants.AUTH_STAFF_WITHOUT_SHOP;
 
 /**
  * OAuth2.0 Token Service 实现类
@@ -59,6 +63,9 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     private AdminUserService adminUserService;
     @Resource
     private StoreShopMapper storeShopMapper;
+    @Resource
+    @Lazy // PermissionService cũng dùng AdminUserService
+    private PermissionService permissionService;
 
     @Override
     @Transactional
@@ -97,6 +104,10 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
             throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "刷新令牌已过期");
         }
 
+        // Chi nhánh có thể đã đổi từ lúc đăng nhập
+        if (UserTypeEnum.ADMIN.getValue().equals(refreshTokenDO.getUserType())) {
+            refreshTokenDO.setShopId(staffShopId(refreshTokenDO.getUserId()));
+        }
         // 创建访问令牌
         return createOAuth2AccessToken(refreshTokenDO, clientDO);
     }
@@ -127,6 +138,12 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         if (DateUtils.isExpired(accessTokenDO.getExpiresTime())) {
             throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "访问令牌已过期");
         }
+        // Phiên cấp từ trước không ghi chi nhánh: chỉ quản trị cấp cao được dùng tiếp
+        if (UserTypeEnum.ADMIN.getValue().equals(accessTokenDO.getUserType())
+                && (accessTokenDO.getShopId() == null || accessTokenDO.getShopId() <= 0)
+                && !isSuperAdmin(accessTokenDO.getUserId())) {
+            throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), AUTH_STAFF_WITHOUT_SHOP.getMsg());
+        }
         return accessTokenDO;
     }
 
@@ -142,6 +159,18 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         // 删除刷新令牌
         oauth2RefreshTokenMapper.deleteByRefreshToken(accessTokenDO.getRefreshToken());
         return accessTokenDO;
+    }
+
+    @Override
+    public void removeUserTokens(Long userId, Integer userType) {
+        oauth2RefreshTokenMapper.delete(new LambdaQueryWrapper<OAuth2RefreshTokenDO>()
+                .eq(OAuth2RefreshTokenDO::getUserId, userId).eq(OAuth2RefreshTokenDO::getUserType, userType));
+        List<OAuth2AccessTokenDO> tokens = oauth2AccessTokenMapper.selectList(new LambdaQueryWrapper<OAuth2AccessTokenDO>()
+                .eq(OAuth2AccessTokenDO::getUserId, userId).eq(OAuth2AccessTokenDO::getUserType, userType));
+        if (CollUtil.isNotEmpty(tokens)) {
+            oauth2AccessTokenMapper.deleteBatchIds(convertSet(tokens, OAuth2AccessTokenDO::getId));
+            oauth2AccessTokenRedisDAO.deleteList(convertSet(tokens, OAuth2AccessTokenDO::getAccessToken));
+        }
     }
 
     @Override
@@ -165,7 +194,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     private OAuth2RefreshTokenDO createOAuth2RefreshToken(Long userId, Integer userType, OAuth2ClientDO clientDO, List<String> scopes) {
-        Long shopId = getShopId(userId);
+        Long shopId = UserTypeEnum.ADMIN.getValue().equals(userType) ? staffShopId(userId) : getShopId(userId);
         OAuth2RefreshTokenDO refreshToken = new OAuth2RefreshTokenDO().setRefreshToken(generateRefreshToken())
                 .setShopId(shopId)
                 .setUserId(userId).setUserType(userType)
@@ -173,6 +202,22 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
                 .setExpiresTime(LocalDateTime.now().plusSeconds(clientDO.getRefreshTokenValiditySeconds()));
         oauth2RefreshTokenMapper.insert(refreshToken);
         return refreshToken;
+    }
+
+    /**
+     * Chi nhánh của nhân viên. Mã 0 nghĩa là xem mọi chi nhánh, nên chỉ quản trị cấp cao được nhận:
+     * nhân viên chưa được gắn vào chi nhánh nào thì không được cấp phiên đăng nhập.
+     */
+    private Long staffShopId(Long userId) {
+        Long shopId = getShopId(userId);
+        if (shopId <= 0 && !isSuperAdmin(userId)) {
+            throw exception(AUTH_STAFF_WITHOUT_SHOP);
+        }
+        return shopId;
+    }
+
+    private boolean isSuperAdmin(Long userId) {
+        return permissionService.hasAnyRoles(userId, RoleCodeEnum.SUPER_ADMIN.getCode());
     }
 
     private Long getShopId(Long userId) {

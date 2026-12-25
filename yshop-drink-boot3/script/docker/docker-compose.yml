@@ -41,6 +41,7 @@ services:
       - "127.0.0.1:48081:48081"
     environment:
       SPRING_PROFILES_ACTIVE: local
+      # Để trống: chưa chi nhánh nào bán theo đồng. 91001,91002: chỉ các chi nhánh đó. * hoặc all: mọi chi nhánh. Xem Docker-HOWTO.md
       VND_PILOT_SHOP_IDS: "${VND_PILOT_SHOP_IDS:-}"
       JAVA_OPTS: ${JAVA_OPTS:--Xms512m -Xmx512m}
       SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL: "${MASTER_DATASOURCE_URL:-jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-yixiang-drink-open}?useSSL=false&connectionTimeZone=%2B07:00&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true}"

@@ -6,15 +6,19 @@ import co.yixiang.yshop.framework.web.core.filter.CacheRequestBodyFilter;
 import co.yixiang.yshop.framework.web.core.filter.DemoFilter;
 import co.yixiang.yshop.framework.web.core.handler.GlobalExceptionHandler;
 import co.yixiang.yshop.framework.web.core.handler.GlobalResponseBodyHandler;
+import co.yixiang.yshop.framework.web.core.handler.VietnameseMessageInterpolator;
 import co.yixiang.yshop.framework.web.core.util.WebFrameworkUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.validation.ValidationConfigurationCustomizer;
 import org.springframework.boot.autoconfigure.web.client.RestTemplateAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.validation.MessageInterpolatorFactory;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.bind.annotation.RestController;
@@ -66,6 +70,16 @@ public class YshopWebAutoConfiguration implements WebMvcConfigurer {
     @Bean
     public GlobalResponseBodyHandler globalResponseBodyHandler() {
         return new GlobalResponseBodyHandler();
+    }
+
+    /**
+     * Thông báo kiểm tra dữ liệu luôn bằng tiếng Việt (ValidationMessages.properties),
+     * không theo Accept-Language của trình duyệt hay ngôn ngữ của máy chủ.
+     */
+    @Bean
+    public ValidationConfigurationCustomizer vietnameseValidationMessages(ApplicationContext applicationContext) {
+        return configuration -> configuration.messageInterpolator(
+                new VietnameseMessageInterpolator(new MessageInterpolatorFactory(applicationContext).getObject()));
     }
 
     @Bean

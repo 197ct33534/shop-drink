@@ -6,6 +6,7 @@ import co.yixiang.yshop.framework.common.util.json.JsonUtils;
 import co.yixiang.yshop.module.order.dal.dataobject.ordernumber.OrderNumberDO;
 import co.yixiang.yshop.module.order.dal.mysql.ordernumber.OrderNumberMapper;
 import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService;
+import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import co.yixiang.yshop.module.store.service.delivery.DeliveryQuoteService;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
@@ -211,22 +212,37 @@ public class GuestTableOrderService {
 
     private void reserve(Long shopId, StoreTableQuoteService.QuoteLine line) {
         var price = new BigDecimal(line.unitPrice());
+        // Món không có tùy chọn giữ giá và tồn kho trên dòng SKU giữ chỗ. Món không có dòng đó thì theo giá của món.
+        boolean plain = DefaultOption.matches(line.sku());
+        boolean priced = !plain || hasDefaultSku(jdbc, line.productId());
         if (jdbc.update("""
                 UPDATE yshop_store_product
                 SET stock=stock-?, sales=sales+?
                 WHERE id=? AND shop_id=? AND deleted=b'0' AND is_show=1 AND stock>=?
-                      AND (? <> '' OR price=?)
+                      AND (? OR price=?)
                 """, line.quantity(), line.quantity(), line.productId(), shopId, line.quantity(),
-                line.sku(), price) != 1) {
+                priced, price) != 1) {
             throw exception(CART_CHANGED, line.name());
         }
-        if (!line.sku().isEmpty() && jdbc.update("""
+        if (priced && (plain ? jdbc.update("""
+                UPDATE yshop_store_product_attr_value
+                SET stock=stock-?, sales=sales+?
+                WHERE product_id=? AND stock>=? AND price=? AND
+                """ + DefaultOption.SKU_MATCH, line.quantity(), line.quantity(), line.productId(), line.quantity(), price)
+                : jdbc.update("""
                 UPDATE yshop_store_product_attr_value
                 SET stock=stock-?, sales=sales+?
                 WHERE product_id=? AND BINARY sku=BINARY ? AND stock>=? AND price=?
-                """, line.quantity(), line.quantity(), line.productId(), line.sku(), line.quantity(), price) != 1) {
+                """, line.quantity(), line.quantity(), line.productId(), line.sku(), line.quantity(), price)) != 1) {
             throw exception(CART_CHANGED, line.name());
         }
+    }
+
+    /** Món có dòng SKU giữ chỗ, tức là món không có tùy chọn lưu qua trang quản trị. */
+    public static boolean hasDefaultSku(JdbcTemplate jdbc, Long productId) {
+        Integer rows = jdbc.queryForObject("SELECT COUNT(*) FROM yshop_store_product_attr_value WHERE product_id=? AND "
+                + DefaultOption.SKU_MATCH, Integer.class, productId);
+        return rows != null && rows > 0;
     }
 
     public OrderReceipt getReceipt(AppGuestTableOrderController.ReceiptRequest request) {

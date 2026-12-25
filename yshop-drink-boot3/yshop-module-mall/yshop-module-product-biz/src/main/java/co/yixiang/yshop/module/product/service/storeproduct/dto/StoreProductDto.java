@@ -109,7 +109,6 @@ public class StoreProductDto
     private Integer isNew;
 
     /** 商品描述 */
-    @NotBlank(message = "Bạn chưa nhập chi tiết món")
     private String description;
 
 

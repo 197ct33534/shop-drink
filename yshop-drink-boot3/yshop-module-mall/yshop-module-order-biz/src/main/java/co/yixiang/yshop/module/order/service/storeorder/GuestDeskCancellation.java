@@ -4,6 +4,7 @@ import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.framework.common.util.json.JsonUtils;
 import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService.QuoteLine;
+import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ import java.util.Comparator;
 
 import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTableOrderService.hasDefaultSku;
 import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTableOrderService.preparationStatus;
 
 @Service
@@ -163,10 +165,19 @@ public class GuestDeskCancellation {
                     """, line.quantity(), line.quantity(), line.productId(), shopId, line.quantity()) != 1) {
                 throw exception(CANCEL_UNAVAILABLE);
             }
-            if (!line.sku().isEmpty() && jdbc.update("""
+            // Món không có tùy chọn, kể cả đơn cũ còn lưu giá trị giữ chỗ: trả kho về dòng SKU giữ chỗ nếu món có dòng đó.
+            boolean plain = DefaultOption.matches(line.sku());
+            if (plain && !hasDefaultSku(jdbc, line.productId())) {
+                continue;
+            }
+            if ((plain ? jdbc.update("""
+                    UPDATE yshop_store_product_attr_value SET stock=stock+?, sales=sales-?
+                    WHERE product_id=? AND sales>=? AND
+                    """ + DefaultOption.SKU_MATCH, line.quantity(), line.quantity(), line.productId(), line.quantity())
+                    : jdbc.update("""
                     UPDATE yshop_store_product_attr_value SET stock=stock+?, sales=sales-?
                     WHERE product_id=? AND BINARY sku=BINARY ? AND sales>=?
-                    """, line.quantity(), line.quantity(), line.productId(), line.sku(), line.quantity()) != 1) {
+                    """, line.quantity(), line.quantity(), line.productId(), line.sku(), line.quantity())) != 1) {
                 throw exception(CANCEL_UNAVAILABLE);
             }
         }

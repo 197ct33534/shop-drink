@@ -16,7 +16,9 @@ import co.yixiang.yshop.module.system.dal.dataobject.user.AdminUserDO;
 import co.yixiang.yshop.module.system.dal.mysql.oauth2.OAuth2AccessTokenMapper;
 import co.yixiang.yshop.module.system.dal.mysql.oauth2.OAuth2RefreshTokenMapper;
 import co.yixiang.yshop.module.system.dal.redis.oauth2.OAuth2AccessTokenRedisDAO;
+import co.yixiang.yshop.module.system.service.permission.PermissionService;
 import co.yixiang.yshop.module.system.service.user.AdminUserService;
+import co.yixiang.yshop.module.store.dal.dataobject.storeshop.StoreShopDO;
 import jakarta.annotation.Resource;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.Test;
@@ -31,6 +33,8 @@ import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertPojoEq
 import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertServiceException;
 import static co.yixiang.yshop.framework.test.core.util.RandomUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static co.yixiang.yshop.module.system.enums.ErrorCodeConstants.AUTH_STAFF_WITHOUT_SHOP;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
@@ -59,6 +63,18 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
     private OAuth2ClientService oauth2ClientService;
     @MockBean
     private AdminUserService adminUserService;
+    @MockBean
+    private PermissionService permissionService;
+
+    /** Nhân viên thuộc chi nhánh này. */
+    private Long staffOf(Long shopId) {
+        when(storeShopMapper.selectOne(any())).thenReturn(randomPojo(StoreShopDO.class, o -> o.setId(shopId)));
+        return shopId;
+    }
+
+    private void superAdmin(Long userId) {
+        when(permissionService.hasAnyRoles(eq(userId), eq("super_admin"))).thenReturn(true);
+    }
 
     @Test
     public void testCreateAccessToken() {
@@ -75,9 +91,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // mock 数据（用户）
         AdminUserDO user = randomPojo(AdminUserDO.class);
         when(adminUserService.getUser(userId)).thenReturn(user);
+        Long shopId = staffOf(91001L);
 
         // 调用
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(userId, userType, clientId, scopes);
+        assertEquals(shopId, accessTokenDO.getShopId());
         // 断言访问令牌
         OAuth2AccessTokenDO dbAccessTokenDO = oauth2AccessTokenMapper.selectByAccessToken(accessTokenDO.getAccessToken());
         assertPojoEquals(accessTokenDO, dbAccessTokenDO, "createTime", "updateTime", "deleted");
@@ -172,9 +190,12 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // mock 数据（用户）
         AdminUserDO user = randomPojo(AdminUserDO.class);
         when(adminUserService.getUser(refreshTokenDO.getUserId())).thenReturn(user);
+        // Chi nhánh được đọc lại khi làm mới phiên: nhân viên đã chuyển sang chi nhánh khác
+        refreshTokenDO.setShopId(staffOf(91002L));
 
         // 调用
         OAuth2AccessTokenDO newAccessTokenDO = oauth2TokenService.refreshAccessToken(refreshToken, clientId);
+        assertEquals(91002L, newAccessTokenDO.getShopId());
         // 断言，老的访问令牌被删除
         assertNull(oauth2AccessTokenMapper.selectByAccessToken(accessTokenDO.getAccessToken()));
         assertNull(oauth2AccessTokenRedisDAO.get(accessTokenDO.getAccessToken()));
@@ -187,6 +208,95 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // 断言，新的访问令牌的缓存
         OAuth2AccessTokenDO redisAccessTokenDO = oauth2AccessTokenRedisDAO.get(newAccessTokenDO.getAccessToken());
         assertPojoEquals(newAccessTokenDO, redisAccessTokenDO, "createTime", "updateTime", "deleted");
+    }
+
+    // ========== Nhân viên chưa được gắn với chi nhánh nào ==========
+
+    private static final ErrorCode WITHOUT_SHOP_SESSION = new ErrorCode(401, AUTH_STAFF_WITHOUT_SHOP.getMsg());
+
+    private OAuth2ClientDO client(String clientId) {
+        OAuth2ClientDO clientDO = randomPojo(OAuth2ClientDO.class).setClientId(clientId)
+                .setAccessTokenValiditySeconds(30).setRefreshTokenValiditySeconds(60);
+        when(oauth2ClientService.validOAuthClientFromCache(eq(clientId))).thenReturn(clientDO);
+        return clientDO;
+    }
+
+    @Test
+    public void testCreateAccessToken_staffWithoutShopIsRefused() {
+        Long userId = randomLongId();
+        String clientId = client(randomString()).getClientId();
+        when(adminUserService.getUser(userId)).thenReturn(randomPojo(AdminUserDO.class));
+
+        assertServiceException(() -> oauth2TokenService.createAccessToken(userId, UserTypeEnum.ADMIN.getValue(), clientId, Lists.newArrayList("read")),
+                AUTH_STAFF_WITHOUT_SHOP);
+        assertEquals(0, oauth2AccessTokenMapper.selectCount());
+        assertEquals(0, oauth2RefreshTokenMapper.selectCount());
+    }
+
+    @Test
+    public void testCreateAccessToken_superAdminKeepsEveryShop() {
+        TenantContextHolder.setTenantId(0L);
+        Long userId = randomLongId();
+        String clientId = client(randomString()).getClientId();
+        when(adminUserService.getUser(userId)).thenReturn(randomPojo(AdminUserDO.class));
+        superAdmin(userId);
+
+        OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(userId, UserTypeEnum.ADMIN.getValue(), clientId, Lists.newArrayList("read"));
+        assertEquals(0L, accessTokenDO.getShopId());
+        assertEquals(accessTokenDO.getAccessToken(), oauth2TokenService.checkAccessToken(accessTokenDO.getAccessToken()).getAccessToken());
+    }
+
+    @Test
+    public void testCreateAccessToken_memberNeedsNoShop() {
+        TenantContextHolder.setTenantId(0L);
+        Long userId = randomLongId();
+        String clientId = client(randomString()).getClientId();
+
+        OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(userId, UserTypeEnum.MEMBER.getValue(), clientId, Lists.newArrayList("read"));
+        assertEquals(accessTokenDO.getAccessToken(), oauth2TokenService.checkAccessToken(accessTokenDO.getAccessToken()).getAccessToken());
+    }
+
+    @Test
+    public void testRefreshAccessToken_staffRemovedFromShopIsRefused() {
+        String refreshToken = randomString();
+        String clientId = client(randomString()).getClientId();
+        OAuth2RefreshTokenDO refreshTokenDO = randomPojo(OAuth2RefreshTokenDO.class)
+                .setRefreshToken(refreshToken).setClientId(clientId).setShopId(91001L)
+                .setExpiresTime(LocalDateTime.now().plusDays(1)).setUserType(UserTypeEnum.ADMIN.getValue());
+        oauth2RefreshTokenMapper.insert(refreshTokenDO);
+        OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class).setRefreshToken(refreshToken)
+                .setUserType(refreshTokenDO.getUserType()).setShopId(91001L);
+        oauth2AccessTokenMapper.insert(accessTokenDO);
+        oauth2AccessTokenRedisDAO.set(accessTokenDO);
+
+        // Chi nhánh đã bỏ nhân viên này khỏi ô Nhân viên: làm mới phiên không cấp phiên xem mọi chi nhánh
+        assertServiceException(() -> oauth2TokenService.refreshAccessToken(refreshToken, clientId), AUTH_STAFF_WITHOUT_SHOP);
+        assertEquals(0, oauth2AccessTokenMapper.selectCount());
+        assertNull(oauth2AccessTokenRedisDAO.get(accessTokenDO.getAccessToken()));
+    }
+
+    @Test
+    public void testCheckAccessToken_sessionWithoutShopIssuedEarlier() {
+        // Phiên cấp trước khi có quy tắc này: nhân viên có vai trò nhưng phiên ghi chi nhánh 0 hoặc để trống
+        for (Long shopId : new Long[]{0L, null}) {
+            OAuth2AccessTokenDO staff = randomPojo(OAuth2AccessTokenDO.class).setShopId(shopId)
+                    .setUserType(UserTypeEnum.ADMIN.getValue()).setExpiresTime(LocalDateTime.now().plusDays(1));
+            oauth2AccessTokenMapper.insert(staff);
+            assertServiceException(() -> oauth2TokenService.checkAccessToken(staff.getAccessToken()), WITHOUT_SHOP_SESSION);
+
+            // Quản trị cấp cao vẫn dùng tiếp phiên xem mọi chi nhánh
+            superAdmin(staff.getUserId());
+            assertEquals(staff.getUserId(), oauth2TokenService.checkAccessToken(staff.getAccessToken()).getUserId());
+        }
+        // Phiên của nhân viên thuộc một chi nhánh và phiên của khách không bị ảnh hưởng
+        OAuth2AccessTokenDO cashier = randomPojo(OAuth2AccessTokenDO.class).setShopId(91001L)
+                .setUserType(UserTypeEnum.ADMIN.getValue()).setExpiresTime(LocalDateTime.now().plusDays(1));
+        OAuth2AccessTokenDO member = randomPojo(OAuth2AccessTokenDO.class).setShopId(0L)
+                .setUserType(UserTypeEnum.MEMBER.getValue()).setExpiresTime(LocalDateTime.now().plusDays(1));
+        oauth2AccessTokenMapper.insert(cashier);
+        oauth2AccessTokenMapper.insert(member);
+        assertEquals(cashier.getUserId(), oauth2TokenService.checkAccessToken(cashier.getAccessToken()).getUserId());
+        assertEquals(member.getUserId(), oauth2TokenService.checkAccessToken(member.getAccessToken()).getUserId());
     }
 
     @Test

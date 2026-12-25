@@ -69,6 +69,9 @@ public interface OAuth2TokenService {
      */
     OAuth2AccessTokenDO removeAccessToken(String accessToken);
 
+    /** Đăng xuất một tài khoản khỏi mọi thiết bị, gồm cả refresh token. */
+    void removeUserTokens(Long userId, Integer userType);
+
     /**
      * 获得访问令牌分页
      *

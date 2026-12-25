@@ -1,0 +1,110 @@
+# Cấu hình cho quán chạy thật. Thiếu biến bắt buộc thì máy chủ không khởi động.
+server:
+  address: ${YSHOP_BIND_ADDRESS:127.0.0.1} # Chỉ reverse proxy HTTPS trên cùng máy gọi vào
+  port: ${YSHOP_PORT:48081}
+  # Lấy IP khách từ proxy trong mạng nội bộ, để giới hạn tần suất tính theo từng khách
+  forward-headers-strategy: native
+
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration
+      - de.codecentric.boot.admin.server.config.AdminServerAutoConfiguration
+      - de.codecentric.boot.admin.server.ui.config.AdminServerUiAutoConfiguration
+      - de.codecentric.boot.admin.client.config.SpringBootAdminClientAutoConfiguration
+  datasource:
+    druid:
+      web-stat-filter:
+        enabled: false
+      stat-view-servlet:
+        enabled: false
+    dynamic:
+      druid:
+        initial-size: 2
+        min-idle: 2
+        max-active: 20
+        max-wait: 10000
+        time-between-eviction-runs-millis: 60000
+        min-evictable-idle-time-millis: 300000
+        max-evictable-idle-time-millis: 900000
+        validation-query: SELECT 1
+        test-while-idle: true
+        test-on-borrow: false
+        test-on-return: false
+      primary: master
+      datasource:
+        master:
+          # Giữ connectionTimeZone và forceConnectionTimeZoneToSession để ngày bán tính theo giờ Việt Nam
+          url: ${YSHOP_DB_URL}
+          username: ${YSHOP_DB_USERNAME}
+          password: ${YSHOP_DB_PASSWORD}
+  data:
+    redis:
+      host: ${YSHOP_REDIS_HOST:127.0.0.1}
+      port: ${YSHOP_REDIS_PORT:6379}
+      database: ${YSHOP_REDIS_DATABASE:0}
+      # Redis có mật khẩu thì đặt biến SPRING_DATA_REDIS_PASSWORD. Khai báo rỗng ở đây làm Redisson gửi AUTH và không kết nối được
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+knife4j:
+  enable: false
+
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: health
+
+logging:
+  file:
+    name: ${YSHOP_LOG_FILE:${user.home}/logs/${spring.application.name}.log}
+
+# Các module WeChat của bản gốc cần giá trị để khởi động, dù chưa dùng
+wx:
+  mp:
+    app-id: ${YSHOP_WECHAT_MP_APP_ID:unused-mp-app}
+    secret: ${YSHOP_WECHAT_MP_SECRET:unused}
+    config-storage:
+      type: RedisTemplate
+      key-prefix: wx
+      http-client-type: HttpClient
+  miniapp:
+    appid: ${YSHOP_WECHAT_MINIAPP_APP_ID:unused-miniapp}
+    secret: ${YSHOP_WECHAT_MINIAPP_SECRET:unused}
+    config-storage:
+      type: RedisTemplate
+      key-prefix: wa
+      http-client-type: HttpClient
+
+yshop:
+  captcha:
+    enable: true
+  security:
+    mock-enable: ${YSHOP_MOCK_AUTH_ENABLED:false}
+  xss:
+    enable: false # Bộ lọc của bản gốc sửa cả nội dung mô tả món. Trang khách không hiển thị HTML do khách nhập
+  access-log:
+    enable: false # Nhật ký API lưu cả nội dung yêu cầu, có thể chứa mật khẩu và số điện thoại
+  demo: false
+  member-app:
+    enable: ${YSHOP_MEMBER_APP_ENABLED:false} # Đăng nhập SMS, ví và điểm chưa mở bán
+
+justauth:
+  enabled: true # Mã đăng nhập mạng xã hội cần bean này để khởi động. Không có client nào được cấu hình thật
+  type:
+    WECHAT_MINI_APP:
+      client-id: ${wx.miniapp.appid}
+      client-secret: ${wx.miniapp.secret}
+    WECHAT_MP:
+      client-id: ${wx.mp.app-id}
+      client-secret: ${wx.mp.secret}
+  cache:
+    type: REDIS
+    prefix: 'social_auth_state:'
+    timeout: 24h

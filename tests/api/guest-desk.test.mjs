@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { admin, app, staff, product, table, tableOrder, sql, num, uid, SHOP, stockOf } from './lib.mjs'
+import { BASE, admin, app, staff, product, table, tableOrder, sql, num, uid, SHOP, stockOf, vietQrWebhook, xlsxRows,
+  plainProduct, legacyPlainProduct, plainVariant, PLACEHOLDER_TEXT } from './lib.mjs'
 
 function check(r, code = 0) {
   assert.equal(r.code, code, `HTTP ${r.http}: ${r.msg} (${r.code}, cần ${code})`)
@@ -349,6 +350,125 @@ test('Tổng quan tính cả chuyển khoản vào doanh thu và trừ khi hoàn
   assert.deepEqual(await today(), ['90000', 1])
   check(await cancel(o, 'PAID'))
   assert.deepEqual(await today(), ['0', 0])
+})
+
+test('Tổng quan bỏ tiền VietQR của đơn đã hủy đang chờ hoàn, ca thu ngân vẫn ghi khoản đã nhận', async () => {
+  const o = await isolated()
+  const today = async () => {
+    const d = check(await get('dashboard?shopId=' + o.shopId))
+    return [d.revenue.at(-1).net, d.today.orders]
+  }
+  const received = async () => {
+    const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' })
+    return check(await shift(o.shopId, day + 'T00:00:00', day + 'T23:59:59')).vietQr.settled
+  }
+  check(await post('orders/vietqr', { orderId: o.orderId, requestId: o.requestId }))
+  assert.deepEqual(check(await vietQrWebhook({ orderCode: String(o.id), linkId: 'SIM-' + o.id, reference: uid(),
+    receiver: 'SIM-SHOP-' + o.shopId, amount: o.total, currency: 'VND' })), { outcome: 'SETTLED', reason: 'MATCHED' })
+  assert.deepEqual(await today(), ['90000', 1])
+  assert.equal(await received(), '90000')
+  assert.equal(check(await cancel(o, 'PAID')).paymentStatus, 'REFUND_REVIEW')
+  assert.deepEqual(await today(), ['0', 0])
+  assert.equal(await received(), '90000')
+})
+
+// Món không có tùy chọn vẫn có một dòng giá giữ chỗ trong kho. Khách và nhân viên không nhìn thấy nó ở đâu cả.
+for (const [name, make, stored] of [
+  ['lưu qua trang quản trị', plainProduct, 'Mặc định'],
+  ['lưu từ trước khi Việt hóa', legacyPlainProduct, '默认'],
+]) test(`Món không có tùy chọn (${name}): thực đơn không hiện nhóm chọn, đặt, in và hủy như mọi món`, async () => {
+  const item = await make(), at = table()
+  const clean = (value, where) => assert.doesNotMatch(JSON.stringify(value), PLACEHOLDER_TEXT, where)
+  assert.deepEqual(plainVariant(item), [[stored, '9', '0']])
+
+  const menu = check(await app('GET', '/product/products?shopId=' + SHOP))
+  const listed = menu.flatMap(category => category.goodsList ?? []).find(good => good.id === item.id)
+  for (const [where, good] of [['thực đơn', listed], ['chi tiết món', check(await app('GET', '/product/detail/' + item.id))]]) {
+    assert.deepEqual(good.productAttr, [], where)
+    assert.deepEqual(Object.keys(good.productValue), [''], where)
+    assert.equal(good.productValue[''].sku, '', where)
+    assert.equal(good.productValue[''].stock, 9, where)
+    clean(good, where)
+  }
+
+  const quote = check(await post('quote', { token: at.token, items: [line(item, 2)] }))
+  assert.deepEqual(quote.items, [{ productId: item.id, sku: '', quantity: 2, name: item.title, unitPrice: '25000',
+    lineTotal: '50000', note: null, options: [] }])
+  // Trang khách mở từ trước khi nâng cấp còn gửi giá trị giữ chỗ: vẫn nhận, và vẫn không trả lại chữ đó.
+  for (const sku of ['默认', 'Mặc định']) {
+    assert.deepEqual(check(await post('quote', { token: at.token, items: [{ ...line(item), sku }] })).items[0].sku, '', sku)
+  }
+  check(await post('quote', { token: at.token, items: [{ ...line(item), sku: 'M' }] }), UNAVAILABLE)
+  check(await post('quote', { token: at.token, items: [line(item), { ...line(item), sku: stored }] }), 400)
+
+  const o = { ...await tableOrder({ at, items: [{ item, quantity: 2, note: 'Ít đá' }] }), shopId: SHOP }; check(o); clean(o.data, 'đơn vừa đặt')
+  assert.deepEqual(plainVariant(item), [[stored, '7', '2']])
+  assert.equal(num(`SELECT stock FROM yshop_store_product WHERE id=${item.id}`), 7)
+  assert.deepEqual(sql(`SELECT CONCAT('[', IFNULL(spec, 'NULL'), ']') FROM yshop_store_order_cart_info WHERE oid=${o.id}`), [['[]']])
+
+  const saved = check(await post('orders/receipt', { orderId: o.orderId, requestId: o.requestId }))
+  assert.deepEqual(saved.items, [{ name: item.title, quantity: 2, options: [], note: 'Ít đá', unitPrice: '25000', lineTotal: '50000' }])
+  clean(saved, 'biên nhận')
+
+  const desk = path => `${path}${path.includes('?') ? '&' : '?'}shopId=${SHOP}&tableId=${at.id}&pageNo=1&pageSize=10`
+  for (const view of ['guest-unpaid', 'guest-queue', 'guest-history']) {
+    const { list } = check(await get(desk(view)))
+    assert.equal(list.length, 1, view)
+    if (list[0].items) assert.deepEqual(list[0].items.map(({ sku, options }) => [sku, options]), [['', []]], view)
+    clean(list, view)
+  }
+  check(await prep(o))
+  const labels = check(await get(`guest-label-queue?shopId=${SHOP}&pageNo=1&pageSize=100`)).list.filter(job => job.orderId === o.id)
+  assert.deepEqual(labels.map(job => [job.cupNumber, job.title, job.options]), [[1, item.title, []], [2, item.title, []]])
+  clean(labels, 'tem dán ly')
+
+  const file = await fetch(`${BASE}/admin-api${base}guest-history/export-excel?shopId=${SHOP}&tableId=${at.id}`,
+    { headers: { Authorization: 'Bearer ' + await staff('admin') } })
+  const rows = xlsxRows(Buffer.from(await file.arrayBuffer()))
+  assert.deepEqual(rows.map(row => row['Món đã gọi']), [`2 × ${item.title}. Ghi chú: Ít đá`])
+  clean(rows, 'tệp Excel')
+
+  // Đơn đang pha không trả kho khi hủy. Đơn còn chờ thì trả đủ về dòng giá giữ chỗ và về món.
+  check(await cancel(o, 'UNPAID', 'PREPARING'))
+  assert.deepEqual(plainVariant(item), [[stored, '7', '2']])
+  const waiting = { ...await tableOrder({ at, items: [{ item }] }), shopId: SHOP }; check(waiting)
+  assert.deepEqual(plainVariant(item), [[stored, '6', '3']])
+  assert.equal(num(`SELECT stock FROM yshop_store_product WHERE id=${item.id}`), 6)
+  check(await cancel(waiting))
+  assert.deepEqual(plainVariant(item), [[stored, '7', '2']])
+  assert.equal(num(`SELECT stock FROM yshop_store_product WHERE id=${item.id}`), 7)
+})
+
+test('Đơn cũ của món không có tùy chọn còn lưu giá trị giữ chỗ: biên nhận và quầy không in ra, hủy vẫn trả kho', async () => {
+  const item = legacyPlainProduct(), at = table()
+  const o = await tableOrder({ at, items: [{ item, quantity: 2 }] }); check(o)
+  // Đưa dòng món về đúng dạng mà bản trước khi sửa đã lưu.
+  sql(`UPDATE yshop_store_order_cart_info SET spec='默认',
+    cart_info=JSON_SET(cart_info, '$.sku', '默认', '$.options', JSON_ARRAY('默认')) WHERE oid=${o.id}`)
+  const saved = check(await post('orders/receipt', { orderId: o.orderId, requestId: o.requestId }))
+  assert.deepEqual(saved.items.map(row => row.options), [[]])
+  const { list } = check(await get(`guest-queue?shopId=${SHOP}&tableId=${at.id}&pageNo=1&pageSize=10`))
+  assert.deepEqual(list[0].items.map(row => row.options), [[]])
+  // Chủ quán lưu lại món sau khi nâng cấp: dòng giá đổi sang tên mới, đơn cũ vẫn hủy được.
+  sql(`UPDATE yshop_store_product_attr_value SET sku='Mặc định' WHERE product_id=${item.id}`)
+  check(await cancel({ ...o, shopId: SHOP }))
+  assert.deepEqual(plainVariant(item), [['Mặc định', '9', '0']])
+})
+
+test('Một nhóm thật có giá trị tên "Mặc định" vẫn là tùy chọn khi món còn giá trị khác', async () => {
+  const item = product({ skus: [{ sku: 'Mặc định', price: 30000, stock: 5 }, { sku: 'Lớn', price: 35000, stock: 5 }] })
+  sql(`INSERT INTO yshop_store_product_attr (product_id,attr_name,attr_values) VALUES (${item.id},'Cỡ ly','Mặc định,Lớn')`)
+  const detail = check(await app('GET', '/product/detail/' + item.id))
+  assert.deepEqual(detail.productAttr.map(group => group.attrValueArr), [['Mặc định', 'Lớn']])
+  assert.deepEqual(Object.keys(detail.productValue).sort(), ['Lớn', 'Mặc định'])
+  const at = table()
+  check(await post('quote', { token: at.token, items: [{ ...line(item), sku: '' }] }), UNAVAILABLE)
+  const o = await tableOrder({ at, items: [{ item }] }); check(o)
+  assert.deepEqual(sql(`SELECT sku,stock,sales FROM yshop_store_product_attr_value WHERE product_id=${item.id} ORDER BY id`),
+    [['Mặc định', '4', '1'], ['Lớn', '5', '0']])
+  check(await cancel({ ...o, shopId: SHOP }))
+  assert.deepEqual(sql(`SELECT sku,stock,sales FROM yshop_store_product_attr_value WHERE product_id=${item.id} ORDER BY id`),
+    [['Mặc định', '5', '0'], ['Lớn', '5', '0']])
 })
 
 test('Tổng quan chi nhánh tăng đúng một đơn, ba ly và 90.000 đồng', async () => {

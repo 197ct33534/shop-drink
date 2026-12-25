@@ -15,10 +15,12 @@ import co.yixiang.yshop.module.infra.api.logger.dto.ApiErrorLogCreateReqDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Path;
 import jakarta.validation.ValidationException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.util.Assert;
 import org.springframework.validation.BindException;
@@ -30,6 +32,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -73,6 +76,9 @@ public class GlobalExceptionHandler {
         if (ex instanceof MethodArgumentTypeMismatchException) {
             return methodArgumentTypeMismatchExceptionHandler((MethodArgumentTypeMismatchException) ex);
         }
+        if (ex instanceof HttpMessageNotReadableException) {
+            return httpMessageNotReadableExceptionHandler((HttpMessageNotReadableException) ex);
+        }
         if (ex instanceof MethodArgumentNotValidException) {
             return methodArgumentNotValidExceptionExceptionHandler((MethodArgumentNotValidException) ex);
         }
@@ -87,6 +93,9 @@ public class GlobalExceptionHandler {
         }
         if (ex instanceof NoHandlerFoundException) {
             return noHandlerFoundExceptionHandler(request, (NoHandlerFoundException) ex);
+        }
+        if (ex instanceof NoResourceFoundException) {
+            return noResourceFoundExceptionHandler((NoResourceFoundException) ex);
         }
         if (ex instanceof HttpRequestMethodNotSupportedException) {
             return httpRequestMethodNotSupportedExceptionHandler((HttpRequestMethodNotSupportedException) ex);
@@ -119,7 +128,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public CommonResult<?> methodArgumentTypeMismatchExceptionHandler(MethodArgumentTypeMismatchException ex) {
         log.warn("[missingServletRequestParameterExceptionHandler]", ex);
-        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Sai kiểu tham số: %s", ex.getMessage()));
+        // Chỉ nêu tên tham số: nội dung lỗi của Spring là tiếng Anh và lộ kiểu dữ liệu nội bộ
+        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Sai kiểu tham số: %s", ex.getName()));
+    }
+
+    /**
+     * 处理请求体无法解析：JSON 格式错误、字段类型不对或缺少请求体
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public CommonResult<?> httpMessageNotReadableExceptionHandler(HttpMessageNotReadableException ex) {
+        log.warn("[httpMessageNotReadableExceptionHandler][{}]", ex.getMessage());
+        return CommonResult.error(BAD_REQUEST.getCode(), "Dữ liệu gửi lên không đúng định dạng");
     }
 
     /**
@@ -130,7 +149,7 @@ public class GlobalExceptionHandler {
         log.warn("[methodArgumentNotValidExceptionExceptionHandler][Request validation failed]");
         FieldError fieldError = ex.getBindingResult().getFieldError();
         assert fieldError != null; // 断言，避免告警
-        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Tham số không hợp lệ: %s", fieldError.getDefaultMessage()));
+        return fieldErrorResult(fieldError);
     }
 
     /**
@@ -141,7 +160,28 @@ public class GlobalExceptionHandler {
         log.warn("[handleBindException][Request binding failed]");
         FieldError fieldError = ex.getFieldError();
         assert fieldError != null; // 断言，避免告警
-        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Tham số không hợp lệ: %s", fieldError.getDefaultMessage()));
+        return fieldErrorResult(fieldError);
+    }
+
+    private static CommonResult<?> fieldErrorResult(FieldError fieldError) {
+        if (fieldError.isBindingFailure()) {
+            // Giá trị không chuyển được sang kiểu của trường: thông báo gốc là lỗi tiếng Anh của Spring
+            return CommonResult.error(BAD_REQUEST.getCode(), String.format("Sai kiểu tham số: %s", fieldError.getField()));
+        }
+        String template = fieldError.contains(ConstraintViolation.class)
+                ? fieldError.unwrap(ConstraintViolation.class).getMessageTemplate() : null;
+        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Tham số không hợp lệ: %s",
+                namedMessage(fieldError.getField(), template, fieldError.getDefaultMessage())));
+    }
+
+    /**
+     * Thông báo mặc định trong ValidationMessages.properties không nói trường nào sai, nên ghép tên trường vào trước.
+     * Thông báo do ràng buộc tự đặt đã là một câu đủ ý.
+     */
+    private static String namedMessage(String field, String template, String message) {
+        boolean generic = template != null && (template.startsWith("{jakarta.validation.constraints.")
+                || template.startsWith("{org.hibernate.validator.constraints."));
+        return generic && StrUtil.isNotEmpty(field) ? field + " " + message : message;
     }
 
     /**
@@ -151,7 +191,12 @@ public class GlobalExceptionHandler {
     public CommonResult<?> constraintViolationExceptionHandler(ConstraintViolationException ex) {
         log.warn("[constraintViolationExceptionHandler][Request validation failed]");
         ConstraintViolation<?> constraintViolation = ex.getConstraintViolations().iterator().next();
-        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Tham số không hợp lệ: %s", constraintViolation.getMessage()));
+        String field = null;
+        for (Path.Node node : constraintViolation.getPropertyPath()) {
+            field = node.getName();
+        }
+        return CommonResult.error(BAD_REQUEST.getCode(), String.format("Tham số không hợp lệ: %s",
+                namedMessage(field, constraintViolation.getMessageTemplate(), constraintViolation.getMessage())));
     }
 
     /**
@@ -178,6 +223,17 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * 处理 SpringMVC 请求地址不存在（Spring 6.1 起，未匹配到接口的请求会落到静态资源处理器）
+     *
+     * Không có handler này thì mỗi địa chỉ gõ sai trả "Lỗi hệ thống" và ghi một dòng vào nhật ký lỗi API.
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public CommonResult<?> noResourceFoundExceptionHandler(NoResourceFoundException ex) {
+        log.warn("[noResourceFoundExceptionHandler][{}]", ex.getResourcePath());
+        return CommonResult.error(NOT_FOUND.getCode(), String.format("Không tìm thấy địa chỉ yêu cầu: /%s", ex.getResourcePath()));
+    }
+
+    /**
      * 处理 SpringMVC 请求方法不正确
      *
      * 例如说，A 接口的方法为 GET 方式，结果请求方法为 POST 方式，导致不匹配
@@ -185,7 +241,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public CommonResult<?> httpRequestMethodNotSupportedExceptionHandler(HttpRequestMethodNotSupportedException ex) {
         log.warn("[httpRequestMethodNotSupportedExceptionHandler]", ex);
-        return CommonResult.error(METHOD_NOT_ALLOWED.getCode(), String.format("Phương thức yêu cầu không hợp lệ: %s", ex.getMessage()));
+        return CommonResult.error(METHOD_NOT_ALLOWED.getCode(), String.format("Phương thức yêu cầu không hợp lệ: %s", ex.getMethod()));
     }
 
     /**
