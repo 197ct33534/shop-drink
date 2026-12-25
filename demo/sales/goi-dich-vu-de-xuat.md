@@ -14,6 +14,7 @@ Phí triển khai gồm nhập thực đơn và giá đã chốt, tạo QR bàn,
 - **600.000 ₫ cho 14 ngày tại một chi nhánh**, thu trước. Khoản này bao gồm triển khai thử ở vài bàn, hướng dẫn một ca và cùng xem kết quả cuối đợt. Tiền mặt là phương thức thu trong phạm vi thử.
 - Nếu tiếp tục trả theo tháng, khoản đã trả được tính vào phí triển khai của chi nhánh thử. Gói Nhiều chi nhánh thu thêm phần chênh **300.000 ₫** tại chi nhánh đó. Phí tháng tính từ khi bắt đầu kỳ thuê bao.
 - Nếu ký năm đầu sau đợt thử, chi nhánh thử không đóng thêm phí triển khai và được trừ **600.000 ₫** vào thuê bao năm đầu. Ví dụ gói Một quán là **3.588.000 ₫** cho 12 tháng, còn **2.988.000 ₫** khi ký sau khi đã trả phí thử. Các chi nhánh mở thêm tính theo bảng.
+- Nếu không dùng tiếp, phí thử **không hoàn lại** vì đã gồm công triển khai và hướng dẫn. Quán không phải trả thêm. Nói rõ điều này trước khi thu tiền.
 - Thống nhất một ca đông và cách đo trước khi bắt đầu. Ví dụ ghi số đơn phải hỏi lại tùy chọn và số phút chốt tiền mặt. Đến ngày 14, xem kết quả với người duyệt chi phí và quyết định có tiếp tục.
 
 ## Sắp có và đang đánh giá

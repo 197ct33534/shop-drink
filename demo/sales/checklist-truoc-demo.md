@@ -29,7 +29,7 @@
 
 ### Sau 3 ngày
 
-> Chào anh/chị [Tên], em gửi lại đề xuất chạy thử 14 ngày ở [chi nhánh], phí 600.000 ₫. Mình chọn vài bàn, hướng dẫn một ca rồi cùng xem [chỉ số] sau đợt thử. Nếu ký năm đầu, em trừ khoản phí thử vào thuê bao năm. Anh/chị thấy [ngày] có phù hợp để thử cùng quản lý ca không ạ?
+> Chào anh/chị [Tên], em gửi lại đề xuất chạy thử 14 ngày ở [chi nhánh], phí 600.000 ₫. Mình chọn vài bàn, hướng dẫn một ca rồi cùng xem [chỉ số] sau đợt thử. Nếu ký năm đầu, em trừ khoản phí thử vào thuê bao năm. Nếu không dùng tiếp, phí thử không hoàn lại và quán không phải trả thêm. Anh/chị thấy [ngày] có phù hợp để thử cùng quản lý ca không ạ?
 
 ### Sau 7 ngày
 

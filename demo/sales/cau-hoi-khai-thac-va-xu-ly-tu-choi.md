@@ -22,6 +22,7 @@
 | “Phí vậy có đáng không?” | “Mình thống nhất phí triển khai và phí tháng trước khi bắt đầu. Thử có phí 14 ngày để đo đúng việc quán đang mất công. Nếu mình ký năm đầu, phí thử được tính vào phí thuê bao năm theo đề xuất.” |
 | “Mạng quán yếu.” | “Em xin thử bằng điện thoại tại bàn xa quầy vào giờ đông. Luồng gửi đơn cần kết nối tới hệ thống. Nếu mạng gián đoạn, nhân viên tiếp tục nhận món theo cách quán đang dùng. Khi mạng trở lại, kiểm tra đơn đã gửi trước khi ghi thêm.” |
 | “Máy in quán có đồng bộ được không?” | “Bản hiện tại xuất tem PDF 50 × 30 mm qua hộp thoại in của trình duyệt. Em cần model máy, driver Windows và khổ giấy để thử dấu tiếng Việt, canh lề và in một tem tại quầy. Xprinter thật đang chờ kiểm tra thiết bị.” |
+| “Thử xong không dùng thì có hoàn tiền không?” | “Dạ không hoàn, vì 600.000 ₫ gồm công nhập thực đơn, tạo QR và hướng dẫn một ca tại quán. Anh/chị không phải trả thêm khoản nào. Nếu dùng tiếp, khoản này được trừ vào phí triển khai hoặc thuê bao năm đầu.” |
 | “Khi nào có VietQR thật?” | “Hiện VietQR chỉ mô phỏng. payOS nằm trong kế hoạch tích hợp. Cần xác thực tài khoản nhận tiền của quán rồi kiểm tra giao dịch thật và ghi nhận đối soát trước khi hẹn ngày mở. Trong đợt thử, mình dùng tiền mặt.” |
 
 [Nội dung và mức phí thử đề xuất](goi-dich-vu-de-xuat.md)

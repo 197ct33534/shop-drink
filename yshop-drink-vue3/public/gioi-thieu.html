@@ -44,6 +44,7 @@ h3 { font-size:22px; line-height:1.3; letter-spacing:-.01em; }
 .logo img { width:34px; border-radius:9px; box-shadow:0 0 0 1px rgba(255,255,255,.4); }
 .top nav { display:flex; gap:4px; }
 .top nav a { display:flex; align-items:center; min-height:44px; padding-inline:12px; font-weight:600; text-decoration:none; }
+.top nav .zalo { margin-left:8px; padding-inline:16px; border:1px solid rgba(255,255,255,.5); border-radius:var(--sd-r-sm); }
 .top nav a:hover { text-decoration:underline; text-underline-offset:5px; }
 .hero { overflow:hidden; background:var(--sd-brand); color:#fff; }
 .hero-grid { display:grid; grid-template-columns:minmax(0,1fr) 656px; gap:44px; align-items:center; padding-block:28px 64px; }
@@ -89,6 +90,8 @@ legend { margin-bottom:5px; padding:0; font-weight:600; }
 .order header div { text-align:right; font-size:14px; line-height:1.35; }
 .chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
 .chips li { padding:2px 10px; border-radius:99px; background:var(--sd-bg); font-size:14px; }
+.wish { margin-bottom:10px; padding:7px 10px; border:1px solid var(--sd-line); border-radius:var(--sd-r-sm); background:#fff; }
+.wish-in { margin:10px 0 0; border:0; background:var(--sd-accent-soft); }
 .pay { display:flex; justify-content:space-between; margin-block:14px 12px; padding-top:12px; border-top:1px solid var(--sd-line); }
 .order.is-new { animation:arrive .42s cubic-bezier(.2,.8,.2,1); }
 @keyframes arrive { from { transform:translate(var(--dx,-300px),var(--dy,90px)) rotate(-5deg) scale(.55); box-shadow:0 18px 40px rgba(29,26,23,.3); } }
@@ -177,7 +180,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
   .meet { padding-block:56px; }
 }
 @media (max-width:680px) {
-  .top nav a:first-child,.scan { display:none; }
+  .top nav a:first-child,.top nav .has-zalo,.scan { display:none; }
   .hero-grid { padding-block:20px 44px; gap:32px; }
   .hero-copy { display:block; }
   .counter { min-height:388px; }
@@ -196,7 +199,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
 <header class="bar">
   <div class="wrap top">
     <a class="logo" href="#"><img src="/shop-drink.svg" alt="" width="34" height="34">Shop Drink</a>
-    <nav aria-label="Trong trang"><a href="#cach-chay">Cách chạy</a><a href="#gia">Giá</a><a href="#lien-he">Liên hệ</a></nav>
+    <nav aria-label="Trong trang"><a href="#cach-chay">Cách chạy</a><a href="#gia">Giá</a><a href="#lien-he" data-contact-link>Liên hệ</a><a class="zalo" data-zalo hidden>Nhắn Zalo</a></nav>
   </div>
 </header>
 
@@ -219,17 +222,19 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
         <fieldset><legend>Đá</legend><div class="opts"><label><input type="radio" name="ice" value="Đá bình thường"><span>Bình thường</span></label><label><input type="radio" name="ice" value="Ít đá" checked><span>Ít đá</span></label><label><input type="radio" name="ice" value="Không đá"><span>Không đá</span></label></div></fieldset>
         <fieldset><legend>Topping</legend><div class="opts"><label><input type="radio" name="top" value="Không topping"><span>Không</span></label><label><input type="radio" name="top" value="Trân châu" checked><span>Trân châu</span></label><label><input type="radio" name="top" value="Thạch cà phê"><span>Thạch cà phê</span></label></div></fieldset>
         <fieldset><legend>Cỡ ly</legend><div class="opts"><label><input type="radio" name="size" value="M" checked><span>M</span></label><label><input type="radio" name="size" value="L"><span>L</span></label></div></fieldset>
-        <button class="act" type="submit" data-send>Gửi đơn cho quán · 40.000 ₫</button>
+        <p class="wish"><b>Ghi chú</b> · Cho thêm một ống hút</p>
+        <button class="act" type="submit" data-send>Gửi đơn cho quán · 40.000 ₫</button>
       </form>
       <div class="counter" data-counter>
         <strong>Quầy pha chế</strong>
         <div class="lane" data-lane data-s="0"><span>Chờ pha chế</span><b>1</b></div>
         <p class="empty" data-empty hidden>Chưa có đơn. Bấm gửi đơn để xem quầy nhận gì.</p>
         <article class="order" data-order>
-          <header><span class="table">Bàn 01</span><div class="num"><strong data-no>#1129</strong><br>Vừa xong</div></header>
+          <header><span class="table">Bàn 01</span><div class="num"><strong>#1129</strong><br>Vừa xong</div></header>
           <strong>1 × Trà sữa Hồng Trà</strong>
           <ul class="chips" data-chips><li>50% đường</li><li>Ít đá</li><li>M</li><li>Trân châu</li></ul>
-          <div class="pay num"><span>Tổng tiền</span><strong data-total>40.000 ₫</strong></div>
+          <p class="wish wish-in"><b>Ghi chú</b> · Cho thêm một ống hút</p>
+          <div class="pay num"><span>Tổng tiền</span><strong data-total>40.000 ₫</strong></div>
           <button class="act" type="button" data-next>Bắt đầu pha chế</button>
         </article>
         <p class="sr" aria-live="polite" data-say></p>
@@ -275,7 +280,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
       </div>
       <div class="stage">
         <div class="label">
-          <div><strong data-no>Đơn #1129</strong><span>Ly 1/1</span></div>
+          <div><strong>Đơn #1129</strong><span>Ly 1/1</span></div>
           <div>Bàn 01</div>
           <div class="title">Trà sữa Hồng Trà</div>
           <div data-label>50% đường · Ít đá · M · Trân châu</div>
@@ -286,7 +291,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
     <article class="stop stop-wide">
       <div>
         <h3>Cuối ca, đếm két rồi so một con số</h3>
-        <p>Chọn giờ bàn giao là thấy tiền mặt đã thu, đã hoàn và thực thu của chi nhánh. Hiện quán thu tiền mặt tại quầy. Chuyển khoản VietQR tự xác nhận đang làm, chưa dùng được.</p>
+        <p>Chọn giờ bàn giao là thấy tiền mặt đã thu, đã hoàn và thực thu của chi nhánh. Hiện quán thu tiền mặt tại quầy. Số này chỉ tính tiền mặt, không gồm chuyển khoản.</p>
         <p class="note">Giao diện thật, số liệu là ví dụ.</p>
       </div>
       <picture>
@@ -320,14 +325,15 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
     <h2>Tính theo chi nhánh, không tính theo số đơn</h2>
     <p class="lead">Giá dự kiến. Phạm vi và chi phí được chốt bằng văn bản trước khi thu tiền.</p>
     <div class="plans">
-      <div class="plan"><h3>Một quán</h3><p class="big num">299.000 ₫</p><p>mỗi tháng</p><p class="what">Phí triển khai một lần <span class="num">600.000 ₫</span>, gồm nhập thực đơn, tạo QR bàn và hướng dẫn một ca.</p></div>
-      <div class="plan"><h3>2 đến 5 chi nhánh</h3><p class="big num">399.000 ₫</p><p>mỗi tháng, mỗi chi nhánh</p><p class="what">Cao hơn gói một quán <span class="num">100.000 ₫</span> vì có thêm quyền nhân viên theo từng chi nhánh và đối soát riêng từng nơi. Phí triển khai <span class="num">900.000 ₫</span> mỗi chi nhánh.</p></div>
+      <div class="plan"><h3>Một quán</h3><p class="big num">299.000 ₫</p><p>mỗi tháng</p><p class="what">Phí triển khai một lần <span class="num">600.000 ₫</span>, gồm nhập thực đơn, tạo QR bàn và hướng dẫn một ca.</p></div>
+      <div class="plan"><h3>2 đến 5 chi nhánh</h3><p class="big num">399.000 ₫</p><p>mỗi tháng, mỗi chi nhánh</p><p class="what">Cao hơn gói một quán <span class="num">100.000 ₫</span> vì có thêm quyền nhân viên theo từng chi nhánh và đối soát riêng từng nơi. Phí triển khai <span class="num">900.000 ₫</span> mỗi chi nhánh.</p></div>
     </div>
     <div class="trial">
-      <div><h3>Chạy thử 14 ngày, <span class="num">600.000 ₫</span></h3><p>Một chi nhánh, thử ở vài bàn, thu trước.</p></div>
+      <div><h3>Chạy thử 14 ngày, <span class="num">600.000 ₫</span></h3><p>Một chi nhánh, thử ở vài bàn, thu trước.</p></div>
       <ul>
-        <li><strong>Dùng tiếp theo tháng:</strong> 600.000 ₫ này tính luôn vào phí triển khai. Gói nhiều chi nhánh bù thêm 300.000 ₫ ở chi nhánh đã thử.</li>
-        <li><strong>Ký năm đầu:</strong> miễn phí triển khai và trừ 600.000 ₫ vào thuê bao. Gói một quán từ 3.588.000 ₫ còn 2.988.000 ₫ cho 12 tháng.</li>
+        <li><strong>Dùng tiếp theo tháng:</strong> 600.000 ₫ này tính luôn vào phí triển khai. Gói nhiều chi nhánh bù thêm 300.000 ₫ ở chi nhánh đã thử.</li>
+        <li><strong>Ký năm đầu:</strong> miễn phí triển khai và trừ 600.000 ₫ vào thuê bao. Gói một quán từ 3.588.000 ₫ còn 2.988.000 ₫ cho 12 tháng.</li>
+        <li><strong>Không dùng tiếp:</strong> phí thử không hoàn lại, vì đã gồm công nhập thực đơn, tạo QR và hướng dẫn. Quán không phải trả thêm khoản nào.</li>
       </ul>
     </div>
   </section>
@@ -346,7 +352,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
     <div class="ask-grid">
       <h2>Chủ quán hay hỏi</h2>
       <div>
-        <details><summary>Khách chuyển khoản được không?</summary><p>Trong đợt chạy thử, hệ thống chỉ ghi nhận tiền mặt. VietQR tự xác nhận sẽ mở sau khi kiểm tra giao dịch thật với tài khoản nhận tiền của quán, nên hiện chưa có ngày hẹn.</p></details>
+        <details open><summary>Khách chuyển khoản được không?</summary><p>Hệ thống hiện chỉ ghi nhận tiền mặt. Nếu khách chuyển vào tài khoản của quán, thu ngân theo dõi riêng và không bấm thu tiền mặt cho đơn đó, để cuối ca két không bị lệch. VietQR tự xác nhận sẽ mở sau khi kiểm tra giao dịch thật với tài khoản nhận tiền của quán, nên hiện chưa có ngày hẹn.</p></details>
         <details><summary>Quán đang dùng phần mềm bán hàng khác thì sao?</summary><p>Quán giữ quy trình cũ và thử gọi món bằng QR ở vài bàn trước. Hai bên chưa đồng bộ với nhau, nên số liệu cần đối chiếu tay trong lúc thử.</p></details>
         <details><summary>Khách lớn tuổi không quen quét mã?</summary><p>Nhân viên vẫn nhận món như thường. Mã QR dành cho khách muốn tự gọi, để quầy bớt việc vào giờ đông.</p></details>
         <details><summary>Mạng quán yếu có dùng được không?</summary><p>Gửi đơn cần có mạng. Trước khi chạy thử, mình kiểm tra bằng điện thoại ở bàn xa quầy nhất, đúng giờ đông.</p></details>
@@ -385,6 +391,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
   if (c.phone) {
     show('[data-zalo]', el => { el.href = 'https://zalo.me/' + c.phone })
     show('[data-call]', el => { el.href = 'tel:' + c.phone; el.textContent = 'Gọi ' + c.phone })
+    document.querySelector('[data-contact-link]').classList.add('has-zalo')
     document.querySelector('[data-contact-text]').textContent =
       'Nhắn ' + (c.name || 'Shop Drink') + ' giờ đông nhất của quán để hẹn lịch.'
   }
@@ -397,12 +404,12 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
   // Quầy hiện các lựa chọn theo đúng thứ tự này
   const rank = ['Ít đá', 'Không topping', 'Không đá', 'M', 'L', 'Trân châu', 'Thạch cà phê', 'Đá bình thường']
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
-  let step = 0, number = 1128, touched = false
+  let step = 0, touched = false
   const pick = () => {
     const v = Object.fromEntries(new FormData(form))
     const total = 35000 + (v.size === 'L' ? 5000 : 0) + (v.top === 'Không topping' ? 0 : 5000)
     const list = Object.values(v).sort((a, b) => rank.indexOf(a) - rank.indexOf(b))
-    return { list: list.map(text => text.endsWith('%') ? text + ' đường' : text), total: total.toLocaleString('vi-VN') + ' ₫' }
+    return { list: list.map(text => text.endsWith('%') ? text + ' đường' : text), total: total.toLocaleString('vi-VN') + ' ₫' }
   }
   const price = () => { send.textContent = 'Gửi đơn cho quán · ' + pick().total }
   const show_step = () => {
@@ -415,8 +422,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
   }
   const deliver = sample => {
     const { list, total } = pick()
-    number++; step = 0
-    document.querySelectorAll('[data-no]').forEach((el, i) => { el.textContent = (i ? 'Đơn #' : '#') + number })
+    step = 0
     $('[data-chips]').replaceChildren(...list.map(text => Object.assign(document.createElement('li'), { textContent: text })))
     $('[data-label]').textContent = list.join(' · ')
     $('[data-total]').textContent = total
@@ -429,7 +435,7 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
   form.addEventListener('change', () => { touched = true; if (!send.disabled) price() })
   form.addEventListener('submit', event => {
     event.preventDefault(); touched = true; deliver()
-    $('[data-say]').textContent = 'Quầy đã nhận đơn ' + number + ': ' + pick().list.join(', ')
+    $('[data-say]').textContent = 'Quầy đã nhận đơn: ' + pick().list.join(', ')
     if (innerWidth <= 680) $('[data-counter]').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
   })
   $('[data-next]').addEventListener('click', () => {
