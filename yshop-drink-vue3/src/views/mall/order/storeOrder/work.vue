@@ -8,7 +8,7 @@
      <el-tab-pane label="Hàng chờ tại bàn" name="guest-queue" />
      <el-tab-pane v-if="canViewDelivery" label="Đơn giao hàng mô phỏng" name="guest-delivery" />
      <el-tab-pane v-if="canPrintGuestLabels" label="Tem từng ly" name="guest-labels" />
-     <el-tab-pane label="Đơn thông thường" name="regular" />
+     <el-tab-pane v-if="memberOrdersEnabled" label="Đơn thông thường" name="regular" />
    </el-tabs>
     </div>
  <GuestDeskOrders v-if="activeName === 'guest-queue'" queue />
@@ -148,6 +148,7 @@ const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
 const activeName = ref('guest-queue')
+const memberOrdersEnabled = import.meta.env.VITE_MEMBER_APP_ENABLED === 'true'
 const canViewDelivery = computed(() =>
   import.meta.env.VITE_GUEST_DELIVERY_ENABLED === 'true' && checkPermi(['order:store-order:guest-prepare'])
 )

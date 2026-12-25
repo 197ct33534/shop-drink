@@ -6,7 +6,7 @@
            <el-descriptions title="Thông tin cơ bản" :column="2">
             <el-descriptions-item label="Ảnh đại diện"><el-image style="width: 50px; height: 50px" :src="DetailData.avatar" /></el-descriptions-item>
             <el-descriptions-item label="Biệt danh">{{ DetailData.nickname }}</el-descriptions-item>
-            <el-descriptions-item label="Số dư">{{ DetailData.nowMoney }}</el-descriptions-item>
+            <el-descriptions-item label="Số dư">{{ formatMoney(DetailData.nowMoney, 'VND') }}</el-descriptions-item>
             <el-descriptions-item label="Ngày sinh">{{ DetailData.birthday }}</el-descriptions-item>
             <el-descriptions-item label="Số điện thoại">{{ DetailData.mobile }}</el-descriptions-item>
             <el-descriptions-item label="Số giấy tờ tùy thân">{{ DetailData.cardId }}</el-descriptions-item>
@@ -14,7 +14,7 @@
           <el-descriptions title="Tổng quan thành viên" :column="2">
             <el-descriptions-item label="Thẻ thành viên">{{ DetailData.cardName ? DetailData.cardName : 'Không có' }}</el-descriptions-item>
             <el-descriptions-item label="Điểm tích lũy">{{ DetailData.integral }}</el-descriptions-item>
-            <el-descriptions-item label="Hoa hồng">{{ DetailData.brokeragePrice }}</el-descriptions-item>
+            <el-descriptions-item label="Hoa hồng">{{ formatMoney(DetailData.brokeragePrice, 'VND') }}</el-descriptions-item>
             <el-descriptions-item label="Số ngày điểm danh liên tiếp">{{ DetailData.signNum }}</el-descriptions-item>
             <el-descriptions-item label="IP đăng nhập">{{ DetailData.loginIp }}</el-descriptions-item>
             <el-descriptions-item label="Hạng">{{ DetailData.level }}</el-descriptions-item>
@@ -22,12 +22,10 @@
             <el-descriptions-item label="Số lần mua">{{ DetailData.payCount }}</el-descriptions-item>
             <el-descriptions-item label="Số người được giới thiệu">{{ DetailData.spreadCount }}</el-descriptions-item>
             <el-descriptions-item label="Kênh đăng nhập">
-              <span v-if="DetailData.loginType == 'routine'">WeChat Mini Program</span>
-              <span v-else-if="DetailData.loginType == 'wechat'">Tài khoản WeChat chính thức</span>
-              <span v-else-if="DetailData.loginType == 'h5'">H5</span>
-              <span v-else>Không rõ</span>
+              <span v-if="DetailData.loginType == 'h5'">Thực đơn QR</span>
+              <span v-else>Khác</span>
             </el-descriptions-item>
-            <el-descriptions-item label="Ngày đăng ký">{{ formatDate(DetailData.createTime) }}</el-descriptions-item>
+            <el-descriptions-item label="Ngày đăng ký">{{ formatDate(DetailData.createTime, 'DD/MM/YYYY HH:mm:ss') }}</el-descriptions-item>
           </el-descriptions>
         </el-tab-pane>
         <el-tab-pane label="Lịch sử giao dịch" name="second">
@@ -35,7 +33,7 @@
               <el-table-column label="Thu/chi" align="center" prop="pm">
                   <template #default="scope">
                     <span v-if="scope.row.pm == 0">Chi</span>
-                    <span v-else-if="scope.row.category == 1">Thu</span>
+                    <span v-else-if="scope.row.pm == 1">Thu</span>
                     <span v-else>Không rõ</span>
                   </template>
               </el-table-column>
@@ -63,14 +61,16 @@
                     <span v-else>Không rõ</span>
                   </template>
               </el-table-column>
-              <el-table-column label="Giá trị (CNY)" align="center" prop="number">
+              <el-table-column label="Số tiền" align="center" prop="number">
                     <template #default="scope">
                       <span v-if="scope.row.pm == 1">+</span>
                       <span v-else>-</span>
-                      <span>{{ scope.row.number }}</span>
+                      <span>{{ formatBillValue(scope.row, scope.row.number) }}</span>
                     </template>
               </el-table-column>
-              <el-table-column label="Còn lại (CNY)" align="center" prop="balance" />
+              <el-table-column label="Số dư còn lại" align="center" prop="balance">
+                    <template #default="scope">{{ formatBillValue(scope.row, scope.row.balance) }}</template>
+              </el-table-column>
               <el-table-column label="Ghi chú" align="center" prop="mark" width="200" />
               <el-table-column
                 label="Ngày tạo"
@@ -99,6 +99,11 @@ import { formatDate } from '@/utils/formatTime'
 import type { TabsPaneContext } from 'element-plus'
 import * as UserBillApi from '@/api/member/userBill'
 import { dateFormatter } from '@/utils/formatTime'
+import { formatMoney } from '@/utils/formatMoney'
+
+// Sổ giao dịch ghi cả tiền (now_money) lẫn điểm tích lũy (integral)
+const formatBillValue = (row: any, value: any) =>
+  row.category == 'integral' ? `${Number(value ?? 0)} điểm` : formatMoney(value, 'VND')
 
 const { t } = useI18n() // 国际化
 // const message = useMessage() // 消息弹窗

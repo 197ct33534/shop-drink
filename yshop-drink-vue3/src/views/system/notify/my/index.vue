@@ -15,12 +15,8 @@
           clearable
           class="!w-240px"
         >
-          <el-option
-            v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
+          <el-option label="Đã đọc" :value="true" />
+          <el-option label="Chưa đọc" :value="false" />
         </el-select>
       </el-form-item>
       <el-form-item label="Thời gian gửi" prop="createTime">
@@ -78,7 +74,9 @@
       />
       <el-table-column label="Trạng thái đọc" align="center" prop="readStatus" width="160">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.readStatus" />
+          <el-tag :type="scope.row.readStatus ? 'success' : 'warning'" disable-transitions>
+            {{ scope.row.readStatus ? 'Đã đọc' : 'Chưa đọc' }}
+          </el-tag>
         </template>
       </el-table-column>
       <el-table-column
@@ -114,7 +112,7 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE, getBoolDictOptions } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as NotifyMessageApi from '@/api/system/notify/message'
 import MyNotifyMessageDetail from './MyNotifyMessageDetail.vue'

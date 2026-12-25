@@ -6,13 +6,13 @@ import type { TableColumnCtx } from 'element-plus'
  */
 export const defaultShortcuts = [
   {
-    text: '今天',
+    text: 'Hôm nay',
     value: () => {
       return new Date()
     }
   },
   {
-    text: '昨天',
+    text: 'Hôm qua',
     value: () => {
       const date = new Date()
       date.setTime(date.getTime() - 3600 * 1000 * 24)
@@ -20,7 +20,7 @@ export const defaultShortcuts = [
     }
   },
   {
-    text: '最近七天',
+    text: '7 ngày qua',
     value: () => {
       const date = new Date()
       date.setTime(date.getTime() - 3600 * 1000 * 24 * 7)
@@ -28,7 +28,7 @@ export const defaultShortcuts = [
     }
   },
   {
-    text: '最近 30 天',
+    text: '30 ngày qua',
     value: () => {
       const date = new Date()
       date.setTime(date.getTime() - 3600 * 1000 * 24 * 30)
@@ -36,7 +36,7 @@ export const defaultShortcuts = [
     }
   },
   {
-    text: '本月',
+    text: 'Tháng này',
     value: () => {
       const date = new Date()
       date.setDate(1) // 设置为当前月的第一天
@@ -44,7 +44,7 @@ export const defaultShortcuts = [
     }
   },
   {
-    text: '今年',
+    text: 'Năm nay',
     value: () => {
       const date = new Date()
       return [new Date(`${date.getFullYear()}-01-01`), date]
@@ -121,23 +121,23 @@ export function formatPast(param: string | Date, format = 'YYYY-mm-dd HH:MM:SS')
   time = Number.parseInt(`${time - t}`)
   if (time < 10000) {
     // 10秒内
-    return '刚刚'
+    return 'Vừa xong'
   } else if (time < 60000 && time >= 10000) {
     // 超过10秒少于1分钟内
     s = Math.floor(time / 1000)
-    return `${s}秒前`
+    return `${s} giây trước`
   } else if (time < 3600000 && time >= 60000) {
     // 超过1分钟少于1小时
     s = Math.floor(time / 60000)
-    return `${s}分钟前`
+    return `${s} phút trước`
   } else if (time < 86400000 && time >= 3600000) {
     // 超过1小时少于24小时
     s = Math.floor(time / 3600000)
-    return `${s}小时前`
+    return `${s} giờ trước`
   } else if (time < 259200000 && time >= 86400000) {
     // 超过1天少于3天内
     s = Math.floor(time / 86400000)
-    return `${s}天前`
+    return `${s} ngày trước`
   } else {
     // 超过3天
     const date = typeof param === 'string' || 'object' ? new Date(param) : param
@@ -153,14 +153,14 @@ export function formatPast(param: string | Date, format = 'YYYY-mm-dd HH:MM:SS')
  */
 export function formatAxis(param: Date): string {
   const hour: number = new Date(param).getHours()
-  if (hour < 6) return '凌晨好'
-  else if (hour < 9) return '早上好'
-  else if (hour < 12) return '上午好'
-  else if (hour < 14) return '中午好'
-  else if (hour < 17) return '下午好'
-  else if (hour < 19) return '傍晚好'
-  else if (hour < 22) return '晚上好'
-  else return '夜里好'
+  if (hour < 6) return 'Chào buổi sáng'
+  else if (hour < 9) return 'Chào buổi sáng'
+  else if (hour < 12) return 'Chào buổi sáng'
+  else if (hour < 14) return 'Chào buổi trưa'
+  else if (hour < 17) return 'Chào buổi chiều'
+  else if (hour < 19) return 'Chào buổi chiều'
+  else if (hour < 22) return 'Chào buổi tối'
+  else return 'Chào buổi tối'
 }
 
 /**
@@ -175,30 +175,31 @@ export function formatPast2(ms: number): string {
   const minute = Math.floor(ms / (60 * 1000) - day * 24 * 60 - hour * 60)
   const second = Math.floor(ms / 1000 - day * 24 * 60 * 60 - hour * 60 * 60 - minute * 60)
   if (day > 0) {
-    return day + ' 天' + hour + ' 小时 ' + minute + ' 分钟'
+    return day + ' ngày ' + hour + ' giờ ' + minute + ' phút'
   }
   if (hour > 0) {
-    return hour + ' 小时 ' + minute + ' 分钟'
+    return hour + ' giờ ' + minute + ' phút'
   }
   if (minute > 0) {
-    return minute + ' 分钟'
+    return minute + ' phút'
   }
   if (second > 0) {
-    return second + ' 秒'
+    return second + ' giây'
   } else {
-    return 0 + ' 秒'
+    return 0 + ' giây'
   }
 }
 
 /**
- * element plus 的时间 Formatter 实现，使用 YYYY-MM-DD HH:mm:ss 格式
+ * element plus 的时间 Formatter 实现，使用 DD/MM/YYYY HH:mm:ss 格式
+ * Chỉ dùng để hiển thị trong bảng, không dùng để tạo tham số gửi API
  *
  * @param row 行数据
  * @param column 字段
  * @param cellValue 字段值
  */
 export function dateFormatter(_row: any, _column: TableColumnCtx<any>, cellValue: any): string {
-  return cellValue ? formatDate(cellValue) : ''
+  return cellValue ? formatDate(cellValue, 'DD/MM/YYYY HH:mm:ss') : ''
 }
 
 /**
@@ -213,14 +214,14 @@ export function dateFormatter2(_row: any, _column: TableColumnCtx<any>, cellValu
 }
 
 /**
- * element plus 的时间 Formatter 实现，使用 YYYY-MM-DD 格式
+ * element plus 的时间 Formatter 实现，使用 DD/MM/YYYY 格式
  *
  * @param row 行数据
  * @param column 字段
  * @param cellValue 字段值
  */
 export function dateFormatter3(_row: any, _column: TableColumnCtx<any>, cellValue: any): string {
-  return cellValue ? formatDate(cellValue, 'YYYY-MM-DD') : ''
+  return cellValue ? formatDate(cellValue, 'DD/MM/YYYY') : ''
 }
 
 /**

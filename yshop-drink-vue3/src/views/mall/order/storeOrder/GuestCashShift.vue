@@ -71,18 +71,18 @@
             <span class="desk-subtle">{{ result.transfer.refundCount }} lượt hoàn</span>
           </dd>
         </div>
-        <div v-if="result.vietQr" class="desk-metric" data-tone="done">
+        <div v-if="vietQr" class="desk-metric" data-tone="done">
           <dt>VietQR mô phỏng đã ghi nhận</dt>
           <dd>
-            {{ formatMoney(result.vietQr.settled, result.currency) }}
-            <span class="desk-subtle">{{ result.vietQr.settledCount }} giao dịch</span>
+            {{ formatMoney(vietQr.settled, result.currency) }}
+            <span class="desk-subtle">{{ vietQr.settledCount }} giao dịch</span>
           </dd>
         </div>
       </dl>
-      <div v-if="result.vietQr" class="desk-review-summary">
+      <div v-if="vietQr" class="desk-review-summary">
         <DeskBadge tone="pending">Ngoại lệ VietQR</DeskBadge>
-        <strong>{{ formatMoney(result.vietQr.review, result.currency) }}</strong>
-        <span>{{ result.vietQr.reviewCount }} lượt ngoại lệ</span>
+        <strong>{{ formatMoney(vietQr.review, result.currency) }}</strong>
+        <span>{{ vietQr.reviewCount }} lượt ngoại lệ</span>
       </div>
     </template>
     <DeskEmpty v-else :message="loading ? 'Đang tải số liệu…' : 'Chọn chi nhánh và khoảng giờ để xem số liệu ca'" />
@@ -102,6 +102,15 @@ const from = ref(vietnamNow.slice(0, 10) + 'T00:00:00')
 const to = ref(vietnamNow)
 const loading = ref(false)
 const result = ref<GuestCashShift>()
+// VietQR mô phỏng chỉ có ở bản demo. Ngoài bản demo chỉ hiện khi ca này thật sự có giao dịch VietQR.
+const vietQrEnabled = import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true'
+const vietQr = computed(() => {
+  const totals = result.value?.vietQr
+  if (!totals) return undefined
+  const used = [totals.settled, totals.settledCount, totals.review, totals.reviewCount]
+    .some((value) => Number(value) !== 0)
+  return vietQrEnabled || used ? totals : undefined
+})
 const validRange = computed(() => {
   if (shopId.value === undefined || !from.value || !to.value) return false
   const duration = Date.parse(to.value + '+07:00') - Date.parse(from.value + '+07:00')

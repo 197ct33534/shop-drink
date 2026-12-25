@@ -2,9 +2,7 @@
   <ContentWrap>
      <el-tabs v-model="activeName"  @tab-click="handleClick">
       <el-tab-pane label="Tất cả" name=""/>
-      <el-tab-pane label="WeChat Mini Program" name="routine"/>
-      <el-tab-pane label="Tài khoản WeChat chính thức" name="wechat"/>
-      <el-tab-pane label="H5" name="h5"/>
+      <el-tab-pane label="Thực đơn QR" name="h5"/>
     </el-tabs>
     <!-- 搜索工作栏 -->
     <el-form
@@ -70,13 +68,13 @@
         prop="createTime"
         :formatter="dateFormatter"
       />
-      <el-table-column label="Số dư" align="center" prop="nowMoney" />
+      <el-table-column label="Số dư" align="center" prop="nowMoney">
+        <template #default="scope">{{ formatMoney(scope.row.nowMoney, 'VND') }}</template>
+      </el-table-column>
       <el-table-column label="Kênh đăng nhập" align="center" prop="loginType">
         <template #default="scope">
-          <span v-if="scope.row.loginType == 'routine'">WeChat Mini Program</span>
-          <span v-else-if="scope.row.loginType == 'wechat'">Tài khoản WeChat chính thức</span>
-          <span v-else-if="scope.row.loginType == 'h5'">H5</span>
-          <span v-else>Không rõ</span>
+          <span v-if="scope.row.loginType == 'h5'">Thực đơn QR</span>
+          <span v-else>Khác</span>
         </template>
       </el-table-column>
       <el-table-column label="Thao tác" align="center">
@@ -120,6 +118,7 @@
 
 <script setup lang="ts" name="User">
 import { dateFormatter } from '@/utils/formatTime'
+import { formatMoney } from '@/utils/formatMoney'
 import download from '@/utils/download'
 import * as UserApi from '@/api/member/user'
 import UserForm from './UserForm.vue'

@@ -49,11 +49,9 @@ const parseURL = (
 // 路由不重定向白名单
 const whiteList = [
   '/login',
-  '/social-login',
   '/auth-redirect',
   '/bind',
-  '/register',
-  '/oauthLogin/gitee'
+  '/register'
 ]
 
 // 路由加载前

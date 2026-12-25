@@ -55,11 +55,11 @@ export const getGuestOrderShops = () =>
 export const getGuestOrderTables = (shopId: number) =>
   request.get<GuestOrderTable[]>({ url: route + '/guest-tables', params: { shopId } })
 
-export const getGuestUnpaidOrders = (params: GuestOrderQuery) =>
-  request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-unpaid', params })
+export const getGuestUnpaidOrders = (params: GuestOrderQuery, silent = false) =>
+  request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-unpaid', params, silent })
 
-export const getGuestPreparationQueue = (params: GuestOrderQuery) =>
-  request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-queue', params })
+export const getGuestPreparationQueue = (params: GuestOrderQuery, silent = false) =>
+  request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-queue', params, silent })
 
 export const setGuestPreparationStatus = (
   id: number,
@@ -85,8 +85,8 @@ export const confirmGuestCash = (id: number, shopId: number, amount: string) =>
 export const confirmGuestTransfer = (id: number, shopId: number, amount: string) =>
   request.put<GuestCapture>({ url: route + '/guest-transfer', data: { id, shopId, amount } })
 
-export const getGuestOrderHistory = (params: GuestOrderQuery) =>
-  request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-history', params })
+export const getGuestOrderHistory = (params: GuestOrderQuery, silent = false) =>
+  request.get<{ list: GuestDeskOrder[]; total: number }>({ url: route + '/guest-history', params, silent })
 
 export const exportGuestOrderHistory = (params: Pick<GuestOrderQuery, 'shopId' | 'tableId'>) =>
   request.download<Blob>({ url: route + '/guest-history/export-excel', params })

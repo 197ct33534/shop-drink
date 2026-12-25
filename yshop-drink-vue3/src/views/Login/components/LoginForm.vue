@@ -117,9 +117,9 @@ const loginData = reactive({
   tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE,
   loginForm: {
     tenantName: 'yshop',
-    // Chỉ điền sẵn khi chạy dev, bản build không chứa tài khoản mẫu
-    username: import.meta.env.DEV ? 'admin' : '',
-    password: import.meta.env.DEV ? 'admin123' : '',
+    // Không điền sẵn tài khoản mẫu ở bất kỳ chế độ nào
+    username: '',
+    password: '',
     captchaVerification: '',
     rememberMe: false
   }
@@ -143,14 +143,13 @@ const getTenantId = async () => {
     authUtil.setTenantId(res)
   }
 }
-// 记住我
+// 记住我：chỉ khôi phục tên đăng nhập, mật khẩu không được lưu
 const getCookie = () => {
   const loginForm = authUtil.getLoginForm()
   if (loginForm) {
     loginData.loginForm = {
       ...loginData.loginForm,
       username: loginForm.username ? loginForm.username : loginData.loginForm.username,
-      password: loginForm.password ? loginForm.password : loginData.loginForm.password,
       rememberMe: loginForm.rememberMe ? true : false,
       tenantName: loginForm.tenantName ? loginForm.tenantName : loginData.loginForm.tenantName
     }

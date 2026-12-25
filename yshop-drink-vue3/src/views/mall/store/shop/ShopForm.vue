@@ -52,7 +52,7 @@
       <el-form-item label="Thông báo" prop="notice">
         <el-input type="textarea" rows="5"  v-model="formData.notice" placeholder="Nhập Thông báo" />
       </el-form-item>
-      <el-form-item label="Người quản lý" prop="adminId" v-if ='isShow'>
+      <el-form-item label="Nhân viên của chi nhánh" prop="adminId" v-if ='isShow'>
         <el-select
           v-model="formData.adminId"
           multiple
@@ -134,7 +134,7 @@ const formRules = reactive({
   deliveryPrice: [{ required: true, message: 'Phí giao hàng là bắt buộc', trigger: 'blur' }],
   notice: [{ required: true, message: 'Thông báo là bắt buộc', trigger: 'blur' }],
   status: [{ required: true, message: 'Chọn trạng thái hoạt động', trigger: 'blur' }],
-  adminId: [{ required: true, message: 'Chọn người quản lý', trigger: 'blur' }],
+  adminId: [{ required: true, message: 'Chọn nhân viên của chi nhánh', trigger: 'blur' }],
   startTime: [{ required: true, message: 'Giờ mở cửa là bắt buộc', trigger: 'blur' }],
   endTime: [{ required: true, message: 'Giờ đóng cửa là bắt buộc', trigger: 'blur' }]
 })

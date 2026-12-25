@@ -25,13 +25,15 @@ export const useNow = (immediate = true) => {
 
     state.year = now.get('y')
     state.month = now.get('M') + 1
-    state.week = '星期' + ['日', '一', '二', '三', '四', '五', '六'][now.day()]
+    state.week = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][
+      now.day()
+    ]
     state.day = now.get('date')
     state.hour = h
     state.minute = m
     state.second = s
 
-    state.meridiem = now.format('A')
+    state.meridiem = now.hour() < 12 ? 'SA' : 'CH'
   }
 
   function start() {

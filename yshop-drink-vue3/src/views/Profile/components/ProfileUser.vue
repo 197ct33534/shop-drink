@@ -41,7 +41,7 @@
       <li class="list-group-item">
         <Icon class="mr-5px" icon="ep:calendar" />
         {{ t('profile.user.createTime') }}
-        <div class="pull-right">{{ formatDate(userInfo.createTime) }}</div>
+        <div class="pull-right">{{ formatDate(userInfo.createTime, 'DD/MM/YYYY HH:mm:ss') }}</div>
       </li>
     </ul>
   </div>

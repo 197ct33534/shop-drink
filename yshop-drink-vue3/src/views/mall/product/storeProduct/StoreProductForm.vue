@@ -7,7 +7,7 @@
       label-width="100px"
       v-loading="formLoading"
     >
-    <el-tabs v-model="activeName" type="border-card" @tab-click="handleClick">
+    <el-tabs v-model="activeName" type="border-card">
       <el-tab-pane label="Thông tin chung" name="one">
         <el-form-item label="Chi nhánh bán" prop="shopId">
           <el-select
@@ -74,8 +74,8 @@
       <el-tab-pane label="Tùy chọn món" name="two">
         <el-form-item label="Tùy chọn món" prop="spec_type">
           <el-radio-group v-model="formValidate.spec_type" @change="changeSpec">
-            <el-radio :label="0">Một SKU</el-radio>
-            <el-radio :label="1">Nhiều SKU</el-radio>
+            <el-radio :label="0">Một mức giá</el-radio>
+            <el-radio :label="1">Nhiều lựa chọn (size, topping)</el-radio>
           </el-radio-group>
         </el-form-item>
            <!-- 多规格添加-->
@@ -216,7 +216,7 @@
       </el-tab-pane>
       <el-tab-pane label="Chi tiết món" name="three">
         <el-form-item label="Mô tả món">
-           <vue-ueditor-wrap v-model="formValidate.description" :config="myConfig" @before-init="addCustomDialog"    style="width: 90%;" />
+           <Editor v-model="formValidate.description" style="width: 90%;" />
         </el-form-item>
       </el-tab-pane>
       <el-tab-pane label="Khuyến mãi" name="four">
@@ -237,9 +237,9 @@
 <script setup lang="ts">
 import * as StoreProductApi from '@/api/mall/product/product'
 import * as ProductCategoryApi from '@/api/mall/product/category'
-import type { TabsPaneContext } from 'element-plus'
 import * as ShopApi from '@/api/mall/store/shop'
 import { normalizeVndAmount, resolveMoneyCurrency } from '@/utils/formatMoney'
+import { isEditorEmpty } from '@/components/Editor'
 
 
 const { t } = useI18n() // 国际化
@@ -396,66 +396,6 @@ const oneFormBatch = ref([
 const formRef = ref() // 表单 Ref
 const categoryTree = ref<any[]>([]) // 分类树
 
-const myConfig = reactive( {
-      autoHeightEnabled: false, // Sửa器不自动被内容撑高
-      initialFrameHeight: 500, // 初始容器高度
-      initialFrameWidth: '100%', // 初始容器宽度
-      UEDITOR_HOME_URL: '/UEditor/',
-      serverUrl: '',
-      zIndex: 9999,
-      toolbars: [
-        [
-          'undo',
-          'redo',
-          '|',
-          'bold',
-          'italic',
-          'underline',
-          'fontborder',
-          'strikethrough',
-          'superscript',
-          'subscript',
-          'removeformat',
-          'formatmatch',
-          'autotypeset',
-          'blockquote',
-          'pasteplain',
-          '|',
-          'forecolor',
-          'backcolor',
-          'insertorderedlist',
-          'insertunorderedlist',
-          'selectall',
-          'cleardoc',
-          '|',
-          'rowspacingtop',
-          'rowspacingbottom',
-          'lineheight',
-          '|',
-          'customstyle',
-          'paragraph',
-          'fontfamily',
-          'fontsize',
-          '|',
-          'directionalityltr',
-          'directionalityrtl',
-          'indent',
-          '|',
-          'justifyleft',
-          'justifycenter',
-          'justifyright',
-          'justifyjustify',
-          '|',
-          'touppercase',
-          'tolowercase',
-          '|',
-          'imagenone',
-          'imageleft',
-          'imageright',
-          'imagecenter',
-        ],
-      ],
-})
 const activeName = ref('one')
 const shopList = ref<ShopApi.ShopVO[]>([])
 const productCurrency = ref<string | null>()
@@ -519,13 +459,14 @@ const submitForm = async () => {
   const isSingleSku = formValidate.value.spec_type === 0
   const skuRows = isSingleSku ? oneFormValidate.value : manyFormValidate.value
   if (!skuRows.length) {
-    message.warning('Tạo quy cách món trước khi lưu')
+    message.warning('Tạo tùy chọn món trước khi lưu')
     return
   }
 
   const { currency: _currency, ...product } = formValidate.value
   const payload = {
     ...product,
+    description: isEditorEmpty(product.description) ? '' : product.description,
     attrs: skuRows,
     header: isSingleSku ? [] : formValidate.value.header,
     items: isSingleSku ? [] : attrs.value
@@ -544,7 +485,7 @@ const submitForm = async () => {
       otPrice === undefined ||
       skuPrices.some((sku) => Object.values(sku).includes(undefined))
     ) {
-      message.warning('Giá món và quy cách phải là số đồng nguyên từ 0 đến 999.999.999')
+      message.warning('Giá món và giá tùy chọn phải là số đồng nguyên từ 0 đến 999.999.999')
       return
     }
 
@@ -574,9 +515,6 @@ const saveProduct = async (payload: Parameters<typeof StoreProductApi.createStor
 }
 
 
-const handleClick = (tab: TabsPaneContext, event: Event) => {
-  console.log(tab.paneName, event)
-}
 const upTab = () => {
   if (activeName.value == 'two') {
     activeName.value = 'one'
@@ -725,7 +663,6 @@ const  getInfo  = (id) => {
      // let that = this;
       StoreProductApi.getStoreProductInfo(id).then(async res => {
       let data = res.productInfo;
-        console.log('data:', data)
       postageSet.value = false
       if(data){
        // let cate_id = parseInt(data.cate_id) || 0;
@@ -736,14 +673,12 @@ const  getInfo  = (id) => {
         productCurrency.value = data.currency
         formValidate.value.cate_id = Number(data.cate_id);
         if(formValidate.value.shopId){
-           console.log('shopId:',formValidate.value.shopId)
             await getTree(formValidate.value.shopId)
           }
         oneFormValidate.value = [data.attr];
         formValidate.value.header = [];
         generate();
         manyFormValidate.value = data.attrs;
-        console.log('data2:',formValidate.value.spec_type)
         if(data.spec_type === 0){
           manyFormValidate.value = [];
         }else {
@@ -768,8 +703,6 @@ const  getInfo  = (id) => {
               integral:0
             }
           ]
-
-           console.log('spec_type2:',formValidate.value.spec_type)
         }
       }
 
@@ -817,31 +750,6 @@ const getTree = async (val) => {
   categoryTree.value = data
 }
 
-const addCustomDialog  = () => {
-      window.UE.registerUI('yshop', function (editor, uiName) {
-        let dialog = new window.UE.ui.Dialog({
-          iframeUrl: '/yshop/materia/index',
-          editor: editor,
-          name: uiName,
-          title: 'Tải ảnh lên',
-          cssRules: 'width:1200px;height:650px;padding:20px;'
-        });
-        this.dialog = dialog;
-
-        var btn = new window.UE.ui.Button({
-          name: 'dialog-button',
-          title: 'Tải ảnh lên',
-          cssRules: `background-image: url(../../../assets/imgs/icons.png);background-position: -726px -77px;`,
-          onclick: function () {
-            dialog.render();
-            dialog.open();
-          }
-        });
-
-        return btn;
-      }, 37);
-}
-
 // 改变规格
 const changeSpec = () => {
 }
@@ -849,10 +757,9 @@ const changeSpec = () => {
 const confirm = () => {
   createBnt.value = true;
   if (formValidate.value.selectRule.trim().length <= 0) {
-    message.error('Chọn thuộc tính')
+    message.error('Chọn bộ tùy chọn')
   }
-  ruleList.value.forEach(function (item, index) {
-     console.log(index)
+  ruleList.value.forEach(function (item) {
     if (item.ruleName === formValidate.value.selectRule) {
       attrs.value = item.ruleValue;
     }

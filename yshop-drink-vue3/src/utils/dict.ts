@@ -70,6 +70,46 @@ const localizedLabels = new Map([
   ])],
   ['user_type', new Map([
     ['会员', 'Thành viên'], ['管理员', 'Quản trị viên']
+  ])],
+  ['common_status', new Map([
+    ['开启', 'Đang hoạt động'], ['关闭', 'Ngừng hoạt động']
+  ])],
+  ['system_user_sex', new Map([
+    ['男', 'Nam'], ['女', 'Nữ']
+  ])],
+  ['infra_boolean_string', new Map([
+    ['是', 'Có'], ['否', 'Không']
+  ])],
+  ['system_notify_template_type', new Map([
+    ['通知公告', 'Thông báo chung'], ['系统消息', 'Tin hệ thống']
+  ])],
+  ['system_notice_type', new Map([
+    ['通知', 'Thông báo'], ['公告', 'Thông báo chung']
+  ])],
+  ['system_role_type', new Map([
+    ['内置', 'Có sẵn'], ['自定义', 'Tùy chỉnh']
+  ])],
+  ['system_data_scope', new Map([
+    ['全部数据权限', 'Toàn bộ dữ liệu'],
+    ['指定部门数据权限', 'Bộ phận được chọn'],
+    ['本部门数据权限', 'Bộ phận của tôi'],
+    ['本部门及以下数据权限', 'Bộ phận của tôi và các bộ phận trực thuộc'],
+    ['仅本人数据权限', 'Chỉ dữ liệu của tôi']
+  ])],
+  ['system_login_type', new Map([
+    ['账号登录', 'Đăng nhập bằng tài khoản'],
+    ['社交登录', 'Đăng nhập qua mạng xã hội'],
+    ['短信登录', 'Đăng nhập bằng SMS'],
+    ['主动登出', 'Tự đăng xuất'],
+    ['强制登出', 'Bị buộc đăng xuất']
+  ])],
+  ['system_login_result', new Map([
+    ['成功', 'Thành công'],
+    ['账号或密码不正确', 'Sai tên đăng nhập hoặc mật khẩu'],
+    ['用户被禁用', 'Tài khoản đã bị khóa'],
+    ['验证码不存在', 'Mã xác minh không tồn tại'],
+    ['验证码不正确', 'Mã xác minh không đúng'],
+    ['未知异常', 'Lỗi không xác định']
   ])]
 ])
 

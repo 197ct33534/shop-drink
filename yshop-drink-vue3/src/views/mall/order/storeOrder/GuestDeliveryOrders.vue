@@ -13,6 +13,9 @@
         <ExportOrders delivery :shop-id="shopId" :total="total" />
       </el-form-item>
     </el-form>
+    <p v-if="shopId !== undefined" class="desk-live">
+      <span :data-tone="lost ? 'danger' : undefined">{{ liveNote }}</span>
+    </p>
 
     <el-table v-loading="loading" :data="orders" row-key="id"
       :empty-text="shopId === undefined ? 'Chọn chi nhánh để xem đơn' : 'Không có đơn giao hàng'">
@@ -126,6 +129,7 @@ import { formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import ExportOrders from './guestDesk/ExportOrders.vue'
 import { transferPrompt } from './guestDesk/status'
+import { useAutoRefresh } from './guestDesk/autoRefresh'
 
 const distance = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 })
 const paymentMethods: Record<string, string> = {
@@ -168,21 +172,31 @@ const cancelDialog = ref(false)
 const selectedOrder = ref<GuestDeliveryOrder>()
 const cancelReason = ref('')
 let requestId = 0
+let confirming = false
 
-const loadOrders = async () => {
+// `quiet` là lượt tự cập nhật: không che màn hình.
+const fetchOrders = async (quiet: boolean) => {
   const sequence = ++requestId
   if (shopId.value === undefined) return
-  loading.value = true
+  if (!quiet) loading.value = true
   try {
-    const result = await getGuestDeliveryOrders({ shopId: shopId.value, pageNo: pageNo.value, pageSize: pageSize.value })
+    const result = await getGuestDeliveryOrders({ shopId: shopId.value, pageNo: pageNo.value, pageSize: pageSize.value }, quiet)
     if (sequence === requestId) {
       orders.value = result.list
       total.value = result.total
+      synced()
     }
   } finally {
-    if (sequence === requestId) loading.value = false
+    if (!quiet && sequence === requestId) loading.value = false
   }
 }
+
+const loadOrders = () => fetchOrders(false)
+
+const { lost, liveNote, synced } = useAutoRefresh(
+  () => fetchOrders(true),
+  () => shopId.value === undefined || loading.value || busyId.value !== undefined || cancelDialog.value || confirming
+)
 
 const changeShop = () => {
   orders.value = []
@@ -224,12 +238,15 @@ const collect = async (row: GuestDeliveryOrder, method: 'cash' | 'bank_transfer'
   if (!amount) return
   const transfer = method === 'bank_transfer'
   const money = formatMoney(amount, row.currency)
+  confirming = true
   try {
     await message.confirm(transfer
       ? transferPrompt(money, row.orderId)
       : `Xác nhận đã thu ${money} tiền mặt cho đơn ${row.orderId}?`)
   } catch {
     return
+  } finally {
+    confirming = false
   }
   await runAction(row, () => (transfer ? confirmDeliveryTransfer : confirmDeliveryCash)(row.id, row.shopId, amount),
     transfer ? 'Đã ghi nhận chuyển khoản' : 'Đã ghi nhận thu tiền mặt')

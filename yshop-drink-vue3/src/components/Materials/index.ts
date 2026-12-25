@@ -5,6 +5,5 @@
  * @Description:
  */
 import Materials from './src/Materials.vue'
-import EditorMaterials from './src/EditorMaterials.vue'
 
-export { Materials, EditorMaterials }
+export { Materials }

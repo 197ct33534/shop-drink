@@ -55,12 +55,20 @@
             Dùng tại quán
           </span>
           <span v-else>
-            {{ scope.row.distance }}
+            {{ scope.row.distance }} km
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="Đơn tối thiểu" align="center" prop="minPrice" />
-      <el-table-column label="Phí giao hàng" align="center" prop="deliveryPrice" />
+      <el-table-column label="Đơn tối thiểu" align="center" prop="minPrice">
+        <template #default="scope">
+          {{ formatMoney(scope.row.minPrice, scope.row.currency ?? 'VND') }}
+        </template>
+      </el-table-column>
+      <el-table-column label="Phí giao hàng" align="center" prop="deliveryPrice">
+        <template #default="scope">
+          {{ formatMoney(scope.row.deliveryPrice, scope.row.currency ?? 'VND') }}
+        </template>
+      </el-table-column>
       <el-table-column label="Hoạt động" align="center" prop="status">
         <template #default="scope">
           <span v-if="scope.row.status == 1">Có</span>
@@ -133,6 +141,7 @@
 
 <script setup lang="ts" name="StoreShop">
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
+import { formatMoney } from '@/utils/formatMoney'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import * as ShopApi from '@/api/mall/store/shop'

@@ -104,6 +104,9 @@ const submitFormSuccess = (response: any) => {
   for (const username in data.failureUsernames) {
     text += '< ' + username + ': ' + data.failureUsernames[username] + ' >'
   }
+  if (data.createUsernames.length) {
+    text += ' Bấm "Đặt lại mật khẩu" cho từng tài khoản mới trước khi giao cho nhân viên.'
+  }
   message.alert(text)
   formLoading.value = false
   dialogVisible.value = false

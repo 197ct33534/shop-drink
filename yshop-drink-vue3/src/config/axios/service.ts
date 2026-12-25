@@ -153,21 +153,15 @@ service.interceptors.response.use(
           })
         })
       }
+    } else if (isSilent(config) && code !== 200 && code !== 901) {
+      return Promise.reject(new Error(msg))
     } else if (code === 500) {
       ElMessage.error(t('sys.api.errMsg500'))
       return Promise.reject(new Error(msg))
     } else if (code === 901) {
       ElMessage.error({
         offset: 300,
-        dangerouslyUseHTMLString: true,
-        message:
-          '<div>' +
-          t('sys.api.errMsg901') +
-          '</div>' +
-          '<div> &nbsp; </div>' +
-          '<div> https://www.yixiang.co/</div>' +
-          '<div> &nbsp; </div>' +
-          '<div></div>'
+        message: t('sys.api.errMsg901')
       })
       return Promise.reject(new Error(msg))
     } else if (code !== 200) {
@@ -184,6 +178,7 @@ service.interceptors.response.use(
   },
   (error: AxiosError) => {
     console.log('err' + error) // for debug
+    if (isSilent(error.config)) return Promise.reject(error)
     let { message } = error
     const { t } = useI18n()
     if (message === 'Network Error') {
@@ -197,6 +192,9 @@ service.interceptors.response.use(
     return Promise.reject(error)
   }
 )
+
+// Lượt tự làm mới ở quầy tự báo mất kết nối trên màn hình, không bật thông báo lỗi mỗi 10 giây
+const isSilent = (config: any) => config?.silent === true
 
 const refreshToken = async () => {
   axios.defaults.headers.common['tenant-id'] = getTenantId()

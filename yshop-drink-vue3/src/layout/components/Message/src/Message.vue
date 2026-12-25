@@ -62,7 +62,7 @@ onMounted(() => {
                     {{ item.templateNickname }}: {{ item.templateContent }}
                   </span>
                   <span class="message-date">
-                    {{ formatDate(item.createTime) }}
+                    {{ formatDate(item.createTime, 'DD/MM/YYYY HH:mm:ss') }}
                   </span>
                 </div>
               </div>

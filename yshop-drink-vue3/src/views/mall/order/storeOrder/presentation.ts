@@ -23,6 +23,17 @@ export function formatOrderType(type?: string) {
   return type ? (orderTypeLabels.get(type) ?? type) : '—'
 }
 
+const payTypeLabels = new Map([
+  ['cash', 'Tiền mặt'],
+  ['bank_transfer', 'Chuyển khoản'],
+  ['vietqr_simulated', 'VietQR (mô phỏng)']
+])
+
+/** Đơn cũ có thể còn cách thanh toán của bản gốc (WeChat, Alipay, số dư): hiện chung là "Khác". */
+export function formatPayType(type?: string) {
+  return payTypeLabels.get(type ?? '') ?? 'Khác'
+}
+
 const orderHistoryLabels = new Map([
   ['订单生成', 'Đã tạo đơn'],
   ['订单已生成', 'Đã tạo đơn'],

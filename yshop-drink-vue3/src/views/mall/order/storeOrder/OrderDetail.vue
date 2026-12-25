@@ -61,14 +61,7 @@
         <el-descriptions-item label="Ngày tạo">{{ formatDate(DetailData.createTime)}}</el-descriptions-item>
         <el-descriptions-item label="Giờ thanh toán">{{ formatDate(DetailData.payTime) }}</el-descriptions-item>
         <el-descriptions-item label="Thanh toán qua">
-          <span v-if="DetailData.paid == 1">
-           <span v-if="DetailData.payType=='yue'">Thanh toán bằng số dư</span>
-           <span v-if="DetailData.payType=='weixin'">WeChat Pay</span>
-           <span v-if="DetailData.payType=='alipay'">Alipay</span>
-           <span v-if="DetailData.payType=='cash'">Tiền mặt</span>
-           <span v-if="DetailData.payType=='bank_transfer'">Chuyển khoản</span>
-           <span v-if="DetailData.payType=='vietqr_simulated'">VietQR (mô phỏng)</span>
-          </span>
+          <span v-if="DetailData.paid == 1">{{ formatPayType(DetailData.payType) }}</span>
           <span v-else>--</span>
         </el-descriptions-item>
         <el-descriptions-item label="Ghi chú đơn">{{ DetailData.mark }}</el-descriptions-item>
@@ -88,7 +81,7 @@
 <script setup lang="ts">
 import * as StoreOrderApi from '@/api/mall/order/storeOrder'
 import { formatMoney } from '@/utils/formatMoney'
-import { formatOrderStatus } from './presentation'
+import { formatOrderStatus, formatPayType } from './presentation'
 import { formatDate } from '@/utils/formatTime'
 
 const { t } = useI18n() // 国际化

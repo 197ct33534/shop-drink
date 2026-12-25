@@ -146,7 +146,9 @@ function handleShowForm(show = false) {
       <div class="text-5xl mb-4 enter-x" v-show="!showDate">
         {{ hour }}:{{ minute }} <span class="text-3xl">{{ meridiem }}</span>
       </div>
-      <div class="text-2xl">{{ year }}/{{ month }}/{{ day }} {{ week }}</div>
+      <div class="text-2xl">
+        {{ week }}, {{ String(day).padStart(2, '0') }}/{{ String(month).padStart(2, '0') }}/{{ year }}
+      </div>
     </div>
   </div>
 </template>

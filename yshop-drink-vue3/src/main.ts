@@ -39,14 +39,12 @@ import './permission'
 
 import '@/plugins/tongji' // 百度统计
 import Logger from '@/utils/Logger'
-import VueUeditorWrap from 'vue-ueditor-wrap'
 
 import VueDOMPurifyHTML from 'vue-dompurify-html' // 解决v-html 的安全隐患
 
 // 创建实例
 const setupAll = async () => {
   const app = createApp(App)
-  app.use(VueUeditorWrap)
 
   await setupI18n(app)
 

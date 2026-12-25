@@ -117,7 +117,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/system/dict/data/index.vue'),
         name: 'SystemDictData',
         meta: {
-          title: '字典数据',
+          title: 'Dữ liệu từ điển',
           noCache: true,
           hidden: true,
           canTo: true,
@@ -145,7 +145,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           icon: 'ep:edit',
-          title: '修改生成配置',
+          title: 'Sửa cấu hình sinh mã',
           activeMenu: 'infra/codegen/index'
         }
       }
@@ -168,7 +168,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           icon: 'ep:edit',
-          title: '调度日志',
+          title: 'Nhật ký tác vụ',
           activeMenu: 'infra/job/index'
         }
       }
@@ -181,26 +181,6 @@ const remainingRouter: AppRouteRecordRaw[] = [
     meta: {
       hidden: true,
       title: t('router.login'),
-      noTagsView: true
-    }
-  },
-  {
-    path: '/sso',
-    component: () => import('@/views/Login/Login.vue'),
-    name: 'SSOLogin',
-    meta: {
-      hidden: true,
-      title: t('router.login'),
-      noTagsView: true
-    }
-  },
-  {
-    path: '/social-login',
-    component: () => import('@/views/Login/SocialLogin.vue'),
-    name: 'SocialLogin',
-    meta: {
-      hidden: true,
-      title: t('router.socialLogin'),
       noTagsView: true
     }
   },
@@ -233,18 +213,6 @@ const remainingRouter: AppRouteRecordRaw[] = [
       title: '500',
       noTagsView: true
     }
-  },
-  {
-    path: '/yshop/materia/index',
-    component: () => import('@/components/Materials/src/editorMaterials.vue'),
-    name: 'EditorMaterials',
-    meta: {
-      noCache: true,
-      hidden: true,
-      // canTo: true,
-      title: '上传图片',
-    },
-
   }
 
 ]

@@ -1,6 +1,6 @@
 export default {
-  '401': '认证失败，无法访问系统资源',
-  '403': '当前操作没有权限',
-  '404': '访问资源不存在',
-  default: '系统未知错误，请反馈给管理员'
+  '401': 'Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.',
+  '403': 'Bạn không có quyền thực hiện thao tác này.',
+  '404': 'Không tìm thấy dữ liệu.',
+  default: 'Lỗi không xác định. Vui lòng báo quản lý.'
 }

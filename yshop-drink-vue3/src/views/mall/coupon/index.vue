@@ -48,8 +48,12 @@
           <span v-else>Đã ẩn</span>
          </template>
       </el-table-column>
-      <el-table-column label="Giá trị đơn tối thiểu" align="center" prop="least"  width="150" />
-      <el-table-column label="Mức giảm" align="center" prop="value"  width="150"/>
+      <el-table-column label="Giá trị đơn tối thiểu" align="center" prop="least"  width="150">
+        <template #default="scope">{{ formatMoney(scope.row.least, 'VND') }}</template>
+      </el-table-column>
+      <el-table-column label="Mức giảm" align="center" prop="value"  width="150">
+        <template #default="scope">{{ formatMoney(scope.row.value, 'VND') }}</template>
+      </el-table-column>
       <el-table-column label="Hình thức áp dụng" align="center" prop="type">
         <template #default="scope">
           <span v-if="scope.row.type == 1">Tự đến lấy</span>
@@ -128,6 +132,7 @@
 
 <script setup lang="ts" name="Coupon">
 import { dateFormatter } from '@/utils/formatTime'
+import { formatMoney } from '@/utils/formatMoney'
 import download from '@/utils/download'
 import * as Api from '@/api/mall/coupon/'
 import Form from './Form.vue'

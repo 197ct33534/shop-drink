@@ -83,7 +83,7 @@ export const useAppStore = defineStore('app', {
       screenfull: true, // 全屏图标
       search: true, // 搜索图标
       size: true, // 尺寸图标
-      locale: true, // 多语言图标
+      locale: false, // 多语言图标 (ẩn: bản Việt Nam chỉ có tiếng Việt)
       message: true, // 消息图标
       tagsView: true, // 标签页
       tagsViewIcon: true, // 是否显示标签图标

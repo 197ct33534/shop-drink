@@ -87,6 +87,26 @@
   font-weight: var(--sd-fw-semi);
 }
 
+.desk-tools .el-switch {
+  height: 44px;
+}
+
+.desk-live {
+  margin: 0 0 var(--sd-s2);
+  color: var(--sd-ink-2);
+  font-size: var(--sd-fs-caption);
+}
+
+.desk-tools .desk-live {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.desk-live [data-tone] {
+  color: var(--desk-status-text);
+  font-weight: var(--sd-fw-semi);
+}
+
 .desk-workspace .el-input__wrapper,
 .desk-workspace .el-select__wrapper {
   min-height: 44px;
@@ -281,6 +301,14 @@
   vertical-align: top;
 }
 
+.desk-table .el-table__body tr.desk-row--new {
+  animation: desk-row-new 5s var(--sd-ease);
+}
+
+@keyframes desk-row-new {
+  from, 60% { background-color: var(--sd-accent-soft); }
+}
+
 .desk-table .el-table__empty-text {
   width: 100%;
   line-height: 1.45;
@@ -443,7 +471,7 @@ div.desk-review-summary {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: clamp(336px, calc(100dvh - 360px), 800px);
+  height: clamp(336px, calc(100dvh - 388px), 800px);
   border-radius: var(--sd-r-md);
   overflow: hidden;
   background: var(--sd-bg);
@@ -507,12 +535,14 @@ div.desk-review-summary {
 }
 
 .prep-order--new {
-  animation: prep-new var(--sd-dur) var(--sd-ease);
+  animation: prep-new 5s var(--sd-ease);
 }
 
 @keyframes prep-new {
-  from { box-shadow: inset 0 0 0 2px var(--sd-brand), var(--sd-shadow-1); }
-  to { box-shadow: var(--sd-shadow-1); }
+  from, 60% {
+    background-color: var(--sd-accent-soft);
+    box-shadow: inset 0 0 0 2px var(--sd-accent), var(--sd-shadow-1);
+  }
 }
 
 .prep-order__header,
@@ -581,7 +611,7 @@ div.desk-review-summary {
   }
 
   .prep-lane {
-    height: clamp(336px, calc(100dvh - 328px), 800px);
+    height: clamp(336px, calc(100dvh - 356px), 800px);
   }
 }
 
@@ -609,6 +639,12 @@ div.desk-review-summary {
 @media (prefers-reduced-motion: reduce) {
   .prep-order--new {
     animation: none;
+    box-shadow: inset 0 0 0 2px var(--sd-accent), var(--sd-shadow-1);
+  }
+
+  .desk-table .el-table__body tr.desk-row--new {
+    animation: none;
+    background-color: var(--sd-accent-soft);
   }
 
   .desk-workspace *,

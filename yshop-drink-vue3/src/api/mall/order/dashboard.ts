@@ -25,8 +25,9 @@ export interface OwnerDashboard {
   queue: { pending: number; preparing: number }
 }
 
-export const getOwnerDashboard = (shopId: number) =>
+export const getOwnerDashboard = (shopId: number, silent = false) =>
   request.get<OwnerDashboard>({
     url: '/order/store-order/dashboard',
-    params: { shopId }
+    params: { shopId },
+    silent
   })

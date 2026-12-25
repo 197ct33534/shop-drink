@@ -10,8 +10,8 @@ export interface GuestDeliveryOrder extends Omit<GuestDeskOrder, 'tableId' | 'ta
 
 const route = '/order/store-order/guest-delivery'
 
-export const getGuestDeliveryOrders = (params: { shopId: number; pageNo: number; pageSize: number }) =>
-  request.get<{ list: GuestDeliveryOrder[]; total: number }>({ url: route + '-history', params })
+export const getGuestDeliveryOrders = (params: { shopId: number; pageNo: number; pageSize: number }, silent = false) =>
+  request.get<{ list: GuestDeliveryOrder[]; total: number }>({ url: route + '-history', params, silent })
 
 export const exportGuestDeliveryOrders = (params: { shopId: number }) =>
   request.download<Blob>({ url: route + '-history/export-excel', params })

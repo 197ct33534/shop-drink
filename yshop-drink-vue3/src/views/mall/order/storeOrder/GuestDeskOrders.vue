@@ -34,9 +34,22 @@
         <el-button native-type="submit" :disabled="shopId === undefined">Làm mới</el-button>
         <ExportOrders v-if="history" :shop-id="shopId" :table-id="tableId || undefined" :total="total" />
       </el-form-item>
+      <el-form-item label="Chuông báo đơn mới">
+        <el-switch
+          :model-value="chimeOn"
+          :active-text="chimeOn ? 'Bật' : 'Tắt'"
+          @change="setChime"
+        />
+      </el-form-item>
       <span v-if="queue && shopId !== undefined" class="prep-total" aria-live="polite">
         {{ total }} đơn trong hàng chờ
       </span>
+      <p v-if="shopId !== undefined" class="desk-live">
+        <span :data-tone="lost ? 'danger' : undefined">{{ liveNote }}</span>
+        <span v-if="chimeBlocked" data-tone="pending" role="status">
+          · Trình duyệt đang chặn tiếng chuông. Bấm vào bất kỳ đâu trên màn hình để bật tiếng.
+        </span>
+      </p>
     </el-form>
     <div v-if="queue" v-loading="loadingOrders" :aria-busy="loadingOrders">
       <PreparationBoard
@@ -58,6 +71,7 @@
       v-loading="loadingOrders"
       :data="orders"
       row-key="id"
+      :row-class-name="rowClass"
       :empty-text="emptyText"
     >
       <el-table-column label="Mã đơn" prop="orderId" min-width="150" />
@@ -204,6 +218,7 @@ import DeskBadge from './guestDesk/DeskBadge.vue'
 import ExportOrders from './guestDesk/ExportOrders.vue'
 import DeskEmpty from './guestDesk/DeskEmpty.vue'
 import { paymentMethodLabels, paymentTone, preparationTone, transferPrompt } from './guestDesk/status'
+import { useAutoRefresh, useOrderChime } from './guestDesk/autoRefresh'
 
 const props = defineProps<{ queue?: boolean; history?: boolean }>()
 const route = useRoute()
@@ -253,9 +268,11 @@ const pageNo = ref(1)
 const pageSize = ref(50) // Số đếm đầu cột tính theo trang, để 10 thì quán đông bị giấu đơn
 const total = ref(0)
 // Keep the lane scroll positions on refresh. A change of filter or page hides the old snapshot.
+// The snapshot is also what the next refresh is compared with to spot newly arrived orders.
 const boardKey = computed(() => [shopId.value, tableId.value, pageNo.value, pageSize.value].join('/'))
-const boardSnapshot = shallowRef<{ key: string; requestedAt: number; rows: GuestDeskOrder[] }>()
+const boardSnapshot = shallowRef<{ key: string; rows: GuestDeskOrder[] }>()
 const newOrderIds = shallowRef<ReadonlySet<number>>(new Set())
+const rowClass = ({ row }: { row: GuestDeskOrder }) => (newOrderIds.value.has(row.id) ? 'desk-row--new' : '')
 const visibleBoardOrders = computed(() => {
   const snapshot = boardSnapshot.value
   return snapshot && snapshot.key === boardKey.value ? snapshot.rows : []
@@ -267,17 +284,20 @@ const emptyText = computed(() => {
 })
 let latestOrderRequest = 0
 let latestTableRequest = 0
+let newestOrderId = 0
 
 const shopName = (id: number) => shops.value.find((shop) => shop.id === id)?.name ?? id
 
-const loadOrders = async () => {
+// `quiet` là lượt tự cập nhật: không che màn hình, không xóa danh sách đang xem, lỗi thì giữ nguyên đơn cũ.
+const fetchOrders = async (quiet: boolean) => {
   const branch = shopId.value
   if (branch === undefined) return
   const requestId = ++latestOrderRequest
-  const requestedAt = Date.now()
   const key = boardKey.value
-  loadingOrders.value = true
-  orders.value = []
+  if (!quiet) {
+    loadingOrders.value = true
+    orders.value = []
+  }
   try {
     const readOrders = props.queue
       ? getGuestPreparationQueue
@@ -287,33 +307,48 @@ const loadOrders = async () => {
       tableId: tableId.value || undefined,
       pageNo: pageNo.value,
       pageSize: pageSize.value
-    })
+    }, quiet)
     if (requestId !== latestOrderRequest) return
     orders.value = data.list
     total.value = data.total
-    if (props.queue) {
-      const previous = boardSnapshot.value
-      const previousIds = new Set(previous?.rows.map(({ id }) => id))
-      newOrderIds.value = new Set(previous?.key === key
-        ? data.list
-          .filter((order) => !previousIds.has(order.id) && new Date(order.createTime).getTime() >= previous.requestedAt)
-          .map(({ id }) => id)
-        : [])
-      boardSnapshot.value = { key, requestedAt, rows: data.list }
-    }
+    synced()
+    const previous = boardSnapshot.value
+    const previousIds = new Set(previous?.rows.map(({ id }) => id))
+    // Đơn mới luôn có id lớn hơn mọi đơn đã thấy, nên đơn dồn từ trang khác sang không bị tính là mới.
+    const arrived = previous?.key === key
+      ? data.list.filter(({ id }) => !previousIds.has(id) && id > newestOrderId)
+      : []
+    newestOrderId = Math.max(newestOrderId, ...data.list.map(({ id }) => id))
+    newOrderIds.value = new Set(arrived.map(({ id }) => id))
+    boardSnapshot.value = { key, rows: data.list }
+    if (arrived.some(({ preparationStatus }) => preparationStatus === 'PENDING')) chime()
     if (pageNo.value > 1 && !data.list.length && (pageNo.value - 1) * pageSize.value >= data.total) {
       pageNo.value = Math.max(1, Math.ceil(data.total / pageSize.value))
-      await loadOrders()
+      await fetchOrders(quiet)
     }
-  } catch {
-    if (requestId === latestOrderRequest) {
-      total.value = 0
-      boardSnapshot.value = undefined
-    }
+  } catch (error) {
+    if (requestId !== latestOrderRequest) return
+    if (quiet) throw error
+    total.value = 0
+    boardSnapshot.value = undefined
   } finally {
-    if (requestId === latestOrderRequest) loadingOrders.value = false
+    if (!quiet && requestId === latestOrderRequest) loadingOrders.value = false
   }
 }
+
+const loadOrders = () => fetchOrders(false)
+
+const { chimeOn, chimeBlocked, setChime, chime } = useOrderChime()
+const { lost, liveNote, synced } = useAutoRefresh(
+  () => fetchOrders(true),
+  () =>
+    shopId.value === undefined ||
+    loadingOrders.value ||
+    preparingId.value !== undefined ||
+    collecting.value !== undefined ||
+    canceling.value ||
+    cancelDialog.value
+)
 
 const refreshOrders = () => {
   pageNo.value = 1

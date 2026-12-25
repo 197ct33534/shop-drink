@@ -119,7 +119,7 @@
           <div class="panel-heading">
             <div>
               <h2>Doanh thu 7 ngày</h2>
-              <p>Tiền mặt, chuyển khoản và VietQR mô phỏng, sau khi trừ tiền hoàn.</p>
+              <p>{{ revenueSources }}, sau khi trừ tiền hoàn.</p>
             </div>
             <span v-if="!emptyRevenue" class="chart-key"><span></span>Hôm nay</span>
           </div>
@@ -183,6 +183,11 @@ import { formatMoney } from '@/utils/formatMoney'
 const DEMO_SHOP_ID = 91001
 const PREP_ROUTE = 'StoreOrderWork'
 const REFRESH_MS = 30_000
+// VietQR mô phỏng chỉ có ở bản demo.
+const revenueSources =
+  import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true'
+    ? 'Tiền mặt, chuyển khoản và VietQR mô phỏng'
+    : 'Tiền mặt và chuyển khoản'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -366,12 +371,12 @@ const chartOptions = computed<EChartsOption>(() => {
   }
 })
 
-const loadDashboard = async () => {
+const loadDashboard = async (quiet = false) => {
   if (!active || shopId.value === undefined || loadingDashboard) return
   const currentRequest = ++requestId
   loadingDashboard = true
   try {
-    const data = await getOwnerDashboard(shopId.value)
+    const data = await getOwnerDashboard(shopId.value, quiet)
     if (currentRequest === requestId) {
       dashboard.value = data
       errorMessage.value = ''
@@ -419,7 +424,7 @@ const startRefresh = () => {
   if (!shops.value.length && !loadingShops.value) void loadShops()
   else void loadDashboard()
   timer = window.setInterval(() => {
-    if (!document.hidden) void loadDashboard()
+    if (!document.hidden) void loadDashboard(true)
   }, REFRESH_MS)
 }
 

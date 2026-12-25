@@ -2,14 +2,16 @@
    <section class="desk-workspace">
     <div class="desk-tabs">
     <el-tabs v-model="activeName"  @tab-click="handleClick">
-      <el-tab-pane label="Tất cả đơn" name=""/>
-      <el-tab-pane label="Đơn giao hàng" name="takeout"/>
-      <el-tab-pane label="Đơn tự đến lấy" name="takein"/>
       <el-tab-pane label="Khách tại bàn chưa thanh toán" name="guest-unpaid" />
       <el-tab-pane label="Lịch sử đơn tại bàn" name="guest-history" />
       <el-tab-pane v-if="canViewDelivery" label="Đơn giao hàng mô phỏng" name="guest-delivery" />
       <el-tab-pane v-if="canViewCashShift" label="Đối soát ca" name="guest-cash-shift" />
       <el-tab-pane v-if="canViewVietQrReview" label="Ngoại lệ VietQR" name="guest-vietqr-review" />
+      <template v-if="memberOrdersEnabled">
+        <el-tab-pane label="Tất cả đơn" name=""/>
+        <el-tab-pane label="Đơn giao hàng" name="takeout"/>
+        <el-tab-pane label="Đơn tự đến lấy" name="takein"/>
+      </template>
     </el-tabs>
     </div>
   <GuestDeskOrders v-if="activeName === 'guest-unpaid'" key="guest-unpaid" />
@@ -23,9 +25,9 @@
       <el-radio-group v-model="orderStatus" size="large"  fill="#DC143C" @change="queryOrderStatus">
         <el-radio-button label="">Tất cả</el-radio-button>
         <el-radio-button label="0">Chưa thanh toán</el-radio-button>
-        <el-radio-button label="1">Đang pha chế</el-radio-button>
+        <el-radio-button label="1">Chờ xử lý</el-radio-button>
         <el-radio-button label="2">Chờ nhận món</el-radio-button>
-        <el-radio-button label="4">Đã nhận món</el-radio-button>
+        <el-radio-button label="4">Đã hoàn tất</el-radio-button>
         <!-- <el-radio-button label="4">交易完成</el-radio-button> -->
         <el-radio-button label="5">Đơn hoàn tiền</el-radio-button>
         <el-radio-button label="6">Đã xóa</el-radio-button>
@@ -34,12 +36,9 @@
      <el-form-item label="Phương thức thanh toán" >
       <el-radio-group v-model="payStatus" size="large"  fill="#FF1493" @change="queryPayStatus">
         <el-radio-button label="">Tất cả</el-radio-button>
-        <el-radio-button label="weixin">WeChat Pay</el-radio-button>
-        <el-radio-button label="alipay">Alipay</el-radio-button>
-        <el-radio-button label="yue">Thanh toán bằng số dư</el-radio-button>
         <el-radio-button label="cash">Tiền mặt</el-radio-button>
         <el-radio-button label="bank_transfer">Chuyển khoản</el-radio-button>
-        <el-radio-button label="vietqr_simulated">VietQR (mô phỏng)</el-radio-button>
+        <el-radio-button v-if="vietQrEnabled" label="vietqr_simulated">VietQR (mô phỏng)</el-radio-button>
       </el-radio-group>
     </el-form-item>
   </ContentWrap>
@@ -144,7 +143,7 @@
               <div class="tabBox_img">
                   <img :src="val.image" />
               </div>
-              <span class="tabBox_tit">{{ val.title + ' - ' }}{{val.spec}}</span>
+              <span class="tabBox_tit">{{ val.spec ? val.title + ' - ' + val.spec : val.title }}</span>
               <span class="tabBox_pice">{{ formatMoney(val.price, scope.row.currency) + ' × ' + val.number}}</span>
           </div>
         </template>
@@ -157,14 +156,7 @@
       </el-table-column>
       <el-table-column label="Thanh toán qua" align="center" min-width="135">
         <template #default="scope">
-          <span v-if="scope.row.paid == 1">
-           <span v-if="scope.row.payType=='yue'">Thanh toán bằng số dư</span>
-           <span v-if="scope.row.payType=='weixin'">WeChat Pay</span>
-           <span v-if="scope.row.payType=='alipay'">Alipay</span>
-           <span v-if="scope.row.payType=='cash'">Tiền mặt</span>
-           <span v-if="scope.row.payType=='bank_transfer'">Chuyển khoản</span>
-           <span v-if="scope.row.payType=='vietqr_simulated'">VietQR (mô phỏng)</span>
-          </span>
+          <span v-if="scope.row.paid == 1">{{ formatPayType(scope.row.payType) }}</span>
           <span v-else></span>
         </template>
       </el-table-column>
@@ -269,7 +261,7 @@
 
 <script setup lang="ts" name="StoreOrder">
 import { formatMoney } from '@/utils/formatMoney'
-import { formatOrderStatus } from './presentation'
+import { formatOrderStatus, formatPayType } from './presentation'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as StoreOrderApi from '@/api/mall/order/storeOrder'
@@ -309,14 +301,16 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
-const activeName = ref('')
+const activeName = ref('guest-unpaid')
+// Ba tab này theo trạng thái đơn của khách thành viên, luồng chưa mở bán.
+const memberOrdersEnabled = import.meta.env.VITE_MEMBER_APP_ENABLED === 'true'
 const canViewCashShift = computed(() => checkPermi(['order:store-order:guest-cash']))
 const canViewDelivery = computed(() =>
   import.meta.env.VITE_GUEST_DELIVERY_ENABLED === 'true' && checkPermi(['order:store-order:query'])
 )
-const canViewVietQrReview = computed(
-  () => import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true' && canViewCashShift.value
-)
+// VietQR mô phỏng chỉ có ở bản demo.
+const vietQrEnabled = import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true'
+const canViewVietQrReview = computed(() => vietQrEnabled && canViewCashShift.value)
 const orderStatus = ref('')
 const payStatus = ref('')
 
@@ -450,10 +444,6 @@ const handleExport = async () => {
   }
 }
 
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
 </script>
 
 <style scoped  >

@@ -19,10 +19,19 @@ const currentLocale = computed(() => localeStore.getCurrentLocale)
 
 i18nChangeLanguage(unref(currentLocale).lang)
 
+// Chưa có máy chủ nhận video, và trang của khách không hiện video hay danh sách việc cần làm
+const toolbarConfig = { excludeKeys: ['group-video', 'todo'] }
+
 const placeholders = {
   vi: 'Nhập nội dung…',
   en: 'Enter content…',
   'zh-CN': '请输入内容...'
+}
+
+const uploadErrors = {
+  vi: 'Không tải được ảnh. Mỗi ảnh tối đa 5 MB, mỗi lần tối đa 10 ảnh.',
+  en: 'Image upload failed. Up to 5 MB per image and 10 images at a time.',
+  'zh-CN': '图片上传失败。单张图片不超过 5 MB，每次最多 10 张。'
 }
 
 const props = defineProps({
@@ -47,7 +56,8 @@ watch(
   () => props.modelValue,
   (val: string) => {
     if (val === unref(valueHtml)) return
-    valueHtml.value = val
+    // API trả null khi chưa có nội dung, wangEditor báo lỗi nếu nhận null
+    valueHtml.value = val ?? ''
   },
   {
     immediate: true
@@ -94,6 +104,14 @@ const editorConfig = computed((): IEditorConfig => {
       autoFocus: false,
       scroll: true,
       MENU_CONF: {
+        // Danh sách mặc định của wangEditor có 8 phông chữ tên tiếng Trung
+        ...(currentLocale.value.lang === 'zh-CN'
+          ? {}
+          : {
+              fontFamily: {
+                fontFamilyList: ['Arial', 'Tahoma', 'Verdana', 'Times New Roman', 'Courier New']
+              }
+            }),
         ['uploadImage']: {
           server: import.meta.env.VITE_UPLOAD_URL,
           // 单个文件的最大体积限制，默认为 2M
@@ -142,11 +160,15 @@ const editorConfig = computed((): IEditorConfig => {
             console.log('onFailed', file, res)
           },
           onError(file: File, err: any, res: any) {
-            alert(err.message)
+            ElMessage.error(uploadErrors[currentLocale.value.lang])
             console.error('onError', file, err, res)
           },
           // 自定义插入图片
           customInsert(res: any, insertFn: InsertFnType) {
+            if (!res?.data) {
+              ElMessage.error(uploadErrors[currentLocale.value.lang])
+              return
+            }
             insertFn(res.data, 'image', res.data)
           }
         }
@@ -192,6 +214,7 @@ defineExpose({
     <Toolbar
       :editor="editorRef"
       :editorId="editorId"
+      :defaultConfig="toolbarConfig"
       class="border-0 b-b-1 border-solid border-[var(--tags-view-border-color)]"
     />
     <!-- 编辑器 -->

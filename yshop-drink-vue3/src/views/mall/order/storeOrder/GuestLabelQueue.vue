@@ -10,6 +10,9 @@
       <el-form-item>
         <el-button native-type="submit" :disabled="shopId === undefined || busy">Làm mới</el-button>
       </el-form-item>
+      <p v-if="shopId !== undefined" class="desk-live">
+        <span :data-tone="lost ? 'danger' : undefined">{{ liveNote }}</span>
+      </p>
     </el-form>
     <p class="desk-subtle">
       Khổ tem thử 50 × 30 mm. Sau khi mở hộp thoại, kiểm tra tem thực tế rồi xác nhận kết quả.
@@ -100,6 +103,7 @@ import DeskBadge from './guestDesk/DeskBadge.vue'
 import DeskEmpty from './guestDesk/DeskEmpty.vue'
 import type { DeskTone } from './guestDesk/status'
 import { printCupLabels } from './cupLabels'
+import { useAutoRefresh } from './guestDesk/autoRefresh'
 
 const message = useMessage()
 const shops = ref<GuestOrderShop[]>([])
@@ -127,6 +131,7 @@ const statusTone: Record<GuestLabelStatus, DeskTone> = {
   PRINTED: 'done'
 }
 let requestNumber = 0
+let confirming = false
 
 interface LabelGroup {
   orderId: GuestLabelJob['orderId']
@@ -152,24 +157,37 @@ const groups = computed(() => {
   return [...orders.values()]
 })
 
-async function loadQueue() {
+// `quiet` là lượt tự cập nhật: không che màn hình, không xóa danh sách đang xem.
+async function fetchQueue(quiet: boolean) {
   const current = ++requestNumber
   if (shopId.value === undefined) return
-  loading.value = true
-  jobs.value = []
+  if (!quiet) {
+    loading.value = true
+    jobs.value = []
+  }
   try {
     const page = await getGuestLabelQueue({
       shopId: shopId.value,
       pageNo: pageNo.value,
       pageSize: pageSize.value
-    })
+    }, quiet)
     if (current !== requestNumber) return
     jobs.value = page.list
     total.value = page.total
+    synced()
   } finally {
-    if (current === requestNumber) loading.value = false
+    if (!quiet && current === requestNumber) loading.value = false
   }
 }
+
+function loadQueue() {
+  return fetchQueue(false)
+}
+
+const { lost, liveNote, synced } = useAutoRefresh(
+  () => fetchQueue(true),
+  () => shopId.value === undefined || loading.value || busy.value || reasonVisible.value || confirming
+)
 
 async function refresh() {
   pageNo.value = 1
@@ -179,6 +197,8 @@ async function refresh() {
 
 async function updateJob(job: GuestLabelJob, action: GuestLabelAction, reason?: string) {
   if (shopId.value === undefined) throw new Error('No shop selected')
+  // Bỏ kết quả của lượt tự cập nhật đang chạy dở, kẻo danh sách cũ ghi đè trạng thái vừa lưu.
+  if (!loading.value) requestNumber++
   const state = await setGuestLabelState({
     id: job.id, shopId: shopId.value, attempt: job.attempt, action, reason
   })
@@ -232,10 +252,13 @@ async function submitReason() {
 }
 
 async function markPrinted(job: GuestLabelJob) {
+  confirming = true
   try {
     await message.confirm('Chỉ xác nhận sau khi thấy tem đã in. Xác nhận tem này?')
   } catch {
     return
+  } finally {
+    confirming = false
   }
   await saveResult(job, 'CONFIRM')
 }

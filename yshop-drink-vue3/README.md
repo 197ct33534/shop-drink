@@ -1,3 +1,34 @@
-意向订餐系统，类似肯德基点餐小程序模式，支持多门店模式，基础技术Java，uniapp（支持H5、微信小程序）
-采用当前流行技术组合的前后端分离点餐系统： SpringBoot3+jdk17+vue3、Spring Security OAuth2、MybatisPlus、SpringSecurity、jwt、redis、Vue3的前后端分离的系统，
-包含店铺管理、积分兑换、云小票打印、图片素材库、订单管理、多规格sku、积分、优惠券、充值、多门店、微信公众号等功能，更适合企业或个人二次开发.
+# Shop Drink · Trang quản lý và quầy
+
+Ứng dụng web cho chủ quán, thu ngân và pha chế: tổng quan doanh thu, thực đơn, bàn và mã QR, hàng chờ pha chế, tem từng ly, thu tiền và đối soát ca.
+
+Công nghệ: Vue 3, Vite, Element Plus, TypeScript. Cần Node.js 16 trở lên và pnpm.
+
+## Chạy và build
+
+```powershell
+pnpm install
+```
+
+```powershell
+pnpm dev
+```
+
+```powershell
+pnpm build:prod
+```
+
+Bản production nằm trong `dist-prod`, gọi API cùng tên miền qua `/admin-api`. Máy chủ web cần chuyển tiếp `/admin-api` và `/app-api` tới backend.
+
+## Cờ tính năng khi build
+
+Đặt trong `.env.prod` hoặc biến môi trường trước khi build.
+
+| Biến | Ý nghĩa |
+| --- | --- |
+| `VITE_GUEST_PRINT_QUEUE_ENABLED` | Hiện tab **Tem từng ly** ở quầy pha chế. |
+| `VITE_GUEST_VIETQR_ENABLED` | Hiện các màn VietQR mô phỏng. Chỉ bật khi demo. |
+| `VITE_GUEST_DELIVERY_ENABLED` | Hiện đơn giao hàng mô phỏng. Chỉ bật khi demo. |
+| `VITE_MALL_H5_DOMAIN` | Địa chỉ thực đơn cho khách, dùng để tạo mã QR bàn. |
+
+Xem [hướng dẫn chạy demo](../demo/README.md) và [hướng dẫn cài đặt](../yshop-drink-boot3/script/docker/Docker-HOWTO.md).

@@ -1,6 +1,5 @@
 import { useCache, CACHE_KEY } from '@/hooks/web/useCache'
 import { TokenType } from '@/api/login/types'
-import { decrypt, encrypt } from '@/utils/jsencrypt'
 
 const { wsCache } = useCache()
 
@@ -39,25 +38,34 @@ export const formatToken = (token: string): string => {
 export type LoginFormType = {
   tenantName: string
   username: string
-  password: string
+  // Chỉ để tương thích với biểu mẫu đăng nhập: mật khẩu không bao giờ được lưu
+  password?: string
   rememberMe: boolean
 }
 
 export const getLoginForm = () => {
   const loginForm: LoginFormType = wsCache.get(CACHE_KEY.LoginForm)
-  if (loginForm) {
-    loginForm.password = decrypt(loginForm.password) as string
-  }
   return loginForm
 }
 
+// Chỉ ghi nhớ tên đăng nhập, không lưu mật khẩu
 export const setLoginForm = (loginForm: LoginFormType) => {
-  loginForm.password = encrypt(loginForm.password) as string
-  wsCache.set(CACHE_KEY.LoginForm, loginForm, { exp: 30 * 24 * 60 * 60 })
+  const { tenantName, username, rememberMe } = loginForm
+  wsCache.set(
+    CACHE_KEY.LoginForm,
+    { tenantName, username, rememberMe },
+    { exp: 30 * 24 * 60 * 60 }
+  )
 }
 
 export const removeLoginForm = () => {
   wsCache.delete(CACHE_KEY.LoginForm)
+}
+
+// Bản cũ từng lưu mật khẩu trong trình duyệt: xóa ngay khi tải ứng dụng
+const storedLoginForm = getLoginForm()
+if (storedLoginForm && 'password' in storedLoginForm) {
+  setLoginForm(storedLoginForm)
 }
 
 // ========== 租户相关 ==========

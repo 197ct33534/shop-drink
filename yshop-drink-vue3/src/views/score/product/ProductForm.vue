@@ -17,7 +17,7 @@
         <Materials v-model="formData.images" num="5" type="image" />
       </el-form-item>
       <el-form-item label="Chi tiết" prop="desc">
-        <vue-ueditor-wrap v-model="formData.desc" :config="myConfig" @before-init="addCustomDialog"    style="width: 90%;" />
+        <Editor v-model="formData.desc" style="width: 90%;" />
       </el-form-item>
       <el-form-item label="Điểm cần đổi" prop="score">
         <el-input v-model="formData.score" placeholder="Nhập số điểm cần đổi" />
@@ -43,6 +43,7 @@
 </template>
 <script setup lang="ts">
 import * as ProductApi from '@/api/score/product'
+import { isEditorEmpty } from '@/components/Editor'
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -63,73 +64,20 @@ const formData = ref({
   sales: undefined,
   switch: undefined
 })
+const validateDesc = (_rule, value, callback) => {
+  if (isEditorEmpty(value)) {
+    callback(new Error('Nhập mô tả'))
+  } else {
+    callback()
+  }
+}
 const formRules = reactive({
   title: [{ required: true, message: 'Nhập tên quà', trigger: 'blur' }],
   image: [{ required: true, message: 'Chọn ảnh chính', trigger: 'blur' }],
   images: [{ required: true, message: 'Chọn bộ ảnh', trigger: 'blur' }],
-  desc: [{ required: true, message: 'Nhập mô tả', trigger: 'blur' }],
+  desc: [{ required: true, validator: validateDesc, trigger: 'blur' }],
   score: [{ required: true, message: 'Nhập số điểm cần đổi', trigger: 'blur' }],
   stock: [{ required: true, message: 'Nhập tồn kho', trigger: 'blur' }]
-})
-const myConfig = reactive( {
-      autoHeightEnabled: false, // 编辑器不自动被内容撑高
-      initialFrameHeight: 500, // 初始容器高度
-      initialFrameWidth: '100%', // 初始容器宽度
-      UEDITOR_HOME_URL: '/UEditor/',
-      serverUrl: '',
-      zIndex: 9999,
-      toolbars: [
-        [
-          'undo',
-          'redo',
-          '|',
-          'bold',
-          'italic',
-          'underline',
-          'fontborder',
-          'strikethrough',
-          'superscript',
-          'subscript',
-          'removeformat',
-          'formatmatch',
-          'autotypeset',
-          'blockquote',
-          'pasteplain',
-          '|',
-          'forecolor',
-          'backcolor',
-          'insertorderedlist',
-          'insertunorderedlist',
-          'selectall',
-          'cleardoc',
-          '|',
-          'rowspacingtop',
-          'rowspacingbottom',
-          'lineheight',
-          '|',
-          'customstyle',
-          'paragraph',
-          'fontfamily',
-          'fontsize',
-          '|',
-          'directionalityltr',
-          'directionalityrtl',
-          'indent',
-          '|',
-          'justifyleft',
-          'justifycenter',
-          'justifyright',
-          'justifyjustify',
-          '|',
-          'touppercase',
-          'tolowercase',
-          '|',
-          'imagenone',
-          'imageleft',
-          'imageright',
-          'imagecenter',
-        ],
-      ],
 })
 const formRef = ref() // 表单 Ref
 
@@ -177,30 +125,6 @@ const submitForm = async () => {
   }
 }
 
-const addCustomDialog  = () => {
-      window.UE.registerUI('yshop', function (editor, uiName) {
-        let dialog = new window.UE.ui.Dialog({
-          iframeUrl: '/yshop/materia/index',
-          editor: editor,
-          name: uiName,
-          title: 'Tải ảnh lên',
-          cssRules: 'width:1200px;height:650px;padding:20px;'
-        });
-        this.dialog = dialog;
-
-        var btn = new window.UE.ui.Button({
-          name: 'dialog-button',
-          title: 'Tải ảnh lên',
-          cssRules: `background-image: url(../../../assets/imgs/icons.png);background-position: -726px -77px;`,
-          onclick: function () {
-            dialog.render();
-            dialog.open();
-          }
-        });
-
-        return btn;
-      }, 37);
-}
 /** 重置表单 */
 const resetForm = () => {
   formData.value = {

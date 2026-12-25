@@ -56,6 +56,9 @@ export default {
     endTimeText: 'Giờ kết thúc',
     login: 'Đăng nhập',
     required: 'Trường này là bắt buộc',
+    lengthRange: 'Độ dài phải từ {min} đến {max} ký tự',
+    notSpace: 'Không được chứa khoảng trắng',
+    notSpecialCharacters: 'Không được chứa ký tự đặc biệt',
     loginOut: 'Đăng xuất',
     document: 'Tài liệu',
     profile: 'Tài khoản',
@@ -116,8 +119,17 @@ export default {
     placeholder: 'Nhập mật khẩu khóa màn hình',
     message: 'Mật khẩu khóa màn hình không đúng'
   },
+  permission: {
+    hasPermission: 'Chưa khai báo mã quyền cho thao tác này',
+    hasRole: 'Chưa khai báo vai trò cho thao tác này'
+  },
+  size: {
+    default: 'Mặc định',
+    large: 'Lớn',
+    small: 'Nhỏ'
+  },
   login: {
-    welcome: 'Chào mừng bạn đến với yshop',
+    welcome: 'Chào mừng bạn đến với Shop Drink',
     message: 'Quản lý cửa hàng và đơn hàng',
     tenantname: 'Tên tổ chức',
     username: 'Tên đăng nhập',
@@ -128,7 +140,7 @@ export default {
     otherLogin: 'Cách đăng nhập khác',
     register: 'Đăng ký',
     checkPassword: 'Xác nhận mật khẩu',
-    remember: 'Ghi nhớ đăng nhập',
+    remember: 'Ghi nhớ tên đăng nhập',
     hasUser: 'Đã có tài khoản? Đăng nhập',
     forgetPassword: 'Quên mật khẩu?',
     tenantNamePlaceholder: 'Nhập tên tổ chức',
@@ -312,15 +324,66 @@ export default {
       oldPwdMsg: 'Nhập mật khẩu hiện tại',
       newPwdMsg: 'Nhập mật khẩu mới',
       cfPwdMsg: 'Nhập lại mật khẩu mới',
-      diffPwd: 'Mật khẩu xác nhận không khớp'
+      diffPwd: 'Mật khẩu xác nhận không khớp',
+      pwdRules: 'Mật khẩu dài từ 6 đến 20 ký tự'
     }
+  },
+  cropper: {
+    selectImage: 'Chọn ảnh',
+    uploadSuccess: 'Đã tải ảnh đại diện lên',
+    modalTitle: 'Tải ảnh đại diện',
+    okText: 'Xác nhận và tải lên',
+    btn_reset: 'Đặt lại',
+    btn_rotate_left: 'Xoay trái',
+    btn_rotate_right: 'Xoay phải',
+    btn_scale_x: 'Lật ngang',
+    btn_scale_y: 'Lật dọc',
+    btn_zoom_in: 'Phóng to',
+    btn_zoom_out: 'Thu nhỏ',
+    preview: 'Xem trước'
+  },
+  shop: {
+    productRuleAttrAdd: 'Nhập tên nhóm tùy chọn và ít nhất một giá trị',
+    productRuleAdd: 'Nhập giá trị tùy chọn'
   },
   sys: {
     ...en.sys,
+    api: {
+      operationFailed: 'Thao tác không thành công',
+      errorTip: 'Thông báo lỗi',
+      errorMessage: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
+      timeoutMessage: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      apiTimeoutMessage: 'Máy chủ phản hồi quá lâu. Tải lại trang rồi thử lại.',
+      apiRequestFailed: 'Yêu cầu không thành công. Mã lỗi: ',
+      networkException: 'Lỗi mạng',
+      networkExceptionMsg: 'Mất kết nối mạng. Kiểm tra mạng rồi thử lại.',
+
+      errMsg401: 'Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.',
+      errMsg403: 'Bạn không có quyền thực hiện thao tác này.',
+      errMsg404: 'Không tìm thấy dữ liệu.',
+      errMsg405: 'Máy chủ không chấp nhận yêu cầu này.',
+      errMsg408: 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.',
+      errMsg500: 'Máy chủ gặp lỗi. Vui lòng báo quản lý.',
+      errMsg501: 'Máy chủ chưa hỗ trợ thao tác này.',
+      errMsg502: 'Không kết nối được máy chủ. Vui lòng thử lại sau.',
+      errMsg503: 'Máy chủ đang bận hoặc đang bảo trì. Vui lòng thử lại sau.',
+      errMsg504: 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.',
+      errMsg505: 'Máy chủ không hỗ trợ kiểu kết nối này.',
+      errMsg901: 'Bản dùng thử không cho phép thay đổi dữ liệu.'
+    },
     app: {
       logoutTip: 'Xác nhận',
       logoutMessage: 'Bạn muốn đăng xuất?',
       menuLoading: 'Đang tải...'
+    },
+    login: {
+      ...en.sys.login,
+      signInFormTitle: 'Đăng nhập',
+      signUpFormTitle: 'Đăng ký',
+      forgetFormTitle: 'Đặt lại mật khẩu',
+      mobileSignInFormTitle: 'Đăng nhập bằng số điện thoại',
+      qrSignInFormTitle: 'Đăng nhập bằng mã QR',
+      ssoFormTitle: 'Cấp quyền đăng nhập'
     }
   }
 }
