@@ -374,7 +374,9 @@ test('Đơn đã thu một phần không tạo VietQR, giao dịch tới sau và
   assert.deepEqual(check(await pay(early)), { outcome: 'REVIEW', reason: 'PARTIALLY_PAID' })
   assert.deepEqual([audit(early), (await receipt(early)).paymentStatus], [30000, 'PARTIALLY_PAID'])
   const reviews = check(await get('guest-vietqr-review', { shopId: SHOP, reviewed: false, pageNo: 1, pageSize: 100 })).list
-  assert.equal(reviews.find(item => item.orderId === early.id).reason, 'PARTIALLY_PAID')
+  const odd = reviews.find(item => item.orderId === early.id); assert.deepEqual([odd.reason, odd.resolvable], ['PARTIALLY_PAID', false])
+  // Tiền mô phỏng không bao giờ được tính vào sổ thật.
+  check(await admin('PUT', base + 'guest-vietqr-review', { token: owner, body: { id: odd.id, shopId: SHOP, action: 'APPLY', orderId: early.id, appliedAmount: '60000', returnedAmount: '30000', returnMethod: 'cash' } }), 400)
   check(await cash(early, '60000')); assert.equal(check(await pay(early)).reason, 'ALREADY_PAID')
   check(await cancel(early, 'PAID', 'cash')); assert.equal(check(await pay(early)).reason, 'ORDER_CLOSED'); assert.equal(audit(early), 0)
 })

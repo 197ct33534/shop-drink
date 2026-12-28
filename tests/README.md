@@ -13,7 +13,7 @@
 2. Chạy `yshop-drink-boot3/sql/loc-03-file-domain.sql` và `sec-02-disable-sample-sms.sql`. Nếu kênh SMS mẫu còn bật, test OTP tự bỏ qua để không gửi số điện thoại ra ngoài.
 3. Chạy backend ở cổng riêng với Redis riêng, profile `local`, `VND_PILOT_SHOP_IDS=91001,99000071,99000072` (hai chi nhánh sau là của test giờ bán và test chính sách), `YSHOP_COUNTER_ORDER_SHOP_IDS=91001,99000001,99000071` (mã thứ hai là chi nhánh đóng cửa do bộ test tạo), `YSHOP_SPLIT_PAYMENT_SHOP_IDS=91001,99000081,99000082,99000083,99000084,99000085,99000086,99000087,99000088`, bật đơn tại bàn, hàng đợi tem, `YSHOP_GUEST_VIETQR_MODE=simulated` và `YSHOP_DELIVERY_MAP_MODE=simulated`.
 
-4. Schema sao chép từ bản cũ cần chạy thêm `yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql` , `pos-07-counter-permission.sql`, `pos-08-settlement.sql`, `pos-10-cash-shift.sql`, `ban-02-table-service.sql`, `gio-01-shop-hours.sql`, `ban-03-split-payment.sql`, `pl-01-shop-policy.sql` và `pay-05-payos.sql` trước khi bật backend. Dựng lại schema thì xóa luôn cơ sở dữ liệu Redis của test (`redis-cli -n <số> FLUSHDB`), vì vai trò nhân viên được lưu đệm theo mã người dùng.
+4. Schema sao chép từ bản cũ cần chạy thêm `yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql` , `pos-07-counter-permission.sql`, `pos-08-settlement.sql`, `pos-10-cash-shift.sql`, `ban-02-table-service.sql`, `gio-01-shop-hours.sql`, `ban-03-split-payment.sql`, `pl-01-shop-policy.sql`, `pay-05-payos.sql` và `pay-06-vietqr-reconcile.sql` trước khi bật backend. Dựng lại schema thì xóa luôn cơ sở dữ liệu Redis của test (`redis-cli -n <số> FLUSHDB`), vì vai trò nhân viên được lưu đệm theo mã người dùng.
 
 ## Biến môi trường
 

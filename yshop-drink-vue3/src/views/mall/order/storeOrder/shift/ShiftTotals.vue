@@ -65,7 +65,7 @@
     <DeskBadge tone="pending">Ngoại lệ VietQR</DeskBadge>
     <strong>{{ formatMoney(vietQr.review, totals.currency) }}</strong>
     <span>{{ vietQr.reviewCount }} lượt ngoại lệ</span>
-    <span v-if="!vietQr.simulated">Tiền này đã vào tài khoản của quán nhưng chưa tính vào các số ở trên.</span>
+    <span v-if="!vietQr.simulated">Đến trong khoảng giờ này. Khoản đã tính vào đơn thì đã nằm trong số chuyển khoản ở trên, xem từng khoản ở tab Ngoại lệ VietQR.</span>
   </div>
 </template>
 

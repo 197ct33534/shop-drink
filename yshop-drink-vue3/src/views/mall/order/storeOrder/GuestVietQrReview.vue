@@ -9,8 +9,8 @@
       </el-form-item>
       <el-form-item label="Trạng thái">
         <el-select v-model="filter" class="!w-180px" @change="refresh">
-          <el-option value="pending" label="Cần kiểm tra" />
-          <el-option value="reviewed" label="Đã kiểm tra" />
+          <el-option value="pending" label="Cần xử lý" />
+          <el-option value="reviewed" label="Đã xử lý" />
           <el-option value="all" label="Tất cả" />
         </el-select>
       </el-form-item>
@@ -41,25 +41,28 @@
       <el-table-column label="Số tiền" min-width="136">
         <template #default="{ row }">
           <strong>{{ showAmount(row.amount, row.currency) }}</strong>
-          <div class="desk-subtle">Cần thu {{ formatMoney(row.expectedAmount, 'VND') }}</div>
+          <div v-if="row.expectedAmount" class="desk-subtle">Cần thu {{ formatMoney(row.expectedAmount, 'VND') }}</div>
         </template>
       </el-table-column>
       <el-table-column label="Lý do" min-width="124">
-        <template #default="{ row }">{{ reasons[row.reason] ?? row.reason }}</template>
+        <template #default="{ row }">{{ REASONS[row.reason as keyof typeof REASONS] ?? row.reason }}</template>
       </el-table-column>
-      <el-table-column label="Kiểm tra" min-width="164">
+      <el-table-column label="Xử lý" min-width="220">
         <template #default="{ row }">
           <div class="desk-review-status">
             <DeskBadge :tone="row.reviewed ? 'done' : 'pending'">
-              {{ row.reviewed ? 'Đã kiểm tra' : 'Cần kiểm tra' }}
+              {{ !row.reviewed ? 'Cần xử lý' : row.handled?.action === 'NOTE' ? 'Đã ghi chú' : 'Đã xử lý' }}
             </DeskBadge>
             <template v-if="row.reviewed">
-              <div v-if="row.reviewReason" class="break-words">{{ row.reviewReason }}</div>
+              <div v-if="row.handled">{{ describeHandled(row.handled, (amount) => showAmount(amount, row.currency)) }}</div>
+              <div v-if="row.reviewReason" class="break-words desk-subtle">{{ row.reviewReason }}</div>
               <small v-if="row.reviewedAt" class="desk-subtle">
-                {{ formatDate(row.reviewedAt, 'HH:mm · DD/MM/YYYY') }}
+                {{ formatDate(row.reviewedAt, 'HH:mm · DD/MM/YYYY') }}<template v-if="row.handled?.actor"> · {{ row.handled.actor }}</template>
               </small>
             </template>
-            <el-button v-else link type="primary" @click="openReview(row)">Ghi nhận kiểm tra</el-button>
+            <el-button v-if="!row.reviewed || (row.resolvable && row.handled?.action === 'NOTE')" link type="primary" @click="openReview(row)">
+              {{ row.reviewed ? 'Xử lý tiếp' : 'Xử lý' }}
+            </el-button>
           </div>
         </template>
       </el-table-column>
@@ -67,58 +70,31 @@
     </el-table>
     <Pagination v-model:page="pageNo" v-model:limit="pageSize" :total="total" @pagination="load" />
 
-    <el-dialog
-      v-model="dialog"
-      title="Ghi nhận kiểm tra VietQR"
-      width="min(520px, 94vw)"
-      :close-on-click-modal="false"
-      :close-on-press-escape="!saving"
-      :show-close="!saving"
-    >
-      <p>Tham chiếu {{ selected?.reference }}. Thao tác này chỉ lưu ghi chú đối soát, không đổi đơn và không trả tiền cho khách. Trả lại tiền thừa thì chuyển từ ứng dụng ngân hàng của quán trước.</p>
-      <el-form @submit.prevent="saveReview">
-        <el-form-item label="Ghi chú kiểm tra" required>
-          <el-input v-model="note" type="textarea" :rows="3" maxlength="200" show-word-limit :disabled="saving" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button :disabled="saving" @click="dialog = false">Quay lại</el-button>
-        <el-button type="primary" :disabled="!note.trim()" :loading="saving" @click="saveReview">
-          Lưu ghi chú
-        </el-button>
-      </template>
-    </el-dialog>
+    <ResolveDialog v-model="dialog" :entry="selected" :shop-id="shopId" @done="handled" />
   </section>
+  <PayosDay v-if="payos && shopId" ref="payosDay" :shop-id="shopId" />
 </template>
 
 <script setup lang="ts">
 import { getGuestOrderShops, type GuestOrderShop } from '@/api/mall/order/storeOrder/guest'
-import { getUnverifiedTransfers, getVietQrReviews, markVietQrReviewed, type UnverifiedTransfer, type VietQrReview } from '@/api/mall/order/storeOrder/vietQrReview'
+import { getUnverifiedTransfers, getVietQrReviews, type UnverifiedTransfer, type VietQrReview } from '@/api/mall/order/storeOrder/vietQrReview'
 import { formatMoney } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
 import DeskBadge from './guestDesk/DeskBadge.vue'
 import DeskEmpty from './guestDesk/DeskEmpty.vue'
+import PayosDay from './vietqr/PayosDay.vue'
+import ResolveDialog from './vietqr/ResolveDialog.vue'
+import { describeHandled, REASONS } from './vietqr/resolution.mjs'
 
-const reasons: Record<string, string> = {
-  AMOUNT_SHORT: 'Chuyển thiếu',
-  AMOUNT_OVER: 'Chuyển thừa',
-  AMOUNT_MISMATCH: 'Sai số tiền',
-  LINK_MISMATCH: 'Sai mã yêu cầu thanh toán',
-  RECEIVER_MISMATCH: 'Sai tài khoản nhận',
-  CURRENCY_MISMATCH: 'Sai đơn vị tiền',
-  ORDER_NOT_FOUND: 'Không tìm thấy đơn',
-  ORDER_CLOSED: 'Đơn đã đóng',
-  ALREADY_PAID: 'Đơn đã thanh toán',
-  PARTIALLY_PAID: 'Quầy đã thu một phần của đơn',
-  EXPIRED: 'Yêu cầu thanh toán đã hết hạn'
-}
+/** `payos` là quán nhận tiền thật qua payOS, có thêm phần đối soát theo ngày. */
+defineProps<{ payos?: boolean }>()
+const emit = defineEmits<{ changed: [] }>()
 
 const showAmount = (amount: string, currency: string) => {
   if (currency === 'VND' || currency === 'CNY') return formatMoney(amount, currency)
   return [amount, currency].filter(Boolean).join(' ') || '—'
 }
 
-const message = useMessage()
 const shops = ref<GuestOrderShop[]>([])
 const shopId = ref<number>()
 const filter = ref<'pending' | 'reviewed' | 'all'>('pending')
@@ -171,31 +147,15 @@ const refresh = () => {
 
 const dialog = ref(false)
 const selected = ref<VietQrReview>()
-const note = ref('')
-const saving = ref(false)
 const openReview = (entry: VietQrReview) => {
-  if (entry.reviewed || saving.value) return
   selected.value = entry
-  note.value = ''
   dialog.value = true
 }
-
-const saveReview = async () => {
-  const entry = selected.value
-  const shop = shopId.value
-  const reason = note.value.trim()
-  if (!entry || !shop || !reason || saving.value) return
-  saving.value = true
-  try {
-    await markVietQrReviewed(entry.id, shop, reason)
-    dialog.value = false
-    message.success('Đã lưu ghi chú kiểm tra')
-    await load()
-  } catch {
-    // The API client reports the error and keeps the note available.
-  } finally {
-    saving.value = false
-  }
+const payosDay = ref<InstanceType<typeof PayosDay>>()
+const handled = () => {
+  emit('changed')
+  void payosDay.value?.refresh()
+  return load()
 }
 
 onMounted(async () => {

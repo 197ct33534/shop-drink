@@ -18,6 +18,11 @@
         {{ formatMoney(current.outside.net, 'VND') }}. Khoản này không nằm trong ca nào. Khi đếm két, tính riêng số tiền này.
       </p>
 
+      <p v-if="current.outsideTransfers.entries" class="desk-subtle" role="status">
+        Hôm nay có {{ current.outsideTransfers.entries }} khoản chuyển khoản ghi khi chưa mở ca, tổng
+        {{ formatMoney(current.outsideTransfers.net, 'VND') }}, không nằm trong ca nào. Xem đủ ở phần Đối soát theo khoảng giờ.
+      </p>
+
       <form v-if="!current.shift" class="shift__open" @submit.prevent="submitOpen">
         <p>Chưa có ca nào đang mở.</p>
         <label>
@@ -99,6 +104,10 @@
       <form v-if="current?.shift" id="shift-close" class="shift__form" @submit.prevent="submitClose">
         <p v-if="current.unpaidOrders || current.awaitingRefunds" class="shift__warning" role="status">
           Còn {{ current.unpaidOrders }} đơn chưa thu và {{ current.awaitingRefunds }} đơn chờ hoàn tiền. Các khoản này sẽ tính vào ca sau.
+        </p>
+        <p v-if="current.pendingTransfers || current.openCodes" class="shift__warning" role="status">
+          <template v-if="current.pendingTransfers">Còn {{ current.pendingTransfers }} khoản VietQR chưa xử lý ở tab Ngoại lệ VietQR. </template>
+          <template v-if="current.openCodes">{{ current.openCodes }} đơn khách đang mở mã VietQR, tiền tới sau khi đóng ca sẽ không vào ca này.</template>
         </p>
         <DrawerSummary :shift="current.shift" />
         <label><span>Tiền mặt đếm được trong két</span><MoneyInput v-model="countedCash" :disabled="saving" /></label>

@@ -172,6 +172,12 @@ Mở ca với **500.000 ₫** trong két. Không có thu chi khác. Dùng giá k
   - Bật theo chi nhánh trong [hướng dẫn payOS](yshop-drink-boot3/script/install/payos.md), mặc định tắt. Quán cũ chạy `pay-05-payos.sql` trước khi thay bản mới.
   - **Còn chờ:** tài khoản payOS của quán và nghiệm thu bằng tiền thật. Đơn nhân viên nhập, mang đi, tách tiền và thu cả bàn chưa có mã VietQR.
 - [ ] **PAY-06 · Đối soát.** Thử thông báo lặp, sai tiền, chuyển sau khi hủy, thu ngân đã thu tiền mặt và thông báo đến muộn sau chốt ca. Đưa khoản chưa khớp vào danh sách kiểm tra. Thử một giao dịch thật và đối chiếu tiền vào, hoàn tiền, sổ ca với quán trước khi bật tự động.
+  **Kết quả 28/12/2026: phần mềm đã xong, chưa đối chiếu với sao kê thật.**
+  - Quầy xử lý từng khoản không khớp ở tab **Ngoại lệ VietQR**: tính vào đơn (chuyển thiếu thì thu nốt, chuyển thừa thì trả phần dư), nối với khoản thu ngân đã ghi tay, đã trả lại khách, hoặc chỉ ghi chú. Trả bằng tiền mặt thì trừ két của ca.
+  - **Đối soát payOS theo ngày** cho thấy tiền nhận được đã đi đâu, để so với sao kê. Màn đóng ca nhắc khoản chưa xử lý và mã khách đang mở. Tiền báo muộn không đổi ca đã chốt.
+  - 39 test payOS, gồm báo lặp, sai tiền, chuyển sau khi hủy, đã thu tiền mặt, báo sau khi chốt ca và xử lý cùng lúc. Rà soát độc lập tìm ra 9 điểm, đã sửa hết.
+  - Quán cũ chạy `pay-06-vietqr-reconcile.sql` sau `pay-05-payos.sql`.
+  - **Còn chờ:** một buổi thử bằng tiền thật theo mục 4 của [hướng dẫn payOS](yshop-drink-boot3/script/install/payos.md), so tiền vào, tiền hoàn và sổ ca với quán.
 - [ ] **BAN-04 · Hoàn một phần.** Hoàn theo món hoặc theo lần thu, không phải hủy cả đơn. Tổng hoàn không vượt số đã thu, ca đã đóng không đổi số. Làm trước hoặc cùng HĐ-02 vì hoàn một phần kéo theo điều chỉnh hóa đơn.
 - [ ] **PRN-07 · Phiếu theo khách và cả bàn.** In phiếu cho một lần thu khi tách tiền, và một phiếu gộp cho cả bàn, vẫn ghi mã từng đơn gốc.
 

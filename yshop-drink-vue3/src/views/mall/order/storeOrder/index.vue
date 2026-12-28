@@ -8,7 +8,7 @@
       <el-tab-pane label="Lịch sử đơn" name="guest-history" />
       <el-tab-pane v-if="canViewDelivery" label="Đơn giao hàng mô phỏng" name="guest-delivery" />
       <el-tab-pane v-if="canViewCashShift" label="Đối soát ca" name="guest-cash-shift" />
-      <el-tab-pane v-if="canViewVietQrReview" label="Ngoại lệ VietQR" name="guest-vietqr-review" />
+      <el-tab-pane v-if="canViewVietQrReview" :label="pendingTransfers ? `Ngoại lệ VietQR (${pendingTransfers})` : 'Ngoại lệ VietQR'" name="guest-vietqr-review" />
       <template v-if="memberOrdersEnabled">
         <el-tab-pane label="Tất cả đơn" name=""/>
         <el-tab-pane label="Đơn giao hàng" name="takeout"/>
@@ -25,7 +25,7 @@
     <CashShiftPanel />
     <GuestCashShift />
   </template>
-  <GuestVietQrReview v-else-if="activeName === 'guest-vietqr-review' && canViewVietQrReview" />
+  <GuestVietQrReview v-else-if="activeName === 'guest-vietqr-review' && canViewVietQrReview" :payos="payosEnabled || !vietQrEnabled" @changed="loadVietQrStatus" />
   <template v-else>
   <ContentWrap>
     <el-form-item label="Trạng thái đơn" >
@@ -283,7 +283,7 @@ import OrderRecord from './OrderRecord.vue'
 import './guestDesk/desk.css'
 import CounterSale from './counter/CounterSale.vue'
 import { getCounterShops } from '@/api/mall/order/storeOrder/counter'
-import { getVietQrMode } from '@/api/mall/order/storeOrder/vietQrReview'
+import { getVietQrStatus } from '@/api/mall/order/storeOrder/vietQrReview'
 import type { GuestOrderShop } from '@/api/mall/order/storeOrder/guest'
 import GuestDeskOrders from './GuestDeskOrders.vue'
 import DeskTables from './tables/DeskTables.vue'
@@ -337,10 +337,20 @@ const canViewDelivery = computed(() =>
 const vietQrEnabled = import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true'
 // payOS bật theo cấu hình máy chủ, không cần build lại Admin.
 const payosEnabled = ref(false)
-if (checkPermi(['order:store-order:guest-cash'])) {
-  getVietQrMode().then((mode) => (payosEnabled.value = mode === 'payos')).catch(() => undefined)
+const pendingTransfers = ref(0)
+const loadVietQrStatus = async () => {
+  if (!checkPermi(['order:store-order:guest-cash'])) return
+  const status = await getVietQrStatus().catch(() => undefined)
+  if (!status) return
+  payosEnabled.value = status.mode === 'payos'
+  pendingTransfers.value = status.pending
 }
-const canViewVietQrReview = computed(() => (vietQrEnabled || payosEnabled.value) && canViewCashShift.value)
+void loadVietQrStatus()
+// Tiền không khớp có thể tới bất cứ lúc nào, nên số trên tab phải tự cập nhật.
+const vietQrTimer = window.setInterval(() => { if (!document.hidden && payosEnabled.value) void loadVietQrStatus() }, 60_000)
+onUnmounted(() => window.clearInterval(vietQrTimer))
+// Tắt payOS mà còn khoản treo thì vẫn phải có lối vào để xử lý.
+const canViewVietQrReview = computed(() => (vietQrEnabled || payosEnabled.value || pendingTransfers.value > 0) && canViewCashShift.value)
 const orderStatus = ref('')
 const payStatus = ref('')
 

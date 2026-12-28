@@ -87,13 +87,16 @@ public class SplitPaymentService {
         var lines = payments.lines(orderId);
         long gross = gross(lines);
         long total = order.total().longValueExact();
+        var paid = payments.list(orderId);
+        // Đã có lần thu theo số tiền thì không biết khách trả cho ly nào, nên chỉ thu nốt phần còn lại.
+        boolean byItems = paid.stream().noneMatch(payment -> payment.lines().isEmpty());
         return new Detail(orderId, order.orderId(), order.numberId(), order.paymentStatus(), Long.toString(gross),
                 Long.toString(Math.max(0, gross - total)), Long.toString(total), money(order.collected()),
                 money(order.total().subtract(order.collected())),
-                order.open() && gross >= total && enabledShops.contains(shopId),
+                order.open() && byItems && gross >= total && enabledShops.contains(shopId),
                 lines.stream().map(line -> new DetailLine(line.id(), line.name(), line.options(), line.note(),
                         Long.toString(line.price()), line.quantity(), line.paid())).toList(),
-                payments.list(orderId).stream().map(SplitPaymentService::view).toList());
+                paid.stream().map(SplitPaymentService::view).toList());
     }
 
     /**

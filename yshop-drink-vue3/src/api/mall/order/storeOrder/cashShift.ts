@@ -39,6 +39,12 @@ export interface CurrentShift {
   outside: { entries: number; net: string }
   unpaidOrders: number
   awaitingRefunds: number
+  /** Chuyển khoản ghi hôm nay khi không có ca mở, gồm tiền payOS báo sau khi đóng ca. */
+  outsideTransfers: { entries: number; net: string }
+  /** Đơn khách đang mở mã VietQR, tiền có thể tới sau khi đóng ca. */
+  openCodes: number
+  /** Khoản VietQR chưa xử lý. */
+  pendingTransfers: number
 }
 
 export interface OrderSlip {

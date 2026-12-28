@@ -75,17 +75,22 @@ class OrderPayments {
         return seq;
     }
 
-    /** Mọi ly chưa trả, thu đúng số tiền còn lại của đơn. */
+    /**
+     * Mọi ly chưa trả, thu đúng số tiền còn lại của đơn. Tiền món là phần chưa lần thu nào nhận, vì có thể đã có lần thu theo số
+     * tiền mà không gắn với món, như khách chuyển thiếu qua VietQR. Nhờ vậy giảm giá của các lần cộng lại vẫn đúng giảm giá của đơn.
+     */
     Part rest(Long orderId, BigDecimal remaining) {
         var quantities = new HashMap<Long, Integer>();
-        long items = 0;
+        long gross = 0;
         for (var line : lines(orderId)) {
+            gross += line.price() * line.quantity();
             if (line.unpaid() > 0) {
                 quantities.put(line.id(), line.unpaid());
-                items += line.price() * line.unpaid();
             }
         }
-        return new Part(quantities, BigDecimal.valueOf(items), remaining, null, null);
+        var taken = jdbc.queryForObject("SELECT COALESCE(SUM(items_amount),0) FROM yshop_store_order_payment WHERE order_id=?",
+                BigDecimal.class, orderId);
+        return new Part(quantities, BigDecimal.valueOf(gross).subtract(taken), remaining, null, null);
     }
 
     /** Phương thức của cả đơn: giữ đúng tên khi mọi lần thu cùng một cách, ngược lại là {@link PayTypeEnum#MIXED}. */
@@ -101,7 +106,10 @@ class OrderPayments {
         }
     }
 
-    /** {@code items} là tiền món trước giảm giá, {@code amount} là số phải thu. Khóa yêu cầu trống khi thu phần còn lại. */
+    /**
+     * {@code items} là tiền món trước giảm giá, {@code amount} là số phải thu. Khóa yêu cầu trống khi thu phần còn lại.
+     * {@code quantities} trống khi thu theo số tiền, không theo món.
+     */
     record Part(Map<Long, Integer> quantities, BigDecimal items, BigDecimal amount, String requestKey, String requestHash) {}
 
     record Payment(int seq, String method, BigDecimal items, BigDecimal discount, BigDecimal amount, BigDecimal tendered,

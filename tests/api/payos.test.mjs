@@ -271,12 +271,150 @@ test('Màn kiểm tra thấy số gọi món, số cần thu và ghi chú đư�
   const path = base + 'guest-vietqr-review'; const list = () => admin('GET', `${path}?shopId=${SHOP}&reviewed=false&pageNo=1&pageSize=20`, { token: cashier })
   const row = check(await list()).list.find(({ reference }) => reference === 'FT-' + made.id)
   assert.deepEqual([row.orderNumber, row.amount, row.expectedAmount, row.reason], [made.data.numberId, '50000', '60000', 'AMOUNT_SHORT'])
-  check(await admin('PUT', path, { token: cashier, body: { id: row.id, shopId: SHOP, reason: 'Khách trả thêm tiền mặt' } })); assert.ok(!check(await list()).list.some(({ id }) => id === row.id))
-  assert.equal(check(await admin('GET', path + '/mode', { token: cashier })), 'payos'); check(await admin('GET', path + '/mode', { token: barista }), 403)
+  check(await admin('PUT', path, { token: cashier, body: { id: row.id, shopId: SHOP, reason: 'Đang hỏi khách' } })); assert.ok(check(await list()).list.some(({ id }) => id === row.id), 'mới ghi chú thì vẫn chưa xử lý')
+  check(await admin('PUT', path, { token: cashier, body: { id: row.id, shopId: SHOP, action: 'RETURNED', returnedAmount: '50000', returnMethod: 'bank_transfer' } })); assert.ok(!check(await list()).list.some(({ id }) => id === row.id))
+  assert.equal(check(await admin('GET', path + '/status', { token: cashier })).mode, 'payos'); check(await admin('GET', path + '/status', { token: barista }), 403)
 })
 
 test('Khách không có biên nhận, đơn quầy và đơn giao hàng không lấy được mã', { skip }, async () => {
   const made = await order(); check(await lookup({ ...made, requestId: uid() }, 'vietqr'), 404); check(await lookup({ ...made, orderId: 'x' }, 'vietqr'), 404)
   check(await app('POST', '/store/delivery/orders/vietqr', { body: { orderId: made.orderId, requestId: made.requestId } }), 403)
   check(await app('POST', '/store/table/orders/vietqr/simulated-webhook', { raw: '{}', headers: { 'X-Shop-Drink-Signature': '0'.repeat(64) } }), 403)
+})
+
+// ---- PAY-06: xử lý khoản không khớp và đối soát
+const REVIEW = base + 'guest-vietqr-review'
+const get = async (path, query = {}, token = owner) => admin('GET', `${path}?${new URLSearchParams({ shopId: SHOP, ...query })}`, { token })
+const eventId = payload => num(`SELECT id FROM yshop_store_guest_vietqr_event WHERE provider='PAYOS' AND reference_scope='${payload.data.paymentLinkId}' AND reference='${payload.data.reference}'`)
+const resolve = (id, decision, token = owner) => admin('PUT', REVIEW, { token, body: { id, shopId: SHOP, ...decision } })
+/** Tiền về không khớp. Trả về mã của khoản đó. */
+async function odd(link, change = {}) { const payload = event(link, change); const told = await notify(payload); assert.equal(told.outcome, 'REVIEW', told.reason); return eventId(payload) }
+const rowOf = async id => check(await get(REVIEW, { pageNo: 1, pageSize: 100 })).list.find(row => row.id === id)
+const split = async made => check(await get(base + 'split-payment', { id: made.id }))
+const shiftNow = async () => check(await get(base + 'cash-shift/current'))
+const openShift = async (openingCash = '100000') => {
+  const { shift } = await shiftNow(); if (shift) await closeShift(shift)
+  return check(await admin('POST', base + 'cash-shift/open', { token: owner, body: { shopId: SHOP, openingCash } }))
+}
+const closeShift = async shift => check(await admin('POST', base + 'cash-shift/close', { token: owner, body: { shopId: SHOP, shiftId: shift.id, countedCash: shift.expectedCash, expectedCash: shift.expectedCash } }))
+/** Đơn thu nhiều lần: sổ, các lần thu và đơn phải khớp nhau, tiền món và giảm giá cộng lại đúng của đơn. */
+const audit = made => assert.deepEqual(sql(`SELECT o.id FROM yshop_store_order o
+  JOIN (SELECT order_id,SUM(items_amount) i,SUM(discount) d,SUM(amount) a,SUM(items_amount-discount<>amount) bad FROM yshop_store_order_payment GROUP BY order_id) p ON p.order_id=o.id
+  WHERE o.id=${made.id} AND NOT (p.bad=0 AND p.a=o.collected_price AND p.a=(SELECT SUM(amount) FROM yshop_store_guest_cash_ledger WHERE order_id=o.id AND event_type='CAPTURE')
+    AND (o.paid=0 OR p.a=o.pay_price AND p.i=o.total_price AND p.d=o.coupon_price))`), [])
+
+test('Khách chuyển thiếu: tính vào đơn rồi thu nốt, hủy thì trả đúng cách từng phần', { skip }, async () => {
+  const { made, link } = await ready(); const id = await odd(link, { amount: 40000 })
+  const row = await rowOf(id); assert.deepEqual([row.reason, row.due, row.resolvable, row.recordedByHand, row.handled], ['AMOUNT_SHORT', '60000', true, null, null])
+  check(await resolve(id, { action: 'APPLY', orderId: made.id, appliedAmount: '40000', reason: 'Khách đọc nhầm' }, cashier))
+  const shown = await receipt(made); assert.deepEqual([shown.paymentStatus, shown.remaining], ['PARTIALLY_PAID', '20000']); check(await lookup(made, 'vietqr'), 409)
+  const detail = await split(made); assert.deepEqual([detail.splittable, detail.payments[0].items, detail.payments[0].amount], [false, [], '40000']); audit(made)
+  const handled = (await rowOf(id)).handled; assert.deepEqual([handled.action, handled.orderNumber, handled.applied, handled.returned], ['APPLY', made.data.numberId, '40000', '0'])
+  check(await act(made, 'cash', { amount: '60000' }), 409); check(await act(made, 'cash', { amount: '20000', tendered: '50000' })); audit(made)
+  assert.deepEqual([paid(made), ledger(made).map(row => row.slice(1, 3))], [['1', 'mixed', '1'], [['bank_transfer', '40000'], ['cash', '20000']]])
+  const slip = check(await admin('POST', base + 'order-slip/print', { token: owner, body: { id: made.id, shopId: SHOP } })); assert.deepEqual(slip.payments.map(({ amount }) => amount), ['40000', '20000'])
+  const canceled = check(await cancel(made, 'PAID', 'as_paid')); assert.equal(canceled.refundedAmount, '60000')
+  assert.deepEqual(ledger(made).filter(([type]) => type === 'REFUND').map(row => row.slice(1, 3)), [['bank_transfer', '40000'], ['cash', '20000']])
+})
+
+test('Đơn có giảm giá, chuyển thiếu hai lần rồi thu nốt vẫn đúng tiền món và giảm giá', { skip }, async () => {
+  const total = 60000 - Math.round(60000 * 1251 / 10000); const made = await tableOrder({ items: [{ item: product({ price: 30000 }), quantity: 2 }], total, voucherCode: 'VND06TEST' }); check(made)
+  const link = linkOf(await qr(made)); const [a, b] = [await odd(link, { amount: 20000 }), await odd(link, { amount: 32000 })]
+  check(await resolve(a, { action: 'APPLY', orderId: made.id, appliedAmount: '20000' })); audit(made)
+  // Khoản thứ hai vượt số còn lại một chút: phần dư phải trả lại ngay.
+  const due = total - 20000; assert.equal((await rowOf(b)).due, String(due)); const applied = Math.min(32000, due)
+  check(await resolve(b, { action: 'APPLY', orderId: made.id, appliedAmount: String(applied), ...(applied < 32000 ? { returnedAmount: String(32000 - applied), returnMethod: 'bank_transfer' } : {}) })); audit(made)
+  if (due > 32000) check(await act(made, 'cash', { amount: String(due - 32000) }))
+  audit(made); assert.equal(paid(made)[0], '1')
+})
+
+test('Khách chuyển thừa: ghi đủ đơn, trả phần dư bằng tiền mặt thì trừ két', { skip }, async () => {
+  const shift = await openShift('5000'); const { made, link } = await ready(); const id = await odd(link, { amount: 70000 }); const decision = { action: 'APPLY', orderId: made.id, appliedAmount: '60000', returnedAmount: '10000', returnMethod: 'cash' }
+  for (const change of [{ returnedAmount: undefined }, { returnMethod: undefined }, { returnedAmount: '9000' }]) check(await resolve(id, { ...decision, ...change }), 400)
+  check(await resolve(id, decision), 409); assert.deepEqual([paid(made)[0], ledger(made), (await rowOf(id)).reviewed], ['0', [], false], 'két không đủ tiền thì không ghi gì')
+  check(await admin('POST', base + 'cash-shift/movement', { token: owner, body: { shopId: SHOP, shiftId: shift.id, direction: 'IN', amount: '20000', reason: 'Thêm tiền lẻ', requestId: uid() } }))
+  const results = await Promise.all(Array.from({ length: 5 }, () => resolve(id, decision))); results.forEach(result => assert.equal(check(result).outsideShift, false))
+  const { shift: now } = await shiftNow(); assert.deepEqual([now.otherOut, now.expectedCash, now.totals.transfer.gross], ['10000', '15000', '60000']); assert.equal(ledger(made).length, 1); assert.deepEqual(paid(made).slice(0, 2), ['1', 'bank_transfer'])
+})
+
+test('Trả lại hết: chuyển khoản không đụng sổ, tiền mặt khi chưa mở ca được báo rõ', { skip }, async () => {
+  const { shift } = await shiftNow(); if (shift) await closeShift(shift)
+  const { made, link } = await ready(); check(await cash(made)); const outside = (await shiftNow()).outside; const before = ledger(made); const [a, b] = [await odd(link), await odd(link, { amount: 5000 })]
+  assert.equal(check(await resolve(a, { action: 'RETURNED', returnedAmount: '60000', returnMethod: 'bank_transfer' })).outsideShift, false)
+  assert.equal(check(await resolve(b, { action: 'RETURNED', returnedAmount: '5000', returnMethod: 'cash' })).outsideShift, true); assert.deepEqual(ledger(made), before)
+  const after = (await shiftNow()).outside; assert.deepEqual([after.entries - outside.entries, after.net - outside.net], [1, -5000], 'người đếm két thấy khoản trả ngoài ca')
+})
+
+test('Thu ngân đã ghi tay: nối đúng một giao dịch, giao dịch thứ hai phải trả lại', { skip }, async () => {
+  const { made, link } = await ready(); check(await act(made, 'transfer', { amount: '60000' })); const [a, b] = [await odd(link), await odd(link)]
+  assert.deepEqual([(await rowOf(a)).recordedByHand, (await rowOf(a)).due], ['60000', null])
+  const results = await Promise.all([a, b].map(id => resolve(id, { action: 'RECORDED', orderId: made.id, appliedAmount: '60000' }))); assert.deepEqual(results.map(({ code }) => code).sort(), [0, 409])
+  const left = results[0].code ? a : b; assert.equal((await rowOf(left)).recordedByHand, null); check(await resolve(left, { action: 'RETURNED', returnedAmount: '60000', returnMethod: 'bank_transfer' })); assert.equal(ledger(made).length, 1)
+  const auto = await ready(); await notify(event(auto.link)); const again = await odd(auto.link); check(await resolve(again, { action: 'RECORDED', orderId: auto.made.id, appliedAmount: '60000' }), 409, 'khoản payOS tự ghi không phải khoản ghi tay')
+})
+
+test('Không tra ra đơn thì chọn đơn khác; sai đơn, sai quyền, số cũ đều bị từ chối', { skip }, async () => {
+  const { link } = await ready(); const target = await order(); const id = await odd({ ...link, orderCode: 778, id: uid() }, { amount: 60000 }); const decision = { action: 'APPLY', orderId: target.id, appliedAmount: '60000' }
+  assert.deepEqual([(await rowOf(id)).orderNumber, (await rowOf(id)).due], [null, null])
+  check(await resolve(id, decision, barista), 403); check(await resolve(id, { ...decision, orderId: 999999999 }), 404); check(await resolve(id, { ...decision, orderId: undefined }), 400)
+  check(await resolve(id, { ...decision, appliedAmount: '50000' }), 409); check(await resolve(id, { action: 'NOTE' }), 400); check(await resolve(id, { action: 'NOTE', reason: 'a\nb' }), 400); check(await resolve(id, { action: 'XOA' }), 400)
+  const canceled = await order(); check(await cancel(canceled, 'UNPAID')); check(await resolve(id, { ...decision, orderId: canceled.id }), 409)
+  check(await resolve(id, { action: 'NOTE', reason: 'Đang hỏi khách' })); check(await resolve(id, { action: 'NOTE', reason: 'Khác' }), 409)
+  check(await resolve(id, { ...decision, reason: 'Khách bàn bên' })); const row = await rowOf(id); assert.deepEqual([row.reviewReason, row.handled.action], ['Đang hỏi khách · Khách bàn bên', 'APPLY'])
+  check(await resolve(id, decision)); check(await resolve(id, { action: 'RETURNED', returnedAmount: '60000', returnMethod: 'cash' }), 409); check(await resolve(id, { action: 'NOTE', reason: 'x' }), 409); assert.equal(ledger(target).length, 1)
+  const settled = await ready(); const good = event(settled.link); await notify(good); check(await resolve(eventId(good), { action: 'NOTE', reason: 'x' }), 404)
+})
+
+test('Xử lý cùng lúc với thu tiền, giao dịch mới và trả tiền mặt: không ghi thừa, không khóa chéo', { skip }, async () => {
+  await openShift('1000000')
+  for (let round = 0; round < 12; round++) {
+    const { made, link } = await ready(); const [a, b] = [await odd(link, { amount: 40000 }), await odd(link, { amount: 30000 })]; const other = await order(); const over = await ready(); const extra = await odd(over.link, { amount: 61000 })
+    const results = await Promise.all([resolve(a, { action: 'APPLY', orderId: made.id, appliedAmount: '40000' }), resolve(b, { action: 'APPLY', orderId: made.id, appliedAmount: '30000' }), cash(made), notify(event(link)), cash(other),
+      resolve(extra, { action: 'APPLY', orderId: over.made.id, appliedAmount: '60000', returnedAmount: '1000', returnMethod: 'cash' })])
+    for (const result of results) assert.ok(result.outcome ? result.http === 200 : [0, 409].includes(result.code), JSON.stringify(result).slice(0, 200))
+    assert.equal(results[4].code, 0); assert.equal(results[5].code, 0)
+    const sum = num(`SELECT COALESCE(SUM(amount),0) FROM yshop_store_guest_cash_ledger WHERE order_id=${made.id} AND event_type='CAPTURE'`); assert.ok(sum > 0 && sum <= 60000, String(sum)); audit(made)
+    assert.equal(Number(paid(made)[0]), Number(sum === 60000))
+  }
+})
+
+test('Bảng đối soát ngày: tiền nhận bằng tổng các nơi tiền đã đi', { skip }, async () => {
+  const day = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10); const read = async () => check(await get(REVIEW + '/day', { day, pageNo: 1, pageSize: 5 }))
+  const balance = ({ summary: s }) => assert.equal(Number(s.received), ['matched', 'applied', 'returned', 'noted', 'pending'].reduce((sum, key) => sum + Number(s[key]), 0))
+  const before = await read(); balance(before); const { made, link } = await ready(); await notify(event(link)); const [a, b, c] = [await odd(link, { amount: 1000 }), await odd(link, { amount: 2000 }), await odd(link, { amount: 3000 })]
+  check(await resolve(a, { action: 'RETURNED', returnedAmount: '1000', returnMethod: 'bank_transfer' })); check(await resolve(b, { action: 'NOTE', reason: 'Hỏi khách' })); check(await cancel(made, 'PAID', 'bank_transfer'))
+  const now = await read(); balance(now); const delta = key => Number(now.summary[key]) - Number(before.summary[key])
+  assert.deepEqual(['entries', 'received', 'matched', 'returned', 'noted', 'pending', 'sentOut'].map(delta), [4, 66000, 60000, 1000, 2000, 3000, 61000])
+  assert.deepEqual([now.transactions.list.length, now.transactions.list[0].id, now.transactions.total - before.transactions.total], [5, c, 4]); check(await get(REVIEW + '/day', { day: '2026-13-01' }), 400)
+  assert.deepEqual((await read()).transactions.list.find(row => row.reference && row.outcome === 'SETTLED').handled, null)
+})
+
+test('Tiền payOS báo sau khi đóng ca không đổi ca đã chốt, và được báo khi đóng ca', { skip }, async () => {
+  await openShift(); const { made, link } = await ready(); const waiting = await shiftNow(); assert.ok(waiting.openCodes >= 1); const pending = waiting.pendingTransfers
+  const other = await ready(); const id = await odd(other.link, { amount: 100 }); assert.equal((await shiftNow()).pendingTransfers, pending + 1)
+  assert.ok(check(await get(REVIEW + '/status')).pending >= pending + 1)
+  const closed = await closeShift((await shiftNow()).shift); const outside = (await shiftNow()).outsideTransfers; assert.deepEqual(await notify(event(link)), SETTLED)
+  const history = check(await get(base + 'cash-shift/history', { pageNo: 1, pageSize: 5 })).list.find(row => row.id === closed.id); assert.deepEqual([history.totals.transfer, history.expectedCash], [closed.totals.transfer, closed.expectedCash])
+  const after = (await shiftNow()).outsideTransfers; assert.deepEqual([after.entries - outside.entries, after.net - outside.net], [1, 60000]); assert.equal(paid(made)[0], '1')
+  await openShift(); check(await resolve(id, { action: 'APPLY', orderId: other.made.id, appliedAmount: '100' })); assert.equal((await shiftNow()).shift.totals.transfer.gross, '100', 'xử lý ở ca nào thì tính vào ca đó')
+})
+
+test('Một khoản ghi tay nhận nhiều lần chuyển, và nhận khoản chuyển dư kèm trả lại', { skip }, async () => {
+  const { made, link } = await ready(); check(await act(made, 'transfer', { amount: '60000' })); const [a, b, c] = [await odd(link, { amount: 40000 }), await odd(link, { amount: 20000 }), await odd(link, { amount: 1000 })]
+  check(await resolve(a, { action: 'RECORDED', orderId: made.id, appliedAmount: '40000' })); assert.equal((await rowOf(b)).recordedByHand, '20000')
+  check(await resolve(b, { action: 'RECORDED', orderId: made.id, appliedAmount: '20000' })); check(await resolve(c, { action: 'RECORDED', orderId: made.id, appliedAmount: '1000' }), 409); assert.equal(ledger(made).length, 1)
+  const over = await ready(); check(await act(over.made, 'transfer', { amount: '60000' })); const id = await odd(over.link, { amount: 70000 }); const decision = { action: 'RECORDED', orderId: over.made.id, appliedAmount: '60000' }
+  check(await resolve(id, decision), 400); check(await resolve(id, { ...decision, returnedAmount: '10000', returnMethod: 'bank_transfer' })); const { handled } = await rowOf(id); assert.deepEqual([handled.applied, handled.returned], ['60000', '10000']); assert.deepEqual(ledger(over.made).map(row => row[2]), ['60000'])
+})
+
+test('Hai nhân viên cùng xử lý một khoản: người sau được báo, không nhận là đã xong', { skip }, async () => {
+  const { link } = await ready(); const id = await odd(link, { amount: 1000 }); const decision = { action: 'RETURNED', returnedAmount: '1000', returnMethod: 'bank_transfer' }
+  const results = await Promise.all([owner, cashier].map(token => resolve(id, decision, token))); assert.deepEqual(results.map(({ code }) => code).sort(), [0, 409]); assert.match(results.find(({ code }) => code).msg, /đã xử lý khoản này trước.*nhận hai lần/)
+  check(await resolve(id, decision, results[0].code ? cashier : owner)); const item = check(await get(REVIEW + '/item', { id })); assert.deepEqual([item.handled.action, item.handled.returned], ['RETURNED', '1000']); check(await get(REVIEW + '/item', { id: 999999999 }), 404)
+})
+
+test('Tìm đơn nhận tiền theo số gọi món, bỏ đơn đã thu và đơn 0 đồng', { skip }, async () => {
+  const open = await order(); const done = await order(); check(await cash(done)); const free = await tableOrder({ items: [{ item: product({ price: 0 }) }] }); check(free)
+  const find = async number => check(await get(REVIEW + '/payable', { number })).map(({ id }) => id); assert.deepEqual(await find(open.data.numberId), [open.id]); for (const each of [done, free]) assert.ok(!(await find(each.data.numberId)).includes(each.id))
+  assert.ok((await find('')).includes(open.id)); check(await get(REVIEW + '/payable', { number: "1' OR 1" }), 400); check(await get(REVIEW + '/payable', {}, barista), 403)
 })

@@ -69,7 +69,7 @@
                   <span class="desk-subtle">
                     {{ formatDate(new Date(payment.paidAt), 'HH:mm DD/MM') }}<template v-if="payment.cashier"> · {{ payment.cashier }}</template>
                   </span>
-                  <span class="desk-subtle">{{ payment.items.map((item) => `${item.quantity} × ${item.name}`).join(', ') }}</span>
+                  <span class="desk-subtle">{{ payment.items.length ? payment.items.map((item) => `${item.quantity} × ${item.name}`).join(', ') : 'Theo số tiền khách chuyển, không theo món' }}</span>
                   <span v-if="payment.tendered" class="desk-subtle">
                     Khách đưa {{ formatMoney(payment.tendered, 'VND') }}, thối {{ formatMoney(payment.change ?? '0', 'VND') }}
                   </span>

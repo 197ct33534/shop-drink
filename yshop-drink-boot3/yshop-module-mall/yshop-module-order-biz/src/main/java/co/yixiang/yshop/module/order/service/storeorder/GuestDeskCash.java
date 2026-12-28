@@ -15,6 +15,7 @@ import java.math.BigInteger;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -142,6 +143,22 @@ public class GuestDeskCash {
     /** Khoản chuyển đủ tiền do payOS báo. Không có nhân viên thao tác nên ghi {@link #AUTOMATIC}. */
     void captureAutomatic(DueOrder order, Long shopId, LocalDateTime now) {
         record(order, shopId, AUTOMATIC, null, PayTypeEnum.BANK_TRANSFER, now, openShift.lock(shopId), null);
+    }
+
+    /**
+     * Tính một khoản chuyển khoản đã nhận vào đơn, theo số tiền chứ không theo món, và trả về mã bút toán.
+     * Chưa đủ thì đơn thành thu một phần. {@code amount} không vượt số còn phải thu.
+     */
+    Long captureReceived(DueOrder order, Long shopId, Long actorId, BigDecimal amount, LocalDateTime now) {
+        Long shiftId = openShift.lock(shopId);
+        if (amount.compareTo(order.due()) == 0) {
+            record(order, shopId, actorId, null, PayTypeEnum.BANK_TRANSFER, now, shiftId, null);
+        } else {
+            recordPart(order, shopId, actorId, new OrderPayments.Part(Map.of(), amount, amount, null, null), null,
+                    PayTypeEnum.BANK_TRANSFER, now, shiftId, null);
+        }
+        return jdbc.queryForObject("SELECT MAX(id) FROM yshop_store_guest_cash_ledger WHERE order_id=? AND event_type='CAPTURE'",
+                Long.class, order.id());
     }
 
     DueOrder lock(Long orderId, Long shopId, String scope) {

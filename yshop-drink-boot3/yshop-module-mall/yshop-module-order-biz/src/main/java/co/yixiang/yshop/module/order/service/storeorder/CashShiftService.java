@@ -10,6 +10,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -43,6 +44,7 @@ public class CashShiftService {
     private final JdbcTemplate jdbc;
     private final GuestDeskOrderQuery guestOrders;
     private final GuestDeskCash cash;
+    private final PayosChannels payos;
 
     @Transactional(readOnly = true)
     public Current current(Long requestedShop) {
@@ -55,18 +57,34 @@ public class CashShiftService {
                 rs.getObject("closed_at", LocalDateTime.class)), shopId).stream().findFirst().orElse(null);
         // Khoản ghi hôm nay mà không thuộc ca nào. Không cộng vào ca, để chủ quán tự quyết định cách xử lý.
         var outside = jdbc.queryForObject("""
-                SELECT COUNT(*) AS entries, COALESCE(SUM(IF(event_type='CAPTURE', amount, -amount)),0) AS net
-                FROM yshop_store_guest_cash_ledger
-                WHERE shop_id=? AND shift_id IS NULL AND method='cash' AND currency='VND' AND occurred_at>=?
+                SELECT COUNT(*) AS entries, COALESCE(SUM(net),0) AS net FROM (
+                    SELECT IF(event_type='CAPTURE', CAST(amount AS SIGNED), -CAST(amount AS SIGNED)) AS net FROM yshop_store_guest_cash_ledger
+                    WHERE shop_id=? AND shift_id IS NULL AND method='cash' AND currency='VND' AND occurred_at>=?
+                    UNION ALL
+                    SELECT -CAST(r.returned_amount AS SIGNED) FROM yshop_store_guest_vietqr_review r
+                    JOIN yshop_store_guest_vietqr_event e ON e.id=r.event_id
+                    WHERE e.shop_id=? AND r.outside_shift=1 AND r.reviewed_at>=?) entries
                 """, (rs, row) -> new Outside(rs.getLong("entries"), money(rs.getBigDecimal("net"))),
-                shopId, LocalDate.now().atStartOfDay());
+                shopId, LocalDate.now().atStartOfDay(), shopId, LocalDate.now().atStartOfDay());
         var waiting = jdbc.queryForObject("""
                 SELECT COUNT(CASE WHEN paid=0 AND status>=0 THEN 1 END) AS unpaid,
                        COUNT(CASE WHEN status=-2 AND refund_status=1 AND pay_type IN ('cash','bank_transfer','mixed') THEN 1 END) AS refunds
                 FROM yshop_store_order
                 WHERE shop_id=? AND uid=0 AND currency='VND' AND %s AND COALESCE(is_system_del,0)=0
                 """.formatted(GuestOrderScope.DESK), (rs, row) -> new long[]{rs.getLong("unpaid"), rs.getLong("refunds")}, shopId);
-        return new Current(shift, last, outside, waiting[0], waiting[1]);
+        // Tiền payOS báo muộn, sau khi đóng ca, cũng nằm ở đây. Ca đã đóng giữ nguyên số.
+        var outsideTransfers = jdbc.queryForObject("""
+                SELECT COUNT(*) AS entries, COALESCE(SUM(IF(event_type='CAPTURE', amount, -amount)),0) AS net
+                FROM yshop_store_guest_cash_ledger
+                WHERE shop_id=? AND shift_id IS NULL AND method='bank_transfer' AND currency='VND' AND occurred_at>=?
+                """, (rs, row) -> new Outside(rs.getLong("entries"), money(rs.getBigDecimal("net"))),
+                shopId, LocalDate.now().atStartOfDay());
+        long openCodes = jdbc.queryForObject("""
+                SELECT COUNT(DISTINCT l.order_id) FROM yshop_store_payos_link l JOIN yshop_store_order o ON o.id=l.order_id
+                WHERE l.shop_id=? AND l.status='PENDING' AND l.expires_at>? AND o.paid=0 AND o.status>=0
+                """, Long.class, shopId, now());
+        long pending = GuestVietQrReview.pending(jdbc, payos, shopId);
+        return new Current(shift, last, outside, waiting[0], waiting[1], outsideTransfers, openCodes, pending);
     }
 
     // READ_COMMITTED: kiểm tra vai trò đọc cơ sở dữ liệu trước khi khóa. Với mức mặc định, các lần đọc sau khóa
@@ -115,6 +133,25 @@ public class CashShiftService {
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """, shiftId, actorId, direction.name(), value, text, key, now());
         return report(shiftId);
+    }
+
+    /** Tiền mặt trả khách ngoài đơn hàng, trong giao dịch của nơi gọi. Trả về false khi chưa mở ca nên không có két để trừ. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean payOut(Long shopId, Long actorId, BigDecimal amount, String reason, String key) {
+        var open = jdbc.queryForList("SELECT id FROM yshop_store_cash_shift WHERE shop_id=? AND open_marker=1 FOR UPDATE",
+                Long.class, shopId);
+        if (open.isEmpty()) {
+            return false;
+        }
+        Long shiftId = open.get(0);
+        if (amount.compareTo(new BigDecimal(report(shiftId).expectedCash())) > 0) {
+            throw exception(NOT_ENOUGH);
+        }
+        jdbc.update("""
+                INSERT INTO yshop_store_cash_movement (shift_id, actor_id, direction, amount, reason, request_key, occurred_at)
+                VALUES (?, ?, 'OUT', ?, ?, ?, ?)
+                """, shiftId, actorId, amount, reason, key, now());
+        return true;
     }
 
     /**
@@ -242,10 +279,15 @@ public class CashShiftService {
 
     public record Movement(Direction direction, String amount, String reason, String actor, LocalDateTime occurredAt) {}
 
-    public record Current(Report shift, LastClose lastClose, Outside outside, long unpaidOrders, long awaitingRefunds) {}
+    /**
+     * {@code openCodes} là số đơn khách đang mở mã VietQR, tiền có thể tới sau khi đóng ca.
+     * {@code pendingTransfers} là số khoản VietQR chưa xử lý.
+     */
+    public record Current(Report shift, LastClose lastClose, Outside outside, long unpaidOrders, long awaitingRefunds,
+                          Outside outsideTransfers, long openCodes, long pendingTransfers) {}
 
     public record LastClose(String countedCash, LocalDateTime closedAt) {}
 
-    /** Tiền mặt ghi hôm nay khi không có ca mở. */
+    /** Các khoản ghi hôm nay khi không có ca mở. */
     public record Outside(long entries, String net) {}
 }
