@@ -239,7 +239,7 @@ Sau đó dừng máy chủ, đổi tên cơ sở dữ liệu trong `YSHOP_DB_URL
 Bộ cài ở mục 2 chỉ dành cho quán mới. Với quán đã có dữ liệu:
 
 1. Chọn lúc quán đóng cửa. Dừng máy chủ rồi chạy `sao-luu.ps1`.
-2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có màn **Bán tại quầy** cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
+2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có màn **Bán tại quầy** cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Bản có ca bán hàng và phiếu tính tiền cần `pos-10-cash-shift.sql`. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
 
    ```powershell
    & "$bin\mysql.exe" --login-path=saoluu --default-character-set=utf8mb4 --execute="SOURCE D:/shop-drink/sql/pos-06-counter-order.sql" shop_drink
@@ -249,7 +249,7 @@ Bộ cài ở mục 2 chỉ dành cho quán mới. Với quán đã có dữ li�
 
 Muốn dừng nhận đơn tại quầy ở một chi nhánh, bỏ mã chi nhánh khỏi `YSHOP_COUNTER_ORDER_SHOP_IDS` rồi khởi động lại. Các đơn đã nhận vẫn pha, thu và hủy được.
 
-Khi phải quay lại bản cũ, thay tệp jar và giữ nguyên các cột mới. Trước đó, ghi nhận hết các đơn **Chờ hoàn tiền** vì bản cũ không có nút này. Bản cũ không đọc được đơn mang đi. Lúc nâng cấp lại, chạy `pos-06-counter-order.sql` thêm một lần để phân loại các đơn bản cũ đã ghi.
+Khi phải quay lại bản cũ, thay tệp jar và giữ nguyên các cột mới. Trước đó, ghi nhận hết các đơn **Chờ hoàn tiền** vì bản cũ không có nút này, và đóng ca đang mở vì khoản thu bản cũ ghi sẽ nằm ngoài ca. Bản cũ không đọc được đơn mang đi. Lúc nâng cấp lại, chạy `pos-06-counter-order.sql` thêm một lần để phân loại các đơn bản cũ đã ghi.
 
 ## 8. Ngày đầu của chủ quán
 
@@ -263,7 +263,7 @@ Làm theo đúng thứ tự vì biểu mẫu chi nhánh cần có sẵn tài kho
    | Vai trò | Làm được | Không làm được |
    | --- | --- | --- |
    | Quản lý chi nhánh | Tổng quan, đơn, pha chế, thu tiền, hủy đơn, đối soát ca, xuất Excel, thực đơn, bàn và QR | Thêm nhân viên, đổi vai trò, tạo chi nhánh |
-   | Thu ngân | Bán tại quầy, xem đơn, thu tiền mặt, ghi nhận chuyển khoản, hủy đơn, ghi nhận đã trả tiền khách, đối soát ca | Pha chế, sửa món, nhân viên |
+   | Thu ngân | Bán tại quầy, xem đơn, thu tiền mặt, ghi nhận chuyển khoản, hủy đơn, ghi nhận đã trả tiền khách, in phiếu, mở và đóng ca | Pha chế, sửa món, nhân viên |
    | Pha chế | Hàng đợi pha chế, in tem ly | Mọi việc về tiền, sửa món, nhân viên |
 
 3. **Cửa hàng → Chi nhánh → Thêm.** Nhập tên, địa chỉ, giờ mở cửa và ảnh.

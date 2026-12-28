@@ -75,6 +75,17 @@ test('Hai nhân viên cùng thu bằng hai phương thức chỉ tạo một bú
   assert.equal(ledger(order).length, 1)
 })
 
+test('Chủ quán bấm thu và hủy nhiều lần cùng lúc: mọi lần đều nhận đúng kết quả đã ghi', async () => {
+  for (let round = 0; round < 3; round++) {
+    const order = await counter()
+    const captures = await Promise.all(Array.from({ length: 6 }, () => cash(order, '50000', owner)))
+    captures.forEach(result => assert.deepEqual(check(result), captures[0].data))
+    const cancels = await Promise.all(Array.from({ length: 6 }, () => cancel(order, 'PAID', 'cash')))
+    cancels.forEach(result => assert.deepEqual(check(result), cancels[0].data))
+    assert.equal(ledger(order).length, 2)
+  }
+})
+
 test('Chỉ báo đã hoàn khi nhân viên xác nhận đã trả tiền', async () => {
   const order = await counter({ quantity: 2 }); check(await transfer(order))
   const waiting = check(await cancel(order, 'PAID'))

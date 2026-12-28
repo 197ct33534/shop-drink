@@ -147,6 +147,9 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column v-if="canPrintSlip" label="Phiếu" min-width="100">
+        <template #default="{ row }"><PrintSlipButton link :order-id="row.id" :shop-id="row.shopId" /></template>
+      </el-table-column>
       <el-table-column v-if="canCancel" label="Hủy đơn" min-width="145">
         <template #default="{ row }">
           <el-button
@@ -247,6 +250,7 @@ import DeskEmpty from './guestDesk/DeskEmpty.vue'
 import CollectCashDialog from './guestDesk/CollectCashDialog.vue'
 import RefundChoice, { type RefundDecision } from './guestDesk/RefundChoice.vue'
 import RefundDialog from './guestDesk/RefundDialog.vue'
+import PrintSlipButton from './slip/PrintSlipButton.vue'
 import {
   awaitsRefund,
   paymentLabel,
@@ -263,6 +267,7 @@ const props = defineProps<{ queue?: boolean; history?: boolean }>()
 const route = useRoute()
 const canPrepare = computed(() => props.queue && checkPermi(['order:store-order:guest-prepare']))
 const canCollectCash = computed(() => !props.queue && !props.history && checkPermi(['order:store-order:guest-cash']))
+const canPrintSlip = computed(() => !props.queue && checkPermi(['order:store-order:guest-cash']))
 const canCancel = computed(() => !props.queue && checkPermi(['order:store-order:guest-cancel']))
 const message = useMessage()
 const preparingId = ref<number>()

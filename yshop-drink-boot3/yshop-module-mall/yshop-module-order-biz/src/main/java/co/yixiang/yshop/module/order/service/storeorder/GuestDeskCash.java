@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -32,16 +33,19 @@ public class GuestDeskCash {
 
     private final JdbcTemplate jdbc;
     private final GuestDeskOrderQuery guestOrders;
+    private final OpenShift openShift;
 
     @Value("${YSHOP_GUEST_VIETQR_MODE:off}")
     private String vietQrMode;
 
-    @Transactional
+    // READ_COMMITTED: kiểm tra vai trò đọc cơ sở dữ liệu trước khi khóa. Với mức mặc định, các lần đọc sau khóa
+    // vẫn thấy dữ liệu từ lúc đó và bỏ sót khoản người khác vừa ghi.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Capture capture(Long orderId, Long requestedShop, String amount, String tendered, PayTypeEnum method) {
         return capture(orderId, requestedShop, amount, tendered, method, false);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Capture captureDelivery(Long orderId, Long requestedShop, String amount, String tendered, PayTypeEnum method) {
         return capture(orderId, requestedShop, amount, tendered, method, true);
     }
@@ -106,9 +110,9 @@ public class GuestDeskCash {
         }
         jdbc.update("""
                 INSERT INTO yshop_store_guest_cash_ledger
-                    (order_id, shop_id, actor_id, event_type, method, event_key, currency, amount, tendered, occurred_at)
-                VALUES (?, ?, ?, 'CAPTURE', ?, 'capture', 'VND', ?, ?, ?)
-                """, orderId, shopId, actorId, method.getValue(), received, handed, now);
+                    (order_id, shop_id, actor_id, event_type, method, event_key, currency, amount, tendered, occurred_at, shift_id)
+                VALUES (?, ?, ?, 'CAPTURE', ?, 'capture', 'VND', ?, ?, ?, ?)
+                """, orderId, shopId, actorId, method.getValue(), received, handed, now, openShift.lock(shopId));
         return Capture.of(orderId, received, handed, method.getValue(), now);
     }
 
@@ -131,6 +135,15 @@ public class GuestDeskCash {
         if (!to.isAfter(from) || Duration.between(from, to).compareTo(Duration.ofHours(24)) > 0) {
             throw exception(INVALID_SHIFT);
         }
+        return totals(shopId, from, to, "l.shop_id=? AND l.occurred_at>=? AND l.occurred_at<?", shopId, from, to);
+    }
+
+    /** Các khoản gắn với một ca. Lấy theo mã ca chứ không theo giờ, nên khớp với số đã chốt. */
+    Shift shiftTotals(Long shiftId, Long shopId, LocalDateTime from, LocalDateTime to) {
+        return totals(shopId, from, to, "l.shift_id=?", shiftId);
+    }
+
+    private Shift totals(Long shopId, LocalDateTime from, LocalDateTime to, String condition, Object... parameters) {
         var vietQr = "simulated".equals(vietQrMode) ? reconcileVietQr(shopId, from, to) : null;
         var entries = jdbc.query("""
                 SELECT %s AS source, l.method,
@@ -140,12 +153,12 @@ public class GuestDeskCash {
                        COUNT(CASE WHEN l.event_type='REFUND' THEN 1 END) AS refund_count
                 FROM yshop_store_guest_cash_ledger l
                 LEFT JOIN yshop_store_order o ON o.id=l.order_id
-                WHERE l.shop_id=? AND l.currency='VND' AND l.occurred_at>=? AND l.occurred_at<?
+                WHERE %s AND l.currency='VND'
                 GROUP BY source, l.method
-                """.formatted(GuestOrderScope.SOURCE), (rs, row) -> new Entry(rs.getString("source"),
+                """.formatted(GuestOrderScope.SOURCE, condition), (rs, row) -> new Entry(rs.getString("source"),
                 rs.getString("method"), rs.getBigDecimal("gross").toBigIntegerExact(),
                 rs.getBigDecimal("refunded").toBigIntegerExact(),
-                rs.getLong("capture_count"), rs.getLong("refund_count")), shopId, from, to);
+                rs.getLong("capture_count"), rs.getLong("refund_count")), parameters);
         // Các số ở cấp ngoài chỉ là tiền mặt, để thu ngân so thẳng với tiền đếm trong két.
         var cash = totals(entries, null, PayTypeEnum.CASH);
         // Cộng từ cùng các dòng trên nên tổng theo nguồn luôn khớp tổng của ca.

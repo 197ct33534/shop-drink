@@ -20,6 +20,11 @@
       <el-button :loading="loadingMenu" @click="loadMenu()">Cập nhật thực đơn</el-button>
     </div>
 
+    <p v-if="shiftMissing" class="counter__shift" role="status">
+      Chưa mở ca. Tiền thu lúc này sẽ không nằm trong ca nào.
+      <el-button link type="primary" @click="$emit('openShift')">Mở ca</el-button>
+    </p>
+
     <div class="counter__body">
       <div class="counter__menu" :aria-busy="loadingMenu">
         <div v-if="menu" class="counter__categories" role="group" aria-label="Nhóm món">
@@ -72,6 +77,7 @@
               <el-button class="desk-cta" :disabled="collecting" @click="cashDialog = true">Thu tiền mặt</el-button>
               <el-button :loading="collecting" @click="collectTransfer">Đã nhận chuyển khoản</el-button>
             </template>
+            <PrintSlipButton v-if="canCollect" class="counter__print" :order-id="opened.id" :shop-id="opened.shopId" />
             <el-button class="desk-primary" :disabled="collecting" @click="closeOrder">
               {{ cart.lines.length ? 'Quay lại giỏ hàng' : 'Tạo đơn tiếp theo' }}
             </el-button>
@@ -214,6 +220,7 @@ import {
   type GuestOrderShop,
   type GuestOrderTable
 } from '@/api/mall/order/storeOrder/guest'
+import { getCurrentShift } from '@/api/mall/order/storeOrder/cashShift'
 import DrinkCup from '@/components/DrinkCup/index.vue'
 import { normalizeDrinkName } from '@/utils/drinkVisual'
 import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
@@ -222,6 +229,7 @@ import CollectCashDialog, { type PayableOrder } from '../guestDesk/CollectCashDi
 import DeskBadge from '../guestDesk/DeskBadge.vue'
 import DeskEmpty from '../guestDesk/DeskEmpty.vue'
 import { paymentLabel, paymentTone, transferPrompt } from '../guestDesk/status'
+import PrintSlipButton from '../slip/PrintSlipButton.vue'
 import CounterItemDialog from './CounterItemDialog.vue'
 import {
   applyQuote, cartTotal, cupCount, findVariant, initialChoices, lineKey, MAX_LINES, MAX_QUANTITY, newRequestId,
@@ -229,9 +237,10 @@ import {
 } from './cart.mjs'
 import { useCounterCart } from './useCounterCart'
 
-type OpenedOrder = PayableOrder & Pick<GuestDeskOrder, 'shopId' | 'paymentStatus' | 'paymentMethod'>
+type OpenedOrder = PayableOrder & Pick<GuestDeskOrder, 'paymentStatus' | 'paymentMethod'>
 
 const props = defineProps<{ shops: GuestOrderShop[] }>()
+defineEmits<{ openShift: [] }>()
 const message = useMessage()
 const canCollect = checkPermi(['order:store-order:guest-cash'])
 const modes: { value: ServiceMode; label: string }[] = [
@@ -418,6 +427,7 @@ const send = async () => {
   } finally {
     sending.value = false
     void loadRecent()
+    void checkShift()
   }
 }
 
@@ -456,6 +466,19 @@ const startOver = async () => {
     cartError.value = 'Bấm Gửi pha chế để tạo thêm đơn mới.'
   } catch {
     cartError.value = 'Đơn trước đã được nhận. Kiểm tra Đơn quầy gần đây, hoặc bỏ giỏ hàng này.'
+  }
+}
+
+// ---- Nhắc mở ca
+const shiftMissing = ref(false)
+const checkShift = async () => {
+  const branch = shopId.value
+  if (!canCollect || branch === undefined) return
+  try {
+    const { shift } = await getCurrentShift(branch, true)
+    if (branch === shopId.value) shiftMissing.value = !shift
+  } catch {
+    // Chỉ là lời nhắc, lần sau kiểm tra lại.
   }
 }
 
@@ -538,8 +561,10 @@ watch(shopId, () => {
   categoryId.value = undefined
   cartError.value = ''
   closeOrder()
+  shiftMissing.value = false
   void loadMenu()
   void loadRecent()
+  void checkShift()
 }, { immediate: true })
 </script>
 
@@ -560,6 +585,18 @@ watch(shopId, () => {
   flex-wrap: wrap;
   gap: var(--sd-s2);
   margin-bottom: var(--sd-s3);
+}
+
+.counter__shift {
+  margin: 0 0 var(--sd-s3);
+  padding: var(--sd-s2) var(--sd-s3);
+  border-radius: var(--sd-r-sm);
+  background: var(--sd-pending-soft);
+}
+
+.counter__print,
+.counter__print :deep(.el-button) {
+  width: 100%;
 }
 
 .counter__shop {

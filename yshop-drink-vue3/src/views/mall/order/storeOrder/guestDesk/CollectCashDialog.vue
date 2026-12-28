@@ -42,7 +42,10 @@
       </template>
     </template>
     <template #footer>
-      <el-button v-if="result" type="primary" @click="visible = false">Xong</el-button>
+      <div v-if="result && order" class="cash-done">
+        <PrintSlipButton :order-id="order.id" :shop-id="order.shopId" />
+        <el-button type="primary" @click="visible = false">Xong</el-button>
+      </div>
       <template v-else>
         <el-button :disabled="saving" @click="visible = false">Quay lại</el-button>
         <el-button type="primary" :loading="saving" :disabled="change === undefined" @click="submit">
@@ -59,12 +62,13 @@ import type { GuestDeskOrder } from '@/api/mall/order/storeOrder/guest'
 /** Phần của đơn mà hộp thoại thu tiền cần, có cả ở đơn vừa tạo tại quầy. */
 export type PayableOrder = Pick<
   GuestDeskOrder,
-  'id' | 'orderId' | 'numberId' | 'tableLabel' | 'serviceMode' | 'total' | 'currency'
+  'id' | 'shopId' | 'orderId' | 'numberId' | 'tableLabel' | 'serviceMode' | 'total' | 'currency'
 >
 </script>
 
 <script setup lang="ts">
 import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
+import PrintSlipButton from '../slip/PrintSlipButton.vue'
 import { placeName } from './status'
 
 const NOTES = [10_000, 20_000, 50_000, 100_000, 200_000, 500_000]
@@ -139,6 +143,12 @@ const submit = async () => {
 
 .cash-lines__change {
   font-size: 1.35em;
+}
+
+.cash-done {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sd-s2);
 }
 
 .cash-notes {

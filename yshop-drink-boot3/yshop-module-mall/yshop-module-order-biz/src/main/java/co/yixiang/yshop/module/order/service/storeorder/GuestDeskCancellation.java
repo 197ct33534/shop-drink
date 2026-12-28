@@ -9,6 +9,7 @@ import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
@@ -37,14 +38,17 @@ public class GuestDeskCancellation {
 
     private final JdbcTemplate jdbc;
     private final GuestDeskOrderQuery guestOrders;
+    private final OpenShift openShift;
 
-    @Transactional
+    // READ_COMMITTED: kiểm tra vai trò đọc cơ sở dữ liệu trước khi khóa. Với mức mặc định, các lần đọc sau khóa
+    // vẫn thấy dữ liệu từ lúc đó và bỏ sót khoản người khác vừa ghi.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result cancel(Long orderId, Long requestedShop, String reason, String expectedPaymentStatus,
                          String expectedPreparationStatus, String refundMethod) {
         return cancel(orderId, requestedShop, reason, expectedPaymentStatus, expectedPreparationStatus, refundMethod, false);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result cancelDelivery(Long orderId, Long requestedShop, String reason, String expectedPaymentStatus,
                                  String expectedPreparationStatus, String refundMethod) {
         return cancel(orderId, requestedShop, reason, expectedPaymentStatus, expectedPreparationStatus, refundMethod, true);
@@ -131,12 +135,12 @@ public class GuestDeskCancellation {
         return result(orderId);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result refund(Long orderId, Long requestedShop, String amount, String refundMethod) {
         return refund(orderId, requestedShop, amount, refundMethod, false);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result refundDelivery(Long orderId, Long requestedShop, String amount, String refundMethod) {
         return refund(orderId, requestedShop, amount, refundMethod, true);
     }
@@ -202,9 +206,9 @@ public class GuestDeskCancellation {
     private void recordRefund(Long orderId, Long shopId, Long actorId, String method, BigDecimal amount, LocalDateTime now) {
         jdbc.update("""
                 INSERT INTO yshop_store_guest_cash_ledger
-                    (order_id, shop_id, actor_id, event_type, method, event_key, currency, amount, occurred_at)
-                VALUES (?, ?, ?, 'REFUND', ?, 'refund', 'VND', ?, ?)
-                """, orderId, shopId, actorId, method, amount, now);
+                    (order_id, shop_id, actor_id, event_type, method, event_key, currency, amount, occurred_at, shift_id)
+                VALUES (?, ?, ?, 'REFUND', ?, 'refund', 'VND', ?, ?, ?)
+                """, orderId, shopId, actorId, method, amount, now, openShift.lock(shopId));
     }
 
     /** Trả tồn cho cả đơn. Món đã bị xóa hoặc đổi tùy chọn thì không trả dòng nào, để đơn vẫn hủy và hoàn tiền được. */

@@ -256,6 +256,7 @@ try {
         'pos-05-guest-bank-transfer.sql' = "TABLE_NAME='yshop_store_guest_cash_ledger' AND COLUMN_NAME='method'"
         'pos-06-counter-order.sql' = "TABLE_NAME='yshop_store_order' AND COLUMN_NAME='order_source'"
         'pos-08-settlement.sql' = "TABLE_NAME='yshop_store_guest_label_job' AND COLUMN_NAME='note'"
+        'pos-10-cash-shift.sql' = "TABLE_NAME='yshop_store_guest_cash_ledger' AND COLUMN_NAME='shift_id'"
     }
     $missing = foreach ($file in $needed.Keys) {
         $found = Invoke-DemoMySql $config $mysql -Query "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND $($needed[$file])"

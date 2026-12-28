@@ -15,11 +15,14 @@
       </template>
     </el-tabs>
     </div>
-  <CounterSale v-if="activeName === 'guest-counter' && counterShops.length" :shops="counterShops" />
+  <CounterSale v-if="activeName === 'guest-counter' && counterShops.length" :shops="counterShops" @open-shift="activeName = 'guest-cash-shift'" />
   <GuestDeskOrders v-else-if="activeName === 'guest-unpaid'" key="guest-unpaid" />
   <GuestDeskOrders v-else-if="activeName === 'guest-history'" key="guest-history" history />
   <GuestDeliveryOrders v-else-if="activeName === 'guest-delivery' && canViewDelivery" />
-  <GuestCashShift v-else-if="activeName === 'guest-cash-shift' && canViewCashShift" />
+  <template v-else-if="activeName === 'guest-cash-shift' && canViewCashShift">
+    <CashShiftPanel />
+    <GuestCashShift />
+  </template>
   <GuestVietQrReview v-else-if="activeName === 'guest-vietqr-review' && canViewVietQrReview" />
   <template v-else>
   <ContentWrap>
@@ -281,6 +284,7 @@ import type { GuestOrderShop } from '@/api/mall/order/storeOrder/guest'
 import GuestDeskOrders from './GuestDeskOrders.vue'
 import GuestDeliveryOrders from './GuestDeliveryOrders.vue'
 import GuestCashShift from './GuestCashShift.vue'
+import CashShiftPanel from './shift/CashShiftPanel.vue'
 import GuestVietQrReview from './GuestVietQrReview.vue'
 import { checkPermi } from '@/utils/permission'
 import type { TabsPaneContext } from 'element-plus'

@@ -43,6 +43,7 @@ $required = @(
     'prn-03-guest-label-queue.sql'
     'prn-04-guest-label-attempt.sql'
     'pos-08-settlement.sql'
+    'pos-10-cash-shift.sql'
     'loc-03-file-domain.sql'
     'loc-04-default-option-label.sql'
     'sec-02-disable-sample-sms.sql'

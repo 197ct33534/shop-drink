@@ -92,13 +92,20 @@ Mốc khảo sát là `release/vietnam` tại `23a7b28`. Các mục dưới đâ
 - Đã xem ở 1366 × 800, 1024 × 768, 768 × 1024 và 390 × 844 bằng giả lập kích thước. Chưa thử trên máy tính bảng thật.
 - 252 test API và 27 test unit đạt, gồm 7 test giỏ hàng trong `tests/unit/counter-cart.test.mjs`.
 - Đã đổi tên tab thành **Đơn chưa thanh toán**, **Lịch sử đơn** và **Hàng chờ pha chế**, kèm kịch bản demo.
-- Trang giới thiệu vẫn ghi chưa có nhập đơn tại quầy. Cập nhật sau khi nghiệm thu một ca với POS-10.
 
 ### POS-10 · Phiếu tính tiền và chốt ca
 
-- [ ] In qua trình duyệt trên giấy 58 mm và 80 mm. Có tên quán, số đơn, bàn hoặc mang đi, giờ, món, tùy chọn, số lượng, đơn giá, tổng, trạng thái và phương thức thanh toán. Phân biệt phiếu tạm tính, đã thu và bản in lại.
-- [ ] In từ dữ liệu đã lưu. Đổi giá hoặc đổi tên món rồi in lại vẫn ra đúng đơn cũ. Lỗi máy in không làm mất đơn hoặc tạo lượt thu mới. Phiếu này dùng để tính tiền, hóa đơn điện tử được xử lý riêng ở HĐ-01.
-- [ ] Mở rộng đối soát hiện có thành mở và đóng ca. Ghi tiền đầu ca, thu chi khác có lý do, tiền kiểm đếm và chênh lệch. Tách chuyển khoản khỏi tiền trong két. Lưu người chốt và thời điểm chốt.
+- [x] In qua trình duyệt trên giấy 58 mm và 80 mm. Có tên quán, số đơn, bàn hoặc mang đi, giờ, món, tùy chọn, số lượng, đơn giá, tổng, trạng thái và phương thức thanh toán. Phân biệt phiếu tạm tính, đã thu và bản in lại.
+- [x] In từ dữ liệu đã lưu. Đổi giá hoặc đổi tên món rồi in lại vẫn ra đúng đơn cũ. Lỗi máy in không làm mất đơn hoặc tạo lượt thu mới. Phiếu này dùng để tính tiền, hóa đơn điện tử được xử lý riêng ở HĐ-01.
+- [x] Mở rộng đối soát hiện có thành mở và đóng ca. Ghi tiền đầu ca, thu chi khác có lý do, tiền kiểm đếm và chênh lệch. Tách chuyển khoản khỏi tiền trong két. Lưu người chốt và thời điểm chốt.
+
+**Kết quả 28/12/2026.** Quán cũ chạy thêm `sql/pos-10-cash-shift.sql`. Ca nằm ở đầu tab **Đối soát ca**, phần xem theo khoảng giờ vẫn giữ bên dưới.
+
+- **Phiếu.** Nút **In phiếu** có ở màn bán tại quầy, hộp thu tiền, đơn chưa thanh toán và lịch sử. Máy chủ quyết định loại phiếu và đếm lượt in, nên bản thứ hai cùng loại luôn ghi **BẢN IN LẠI**. Lượt in được đếm khi mở hộp thoại in, vì trình duyệt không cho biết máy in có ra giấy hay không. In không đụng tới đơn hay sổ thu.
+- **Ca.** Mỗi chi nhánh có một ca mở, ứng với một két. Khoản thu gắn với ca đang mở. Quán không mở ca vẫn thu được, màn hình báo riêng số tiền ngoài ca. Lệch tiền phải ghi lý do. Ca đã đóng không sửa được, khoản hoàn sau đó vào ca kế tiếp.
+- **Lỗi đã sửa khi thử.** Số chốt từng bỏ sót một khoản thu ghi đúng lúc đóng ca, do hai bên khóa hai chỗ khác nhau. Sau khi sửa, 72 lượt thu và đóng ca đồng thời đều khớp sổ.
+- **Nghiệm thu một ca** bên dưới chạy tự động trong `tests/api/cash-shift.test.mjs` và khớp đủ các số, gồm két 608.000 ₫. 264 test API và 30 test unit đạt. Xuất PDF phiếu 58 mm và 80 mm ra một trang đúng khổ. Chưa in trên máy in nhiệt thật.
+- Trang giới thiệu đã cập nhật theo phạm vi mới.
 
 ### Kịch bản nghiệm thu một ca
 
