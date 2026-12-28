@@ -31,13 +31,14 @@ public class CounterOrderService {
     public static final String PICKUP = "PICKUP";
     private static final int LOCK_WAIT_SECONDS = 10;
     private static final ErrorCode DISABLED = new ErrorCode(403, "Chi nhánh chưa bật bán tại quầy.");
-    private static final ErrorCode SHOP_CLOSED = new ErrorCode(409, "Chi nhánh đang tạm ngừng nhận đơn.");
+    private static final ErrorCode SHOP_CLOSED = new ErrorCode(1009000105, "Chi nhánh đang tạm ngừng nhận đơn.");
     private static final ErrorCode TABLE_REQUIRED = new ErrorCode(400, "Vui lòng chọn bàn.");
     private static final ErrorCode TABLE_NOT_ALLOWED = new ErrorCode(400, "Đơn mang đi không gắn với bàn.");
     private static final ErrorCode TABLE_UNAVAILABLE = new ErrorCode(404, "Bàn không thuộc chi nhánh hoặc đã ngừng sử dụng.");
     private static final ErrorCode STALE_PRICE = new ErrorCode(1009000101, "Giá đã thay đổi. Vui lòng xem lại báo giá.");
     private static final ErrorCode REQUEST_CHANGED = new ErrorCode(409, "Mã yêu cầu đã được dùng cho một đơn có nội dung khác.");
-    private static final ErrorCode BUSY = new ErrorCode(409, "Đơn này đang được xử lý. Vui lòng gửi lại.");
+    // Mã riêng: lần gửi trước có thể đã thành công, nên màn hình phải giữ giỏ và gửi lại đúng yêu cầu đó.
+    private static final ErrorCode BUSY = new ErrorCode(1009000104, "Đơn này đang được xử lý. Vui lòng gửi lại.");
 
     private final JdbcTemplate jdbc;
     private final GuestDeskOrderQuery guestOrders;
@@ -59,9 +60,19 @@ public class CounterOrderService {
         this.enabledShops = ShopIds.parse("YSHOP_COUNTER_ORDER_SHOP_IDS", enabledShops);
     }
 
-    public CounterQuote quote(Long requestedShop, String serviceMode, Long tableId, List<ItemRequest> items) {
+    /** Các chi nhánh đã bật bán tại quầy mà nhân viên này được giao. */
+    public List<GuestDeskOrderQuery.ShopChoice> shops() {
+        return guestOrders.shops().stream().filter(shop -> enabledShops.contains(shop.id())).toList();
+    }
+
+    Long requireOpenShop(Long requestedShop) {
         Long shopId = guestOrders.requireShop(requestedShop);
         openShopName(shopId);
+        return shopId;
+    }
+
+    public CounterQuote quote(Long requestedShop, String serviceMode, Long tableId, List<ItemRequest> items) {
+        Long shopId = requireOpenShop(requestedShop);
         var table = table(shopId, serviceMode, tableId, false);
         var quote = quotes.quoteCounter(shopId, items);
         return new CounterQuote(shopId, serviceMode, table.id(), GuestOrderScope.placeLabel(table.label(), serviceMode),

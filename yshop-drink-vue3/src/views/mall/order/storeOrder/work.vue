@@ -5,7 +5,7 @@
     </header>
     <div class="desk-tabs">
    <el-tabs v-model="activeName" @tab-change="handleTabChange">
-     <el-tab-pane label="Hàng chờ tại bàn" name="guest-queue" />
+     <el-tab-pane label="Hàng chờ pha chế" name="guest-queue" />
      <el-tab-pane v-if="canViewDelivery" label="Đơn giao hàng mô phỏng" name="guest-delivery" />
      <el-tab-pane v-if="canPrintGuestLabels" label="Tem từng ly" name="guest-labels" />
      <el-tab-pane v-if="memberOrdersEnabled" label="Đơn thông thường" name="regular" />

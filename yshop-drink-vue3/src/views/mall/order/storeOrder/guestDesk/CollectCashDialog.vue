@@ -53,8 +53,17 @@
   </el-dialog>
 </template>
 
-<script setup lang="ts">
+<script lang="ts">
 import type { GuestDeskOrder } from '@/api/mall/order/storeOrder/guest'
+
+/** Phần của đơn mà hộp thoại thu tiền cần, có cả ở đơn vừa tạo tại quầy. */
+export type PayableOrder = Pick<
+  GuestDeskOrder,
+  'id' | 'orderId' | 'numberId' | 'tableLabel' | 'serviceMode' | 'total' | 'currency'
+>
+</script>
+
+<script setup lang="ts">
 import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
 import { placeName } from './status'
 
@@ -63,7 +72,7 @@ const MAX = 999_999_999
 
 /** Nhập tiền khách đưa để tính tiền thối. Doanh thu vẫn ghi đúng số tiền của đơn. */
 const props = defineProps<{
-  order?: GuestDeskOrder
+  order?: PayableOrder
   save: (tendered: string) => Promise<{ tendered: string | null; change: string | null } | undefined>
 }>()
 const visible = defineModel<boolean>({ required: true })

@@ -154,7 +154,7 @@ service.interceptors.response.use(
         })
       }
     } else if (isSilent(config) && code !== 200 && code !== 901) {
-      return Promise.reject(new Error(msg))
+      return Promise.reject(Object.assign(new Error(msg), { code }))
     } else if (code === 500) {
       ElMessage.error(t('sys.api.errMsg500'))
       return Promise.reject(new Error(msg))

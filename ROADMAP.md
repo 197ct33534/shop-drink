@@ -56,7 +56,7 @@ Mốc khảo sát là `release/vietnam` tại `23a7b28`. Các mục dưới đâ
 
 - 234 test API đạt, gồm 30 test mới trong `tests/api/counter-order.test.mjs`. Lặp lại năm lượt các test đồng thời của quầy và đơn bàn, không lỗi và không khóa chéo. JUnit của hai module store và product đạt. Cài sạch cấp quyền đúng cho Thu ngân và Quản lý chi nhánh.
 - Quán cũ chạy `sql/pos-07-counter-permission.sql`. Vai trò đang được thu tiền nhận quyền ở lần chạy đầu, chạy lại không cấp lại quyền đã bỏ.
-- Bật theo chi nhánh bằng `YSHOP_COUNTER_ORDER_SHOP_IDS`, mặc định tắt. Khi làm POS-09, đặt biến này trong `demo/start-demo.ps1`.
+- Bật theo chi nhánh bằng `YSHOP_COUNTER_ORDER_SHOP_IDS`, mặc định tắt.
 - API quầy nhận nhiều dòng cùng món và tùy chọn nếu ghi chú khác nhau, chuẩn bị cho POS-09.
 
 ### POS-08 · Đưa đơn mới qua pha chế, thu và hoàn tiền
@@ -76,14 +76,23 @@ Mốc khảo sát là `release/vietnam` tại `23a7b28`. Các mục dưới đâ
 - **Đối chiếu.** Ca có bảng theo nguồn đơn. Lịch sử lọc được theo nguồn. **Xuất Excel** gồm mọi đơn quầy, **Xuất riêng đơn QR** giữ phạm vi cũ. Đơn chờ hoàn vẫn nằm trong tiền đã thu ở Tổng quan cho tới ngày trả tiền.
 - **Tem** in thêm ghi chú của từng ly.
 - 250 test API đạt, gồm kịch bản một ca trong `tests/api/settlement.test.mjs`. Đã xem trên trình duyệt hàng chờ, thu tiền mặt, hủy, hoàn sau, đối soát ca và tem 50 × 30 mm. Chưa xem màn giao hàng mô phỏng và chưa in trên máy thật.
-- Tên tab **Khách tại bàn chưa thanh toán**, **Lịch sử đơn tại bàn** và **Hàng chờ tại bàn** đã gồm cả đơn mang đi. Đổi tên cùng lúc với màn POS-09 và kịch bản demo.
 
 ### POS-09 · Màn hình bán hàng tại quầy
 
-- [ ] Thêm màn “Bán tại quầy” cạnh [danh sách đơn](yshop-drink-vue3/src/views/mall/order/storeOrder/GuestDeskOrders.vue). Bên trái là nhóm món, tìm kiếm không dấu và danh sách món. Bên phải là giỏ, lựa chọn tại bàn hoặc mang đi, tổng tiền và nút gửi pha chế.
-- [ ] Chọn size, đường, đá, topping, số lượng và ghi chú từng dòng. Hai ly cùng SKU có ghi chú khác nhau phải đến đúng tem. Cho sửa trước khi gửi.
-- [ ] Khi mạng chập chờn, giữ nguyên giỏ và mã yêu cầu đến khi biết kết quả. Nếu đổi giá, hiển thị tổng cũ và mới để thu ngân xác nhận. Chỉ xóa giỏ sau khi nhận mã đơn.
-- [ ] Tách thao tác “Gửi pha chế” và “Thu tiền”. Sau khi tạo thành công, cho mở lại đơn, nhận tiền hoặc tạo đơn tiếp theo. Kiểm tra trên máy tính và máy tính bảng.
+- [x] Thêm màn “Bán tại quầy” cạnh [danh sách đơn](yshop-drink-vue3/src/views/mall/order/storeOrder/GuestDeskOrders.vue). Bên trái là nhóm món, tìm kiếm không dấu và danh sách món. Bên phải là giỏ, lựa chọn tại bàn hoặc mang đi, tổng tiền và nút gửi pha chế.
+- [x] Chọn size, đường, đá, topping, số lượng và ghi chú từng dòng. Hai ly cùng SKU có ghi chú khác nhau phải đến đúng tem. Cho sửa trước khi gửi.
+- [x] Khi mạng chập chờn, giữ nguyên giỏ và mã yêu cầu đến khi biết kết quả. Nếu đổi giá, hiển thị tổng cũ và mới để thu ngân xác nhận. Chỉ xóa giỏ sau khi nhận mã đơn.
+- [x] Tách thao tác “Gửi pha chế” và “Thu tiền”. Sau khi tạo thành công, cho mở lại đơn, nhận tiền hoặc tạo đơn tiếp theo. Kiểm tra trên máy tính và máy tính bảng.
+
+**Kết quả 28/12/2026.** Màn nằm ở tab **Bán tại quầy** trong **Quản lý đơn**, mã nguồn ở `storeOrder/counter/`. Tab chỉ hiện với nhân viên có quyền và chi nhánh nằm trong `YSHOP_COUNTER_ORDER_SHOP_IDS`. Bản demo đã bật cho chi nhánh mẫu.
+
+- Thực đơn tải một lần qua API mới `counter-menu`, nên chọn món không chờ mạng. Giá và tồn được kiểm tra lại khi gửi.
+- Giỏ lưu theo tab trình duyệt, còn nguyên khi tải lại trang. Khi chưa rõ kết quả, giỏ bị khóa và chỉ gửi lại đúng yêu cầu cũ. Đóng hẳn tab thì mất giỏ.
+- Đã thử trên trình duyệt với bản sao thực đơn demo: rớt mạng trước và sau khi máy chủ nhận đơn, tải lại trang rồi gửi lại chỉ ra một đơn. Đổi giá, hết hàng, chọn bàn và thu tiền có tiền thối đều đúng.
+- Đã xem ở 1366 × 800, 1024 × 768, 768 × 1024 và 390 × 844 bằng giả lập kích thước. Chưa thử trên máy tính bảng thật.
+- 252 test API và 27 test unit đạt, gồm 7 test giỏ hàng trong `tests/unit/counter-cart.test.mjs`.
+- Đã đổi tên tab thành **Đơn chưa thanh toán**, **Lịch sử đơn** và **Hàng chờ pha chế**, kèm kịch bản demo.
+- Trang giới thiệu vẫn ghi chưa có nhập đơn tại quầy. Cập nhật sau khi nghiệm thu một ca với POS-10.
 
 ### POS-10 · Phiếu tính tiền và chốt ca
 

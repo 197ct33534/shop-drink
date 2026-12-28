@@ -53,7 +53,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON shop_drink.* TO 'shop_drink'@'127.0.0.1'
 | `YSHOP_GUEST_TABLE_ORDERS_ENABLED` | Có | `true` để khách gửi đơn từ QR bàn. |
 | `YSHOP_GUEST_PRINT_QUEUE_ENABLED` | Có | `true` để dùng tem từng ly. |
 | `VND_PILOT_SHOP_IDS` | Có | `*` cho mọi chi nhánh. Để trống thì khách không đặt món được. |
-| `YSHOP_COUNTER_ORDER_SHOP_IDS` | Không | Chi nhánh cho nhân viên tạo đơn tại quầy, ghi như `VND_PILOT_SHOP_IDS`. Để trống là tắt. Bản này mới có API, chưa có màn hình bán hàng. |
+| `YSHOP_COUNTER_ORDER_SHOP_IDS` | Không | Chi nhánh cho nhân viên tạo đơn tại quầy, ghi như `VND_PILOT_SHOP_IDS`. Để trống là tắt và tab **Bán tại quầy** không hiện. |
 | `YSHOP_LOG_FILE` | Nên đặt | Nơi ghi nhật ký, ví dụ `D:/shop-drink/logs/may-chu.log`. |
 | `YSHOP_PORT`, `YSHOP_BIND_ADDRESS` | Không | Mặc định `48081` và `127.0.0.1`. Giữ `127.0.0.1` để chỉ nginx trên cùng máy gọi vào. |
 | `YSHOP_REDIS_HOST`, `YSHOP_REDIS_PORT`, `YSHOP_REDIS_DATABASE` | Không | Mặc định `127.0.0.1`, `6379`, `0`. |
@@ -72,6 +72,7 @@ $env:YSHOP_INITIAL_ADMIN_PASSWORD = [Net.NetworkCredential]::new('', $secure).Pa
 $env:YSHOP_GUEST_TABLE_ORDERS_ENABLED = 'true'
 $env:YSHOP_GUEST_PRINT_QUEUE_ENABLED = 'true'
 $env:VND_PILOT_SHOP_IDS = '*'
+$env:YSHOP_COUNTER_ORDER_SHOP_IDS = '*'
 $env:YSHOP_LOG_FILE = 'D:/shop-drink/logs/may-chu.log'
 
 java -Xmx512m -jar yshop-server.jar --spring.profiles.active=prod
@@ -238,7 +239,7 @@ Sau đó dừng máy chủ, đổi tên cơ sở dữ liệu trong `YSHOP_DB_URL
 Bộ cài ở mục 2 chỉ dành cho quán mới. Với quán đã có dữ liệu:
 
 1. Chọn lúc quán đóng cửa. Dừng máy chủ rồi chạy `sao-luu.ps1`.
-2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có API tạo đơn tại quầy cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
+2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có màn **Bán tại quầy** cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
 
    ```powershell
    & "$bin\mysql.exe" --login-path=saoluu --default-character-set=utf8mb4 --execute="SOURCE D:/shop-drink/sql/pos-06-counter-order.sql" shop_drink
@@ -262,7 +263,7 @@ Làm theo đúng thứ tự vì biểu mẫu chi nhánh cần có sẵn tài kho
    | Vai trò | Làm được | Không làm được |
    | --- | --- | --- |
    | Quản lý chi nhánh | Tổng quan, đơn, pha chế, thu tiền, hủy đơn, đối soát ca, xuất Excel, thực đơn, bàn và QR | Thêm nhân viên, đổi vai trò, tạo chi nhánh |
-   | Thu ngân | Xem đơn, thu tiền mặt, ghi nhận chuyển khoản, hủy đơn, ghi nhận đã trả tiền khách, đối soát ca | Pha chế, sửa món, nhân viên |
+   | Thu ngân | Bán tại quầy, xem đơn, thu tiền mặt, ghi nhận chuyển khoản, hủy đơn, ghi nhận đã trả tiền khách, đối soát ca | Pha chế, sửa món, nhân viên |
    | Pha chế | Hàng đợi pha chế, in tem ly | Mọi việc về tiền, sửa món, nhân viên |
 
 3. **Cửa hàng → Chi nhánh → Thêm.** Nhập tên, địa chỉ, giờ mở cửa và ảnh.

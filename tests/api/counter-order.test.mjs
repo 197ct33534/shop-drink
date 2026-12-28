@@ -1,7 +1,8 @@
 // Báo giá và tạo đơn do nhân viên nhập tại quầy (POS-07): gửi lại, tranh tồn kho, phân quyền và chi nhánh.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { SHOP, admin, app, staff, manager, member, memberToken, product, table, tableOrder, sql, one, num, uid, stockOf } from './lib.mjs'
+import { SHOP, admin, app, staff, manager, member, memberToken, product, table, tableOrder, sql, one, num, uid, stockOf,
+  plainProduct, legacyPlainProduct, PLACEHOLDER_TEXT } from './lib.mjs'
 
 const [owner, cashier, barista] = await Promise.all(['admin', 'vncashier', 'vnbarista'].map(staff))
 const CASHIER_ROLE = 91001
@@ -169,9 +170,35 @@ test('Pha chế, thu ngân chi nhánh khác, khách và người chưa đăng nh
   check(await create({ ...body, shopId: null }, owner), 400)
 })
 
+test('Thực đơn quầy có đủ nhóm, tùy chọn, giá và tồn, bỏ món ẩn và món chi nhánh khác', async () => {
+  const drink = product({ name: 'Trà quầy ' + uid().slice(0, 6), skus: [{ sku: '50%,M', price: 30000, stock: 5 }, { sku: '50%,L', price: 35000, stock: 0 }] })
+  sql(`INSERT INTO yshop_store_product_attr (product_id,attr_name,attr_values) VALUES (${drink.id},'Size','M,L'),(${drink.id},'Đường','50%')`)
+  const plain = await plainProduct({ price: 25000, stock: 9 }); const legacy = legacyPlainProduct({ price: 21000, stock: 4 })
+  const hidden = product({ show: 0 }); const foreign = product({ shop: SHOP + 1 }); const odd = product({ price: 1000.5 })
+  const menu = check(await admin('GET', `${base}counter-menu?shopId=${SHOP}`, { token: cashier }))
+  const items = new Map(menu.categories.flatMap(category => category.items).map(item => [item.id, item]))
+  assert.deepEqual(items.get(drink.id).groups, [{ name: 'Size', values: ['M', 'L'] }, { name: 'Đường', values: ['50%'] }])
+  assert.deepEqual(items.get(drink.id).variants, [{ sku: '50%,M', price: '30000', stock: 5 }, { sku: '50%,L', price: '35000', stock: 0 }])
+  assert.deepEqual([items.get(plain.id).groups, items.get(plain.id).variants], [[], [{ sku: '', price: '25000', stock: 9 }]])
+  assert.deepEqual([items.get(legacy.id).groups, items.get(legacy.id).variants], [[], [{ sku: '', price: '21000', stock: 4 }]])
+  for (const item of [hidden, foreign, odd]) assert.equal(items.has(item.id), false)
+  assert.doesNotMatch(JSON.stringify([items.get(plain.id), items.get(legacy.id)]), PLACEHOLDER_TEXT)
+  for (const item of [plain, legacy]) check(await create({ items: [line(item)], expectedTotal: items.get(item.id).variants[0].price }))
+})
+
+test('Chi nhánh bán tại quầy và thực đơn theo đúng quyền', async () => {
+  const shops = async token => admin('GET', base + 'counter-shops', { token })
+  assert.deepEqual(check(await shops(cashier)).map(shop => shop.id), [SHOP])
+  assert.deepEqual(check(await shops(manager({ roleId: CASHIER_ROLE, shop: product().id }))), [])
+  check(await shops(barista), 403)
+  check(await admin('GET', `${base}counter-menu?shopId=${SHOP}`, { token: barista }), 403)
+  check(await admin('GET', `${base}counter-menu?shopId=${SHOP + 1}`, { token: cashier }), 403)
+  check(await admin('GET', `${base}counter-menu?shopId=${CLOSED_SHOP}`, { token: owner }), 1009000105)
+})
+
 test('Chỉ nhận đơn ở chi nhánh đã bật bán tại quầy và đang mở cửa', async () => {
   const items = [line(product())]
   const off = await quote({ shopId: SHOP + 1, items }, owner); check(off, 403); assert.match(off.msg, /chưa bật bán tại quầy/)
   const closed = await create({ shopId: CLOSED_SHOP, items, expectedTotal: '30000' }, owner)
-  check(closed, 409); assert.match(closed.msg, /tạm ngừng nhận đơn/)
+  check(closed, 1009000105); assert.match(closed.msg, /tạm ngừng nhận đơn/)
 })

@@ -507,7 +507,7 @@ const submitCancellation = async () => {
       ? `Đã hủy đơn và ghi nhận hoàn ${formatMoney(result.refundedAmount, 'VND')}`
       : result.paymentStatus === 'REFUND_REVIEW'
         ? refundsAtDesk(order)
-          ? 'Đã hủy đơn. Khi trả tiền xong, bấm "Đã trả tiền khách" trong Lịch sử đơn tại bàn.'
+          ? 'Đã hủy đơn. Khi trả tiền xong, bấm "Đã trả tiền khách" trong Lịch sử đơn.'
           : 'Đã hủy đơn. Khoản chuyển khoản đang chờ đối soát hoàn tiền.'
         : 'Đã hủy đơn')
     if (order.preparationStatus === 'PENDING' && !result.restocked) {

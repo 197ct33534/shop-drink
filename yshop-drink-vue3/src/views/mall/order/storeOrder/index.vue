@@ -2,8 +2,9 @@
    <section class="desk-workspace">
     <div class="desk-tabs">
     <el-tabs v-model="activeName"  @tab-click="handleClick">
-      <el-tab-pane label="Khách tại bàn chưa thanh toán" name="guest-unpaid" />
-      <el-tab-pane label="Lịch sử đơn tại bàn" name="guest-history" />
+      <el-tab-pane v-if="counterShops.length" label="Bán tại quầy" name="guest-counter" />
+      <el-tab-pane label="Đơn chưa thanh toán" name="guest-unpaid" />
+      <el-tab-pane label="Lịch sử đơn" name="guest-history" />
       <el-tab-pane v-if="canViewDelivery" label="Đơn giao hàng mô phỏng" name="guest-delivery" />
       <el-tab-pane v-if="canViewCashShift" label="Đối soát ca" name="guest-cash-shift" />
       <el-tab-pane v-if="canViewVietQrReview" label="Ngoại lệ VietQR" name="guest-vietqr-review" />
@@ -14,7 +15,8 @@
       </template>
     </el-tabs>
     </div>
-  <GuestDeskOrders v-if="activeName === 'guest-unpaid'" key="guest-unpaid" />
+  <CounterSale v-if="activeName === 'guest-counter' && counterShops.length" :shops="counterShops" />
+  <GuestDeskOrders v-else-if="activeName === 'guest-unpaid'" key="guest-unpaid" />
   <GuestDeskOrders v-else-if="activeName === 'guest-history'" key="guest-history" history />
   <GuestDeliveryOrders v-else-if="activeName === 'guest-delivery' && canViewDelivery" />
   <GuestCashShift v-else-if="activeName === 'guest-cash-shift' && canViewCashShift" />
@@ -273,6 +275,9 @@ import StoreOrderRefund from './StoreOrderRefund.vue'
 import OrderDetail from './OrderDetail.vue'
 import OrderRecord from './OrderRecord.vue'
 import './guestDesk/desk.css'
+import CounterSale from './counter/CounterSale.vue'
+import { getCounterShops } from '@/api/mall/order/storeOrder/counter'
+import type { GuestOrderShop } from '@/api/mall/order/storeOrder/guest'
 import GuestDeskOrders from './GuestDeskOrders.vue'
 import GuestDeliveryOrders from './GuestDeliveryOrders.vue'
 import GuestCashShift from './GuestCashShift.vue'
@@ -302,6 +307,11 @@ const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
 const activeName = ref('guest-unpaid')
+// Máy chủ quyết định chi nhánh nào được bán tại quầy. Chưa bật thì không hiện tab.
+const counterShops = ref<GuestOrderShop[]>([])
+if (checkPermi(['order:store-order:counter-create'])) {
+  getCounterShops().then((shops) => (counterShops.value = shops)).catch(() => undefined)
+}
 // Ba tab này theo trạng thái đơn của khách thành viên, luồng chưa mở bán.
 const memberOrdersEnabled = import.meta.env.VITE_MEMBER_APP_ENABLED === 'true'
 const canViewCashShift = computed(() => checkPermi(['order:store-order:guest-cash']))

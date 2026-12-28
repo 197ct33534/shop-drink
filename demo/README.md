@@ -28,6 +28,8 @@ mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop
 mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pos-08-settlement.sql"
 ```
 
+Migration quyền tạo đơn mở tab **Bán tại quầy** trong **Quản lý đơn** cho thu ngân. Thiếu tệp này thì tab không hiện, các màn khác vẫn chạy. Nhân viên đăng nhập lại sau khi chạy.
+
 Các tệp này chạy lại được nhiều lần. Các khoản đã ghi trước đó được giữ nguyên và tính là tiền mặt. Bản backend cũ vẫn chạy được trên schema đã cập nhật.
 
 ## Cập nhật doanh số trước buổi demo
