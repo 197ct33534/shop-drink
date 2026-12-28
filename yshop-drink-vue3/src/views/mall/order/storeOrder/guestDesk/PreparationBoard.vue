@@ -5,7 +5,7 @@ import { formatMoney } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
 import DeskBadge from './DeskBadge.vue'
 import DeskEmpty from './DeskEmpty.vue'
-import { paymentLabel, paymentTone, preparationTone } from './status'
+import { movedFrom, paymentLabel, paymentTone, preparationTone } from './status'
 
 const props = defineProps<{
   orders: GuestDeskOrder[]
@@ -68,7 +68,7 @@ const age = (order: GuestDeskOrder) => {
           :class="{ 'prep-order--new': newIds.has(order.id) }"
         >
           <header class="prep-order__header">
-            <h3 class="desk-table-badge">{{ order.tableLabel }}</h3>
+            <h3 class="desk-table-badge" :title="movedFrom(order) || undefined">{{ order.tableLabel }}</h3>
             <div class="prep-order__meta">
               <strong :title="`Mã đơn ${order.orderId}`">
                 #{{ order.numberId || order.orderId.slice(-6) }}

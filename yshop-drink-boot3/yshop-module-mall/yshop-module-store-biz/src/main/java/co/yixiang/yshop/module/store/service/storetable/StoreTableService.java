@@ -109,7 +109,8 @@ public class StoreTableService {
         return table;
     }
 
-    private void requireShopAccess(Long shopId) {
+    /** Nhân viên chỉ thao tác trên chi nhánh mình. Tài khoản không gắn chi nhánh phải là quản trị cấp cao. */
+    public void requireShopAccess(Long shopId) {
         var user = SecurityFrameworkUtils.getLoginUser();
         if (user == null) {
             throw exception(FORBIDDEN);

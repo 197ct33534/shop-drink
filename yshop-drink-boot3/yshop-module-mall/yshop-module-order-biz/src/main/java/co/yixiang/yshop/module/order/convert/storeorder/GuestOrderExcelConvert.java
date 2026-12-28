@@ -9,6 +9,7 @@ import co.yixiang.yshop.module.order.service.storeorder.GuestDeskOrderQuery.Expo
 import co.yixiang.yshop.module.order.service.storeorder.GuestDeskOrderQuery.QueueItem;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.stream.Collectors;
 
 /** Đổi đơn gọi bằng QR thành dòng Excel, dùng cùng cách gọi với màn hình Admin. */
@@ -25,6 +26,12 @@ public final class GuestOrderExcelConvert {
         var row = atDesk(new CounterHistoryExcelVO(), order);
         row.setPlace(order.tableLabel());
         row.setSource("COUNTER".equals(order.orderSource()) ? "Nhân viên nhập" : "Khách quét QR");
+        var collected = order.collected() != null ? order.collected()
+                : "UNPAID".equals(order.paymentStatus()) ? null : order.total();
+        row.setCollected(collected);
+        if (!"CANCELED".equals(order.preparationStatus())) {
+            row.setRemaining(collected == null ? order.total() : order.total().subtract(collected));
+        }
         if (order.refunded().signum() > 0) {
             row.setRefunded(order.refunded());
             row.setRefundMethod(PayTypeEnum.describe(order.refundMethod()));
@@ -61,15 +68,27 @@ public final class GuestOrderExcelConvert {
         row.setTotal(order.total());
         row.setPaymentStatus(switch (order.paymentStatus()) {
             case "PAID" -> "Đã thanh toán";
+            case "PARTIALLY_PAID" -> "Đã thu một phần";
             case "REFUNDED" -> "Đã hoàn tiền";
             case "REFUND_REVIEW" -> PayTypeEnum.VIETQR_SIMULATED.getValue().equals(order.paymentMethod())
                     ? "Chờ đối soát hoàn tiền" : "Chờ hoàn tiền";
             default -> "Chưa thanh toán";
         });
-        row.setPaymentMethod(PayTypeEnum.describe(order.paymentMethod()));
+        row.setPaymentMethod(method(order));
         row.setCreateTime(order.createTime());
         row.setPayTime(order.payTime());
         return row;
+    }
+
+    /** Đơn trả bằng nhiều cách ghi rõ từng số tiền, để đối chiếu được với sổ quầy. */
+    private static String method(ExportOrder order) {
+        var methods = order.collectedBy();
+        if (methods.isEmpty()) {
+            return PayTypeEnum.describe(order.paymentMethod());
+        }
+        return methods.size() == 1 ? PayTypeEnum.describe(methods.get(0).method()) : methods.stream()
+                .map(part -> PayTypeEnum.describe(part.method()) + " " + "%,d".formatted(new BigInteger(part.amount())).replace(',', '.') + " ₫")
+                .collect(Collectors.joining(" + "));
     }
 
     private static String preparation(String status, String ready, String completed) {

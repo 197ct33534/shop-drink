@@ -257,6 +257,9 @@ try {
         'pos-06-counter-order.sql' = "TABLE_NAME='yshop_store_order' AND COLUMN_NAME='order_source'"
         'pos-08-settlement.sql' = "TABLE_NAME='yshop_store_guest_label_job' AND COLUMN_NAME='note'"
         'pos-10-cash-shift.sql' = "TABLE_NAME='yshop_store_guest_cash_ledger' AND COLUMN_NAME='shift_id'"
+        'ban-02-table-service.sql' = "TABLE_NAME='yshop_store_guest_cash_ledger' AND COLUMN_NAME='table_payment_id'"
+        'gio-01-shop-hours.sql' = "TABLE_NAME='yshop_store_order_pause' AND COLUMN_NAME='active_marker'"
+        'ban-03-split-payment.sql' = "TABLE_NAME='yshop_store_order' AND COLUMN_NAME='collected_price'"
     }
     $missing = foreach ($file in $needed.Keys) {
         $found = Invoke-DemoMySql $config $mysql -Query "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND $($needed[$file])"

@@ -8,8 +8,9 @@
     :show-close="!saving"
     @open="reset"
   >
-    <template v-if="order">
-      <p>{{ placeName(order) }} · Mã đơn {{ order.orderId }}</p>
+    <template v-if="order || group">
+      <p v-if="group">{{ group.label }}</p>
+      <p v-else-if="order">{{ placeName(order) }} · Mã đơn {{ order.orderId }}</p>
       <dl class="cash-lines">
         <div><dt>Phải thu</dt><dd>{{ formatMoney(due, 'VND') }}</dd></div>
         <div v-if="result?.tendered"><dt>Khách đưa</dt><dd>{{ formatMoney(result.tendered, 'VND') }}</dd></div>
@@ -42,8 +43,8 @@
       </template>
     </template>
     <template #footer>
-      <div v-if="result && order" class="cash-done">
-        <PrintSlipButton :order-id="order.id" :shop-id="order.shopId" />
+      <div v-if="result" class="cash-done">
+        <PrintSlipButton v-if="order && !group" :order-id="order.id" :shop-id="order.shopId" />
         <el-button type="primary" @click="visible = false">Xong</el-button>
       </div>
       <template v-else>
@@ -62,14 +63,14 @@ import type { GuestDeskOrder } from '@/api/mall/order/storeOrder/guest'
 /** Phần của đơn mà hộp thoại thu tiền cần, có cả ở đơn vừa tạo tại quầy. */
 export type PayableOrder = Pick<
   GuestDeskOrder,
-  'id' | 'shopId' | 'orderId' | 'numberId' | 'tableLabel' | 'serviceMode' | 'total' | 'currency'
+  'id' | 'shopId' | 'orderId' | 'numberId' | 'tableLabel' | 'serviceMode' | 'total' | 'remaining' | 'currency'
 >
 </script>
 
 <script setup lang="ts">
 import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
 import PrintSlipButton from '../slip/PrintSlipButton.vue'
-import { placeName } from './status'
+import { amountDue, placeName } from './status'
 
 const NOTES = [10_000, 20_000, 50_000, 100_000, 200_000, 500_000]
 const MAX = 999_999_999
@@ -77,6 +78,8 @@ const MAX = 999_999_999
 /** Nhập tiền khách đưa để tính tiền thối. Doanh thu vẫn ghi đúng số tiền của đơn. */
 const props = defineProps<{
   order?: PayableOrder
+  /** Thu một lần cho nhiều đơn. Khi có thì thay cho `order`. */
+  group?: { label: string; total: string }
   save: (tendered: string) => Promise<{ tendered: string | null; change: string | null } | undefined>
 }>()
 const visible = defineModel<boolean>({ required: true })
@@ -85,7 +88,7 @@ const saving = ref(false)
 const result = ref<{ tendered: string | null; change: string | null }>()
 const input = ref<{ focus: () => void }>()
 
-const due = computed(() => normalizeVndAmount(props.order?.total) ?? '0')
+const due = computed(() => normalizeVndAmount(props.group?.total ?? (props.order && amountDue(props.order))) ?? '0')
 const typed = computed(() => (tendered.value === undefined ? '' : tendered.value.toLocaleString('vi-VN')))
 const change = computed(() => {
   if (result.value) return result.value.change ?? undefined

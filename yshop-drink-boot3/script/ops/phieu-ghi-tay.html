@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phiếu ghi đơn khi mất mạng · Shop Drink</title>
+<style>
+@page { size: A4 portrait; margin: 10mm }
+* { box-sizing: border-box }
+body { margin: 0; color: #000; background: #fff; font: 10.5pt/1.35 Arial, "Segoe UI", sans-serif }
+.sheet { width: 190mm; height: 276mm; margin: 0 auto; overflow: hidden; break-after: page }
+.sheet:last-child { break-after: auto }
+h1 { margin: 0 0 2mm; font-size: 16pt }
+h2 { margin: 4mm 0 1.5mm; font-size: 12pt }
+p { margin: 0 0 2mm }
+ol { margin: 0; padding-left: 6mm }
+li { margin-bottom: 1.2mm }
+table { width: 100%; border-collapse: collapse; table-layout: fixed }
+th, td { border: 0.3mm solid #000; padding: 0.8mm 1.2mm; text-align: left; vertical-align: top }
+th { font-size: 9pt }
+.log td { height: 7.4mm }
+.slip { height: 135mm; padding: 3mm; border: 0.5mm solid #000 }
+.slip + .slip { margin-top: 5mm }
+.row { display: flex; gap: 4mm; align-items: flex-end; margin-bottom: 2mm }
+.row > * { white-space: nowrap }
+.fill { flex: 1; border-bottom: 0.3mm dotted #000; height: 6.5mm }
+.short { flex: 0 0 24mm }
+.number { font-size: 14pt; font-weight: bold }
+.items td { height: 9.6mm }
+.box { display: inline-block; width: 4mm; height: 4mm; border: 0.4mm solid #000; vertical-align: -0.6mm; margin-right: 1mm }
+.entered { padding: 2mm; border: 0.3mm dashed #000; margin: 0 }
+.screen { max-width: 190mm; margin: 4mm auto; padding: 3mm; background: #eee }
+@media print { .screen { display: none } }
+@media screen { .sheet { margin: 6mm auto; outline: 1px solid #bbb } }
+</style>
+</head>
+<body>
+<p class="screen">In trước khi cần: trang 1 in một bản cho mỗi lần mất mạng, trang 2 in khoảng 20 bản và để sẵn ở quầy. Chọn khổ A4, tỷ lệ 100%.</p>
+
+<section class="sheet">
+  <h1>Khi mất mạng: ghi tay rồi nhập lại</h1>
+  <div class="row"><span>Ngày</span><span class="fill"></span><span>Mất mạng lúc</span><span class="fill"></span><span>Có mạng lại lúc</span><span class="fill"></span></div>
+
+  <h2>Trong lúc mất mạng</h2>
+  <ol>
+    <li>Một người giữ xấp phiếu và ghi số thứ tự 1, 2, 3… liên tục. Không bỏ số, không dùng lại số.</li>
+    <li>Báo khách tạm thời không gọi món bằng mã QR. Nhân viên ghi món giúp khách.</li>
+    <li>Ghi giá theo thực đơn. Phiếu viết sai thì gạch chéo, ghi “hủy” và vẫn giữ lại.</li>
+    <li>Chuyển khoản: chỉ đánh dấu đã thu khi tiền đã vào tài khoản của quán.</li>
+  </ol>
+
+  <h2>Khi có mạng lại: nhập để không trùng đơn</h2>
+  <ol>
+    <li>Mở <b>Quản lý đơn</b> và tìm các đơn gửi ngay trước lúc mất mạng. Đơn đã có trong máy thì ghi số đơn vào phiếu, không nhập nữa.</li>
+    <li>Chỉ <b>một người, trên một máy</b> nhập lại, theo đúng thứ tự số phiếu. Nhập trong ngày và trước khi đóng ca, vì máy ghi đơn theo giờ nhập.</li>
+    <li>Vào <b>Bán tại quầy</b>, chọn đúng bàn hoặc mang đi, nhập món. Ở ghi chú của món đầu tiên, gõ “Phiếu giấy” và số phiếu.</li>
+    <li>Máy báo lỗi hoặc quay lâu khi tạo đơn: tìm đơn trong <b>Quản lý đơn</b> trước, chưa thấy mới tạo lại.</li>
+    <li>Tạo xong đơn nào, ghi ngay số đơn trên máy vào phiếu và bảng dưới đây. Phiếu đã có số đơn thì không nhập lần nữa.</li>
+    <li>Thu tiền trên máy đúng cách khách đã trả. Phiếu chưa thu thì để chưa thu.</li>
+    <li>Món đã giao cho khách: bấm qua các bước pha chế cho xong, không in tem, không pha lại.</li>
+    <li>Cuối cùng, đếm: số phiếu dùng = số đơn đã nhập + số phiếu hủy + số đơn đã có sẵn trong máy. Cộng tiền các phiếu và so với máy.</li>
+  </ol>
+
+  <h2>Bảng theo dõi phiếu</h2>
+  <table class="log">
+    <colgroup><col style="width:9%"><col style="width:16%"><col style="width:16%"><col style="width:9%"><col style="width:9%"><col style="width:16%"><col style="width:16%"><col style="width:9%"></colgroup>
+    <thead><tr><th>Phiếu</th><th>Tiền</th><th>Số đơn trên máy</th><th>Hủy</th><th>Phiếu</th><th>Tiền</th><th>Số đơn trên máy</th><th>Hủy</th></tr></thead>
+    <tbody>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="row" style="margin-top:4mm"><span>Tổng tiền các phiếu</span><span class="fill"></span><span>Người nhập</span><span class="fill"></span><span>Người kiểm</span><span class="fill"></span></div>
+</section>
+
+<section class="sheet">
+  <div class="slip">
+    <div class="row"><span class="number">PHIẾU SỐ</span><span class="fill short"></span><span>Giờ</span><span class="fill short"></span><span><i class="box"></i>Bàn</span><span class="fill"></span><span><i class="box"></i>Mang đi</span></div>
+    <table class="items">
+      <colgroup><col style="width:25%"><col style="width:25%"><col style="width:18%"><col style="width:7%"><col style="width:12%"><col style="width:13%"></colgroup>
+      <thead><tr><th>Món</th><th>Tùy chọn (size, đường, đá, topping)</th><th>Ghi chú</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+      <tbody>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="row" style="margin-top:2mm"><b>TỔNG TIỀN</b><span class="fill"></span><span>Khách đưa</span><span class="fill"></span><span>Tiền thối</span><span class="fill"></span></div>
+    <div class="row"><span><i class="box"></i>Tiền mặt</span><span><i class="box"></i>Chuyển khoản</span><span><i class="box"></i>Chưa thu</span><span>Người ghi</span><span class="fill"></span></div>
+    <div class="row entered"><span><i class="box"></i>Đã nhập máy</span><span>Số đơn trên máy</span><span class="fill"></span><span>Người nhập</span><span class="fill"></span></div>
+  </div>
+  <div class="slip">
+    <div class="row"><span class="number">PHIẾU SỐ</span><span class="fill short"></span><span>Giờ</span><span class="fill short"></span><span><i class="box"></i>Bàn</span><span class="fill"></span><span><i class="box"></i>Mang đi</span></div>
+    <table class="items">
+      <colgroup><col style="width:25%"><col style="width:25%"><col style="width:18%"><col style="width:7%"><col style="width:12%"><col style="width:13%"></colgroup>
+      <thead><tr><th>Món</th><th>Tùy chọn (size, đường, đá, topping)</th><th>Ghi chú</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+      <tbody>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="row" style="margin-top:2mm"><b>TỔNG TIỀN</b><span class="fill"></span><span>Khách đưa</span><span class="fill"></span><span>Tiền thối</span><span class="fill"></span></div>
+    <div class="row"><span><i class="box"></i>Tiền mặt</span><span><i class="box"></i>Chuyển khoản</span><span><i class="box"></i>Chưa thu</span><span>Người ghi</span><span class="fill"></span></div>
+    <div class="row entered"><span><i class="box"></i>Đã nhập máy</span><span>Số đơn trên máy</span><span class="fill"></span><span>Người nhập</span><span class="fill"></span></div>
+  </div>
+</section>
+</body>
+</html>

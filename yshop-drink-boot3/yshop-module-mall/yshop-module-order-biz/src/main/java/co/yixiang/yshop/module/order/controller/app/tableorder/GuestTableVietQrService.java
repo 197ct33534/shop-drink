@@ -54,20 +54,22 @@ public class GuestTableVietQrService {
         String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key=?"
                 : GuestOrderScope.QR + " AND guest_request_key=?";
         var orders = jdbc.query("""
-                SELECT id, shop_id, pay_price, paid, status
+                SELECT id, shop_id, pay_price, paid, status, collected_price
                 FROM yshop_store_order
                 WHERE order_id=? AND uid=0
                   AND %s
                   AND currency='VND' AND COALESCE(is_system_del,0)=0
                 FOR UPDATE
                 """.formatted(scope), (rs, row) -> new Order(rs.getLong("id"), rs.getLong("shop_id"),
-                rs.getBigDecimal("pay_price"), rs.getBoolean("paid"), rs.getInt("status")),
+                rs.getBigDecimal("pay_price"), rs.getBoolean("paid"), rs.getInt("status"),
+                rs.getBigDecimal("collected_price") != null),
                 request.orderId(), requestKey);
         if (orders.isEmpty()) {
             throw exception(NOT_FOUND);
         }
         var order = orders.get(0);
-        if (order.paid() || order.status() < 0 || order.amount().signum() <= 0
+        // Đơn đã thu một phần thì mã cho cả đơn sẽ thu thừa.
+        if (order.paid() || order.split() || order.status() < 0 || order.amount().signum() <= 0
                 || order.id() <= 0 || order.id() > MAX_ORDER_CODE) {
             throw exception(UNAVAILABLE);
         }
@@ -99,7 +101,7 @@ public class GuestTableVietQrService {
         return new Intent(order.id(), amount, SIMULATED, "PENDING");
     }
 
-    private record Order(long id, long shopId, BigDecimal amount, boolean paid, int status) {}
+    private record Order(long id, long shopId, BigDecimal amount, boolean paid, int status, boolean split) {}
     private record Intent(long orderCode, BigDecimal amount, String provider, String status) {}
 
     public record PaymentRequest(String orderCode, String amount, String currency, String qrCode,

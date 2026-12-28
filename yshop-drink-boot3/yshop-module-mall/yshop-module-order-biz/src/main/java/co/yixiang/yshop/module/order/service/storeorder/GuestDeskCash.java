@@ -25,7 +25,10 @@ import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionU
 public class GuestDeskCash {
     private static final ErrorCode ORDER_UNAVAILABLE = new ErrorCode(404, "Không tìm thấy đơn.");
     private static final ErrorCode INVALID_AMOUNT = new ErrorCode(409, "Số tiền thu phải khớp số tiền của đơn.");
+    private static final ErrorCode PARTIAL_AMOUNT = new ErrorCode(409, "Đơn đã thu một phần, còn phải thu {} ₫. Vui lòng tải lại đơn.");
     private static final ErrorCode CAPTURE_UNAVAILABLE = new ErrorCode(409, "Không thể ghi nhận thu tiền cho đơn này.");
+    private static final ErrorCode GROUP_UNAVAILABLE = new ErrorCode(409, "Có đơn không còn chờ thu tiền. Chưa đơn nào được ghi, vui lòng tải lại bàn.");
+    private static final ErrorCode GROUP_PAID = new ErrorCode(409, "Đơn #{} vừa được thu. Chưa đơn nào khác được ghi, vui lòng tải lại bàn.");
     private static final ErrorCode TENDERED_SHORT = new ErrorCode(400, "Số tiền khách đưa chưa đủ.");
     private static final ErrorCode INVALID_SHIFT = new ErrorCode(400, "Khoảng đối soát phải lớn hơn 0 và không quá 24 giờ.");
 
@@ -34,6 +37,7 @@ public class GuestDeskCash {
     private final JdbcTemplate jdbc;
     private final GuestDeskOrderQuery guestOrders;
     private final OpenShift openShift;
+    private final OrderPayments payments;
 
     @Value("${YSHOP_GUEST_VIETQR_MODE:off}")
     private String vietQrMode;
@@ -50,7 +54,10 @@ public class GuestDeskCash {
         return capture(orderId, requestedShop, amount, tendered, method, true);
     }
 
-    /** {@code tendered} là tiền khách đưa, chỉ có khi trả tiền mặt. Doanh thu luôn ghi theo số tiền của đơn. */
+    /**
+     * {@code tendered} là tiền khách đưa, chỉ có khi trả tiền mặt. Doanh thu luôn ghi theo số tiền của đơn.
+     * Đơn đã thu một phần thì chỉ nhận đúng số còn lại.
+     */
     private Capture capture(Long orderId, Long requestedShop, String amount, String tendered, PayTypeEnum method,
                             boolean delivery) {
         Long shopId = guestOrders.requireShop(requestedShop);
@@ -60,40 +67,27 @@ public class GuestDeskCash {
         }
 
         String scope = delivery ? GuestOrderScope.DELIVERY : GuestOrderScope.DESK;
-        var orders = jdbc.query("""
-                SELECT pay_price, paid, status, refund_status
-                FROM yshop_store_order
-                WHERE id=? AND shop_id=? AND uid=0
-                  AND %s
-                  AND currency='VND' AND pay_type IN ('cash', 'bank_transfer') AND COALESCE(is_system_del,0)=0
-                FOR UPDATE
-                """.formatted(scope), (rs, row) -> new DueOrder(rs.getBigDecimal("pay_price"), rs.getBoolean("paid"),
-                rs.getInt("status"), rs.getInt("refund_status")), orderId, shopId);
-        if (orders.isEmpty()) {
+        var order = lock(orderId, shopId, scope);
+        if (order == null) {
             throw exception(delivery ? new ErrorCode(404, "Không tìm thấy đơn giao hàng chờ thu tiền.") : ORDER_UNAVAILABLE);
         }
-        var order = orders.get(0);
         var received = new BigDecimal(amount);
-        if (received.compareTo(order.due()) != 0) {
-            throw exception(INVALID_AMOUNT);
+        // Đơn tách tiền đã thu đủ: so với lần thu cuối, để gửi lại sau khi mất phản hồi vẫn nhận kết quả cũ.
+        var due = order.paid() && order.split() ? lastCapture(orderId).amount() : order.due().toBigIntegerExact().toString();
+        if (received.compareTo(new BigDecimal(due)) != 0) {
+            throw order.paid() || !order.split() ? exception(INVALID_AMOUNT) : exception(PARTIAL_AMOUNT, due);
         }
         var handed = tendered == null ? null : new BigDecimal(tendered);
         if (handed != null && handed.compareTo(received) < 0) {
             throw exception(TENDERED_SHORT);
         }
-        if (order.status() < 0 || order.refundStatus() != 0) {
+        if (order.closed()) {
             throw exception(CAPTURE_UNAVAILABLE);
         }
 
         if (order.paid()) {
             // All captures use the order lock. Recover the persisted time on a same-amount retry.
-            var captured = jdbc.query("""
-                    SELECT method, amount, tendered, occurred_at FROM yshop_store_guest_cash_ledger
-                    WHERE order_id=? AND event_key='capture'
-                    """, (rs, row) -> Capture.of(orderId, rs.getBigDecimal("amount"),
-                    rs.getBigDecimal("tendered"), rs.getString("method"),
-                    rs.getObject("occurred_at", LocalDateTime.class)), orderId)
-                    .stream().findFirst().orElseThrow(() -> exception(CAPTURE_UNAVAILABLE));
+            var captured = lastCapture(orderId);
             if (!method.getValue().equals(captured.paymentMethod())) {
                 throw exception(new ErrorCode(409, "Đơn này đã được thu bằng "
                         + PayTypeEnum.describe(captured.paymentMethod()).toLowerCase() + "."));
@@ -102,21 +96,123 @@ public class GuestDeskCash {
         }
 
         var now = LocalDateTime.now().withNano(0);
-        if (jdbc.update("""
-                UPDATE yshop_store_order SET paid=1, pay_type=?, pay_time=?, update_time=?
-                WHERE id=? AND shop_id=? AND paid=0
-                """, method.getValue(), now, now, orderId, shopId) != 1) {
-            throw exception(CAPTURE_UNAVAILABLE);
-        }
-        jdbc.update("""
-                INSERT INTO yshop_store_guest_cash_ledger
-                    (order_id, shop_id, actor_id, event_type, method, event_key, currency, amount, tendered, occurred_at, shift_id)
-                VALUES (?, ?, ?, 'CAPTURE', ?, 'capture', 'VND', ?, ?, ?, ?)
-                """, orderId, shopId, actorId, method.getValue(), received, handed, now, openShift.lock(shopId));
+        record(order, shopId, actorId, handed, method, now, openShift.lock(shopId), null);
         return Capture.of(orderId, received, handed, method.getValue(), now);
     }
 
-    private record DueOrder(BigDecimal due, boolean paid, int status, int refundStatus) {}
+    private Capture lastCapture(Long orderId) {
+        return jdbc.query("""
+                SELECT method, amount, tendered, occurred_at FROM yshop_store_guest_cash_ledger
+                WHERE order_id=? AND event_type='CAPTURE' ORDER BY id DESC LIMIT 1
+                """, (rs, row) -> Capture.of(orderId, rs.getBigDecimal("amount"),
+                rs.getBigDecimal("tendered"), rs.getString("method"),
+                rs.getObject("occurred_at", LocalDateTime.class)), orderId)
+                .stream().findFirst().orElseThrow(() -> exception(CAPTURE_UNAVAILABLE));
+    }
+
+    /**
+     * Khóa các đơn sắp thu chung, theo thứ tự mã đơn. Báo lỗi nếu có đơn không còn chờ thu, để không đơn nào bị ghi.
+     * Nơi gọi giữ giao dịch READ_COMMITTED và khóa bàn trước.
+     */
+    List<DueOrder> lockUnpaid(Long shopId, List<Long> orderIds) {
+        return orderIds.stream().sorted().map(id -> {
+            var order = lock(id, shopId, GuestOrderScope.DESK);
+            if (order == null || order.closed()) {
+                throw exception(GROUP_UNAVAILABLE);
+            }
+            if (order.paid()) {
+                throw exception(GROUP_PAID, order.numberId());
+            }
+            return order;
+        }).toList();
+    }
+
+    /** Mỗi đơn gốc một bút toán, đơn đã thu một phần thì ghi phần còn lại. Tiền khách đưa là của cả nhóm nên nằm ở lần thu chung, không chia về từng đơn. */
+    void captureGroup(Long tablePaymentId, Long shopId, Long actorId, List<DueOrder> orders, PayTypeEnum method, LocalDateTime now) {
+        Long shiftId = openShift.lock(shopId);
+        orders.forEach(order -> record(order, shopId, actorId, null, method, now, shiftId, tablePaymentId));
+    }
+
+    /** Thu một phần của đơn đã khóa bằng {@link #lock}. Nơi gọi đã kiểm tra phần này còn chưa trả. */
+    void capturePart(DueOrder order, Long shopId, Long actorId, OrderPayments.Part part, BigDecimal tendered,
+                     PayTypeEnum method, LocalDateTime now) {
+        recordPart(order, shopId, actorId, part, tendered, method, now, openShift.lock(shopId), null);
+    }
+
+    DueOrder lock(Long orderId, Long shopId, String scope) {
+        return jdbc.query("""
+                SELECT id, number_id, pay_price, collected_price, paid, status, refund_status
+                FROM yshop_store_order
+                WHERE id=? AND shop_id=? AND uid=0
+                  AND %s
+                  AND currency='VND' AND pay_type IN ('cash', 'bank_transfer', 'mixed') AND COALESCE(is_system_del,0)=0
+                FOR UPDATE
+                """.formatted(scope), (rs, row) -> new DueOrder(rs.getLong("id"), rs.getLong("number_id"),
+                rs.getBigDecimal("pay_price"), rs.getBigDecimal("collected_price"), rs.getBoolean("paid"), rs.getInt("status"), rs.getInt("refund_status")),
+                orderId, shopId).stream().findFirst().orElse(null);
+    }
+
+    /** Thu hết số còn lại của đơn. */
+    private void record(DueOrder order, Long shopId, Long actorId, BigDecimal tendered, PayTypeEnum method,
+                        LocalDateTime now, Long shiftId, Long tablePaymentId) {
+        if (order.split()) {
+            recordPart(order, shopId, actorId, payments.rest(order.id(), order.due()), tendered, method, now, shiftId, tablePaymentId);
+            return;
+        }
+        if (jdbc.update("""
+                UPDATE yshop_store_order SET paid=1, pay_type=?, pay_time=?, update_time=?
+                WHERE id=? AND shop_id=? AND paid=0
+                """, method.getValue(), now, now, order.id(), shopId) != 1) {
+            throw exception(CAPTURE_UNAVAILABLE);
+        }
+        ledger(order.id(), shopId, actorId, "capture", order.due(), tendered, method, now, shiftId, tablePaymentId);
+    }
+
+    /** Đơn chỉ thành đã thu khi các phần cộng lại đủ tiền. Trước đó pay_type là mixed vì chưa biết các phần sau trả bằng gì. */
+    private void recordPart(DueOrder order, Long shopId, Long actorId, OrderPayments.Part part, BigDecimal tendered,
+                            PayTypeEnum method, LocalDateTime now, Long shiftId, Long tablePaymentId) {
+        int seq = payments.add(order.id(), actorId, part, method, tendered, now);
+        var collected = order.collectedAmount().add(part.amount());
+        boolean paid = collected.compareTo(order.total()) == 0;
+        if (jdbc.update("""
+                UPDATE yshop_store_order SET paid=?, pay_type=?, pay_time=?, collected_price=?, update_time=?
+                WHERE id=? AND shop_id=? AND paid=0
+                """, paid, paid ? payments.method(order.id()) : PayTypeEnum.MIXED.getValue(), paid ? now : null, collected, now,
+                order.id(), shopId) != 1) {
+            throw exception(CAPTURE_UNAVAILABLE);
+        }
+        ledger(order.id(), shopId, actorId, "capture:" + seq, part.amount(), tendered, method, now, shiftId, tablePaymentId);
+    }
+
+    private void ledger(Long orderId, Long shopId, Long actorId, String eventKey, BigDecimal amount, BigDecimal tendered,
+                        PayTypeEnum method, LocalDateTime now, Long shiftId, Long tablePaymentId) {
+        jdbc.update("""
+                INSERT INTO yshop_store_guest_cash_ledger
+                    (order_id, shop_id, actor_id, event_type, method, event_key, currency, amount, tendered, occurred_at,
+                     shift_id, table_payment_id)
+                VALUES (?, ?, ?, 'CAPTURE', ?, ?, 'VND', ?, ?, ?, ?, ?)
+                """, orderId, shopId, actorId, method.getValue(), eventKey, amount, tendered, now, shiftId, tablePaymentId);
+    }
+
+    /** {@code collected} để trống với đơn chưa từng tách tiền. */
+    record DueOrder(Long id, Long numberId, BigDecimal total, BigDecimal collected, boolean paid, int status, int refundStatus) {
+        boolean split() {
+            return collected != null;
+        }
+
+        BigDecimal collectedAmount() {
+            return split() ? collected : BigDecimal.ZERO;
+        }
+
+        /** Số còn phải thu. */
+        BigDecimal due() {
+            return total.subtract(collectedAmount());
+        }
+
+        boolean closed() {
+            return status < 0 || refundStatus != 0;
+        }
+    }
 
     /** {@code tendered} và {@code change} để trống khi thu ngân không nhập tiền khách đưa. */
     public record Capture(Long id, String currency, String amount, String tendered, String change,

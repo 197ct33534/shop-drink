@@ -99,6 +99,7 @@ const reasons: Record<string, string> = {
   ORDER_NOT_FOUND: 'Không tìm thấy đơn',
   ORDER_CLOSED: 'Đơn đã đóng',
   ALREADY_PAID: 'Đơn đã thanh toán',
+  PARTIALLY_PAID: 'Quầy đã thu một phần của đơn',
   EXPIRED: 'Yêu cầu thanh toán đã hết hạn'
 }
 

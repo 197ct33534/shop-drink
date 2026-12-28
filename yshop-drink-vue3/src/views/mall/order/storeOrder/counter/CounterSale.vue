@@ -20,6 +20,7 @@
       <el-button :loading="loadingMenu" @click="loadMenu()">Cập nhật thực đơn</el-button>
     </div>
 
+    <OrderingPause v-if="canCollect" :shop-id="shopId" />
     <p v-if="shiftMissing" class="counter__shift" role="status">
       Chưa mở ca. Tiền thu lúc này sẽ không nằm trong ca nào.
       <el-button link type="primary" @click="$emit('openShift')">Mở ca</el-button>
@@ -72,6 +73,7 @@
           <p>{{ opened.serviceMode === 'PICKUP' ? 'Mang đi' : opened.tableLabel }} · <strong>{{ formatMoney(opened.total, opened.currency) }}</strong></p>
           <p class="desk-subtle">Mã đơn {{ opened.orderId }}</p>
           <DeskBadge :tone="paymentTone[opened.paymentStatus]">{{ paymentLabel(opened) }}</DeskBadge>
+          <p v-if="opened.paymentStatus === 'PARTIALLY_PAID'">Còn phải thu <strong>{{ formatMoney(due ?? '0', 'VND') }}</strong></p>
           <div class="counter__actions">
             <template v-if="canCollect && due">
               <el-button class="desk-cta" :disabled="collecting" @click="cashDialog = true">Thu tiền mặt</el-button>
@@ -228,7 +230,8 @@ import { checkPermi } from '@/utils/permission'
 import CollectCashDialog, { type PayableOrder } from '../guestDesk/CollectCashDialog.vue'
 import DeskBadge from '../guestDesk/DeskBadge.vue'
 import DeskEmpty from '../guestDesk/DeskEmpty.vue'
-import { paymentLabel, paymentTone, transferPrompt } from '../guestDesk/status'
+import OrderingPause from '../guestDesk/OrderingPause.vue'
+import { amountDue, owes, paymentLabel, paymentTone, transferPrompt } from '../guestDesk/status'
 import PrintSlipButton from '../slip/PrintSlipButton.vue'
 import CounterItemDialog from './CounterItemDialog.vue'
 import {
@@ -239,8 +242,12 @@ import { useCounterCart } from './useCounterCart'
 
 type OpenedOrder = PayableOrder & Pick<GuestDeskOrder, 'paymentStatus' | 'paymentMethod'>
 
-const props = defineProps<{ shops: GuestOrderShop[] }>()
-defineEmits<{ openShift: [] }>()
+const props = defineProps<{
+  shops: GuestOrderShop[]
+  /** Bàn được chọn sẵn khi mở từ sơ đồ bàn. */
+  startAt?: { shopId: number; tableId: number; label: string }
+}>()
+const emit = defineEmits<{ openShift: []; started: [] }>()
 const message = useMessage()
 const canCollect = checkPermi(['order:store-order:guest-cash'])
 const modes: { value: ServiceMode; label: string }[] = [
@@ -248,8 +255,18 @@ const modes: { value: ServiceMode; label: string }[] = [
   { value: 'DINE_IN', label: 'Tại bàn' }
 ]
 
-const shopId = ref<number | undefined>(props.shops[0]?.id)
+const shopId = ref<number | undefined>(props.startAt?.shopId ?? props.shops[0]?.id)
 const { cart, reset } = useCounterCart(shopId)
+if (props.startAt) {
+  if (cart.value.lines.length || cart.value.pending) {
+    // Giỏ dở có thể là của khách khác, nên không tự đổi bàn.
+    message.warning(`Giỏ hàng đang có món chưa gửi. Gửi hoặc bỏ giỏ này trước khi tạo đơn cho ${props.startAt.label}.`)
+  } else {
+    cart.value.serviceMode = 'DINE_IN'
+    cart.value.tableId = props.startAt.tableId
+  }
+  emit('started')
+}
 
 // ---- Thực đơn
 const menu = shallowRef<CounterMenu>()
@@ -491,7 +508,7 @@ const collecting = ref(false)
 const cartPanel = ref<HTMLElement>()
 const openedTitle = ref<HTMLElement>()
 const due = computed(() => {
-  const amount = opened.value?.paymentStatus === 'UNPAID' ? normalizeVndAmount(opened.value.total) : undefined
+  const amount = opened.value && owes(opened.value) ? normalizeVndAmount(amountDue(opened.value)) : undefined
   return amount === '0' ? undefined : amount
 })
 

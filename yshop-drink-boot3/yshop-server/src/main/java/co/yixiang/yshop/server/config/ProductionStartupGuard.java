@@ -9,7 +9,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/** Stops a shop's server from starting with demo payments, mock login or passwords published in this repository. */
+/**
+ * Stops a shop's server from starting with demo payments, mock login or passwords published in this repository, or on a
+ * database that still misses an upgrade file.
+ */
 @Component
 @Profile("prod")
 public class ProductionStartupGuard implements InitializingBean {
@@ -24,6 +27,16 @@ public class ProductionStartupGuard implements InitializingBean {
             "$2a$10$11U48RhyJ5pSBYWSn12AD./ld671.ycSzJHbyrtpeoMeYiw31eo8a",
             "$2a$04$JTIqo.OqDIy/QnGD8DyalOuD2S10Rdz20abG1Vw7uaU5xDjBqEWky",
             "$2a$10$BZEoY1bs6O4h053n.vDRbuxro92WtIlsh05NJdVx0k/CUe.5HQG62");
+
+    /** The last column or table each upgrade file adds, in the order the files must run. */
+    private static final List<Upgrade> UPGRADES = List.of(
+            new Upgrade("pos-05-guest-bank-transfer.sql", "yshop_store_guest_cash_ledger", "method"),
+            new Upgrade("pos-06-counter-order.sql", "yshop_store_order", "order_source"),
+            new Upgrade("pos-08-settlement.sql", "yshop_store_guest_label_job", "note"),
+            new Upgrade("pos-10-cash-shift.sql", "yshop_store_guest_cash_ledger", "shift_id"),
+            new Upgrade("ban-02-table-service.sql", "yshop_store_guest_cash_ledger", "table_payment_id"),
+            new Upgrade("gio-01-shop-hours.sql", "yshop_store_order_pause", "shop_id"),
+            new Upgrade("ban-03-split-payment.sql", "yshop_store_order_payment_item", "order_id"));
 
     private final JdbcTemplate jdbc;
     private final String vietQrMode;
@@ -53,6 +66,11 @@ public class ProductionStartupGuard implements InitializingBean {
             throw new IllegalStateException("Bản chạy thật không dùng đăng nhập giả lập. "
                     + "Đặt YSHOP_MOCK_AUTH_ENABLED=false.");
         }
+        var missing = UPGRADES.stream().filter(this::notApplied).map(Upgrade::file).toList();
+        if (!missing.isEmpty()) {
+            throw new IllegalStateException("Cơ sở dữ liệu chưa nâng cấp. Sao lưu rồi chạy lần lượt các tệp trong thư mục sql: "
+                    + String.join(", ", missing) + ".");
+        }
         if (!initialAdminPassword.isEmpty()) {
             replacePublishedAdminPassword();
         }
@@ -64,6 +82,14 @@ public class ProductionStartupGuard implements InitializingBean {
                     + ". Đặt YSHOP_INITIAL_ADMIN_PASSWORD cho tài khoản admin và khóa các tài khoản còn lại.");
         }
     }
+
+    private boolean notApplied(Upgrade upgrade) {
+        return Integer.valueOf(0).equals(jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.COLUMNS "
+                + "WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?", Integer.class,
+                upgrade.table(), upgrade.column()));
+    }
+
+    private record Upgrade(String file, String table, String column) {}
 
     private void replacePublishedAdminPassword() {
         if (initialAdminPassword.length() < MIN_PASSWORD_LENGTH || initialAdminPassword.length() > MAX_PASSWORD_LENGTH) {

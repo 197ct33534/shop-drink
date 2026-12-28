@@ -3,6 +3,7 @@ package co.yixiang.yshop.module.product.controller.app.tablequote;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import co.yixiang.yshop.framework.apilog.core.annotation.ApiAccessLog;
 import co.yixiang.yshop.framework.common.pojo.CommonResult;
+import co.yixiang.yshop.module.store.service.hours.ShopHoursService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Instant;
 import java.util.List;
 
 import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
@@ -28,6 +30,7 @@ import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
 @RequiredArgsConstructor
 public class AppStoreTableQuoteController {
     private final StoreTableQuoteService quoteService;
+    private final ShopHoursService shopHours;
 
     @PostMapping("/quote")
     @PermitAll
@@ -35,7 +38,9 @@ public class AppStoreTableQuoteController {
     public CommonResult<StoreTableQuoteService.Quote> quote(
             @Valid @RequestBody QuoteRequest request, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
-        return success(quoteService.quote(request.token(), request.items(), request.voucherCode()));
+        // Ngoài giờ bán khách vẫn xem được giá, kèm trạng thái để trang khóa nút gửi đơn.
+        var quote = quoteService.quote(request.token(), request.items(), request.voucherCode());
+        return success(quote.withOrdering(shopHours.status(quote.shopId(), Instant.now())));
     }
 
     public record QuoteRequest(

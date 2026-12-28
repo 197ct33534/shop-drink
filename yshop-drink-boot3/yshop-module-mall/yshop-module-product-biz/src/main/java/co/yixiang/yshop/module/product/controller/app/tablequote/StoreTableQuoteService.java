@@ -9,8 +9,10 @@ import co.yixiang.yshop.module.product.dal.mysql.storeproductattr.StoreProductAt
 import co.yixiang.yshop.module.product.dal.mysql.storeproductattrvalue.StoreProductAttrValueMapper;
 import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import co.yixiang.yshop.module.store.config.CatalogCurrency;
+import co.yixiang.yshop.module.store.service.hours.ShopHours;
 import co.yixiang.yshop.module.store.service.storetable.StoreTableService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -82,7 +84,7 @@ public class StoreTableQuoteService {
         var subtotal = new BigDecimal(branchQuote.subtotal());
         var discount = voucherDiscount(table.shopId(), subtotal, requestedVoucher);
         return new Quote(table.tableId(), branchQuote.shopId(), branchQuote.currency(), branchQuote.items(),
-                branchQuote.subtotal(), discount.toPlainString(), subtotal.subtract(discount).toPlainString());
+                branchQuote.subtotal(), discount.toPlainString(), subtotal.subtract(discount).toPlainString(), null);
     }
 
     @Transactional(readOnly = true)
@@ -128,7 +130,7 @@ public class StoreTableQuoteService {
                     price.toPlainString(), lineTotal.toPlainString(), item.note(),
                     optionLabels(item.productId(), selection.sku())));
         }
-        return new Quote(null, shopId, "VND", lines, total.toPlainString(), "0", total.toPlainString());
+        return new Quote(null, shopId, "VND", lines, total.toPlainString(), "0", total.toPlainString(), null);
     }
 
     private List<String> optionLabels(Long productId, String sku) {
@@ -214,8 +216,14 @@ public class StoreTableQuoteService {
 
     private record PriceSelection(String sku, BigDecimal price) {}
 
+    /** {@code ordering} chỉ có trong báo giá trả cho khách: quán có đang nhận đơn không. */
     public record Quote(Long tableId, Long shopId, String currency, List<QuoteLine> items,
-                        String subtotal, String discount, String total) {}
+                        String subtotal, String discount, String total,
+                        @JsonInclude(JsonInclude.Include.NON_NULL) ShopHours.Status ordering) {
+        Quote withOrdering(ShopHours.Status status) {
+            return new Quote(tableId, shopId, currency, items, subtotal, discount, total, status);
+        }
+    }
 
     public record QuoteLine(Long productId, String sku, Integer quantity, String name, String unitPrice, String lineTotal,
                             String note, List<String> options) {

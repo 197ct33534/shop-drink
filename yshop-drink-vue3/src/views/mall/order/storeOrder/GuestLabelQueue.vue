@@ -24,6 +24,20 @@
       </el-table-column>
       <el-table-column label="Tem từng ly" min-width="450">
         <template #default="{ row }">
+          <div v-if="row.totalCups > 1" class="desk-inline-actions desk-labels-batch">
+            <el-button
+              v-if="hasStatus(row, 'PENDING')"
+              class="desk-primary"
+              :disabled="busy"
+              @click="printOrder(row)"
+            >In cả đơn</el-button>
+            <el-button v-if="hasStatus(row, 'UNKNOWN')" :disabled="busy" @click="confirmOrder(row)">
+              Xác nhận đã in cả đơn
+            </el-button>
+            <span v-if="row.jobs.length < row.totalCups" class="desk-subtle">
+              Trang này có {{ row.jobs.length }}/{{ row.totalCups }} ly. Nút cả đơn tính cả ly ở trang khác.
+            </span>
+          </div>
           <ul class="desk-labels-list">
             <li v-for="job in row.jobs" :key="job.id" class="desk-label-row">
               <div class="desk-drink-row">
@@ -42,7 +56,7 @@
                 <div class="desk-inline-actions">
                   <el-button
                     v-if="job.status === 'PENDING'"
-                    class="desk-primary"
+                    :class="{ 'desk-primary': row.totalCups === 1 }"
                     :disabled="busy"
                     @click="openPrint(job, 'CLAIM')"
                   >Mở in</el-button>
@@ -103,7 +117,8 @@ import DrinkCup from '@/components/DrinkCup/index.vue'
 import DeskBadge from './guestDesk/DeskBadge.vue'
 import DeskEmpty from './guestDesk/DeskEmpty.vue'
 import type { DeskTone } from './guestDesk/status'
-import { printCupLabels } from './cupLabels'
+import { findOversizedCups, printCupLabels, showPrintNote } from './cupLabels'
+import { changeCups, confirmable, cupList, loadOrderCups } from './labelBatch.mjs'
 import { useAutoRefresh } from './guestDesk/autoRefresh'
 
 const message = useMessage()
@@ -133,11 +148,14 @@ const statusTone: Record<GuestLabelStatus, DeskTone> = {
 }
 let requestNumber = 0
 let confirming = false
+// Mã tem và lần in đã mở từ màn hình này, để "Xác nhận đã in cả đơn" không xác nhận hộ máy khác.
+const printedHere = new Map<number, number>()
 
 interface LabelGroup {
   orderId: GuestLabelJob['orderId']
   orderNumber: GuestLabelJob['orderNumber']
   tableLabel: string
+  totalCups: number
   jobs: GuestLabelJob[]
 }
 
@@ -151,12 +169,17 @@ const groups = computed(() => {
         orderId: job.orderId,
         orderNumber: job.orderNumber,
         tableLabel: job.tableLabel,
+        totalCups: job.totalCups,
         jobs: [job]
       })
     }
   }
   return [...orders.values()]
 })
+
+function hasStatus(group: LabelGroup, status: GuestLabelStatus) {
+  return group.jobs.some((job) => job.status === status)
+}
 
 // `quiet` là lượt tự cập nhật: không che màn hình, không xóa danh sách đang xem.
 async function fetchQueue(quiet: boolean) {
@@ -196,14 +219,16 @@ async function refresh() {
   await loadQueue()
 }
 
-async function updateJob(job: GuestLabelJob, action: GuestLabelAction, reason?: string) {
+async function updateJob(job: GuestLabelJob, action: GuestLabelAction, reason?: string, silent = false) {
   if (shopId.value === undefined) throw new Error('No shop selected')
   // Bỏ kết quả của lượt tự cập nhật đang chạy dở, kẻo danh sách cũ ghi đè trạng thái vừa lưu.
   if (!loading.value) requestNumber++
   const state = await setGuestLabelState({
     id: job.id, shopId: shopId.value, attempt: job.attempt, action, reason
-  })
+  }, silent)
+  if (action === 'CLAIM' || action === 'RETRY') printedHere.set(state.id, state.attempt)
   jobs.value = jobs.value.map((current) => current.id === state.id ? { ...current, ...state } : current)
+  return state
 }
 
 async function openPrint(job: GuestLabelJob, action: 'CLAIM' | 'RETRY', reason?: string) {
@@ -225,6 +250,106 @@ async function openPrint(job: GuestLabelJob, action: 'CLAIM' | 'RETRY', reason?:
     await loadQueue()
   } finally {
     busy.value = false
+  }
+}
+
+// Danh sách trên màn hình có phân trang, nên luôn tải lại đủ tem của đơn trước khi in hoặc xác nhận.
+function loadOrder(group: LabelGroup) {
+  const shop = shopId.value
+  if (shop === undefined) throw new Error('No shop selected')
+  return loadOrderCups<GuestLabelJob>((pageNo, pageSize) =>
+    getGuestLabelQueue({ shopId: shop, orderId: group.orderId, pageNo, pageSize }, true))
+}
+
+function errorText(error: unknown) {
+  const { code, message: text } = (error ?? {}) as { code?: unknown; message?: string }
+  return error instanceof RangeError || typeof code === 'number' ? String(text) : 'Mất kết nối với máy chủ.'
+}
+
+async function printOrder(group: LabelGroup) {
+  if (busy.value) return
+  // Mở cửa sổ ngay trong lượt bấm, sau khi chờ mạng thì trình duyệt sẽ chặn.
+  const popup = window.open('', '_blank')
+  if (!popup) {
+    message.warning('Cho phép cửa sổ bật lên để xem bản in tem.')
+    return
+  }
+  popup.opener = null
+  busy.value = true
+  const order = `Đơn #${group.orderNumber}`
+  const notes: string[] = []
+  try {
+    showPrintNote(popup, 'Đang chuẩn bị tem…')
+    const pending = (await loadOrder(group)).filter((job) => job.status === 'PENDING')
+    if (!pending.length) {
+      popup.close()
+      message.warning(`${order} không còn tem chờ in.`)
+      return
+    }
+    const oversized = await findOversizedCups(pending, popup)
+    if (oversized.length) notes.push(`Ly ${cupList(oversized)} có nội dung dài hơn khổ tem nên chưa in.`)
+    showPrintNote(popup, 'Đang nhận lượt in…')
+    const result = await changeCups(
+      pending.filter((job) => !oversized.includes(job)),
+      (job) => updateJob(job, 'CLAIM', undefined, true),
+      () => popup.closed
+    )
+    if (result.taken.length) {
+      notes.push(`Ly ${cupList(result.taken)} vừa có người khác nhận lượt nên không nằm trong bản in này.`)
+    }
+    if (result.left.length) {
+      notes.push(`Ly ${cupList(result.left)} chưa in. ${result.error ? errorText(result.error) : 'Cửa sổ in đã đóng.'}`)
+    }
+    if (!result.done.length) popup.close()
+    else {
+      const opened = await printCupLabels(result.done, undefined, popup)
+      notes.unshift(opened
+        ? `Bản in có ${result.done.length} tem: ly ${cupList(result.done)}.`
+        : `Chưa mở được bản in cho ly ${cupList(result.done)}. Kiểm tra máy in rồi bấm In lại từng tem.`)
+      if (opened && notes.length === 1) notes.length = 0
+    }
+  } catch (error) {
+    popup.close()
+    notes.push(errorText(error))
+  } finally {
+    busy.value = false
+    if (notes.length) message.alertWarning(`${order}. ${notes.join(' ')}`)
+    await fetchQueue(true).catch(() => undefined)
+  }
+}
+
+async function confirmOrder(group: LabelGroup) {
+  if (busy.value) return
+  busy.value = true
+  confirming = true
+  const order = `Đơn #${group.orderNumber}`
+  try {
+    const target = confirmable(await loadOrder(group), printedHere)
+    if (!target.cups.length) {
+      message.warning(`${order} không có tem nào chờ xác nhận.`)
+      return
+    }
+    const ask = [`${order}: xác nhận đã in đủ ${target.cups.length} tem, ly ${cupList(target.cups)}?`]
+    if (target.others.length) ask.push(`Không gồm ly ${cupList(target.others)} vì được in từ máy khác.`)
+    if (!target.own) ask.push('Các tem này có thể do máy khác in.')
+    ask.push('Đếm tem trước. Tem nào thiếu thì chọn Hủy rồi báo lỗi in cho riêng tem đó.')
+    try {
+      await message.confirm(ask.join(' '))
+    } catch {
+      return
+    }
+    const result = await changeCups(target.cups, (job) => updateJob(job, 'CONFIRM', undefined, true))
+    const missed = [...result.taken, ...result.left]
+    if (missed.length) {
+      message.alertWarning(`${order}. Đã xác nhận ${result.done.length} tem. Chưa xác nhận được ly ${cupList(missed)}. ${
+        result.error ? errorText(result.error) : 'Trạng thái vừa được người khác đổi.'}`)
+    } else message.success(`${order}: đã xác nhận ${result.done.length} tem.`)
+  } catch (error) {
+    message.error(errorText(error))
+  } finally {
+    confirming = false
+    busy.value = false
+    await fetchQueue(true).catch(() => undefined)
   }
 }
 

@@ -347,6 +347,15 @@
   flex-direction: column;
 }
 
+.desk-labels-batch {
+  padding-bottom: var(--sd-s3);
+  row-gap: var(--sd-s2);
+}
+
+.desk-labels-batch .desk-subtle {
+  margin: 0;
+}
+
 .desk-inline-actions .el-button + .el-button {
   margin-left: 0;
 }

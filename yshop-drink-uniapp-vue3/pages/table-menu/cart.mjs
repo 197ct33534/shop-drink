@@ -1,3 +1,4 @@
+import { closedByRejection } from './ordering.mjs'
 import { reconcileQuote, vndAmount } from './quote.mjs'
 
 // Giới hạn trùng với backend: tối đa 50 dòng, mỗi dòng 999 ly.
@@ -29,6 +30,9 @@ export function orderRejection(failure, uncertainBefore = false) {
   if (code === codes.priceChanged) return 'Giá đã thay đổi. Vui lòng xem lại báo giá trước khi gửi đơn.'
   if (code === codes.itemUnavailable) return (reason || 'Có món vừa hết hàng.') + ' Vui lòng sửa giỏ hàng rồi kiểm tra lại đơn.'
   if (code === codes.voucherRejected) return reason || 'Mã giảm giá chưa áp dụng được. Vui lòng xem lại báo giá.'
+  // Máy chủ tìm đơn cũ trước khi xét giờ bán, nên câu trả lời này chắc chắn là chưa có đơn, kể cả khi gửi lại.
+  const closed = closedByRejection(failure)
+  if (closed) return closed.message + ' Đơn của bạn chưa được gửi.'
   if (!rejectedStatuses.has(code)) return null
   // Quán tạm ngưng hoặc mã QR đổi được kiểm tra trước khi tìm đơn cũ, nên lần gửi trước vẫn có thể đã thành công.
   if (uncertainBefore && (code === 403 || code === 404)) return null

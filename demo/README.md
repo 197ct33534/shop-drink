@@ -14,7 +14,7 @@ Bản có nút **Đã nhận chuyển khoản** cần thêm một cột trong s�
 mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql"
 ```
 
-Bản có phân loại đơn (POS-06) bản thu, hoàn tiền mới (POS-08) và bản có ca bán hàng (POS-10) cần thêm cột và bảng. Thiếu các cột này, khách không gửi được đơn, quầy không thu được tiền và không tạo được tem, nên `start-demo.ps1` sẽ dừng và nhắc. Sau migration chuyển khoản, chạy lần lượt [phân loại đơn](../yshop-drink-boot3/sql/pos-06-counter-order.sql), [quyền tạo đơn tại quầy](../yshop-drink-boot3/sql/pos-07-counter-permission.sql), [thu, hoàn tiền](../yshop-drink-boot3/sql/pos-08-settlement.sql) và [ca bán hàng](../yshop-drink-boot3/sql/pos-10-cash-shift.sql):
+Bản có phân loại đơn (POS-06) bản thu, hoàn tiền mới (POS-08) và bản có ca bán hàng (POS-10), cùng bản quản lý bàn, giờ bán và tách tiền (Mốc 2) cần thêm cột và bảng. Thiếu các cột này, khách không gửi được đơn, quầy không thu được tiền và không tạo được tem, nên `start-demo.ps1` sẽ dừng và nhắc. Sau migration chuyển khoản, chạy lần lượt [phân loại đơn](../yshop-drink-boot3/sql/pos-06-counter-order.sql), [quyền tạo đơn tại quầy](../yshop-drink-boot3/sql/pos-07-counter-permission.sql), [thu, hoàn tiền](../yshop-drink-boot3/sql/pos-08-settlement.sql), [ca bán hàng](../yshop-drink-boot3/sql/pos-10-cash-shift.sql), [quản lý bàn](../yshop-drink-boot3/sql/ban-02-table-service.sql), [giờ bán](../yshop-drink-boot3/sql/gio-01-shop-hours.sql) và [tách tiền](../yshop-drink-boot3/sql/ban-03-split-payment.sql):
 
 ```powershell
 mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pos-06-counter-order.sql"
@@ -32,7 +32,21 @@ mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop
 mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pos-10-cash-shift.sql"
 ```
 
+```powershell
+mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/ban-02-table-service.sql"
+```
+
+```powershell
+mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/gio-01-shop-hours.sql"
+```
+
+```powershell
+mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/ban-03-split-payment.sql"
+```
+
 Migration quyền tạo đơn mở tab **Bán tại quầy** trong **Quản lý đơn** cho thu ngân. Thiếu tệp này thì tab không hiện, các màn khác vẫn chạy. Nhân viên đăng nhập lại sau khi chạy.
+
+Ngay sau khi nâng cấp, tab **Sơ đồ bàn** có thể hiện khách ở các bàn còn đơn cũ chưa thu. Thu hoặc hủy các đơn đó trước buổi demo.
 
 Các tệp này chạy lại được nhiều lần. Các khoản đã ghi trước đó được giữ nguyên và tính là tiền mặt. Bản backend cũ vẫn chạy được trên schema đã cập nhật.
 

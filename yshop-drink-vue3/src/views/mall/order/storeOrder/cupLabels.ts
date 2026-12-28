@@ -67,18 +67,43 @@ function fits(doc: Document, cup: HTMLElement, content: HTMLElement) {
   return false
 }
 
+function fitCup(doc: Document, cup: HTMLElement): boolean {
+  const content = cup.querySelector<HTMLElement>('.content')
+  if (!content) return false
+  if (fits(doc, cup, content)) return true
+  // Ghi chú quá dài không được chặn việc in tem. Pha chế đọc phần đầy đủ trên hàng chờ.
+  const note = content.querySelector<HTMLElement>('.note')
+  if (!note) return false
+  note.textContent = 'Có ghi chú, xem trên màn hình'
+  return fits(doc, cup, content)
+}
+
 export function fitCupLabels(doc: Document): boolean {
-  for (const cup of doc.querySelectorAll<HTMLElement>('.cup')) {
-    const content = cup.querySelector<HTMLElement>('.content')
-    if (!content) return false
-    if (fits(doc, cup, content)) continue
-    // Ghi chú quá dài không được chặn việc in tem. Pha chế đọc phần đầy đủ trên hàng chờ.
-    const note = content.querySelector<HTMLElement>('.note')
-    if (!note) return false
-    note.textContent = 'Có ghi chú, xem trên màn hình'
-    if (!fits(doc, cup, content)) return false
-  }
-  return true
+  return Array.from(doc.querySelectorAll<HTMLElement>('.cup')).every((cup) => fitCup(doc, cup))
+}
+
+async function writeLabels(popup: Window, cups: readonly CupLabel[], media?: CupLabelMedia) {
+  const html = renderCupLabels(cups, media)
+  popup.document.open()
+  popup.document.write(html)
+  popup.document.close()
+  await popup.document.fonts.ready
+}
+
+export function showPrintNote(popup: Window, note: string) {
+  popup.document.title = 'Tem từng ly'
+  popup.document.body.textContent = note
+}
+
+// Tìm tem dài hơn khổ giấy trước khi nhận lượt, để một ly quá dài không giữ lượt của cả đơn.
+export async function findOversizedCups<T extends CupLabel>(
+  cups: readonly T[],
+  popup: Window,
+  media?: CupLabelMedia
+): Promise<T[]> {
+  await writeLabels(popup, cups, media)
+  const labels = Array.from(popup.document.querySelectorAll<HTMLElement>('.cup'))
+  return cups.filter((_, index) => !fitCup(popup.document, labels[index]))
 }
 
 // A successful result means the browser opened the print dialog.
@@ -92,11 +117,7 @@ export async function printCupLabels(
   if (!popup || popup.closed) return false
   popup.opener = null
   try {
-    const html = renderCupLabels(cups, media)
-    popup.document.open()
-    popup.document.write(html)
-    popup.document.close()
-    await popup.document.fonts.ready
+    await writeLabels(popup, cups, media)
     if (!fitCupLabels(popup.document)) {
       throw new RangeError('Nội dung tem quá dài. Hãy chọn khổ tem lớn hơn.')
     }

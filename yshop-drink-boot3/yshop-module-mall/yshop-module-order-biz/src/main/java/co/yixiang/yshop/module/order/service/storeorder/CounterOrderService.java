@@ -7,6 +7,7 @@ import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import co.yixiang.yshop.module.product.controller.app.tablequote.AppStoreTableQuoteController.ItemRequest;
 import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService;
 import co.yixiang.yshop.module.store.config.ShopIds;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Value;
@@ -135,20 +136,22 @@ public class CounterOrderService {
 
     private CounterOrder find(Long shopId, String key, String digest) {
         return jdbc.query("""
-                SELECT id, order_id, number_id, shop_id, service_mode, guest_table_id, guest_table_label, currency,
-                       pay_price, status, paid, refund_status, create_time, counter_request_hash
+                SELECT id, order_id, number_id, shop_id, service_mode, %s AS table_id, %s AS table_label, currency,
+                       pay_price, collected_price, status, paid, refund_status, create_time, counter_request_hash
                 FROM yshop_store_order WHERE shop_id=? AND counter_request_key=?
-                """, (rs, row) -> {
+                """.formatted(GuestOrderScope.SERVING_ID, GuestOrderScope.SERVING_LABEL), (rs, row) -> {
             if (!digest.equals(rs.getString("counter_request_hash"))) {
                 throw exception(REQUEST_CHANGED);
             }
             String mode = rs.getString("service_mode");
+            var collected = rs.getBigDecimal("collected_price");
             return new CounterOrder(rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"),
-                    rs.getLong("shop_id"), mode, rs.getObject("guest_table_id", Long.class),
-                    GuestOrderScope.placeLabel(rs.getString("guest_table_label"), mode), rs.getString("currency"),
+                    rs.getLong("shop_id"), mode, rs.getObject("table_id", Long.class),
+                    GuestOrderScope.placeLabel(rs.getString("table_label"), mode), rs.getString("currency"),
                     rs.getBigDecimal("pay_price").toBigIntegerExact().toString(), preparationStatus(rs.getInt("status")),
-                    paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
-                    rs.getObject("create_time", LocalDateTime.class));
+                    paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status"), collected != null),
+                    rs.getObject("create_time", LocalDateTime.class),
+                    collected == null ? null : rs.getBigDecimal("pay_price").subtract(collected).toBigIntegerExact().toString());
         }, shopId, key).stream().findFirst().orElse(null);
     }
 
@@ -192,7 +195,9 @@ public class CounterOrderService {
     public record CounterQuote(Long shopId, String serviceMode, Long tableId, String tableLabel, String currency,
                                List<StoreTableQuoteService.QuoteLine> items, String total) {}
 
+    /** {@code remaining} chỉ có khi đơn được tách tiền. */
     public record CounterOrder(Long id, String orderId, Long numberId, Long shopId, String serviceMode, Long tableId,
                                String tableLabel, String currency, String total, String preparationStatus,
-                               String paymentStatus, LocalDateTime createTime) {}
+                               String paymentStatus, LocalDateTime createTime,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) String remaining) {}
 }

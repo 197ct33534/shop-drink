@@ -26,6 +26,7 @@ export function formatOrderType(type?: string) {
 const payTypeLabels = new Map([
   ['cash', 'Tiền mặt'],
   ['bank_transfer', 'Chuyển khoản'],
+  ['mixed', 'Nhiều phương thức'],
   ['vietqr_simulated', 'VietQR (mô phỏng)']
 ])
 

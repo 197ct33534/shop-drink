@@ -21,12 +21,13 @@ const at = (value) => {
 }
 
 /** @type {Record<string, string>} */
-const METHODS = { cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản', vietqr_simulated: 'VietQR (mô phỏng)' }
+const METHODS = { cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản', mixed: 'Nhiều phương thức', vietqr_simulated: 'VietQR (mô phỏng)' }
 
 /** @param {import('@/api/mall/order/storeOrder/cashShift').OrderSlip} slip */
 export function slipHeading(slip) {
   if (slip.kind === 'PAID') return { title: 'PHIẾU TÍNH TIỀN', status: 'ĐÃ THANH TOÁN' }
   if (slip.kind === 'PROVISIONAL') return { title: 'PHIẾU TẠM TÍNH', status: 'CHƯA THANH TOÁN' }
+  if (slip.kind === 'PARTIAL') return { title: 'PHIẾU TẠM TÍNH', status: 'ĐÃ THU MỘT PHẦN' }
   const refund = { REFUNDED: 'ĐÃ HOÀN TIỀN', REFUND_REVIEW: 'CHỜ HOÀN TIỀN' }[/** @type {string} */ (slip.paymentStatus)]
   return { title: 'ĐƠN ĐÃ HỦY', status: refund ?? 'CHƯA THU TIỀN' }
 }
@@ -46,7 +47,11 @@ export function renderOrderSlip(slip, paper) {
       ${item.note ? `<div class="note">Ghi chú: ${escapeHtml(item.note)}</div>` : ''}
       ${row(`${item.quantity} x ${money(item.unitPrice)}`, money(item.lineTotal))}
     </div>`).join('')
-  const method = slip.paymentMethod ? METHODS[slip.paymentMethod] ?? 'Khác' : ''
+  // Đơn tách tiền ghi từng lần thu thay cho một dòng phương thức.
+  const payments = (slip.payments ?? []).map((payment) =>
+    row(`Lần ${payment.seq} · ${METHODS[payment.paymentMethod] ?? 'Khác'}`, money(payment.amount)) +
+    (payment.tendered ? `<div>Khách đưa ${money(payment.tendered)}, thối ${money(payment.change ?? '0')}</div>` : '')).join('')
+  const method = !payments && slip.paymentMethod ? METHODS[slip.paymentMethod] ?? 'Khác' : ''
   return `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><title>Phiếu đơn ${slip.numberId}</title><style>
 * { box-sizing: border-box; margin: 0 }
@@ -78,6 +83,8 @@ footer { margin-top: 3mm; font-size: 0.88em }
   ${slip.discount !== '0' ? row('Tiền món', money(slip.subtotal)) + row('Giảm giá', '-' + money(slip.discount)) : ''}
   ${row(slip.kind === 'PROVISIONAL' ? 'Phải trả' : 'Tổng cộng', money(slip.total) + ' ₫', 'total')}
   ${method ? row('Phương thức', method) : ''}
+  ${payments}
+  ${slip.kind === 'PARTIAL' ? row('Đã thu', money(slip.collected ?? '0')) + row('Còn phải trả', money(slip.remaining ?? slip.total) + ' ₫', 'total') : ''}
   ${slip.tendered ? row('Khách đưa', money(slip.tendered)) + row('Tiền thối', money(slip.change ?? '0')) : ''}
 </section>
 <footer>

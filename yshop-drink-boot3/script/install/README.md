@@ -12,7 +12,7 @@ Bản cài gồm gọi món bằng QR tại bàn, quầy pha chế, thu tiền m
 | Redis 5 trở lên | Chỉ cho máy chủ này truy cập. |
 | Java 17 | Chạy tệp `yshop-server.jar`. |
 | nginx và tên miền có chứng chỉ HTTPS | Điện thoại của khách mở trang gọi món qua tên miền này. |
-| Thư mục `sql` và `script/install` của bản phát hành | Giữ nguyên vị trí của hai thư mục so với nhau. |
+| Thư mục `sql`, `script/install` và `script/ops` của bản phát hành | Giữ nguyên vị trí của các thư mục so với nhau. |
 | Bản build của Admin và H5 | Xem mục 4. |
 
 ## 2. Tạo cơ sở dữ liệu
@@ -54,6 +54,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON shop_drink.* TO 'shop_drink'@'127.0.0.1'
 | `YSHOP_GUEST_PRINT_QUEUE_ENABLED` | Có | `true` để dùng tem từng ly. |
 | `VND_PILOT_SHOP_IDS` | Có | `*` cho mọi chi nhánh. Để trống thì khách không đặt món được. |
 | `YSHOP_COUNTER_ORDER_SHOP_IDS` | Không | Chi nhánh cho nhân viên tạo đơn tại quầy, ghi như `VND_PILOT_SHOP_IDS`. Để trống là tắt và tab **Bán tại quầy** không hiện. |
+| `YSHOP_SPLIT_PAYMENT_SHOP_IDS` | Không | Chi nhánh được tách tiền theo món, ghi như `VND_PILOT_SHOP_IDS`. Để trống là tắt. Khi tắt, đơn đang thu dở vẫn thu nốt, hủy và hoàn được. |
 | `YSHOP_LOG_FILE` | Nên đặt | Nơi ghi nhật ký, ví dụ `D:/shop-drink/logs/may-chu.log`. |
 | `YSHOP_PORT`, `YSHOP_BIND_ADDRESS` | Không | Mặc định `48081` và `127.0.0.1`. Giữ `127.0.0.1` để chỉ nginx trên cùng máy gọi vào. |
 | `YSHOP_REDIS_HOST`, `YSHOP_REDIS_PORT`, `YSHOP_REDIS_DATABASE` | Không | Mặc định `127.0.0.1`, `6379`, `0`. |
@@ -196,50 +197,49 @@ Trên tường lửa, chỉ mở cổng 80 và 443. Không mở cổng của MyS
 
 ## 7. Sao lưu và khôi phục
 
-Mọi dữ liệu của quán, kể cả ảnh món, nằm trong MySQL. Lưu mật khẩu cho việc sao lưu một lần, bằng đúng tài khoản Windows sẽ chạy lịch:
+Mọi dữ liệu của quán, kể cả ảnh món, nằm trong MySQL. Các script nằm trong `script\ops` của bản phát hành, chi tiết ở [hướng dẫn vận hành](../ops/README.md). Chép cả thư mục này thành `D:\shop-drink\ops`, rồi lưu mật khẩu cho việc sao lưu một lần, bằng đúng tài khoản Windows sẽ chạy lịch:
 
 ```powershell
 $bin = 'C:\Program Files\MySQL\MySQL Server 8.4\bin'
 & "$bin\mysql_config_editor.exe" set --login-path=saoluu --host=127.0.0.1 --user=root --password
 ```
 
-Lưu đoạn sau thành `D:\shop-drink\sao-luu.ps1`. Script giữ 30 bản gần nhất.
+Sao lưu thử một lần. Script giữ 30 bản gần nhất, mỗi bản kèm mã kiểm và số liệu đối chiếu:
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$bin = 'C:\Program Files\MySQL\MySQL Server 8.4\bin'
-$folder = 'D:\shop-drink\sao-luu'
-New-Item -ItemType Directory -Force $folder | Out-Null
-$file = Join-Path $folder ('shop_drink-' + (Get-Date -Format 'yyyyMMdd-HHmm') + '.sql')
-& "$bin\mysqldump.exe" --login-path=saoluu --single-transaction --hex-blob --no-tablespaces --set-gtid-purged=OFF `
-  --default-character-set=utf8mb4 "--result-file=$file" shop_drink
-if ($LASTEXITCODE -ne 0) { Remove-Item $file -ErrorAction SilentlyContinue; throw 'Sao lưu thất bại.' }
-Get-ChildItem $folder -Filter 'shop_drink-*.sql' | Sort-Object Name -Descending | Select-Object -Skip 30 | Remove-Item
+powershell -ExecutionPolicy Bypass -File D:\shop-drink\ops\backup-shop.ps1 -Database shop_drink -LoginPath saoluu -Folder D:\shop-drink\sao-luu -Keep 30 -MySqlPath "$bin\mysql.exe"
 ```
 
-Chạy lúc 3 giờ sáng mỗi ngày:
+Đặt lịch lúc 3 giờ sáng mỗi ngày. Mở PowerShell bằng quyền quản trị:
 
 ```powershell
-schtasks /Create /TN 'Shop Drink sao luu' /SC DAILY /ST 03:00 /TR 'powershell -NoProfile -ExecutionPolicy Bypass -File D:\shop-drink\sao-luu.ps1'
+$run = '-NoProfile -ExecutionPolicy Bypass -File D:\shop-drink\ops\backup-shop.ps1 -Database shop_drink -LoginPath saoluu -Folder D:\shop-drink\sao-luu -Keep 30 -MySqlPath "{0}\mysql.exe"' -f $bin
+Register-ScheduledTask -TaskName 'Shop Drink sao luu' `
+  -Action (New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $run) `
+  -Trigger (New-ScheduledTaskTrigger -Daily -At '03:00') `
+  -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable) `
+  -Principal (New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U)
+Start-ScheduledTask -TaskName 'Shop Drink sao luu'
 ```
 
-Mỗi tuần chép một bản ra ổ khác hoặc nơi lưu trữ riêng của quán. Tệp sao lưu có dữ liệu bán hàng và mật khẩu đã băm, chỉ người vận hành được đọc.
+Lệnh cuối chạy thử lịch. Xem dòng `XONG` trong `D:\shop-drink\sao-luu\nhat-ky-sao-luu.log`, rồi xem lại tệp này mỗi tuần.
 
-Khôi phục vào một cơ sở dữ liệu mới, không ghi đè bản đang chạy:
+Mỗi tuần chép một bản, đủ ba tệp cùng tên, ra ổ khác hoặc nơi lưu trữ riêng của quán. Tệp sao lưu có dữ liệu bán hàng và mật khẩu đã băm, chỉ người vận hành được đọc.
+
+Khôi phục luôn vào một cơ sở dữ liệu mới. Script từ chối nếu đích đã có bảng, tự đối chiếu với số liệu lúc sao lưu và báo chỗ lệch:
 
 ```powershell
-& "$bin\mysql.exe" --login-path=saoluu --execute="CREATE DATABASE shop_drink_phuc_hoi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-& "$bin\mysql.exe" --login-path=saoluu --default-character-set=utf8mb4 --execute="SOURCE D:/shop-drink/sao-luu/shop_drink-20260101-0300.sql" shop_drink_phuc_hoi
+powershell -ExecutionPolicy Bypass -File D:\shop-drink\ops\restore-shop.ps1 -File D:\shop-drink\sao-luu\shop_drink-20260101-030000.sql -Database shop_drink_phuc_hoi -LoginPath saoluu -MySqlPath "$bin\mysql.exe"
 ```
 
-Sau đó dừng máy chủ, đổi tên cơ sở dữ liệu trong `YSHOP_DB_URL`, cấp quyền cho tài khoản `shop_drink` trên cơ sở dữ liệu mới, xóa bộ nhớ đệm bằng `redis-cli FLUSHDB` rồi khởi động lại. Kiểm tra số đơn và ảnh món trước khi bán tiếp. Thử khôi phục ít nhất một lần trước ngày khai trương.
+Khi kết quả là khớp, làm theo mục **Chuyển quán sang bản phục hồi** trong hướng dẫn vận hành. Thử khôi phục ít nhất một lần trước ngày khai trương. In sẵn `phieu-ghi-tay.html` để ghi đơn khi mất mạng.
 
 ### Nâng cấp quán đang chạy
 
 Bộ cài ở mục 2 chỉ dành cho quán mới. Với quán đã có dữ liệu:
 
-1. Chọn lúc quán đóng cửa. Dừng máy chủ rồi chạy `sao-luu.ps1`.
-2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có màn **Bán tại quầy** cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Bản có ca bán hàng và phiếu tính tiền cần `pos-10-cash-shift.sql`. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
+1. Chọn lúc quán đóng cửa. Dừng máy chủ rồi chạy `backup-shop.ps1`.
+2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có màn **Bán tại quầy** cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Bản có ca bán hàng và phiếu tính tiền cần `pos-10-cash-shift.sql`. Bản quản lý bàn, giờ bán và tách tiền cần lần lượt `ban-02-table-service.sql`, `gio-01-shop-hours.sql` và `ban-03-split-payment.sql`. **Chạy trước khi khởi động bản mới.** Thiếu tệp nào thì máy chủ không khởi động và ghi tên tệp đó trong nhật ký. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
 
    ```powershell
    & "$bin\mysql.exe" --login-path=saoluu --default-character-set=utf8mb4 --execute="SOURCE D:/shop-drink/sql/pos-06-counter-order.sql" shop_drink
@@ -249,7 +249,7 @@ Bộ cài ở mục 2 chỉ dành cho quán mới. Với quán đã có dữ li�
 
 Muốn dừng nhận đơn tại quầy ở một chi nhánh, bỏ mã chi nhánh khỏi `YSHOP_COUNTER_ORDER_SHOP_IDS` rồi khởi động lại. Các đơn đã nhận vẫn pha, thu và hủy được.
 
-Khi phải quay lại bản cũ, thay tệp jar và giữ nguyên các cột mới. Trước đó, ghi nhận hết các đơn **Chờ hoàn tiền** vì bản cũ không có nút này, và đóng ca đang mở vì khoản thu bản cũ ghi sẽ nằm ngoài ca. Bản cũ không đọc được đơn mang đi. Lúc nâng cấp lại, chạy `pos-06-counter-order.sql` thêm một lần để phân loại các đơn bản cũ đã ghi.
+Khi phải quay lại bản cũ, thay tệp jar và giữ nguyên các cột mới. Trước đó, ghi nhận hết các đơn **Chờ hoàn tiền** vì bản cũ không có nút này, và đóng ca đang mở vì khoản thu bản cũ ghi sẽ nằm ngoài ca. Thu nốt hoặc hủy các đơn **Đã thu một phần**. Đơn đã chuyển bàn sẽ hiện lại ở bàn gốc. Bản cũ không đọc được đơn mang đi. Lúc nâng cấp lại, chạy `pos-06-counter-order.sql` thêm một lần để phân loại các đơn bản cũ đã ghi.
 
 ## 8. Ngày đầu của chủ quán
 
@@ -280,4 +280,4 @@ Làm theo đúng thứ tự vì biểu mẫu chi nhánh cần có sẵn tài kho
 
 Cuối ngày, thu ngân mở **Quản lý đơn → Đối soát ca**, chọn giờ bắt đầu và kết thúc ca. Tiền mặt và chuyển khoản hiện riêng.
 
-Ngoài giờ bán, đổi chi nhánh sang **Hoạt động: Không**. Giờ mở cửa chỉ để hiển thị, hệ thống không tự ngừng nhận đơn.
+Đặt lịch nhận đơn QR ở **Cửa hàng → Chi nhánh → Giờ bán**, gồm giờ từng ngày trong tuần, ngày nghỉ và ngày có giờ riêng. Khi quán quá đông hoặc hết nguyên liệu, thu ngân bật **Tạm ngừng nhận đơn QR** ở quầy. Cả hai không chặn bán tại quầy. Chưa bật lịch tuần thì khách đặt được mọi lúc chi nhánh còn **Hoạt động**. Ô giờ mở cửa trong thông tin chi nhánh chỉ để hiển thị.

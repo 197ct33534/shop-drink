@@ -18,6 +18,7 @@ const preparationLabels = {
 
 const paymentLabels = {
   UNPAID: 'Chưa thanh toán',
+  PARTIALLY_PAID: 'Đã thanh toán một phần',
   PAID: 'Đã thanh toán',
   REFUNDED: 'Đã hoàn tiền',
   REFUND_REVIEW: 'Đang kiểm tra hoàn tiền',
@@ -58,12 +59,15 @@ export function parseReceipt(value, orderId) {
   const discount = vndAmount(value.discount ?? 0)
   const subtotal = vndAmount(value.subtotal ?? value.total)
   if (discount == null || subtotal == null || subtotal - discount !== vndAmount(value.total)) return null
+  // Quầy đang thu từng phần. Không cho trả cả đơn bằng VietQR nữa, chỉ báo số còn lại để khách trả tại quầy.
+  const remaining = value.paymentStatus === 'PARTIALLY_PAID' ? vndAmount(value.remaining) : null
   return {
     numberId: value.numberId,
     tableLabel: value.tableLabel,
     items: receiptLines(value.items),
     total: value.total,
     ...(discount ? { discount, subtotal } : {}),
+    ...(remaining ? { remaining } : {}),
     canPay: value.paymentStatus === 'UNPAID' && value.preparationStatus !== 'CANCELED',
     preparationStatus: value.preparationStatus,
     preparation: preparationLabels[value.preparationStatus],

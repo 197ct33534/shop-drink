@@ -1,5 +1,5 @@
 import request from '@/config/axios'
-import type { GuestCancelResult, GuestDeskOrder, GuestPaymentStatus, GuestPreparationStatus, GuestRefundMethod, GuestRefundRequest } from './guest'
+import type { GuestCancelResult, GuestDeskOrder, GuestPaymentStatus, GuestPreparationStatus, GuestRefundChoice, GuestRefundRequest } from './guest'
 
 export interface GuestDeliveryOrder extends Omit<GuestDeskOrder, 'tableId' | 'tableLabel' | 'paymentStatus'> {
   address: string
@@ -31,7 +31,7 @@ export const cancelDeliveryOrder = (data: {
   reason: string
   expectedPaymentStatus: 'UNPAID' | 'PAID'
   expectedPreparationStatus: GuestPreparationStatus
-  refundMethod?: GuestRefundMethod
+  refundMethod?: GuestRefundChoice
 }) => request.put<GuestCancelResult>({ url: route + '-cancel', data })
 
 export const confirmDeliveryRefund = (data: GuestRefundRequest) =>

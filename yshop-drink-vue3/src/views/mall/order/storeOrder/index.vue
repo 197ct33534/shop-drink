@@ -3,6 +3,7 @@
     <div class="desk-tabs">
     <el-tabs v-model="activeName"  @tab-click="handleClick">
       <el-tab-pane v-if="counterShops.length" label="Bán tại quầy" name="guest-counter" />
+      <el-tab-pane label="Sơ đồ bàn" name="guest-tables" />
       <el-tab-pane label="Đơn chưa thanh toán" name="guest-unpaid" />
       <el-tab-pane label="Lịch sử đơn" name="guest-history" />
       <el-tab-pane v-if="canViewDelivery" label="Đơn giao hàng mô phỏng" name="guest-delivery" />
@@ -15,7 +16,8 @@
       </template>
     </el-tabs>
     </div>
-  <CounterSale v-if="activeName === 'guest-counter' && counterShops.length" :shops="counterShops" @open-shift="activeName = 'guest-cash-shift'" />
+  <CounterSale v-if="activeName === 'guest-counter' && counterShops.length" :shops="counterShops" :start-at="counterTable" @started="counterTable = undefined" @open-shift="activeName = 'guest-cash-shift'" />
+  <DeskTables v-else-if="activeName === 'guest-tables'" :counter-shops="counterShops" @sell="sellAt" />
   <GuestDeskOrders v-else-if="activeName === 'guest-unpaid'" key="guest-unpaid" />
   <GuestDeskOrders v-else-if="activeName === 'guest-history'" key="guest-history" history />
   <GuestDeliveryOrders v-else-if="activeName === 'guest-delivery' && canViewDelivery" />
@@ -43,6 +45,7 @@
         <el-radio-button label="">Tất cả</el-radio-button>
         <el-radio-button label="cash">Tiền mặt</el-radio-button>
         <el-radio-button label="bank_transfer">Chuyển khoản</el-radio-button>
+        <el-radio-button label="mixed">Nhiều phương thức</el-radio-button>
         <el-radio-button v-if="vietQrEnabled" label="vietqr_simulated">VietQR (mô phỏng)</el-radio-button>
       </el-radio-group>
     </el-form-item>
@@ -282,6 +285,7 @@ import CounterSale from './counter/CounterSale.vue'
 import { getCounterShops } from '@/api/mall/order/storeOrder/counter'
 import type { GuestOrderShop } from '@/api/mall/order/storeOrder/guest'
 import GuestDeskOrders from './GuestDeskOrders.vue'
+import DeskTables from './tables/DeskTables.vue'
 import GuestDeliveryOrders from './GuestDeliveryOrders.vue'
 import GuestCashShift from './GuestCashShift.vue'
 import CashShiftPanel from './shift/CashShiftPanel.vue'
@@ -315,6 +319,12 @@ const activeName = ref('guest-unpaid')
 const counterShops = ref<GuestOrderShop[]>([])
 if (checkPermi(['order:store-order:counter-create'])) {
   getCounterShops().then((shops) => (counterShops.value = shops)).catch(() => undefined)
+}
+// Bấm "Tạo đơn cho bàn này" trong sơ đồ bàn thì sang màn bán hàng với bàn đã chọn.
+const counterTable = ref<{ shopId: number; tableId: number; label: string }>()
+const sellAt = (table: { shopId: number; tableId: number; label: string }) => {
+  counterTable.value = table
+  activeName.value = 'guest-counter'
 }
 // Ba tab này theo trạng thái đơn của khách thành viên, luồng chưa mở bán.
 const memberOrdersEnabled = import.meta.env.VITE_MEMBER_APP_ENABLED === 'true'

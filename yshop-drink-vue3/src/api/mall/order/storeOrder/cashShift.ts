@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 import type { GuestCashShift, GuestPaymentStatus } from './guest'
+import type { SplitPayment } from './splitPayment'
 
 export interface CashMovement {
   direction: 'IN' | 'OUT'
@@ -44,7 +45,7 @@ export interface OrderSlip {
   id: number
   orderId: string
   numberId: number
-  kind: 'PROVISIONAL' | 'PAID' | 'CANCELED'
+  kind: 'PROVISIONAL' | 'PARTIAL' | 'PAID' | 'CANCELED'
   earlierPrints: number
   printedAt: number
   shopName: string | null
@@ -62,6 +63,10 @@ export interface OrderSlip {
   tendered: string | null
   change: string | null
   cashier: string | null
+  /** Chỉ có khi đơn được tách tiền. */
+  collected?: string
+  remaining?: string
+  payments?: Omit<SplitPayment, 'items'>[]
 }
 
 const route = '/order/store-order/cash-shift'

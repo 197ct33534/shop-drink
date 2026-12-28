@@ -70,6 +70,7 @@
         </span>
       </p>
     </el-form>
+    <OrderingPause v-if="canCollectCash" :shop-id="shopId" class="mt-12px" />
     <div v-if="queue" v-loading="loadingOrders" :aria-busy="loadingOrders">
       <PreparationBoard
         v-if="visibleBoardOrders.length"
@@ -100,6 +101,7 @@
       <el-table-column label="Nơi nhận" min-width="125">
         <template #default="{ row }">
           {{ placeName(row) }}
+          <p v-if="movedFrom(row)" class="desk-subtle">{{ movedFrom(row) }}</p>
           <p v-if="row.orderSource === 'COUNTER'" class="desk-subtle">{{ sourceLabels.COUNTER }}</p>
         </template>
       </el-table-column>
@@ -115,13 +117,19 @@
           <DeskBadge :tone="paymentTone[row.paymentStatus as GuestDeskOrder['paymentStatus']]">
             {{ paymentLabel(row) }}
           </DeskBadge>
-          <p v-if="row.paymentStatus !== 'UNPAID'" class="desk-subtle">
+          <p v-if="!owes(row)" class="desk-subtle">
             {{ paymentMethodLabels[row.paymentMethod as GuestPaymentMethod] ?? 'Chưa rõ phương thức' }}
           </p>
         </template>
       </el-table-column>
       <el-table-column label="Số tiền phải trả" min-width="140">
-        <template #default="{ row }">{{ formatMoney(row.total, row.currency ?? null) }}</template>
+        <template #default="{ row }">
+          {{ formatMoney(row.total, row.currency ?? null) }}
+          <p v-if="row.paymentStatus === 'PARTIALLY_PAID'" class="desk-subtle">
+            Đã thu {{ formatMoney(row.collected, 'VND') }} · <strong>còn {{ formatMoney(row.remaining, 'VND') }}</strong>
+          </p>
+          <el-button v-if="!canCollectCash && row.collected && splitOf(row)" link type="primary" @click="openSplit(row)">Các lần thu</el-button>
+        </template>
       </el-table-column>
       <el-table-column label="Giờ đặt đơn" min-width="155">
         <template #default="{ row }">{{ formatDate(row.createTime, 'DD/MM/YYYY HH:mm') }}</template>
@@ -143,6 +151,9 @@
               @click="collectTransfer(row)"
             >
               Đã nhận chuyển khoản
+            </el-button>
+            <el-button v-if="splitOf(row)" :disabled="collecting !== undefined" @click="openSplit(row)">
+              {{ splitOf(row) === 'split' ? 'Tách tiền' : 'Các lần thu' }}
             </el-button>
           </div>
         </template>
@@ -183,7 +194,8 @@
           v-model="refundChoice"
           allow-later
           :paid-by="selectedCancellation.paymentMethod"
-          :amount="formatMoney(selectedCancellation.total, selectedCancellation.currency)"
+          :methods="selectedCancellation.collectedBy"
+          :amount="formatMoney(amountCollected(selectedCancellation), selectedCancellation.currency)"
           :disabled="canceling"
         />
         <p v-else-if="selectedCancellation.paymentStatus === 'PAID'">
@@ -212,11 +224,12 @@
           :disabled="!cancelReason.trim() || needsRefundChoice"
           @click="submitCancellation"
         >
-          {{ refundChoice === 'cash' || refundChoice === 'bank_transfer' ? 'Hủy và ghi nhận đã hoàn' : 'Xác nhận hủy' }}
+          {{ refundChoice && refundChoice !== 'later' ? 'Hủy và ghi nhận đã hoàn' : 'Xác nhận hủy' }}
         </el-button>
       </template>
     </el-dialog>
     <CollectCashDialog v-model="cashDialog" :order="cashOrder" :save="saveCash" />
+    <SplitPaymentDialog v-model="splitDialog" :order="splitOrder" @changed="fetchOrders(true).catch(() => undefined)" />
     <RefundDialog v-model="refundDialog" :order="refundOrder" :save="confirmGuestRefund" @done="loadOrders" />
   </section>
 </template>
@@ -248,11 +261,18 @@ import DeskBadge from './guestDesk/DeskBadge.vue'
 import ExportOrders from './guestDesk/ExportOrders.vue'
 import DeskEmpty from './guestDesk/DeskEmpty.vue'
 import CollectCashDialog from './guestDesk/CollectCashDialog.vue'
+import OrderingPause from './guestDesk/OrderingPause.vue'
 import RefundChoice, { type RefundDecision } from './guestDesk/RefundChoice.vue'
 import RefundDialog from './guestDesk/RefundDialog.vue'
 import PrintSlipButton from './slip/PrintSlipButton.vue'
+import SplitPaymentDialog from './split/SplitPaymentDialog.vue'
+import { useSplitShops } from './split/useSplitShops'
 import {
+  amountCollected,
+  amountDue,
   awaitsRefund,
+  movedFrom,
+  owes,
   paymentLabel,
   paymentMethodLabels,
   paymentTone,
@@ -279,6 +299,9 @@ const canceling = ref(false)
 const refundChoice = ref<RefundDecision>()
 const cashDialog = ref(false)
 const cashOrder = ref<GuestDeskOrder>()
+const { splitOf } = useSplitShops()
+const splitDialog = ref(false)
+const splitOrder = ref<GuestDeskOrder>()
 const refundDialog = ref(false)
 const refundOrder = ref<GuestDeskOrder>()
 const cancellationPolicy = computed(() => {
@@ -395,6 +418,7 @@ const { lost, liveNote, synced } = useAutoRefresh(
     canceling.value ||
     cancelDialog.value ||
     cashDialog.value ||
+    splitDialog.value ||
     refundDialog.value
 )
 
@@ -419,9 +443,14 @@ const advancePreparation = async (order: GuestDeskOrder) => {
 }
 
 const dueAmount = (order: GuestDeskOrder) => {
-  if (order.currency !== 'VND' || order.paymentStatus !== 'UNPAID') return
-  const amount = normalizeVndAmount(order.total)
+  if (order.currency !== 'VND' || !owes(order)) return
+  const amount = normalizeVndAmount(amountDue(order))
   return amount === '0' ? undefined : amount
+}
+
+const openSplit = (order: GuestDeskOrder) => {
+  splitOrder.value = order
+  splitDialog.value = true
 }
 
 const openCash = (order: GuestDeskOrder) => {
@@ -475,15 +504,15 @@ const openRefund = (order: GuestDeskOrder) => {
 
 // VietQR mô phỏng được hoàn qua bước đối soát riêng.
 const refundsAtDesk = (order: GuestDeskOrder) =>
-  order.paymentStatus === 'PAID' && order.paymentMethod !== 'vietqr_simulated'
+  (order.paymentStatus === 'PAID' || order.paymentStatus === 'PARTIALLY_PAID') && order.paymentMethod !== 'vietqr_simulated'
 
 const isCancelable = (order: GuestDeskOrder): order is GuestDeskOrder & {
   preparationStatus: Exclude<GuestPreparationStatus, 'CANCELED'>
-  paymentStatus: 'UNPAID' | 'PAID'
+  paymentStatus: 'UNPAID' | 'PARTIALLY_PAID' | 'PAID'
 } =>
   order.preparationStatus !== 'CANCELED' &&
   order.currency === 'VND' &&
-  (order.paymentStatus === 'UNPAID' || order.paymentStatus === 'PAID')
+  (owes(order) || order.paymentStatus === 'PAID')
 
 const openCancellation = (order: GuestDeskOrder) => {
   if (!canCancel.value || canceling.value || !isCancelable(order)) return
@@ -504,6 +533,7 @@ const submitCancellation = async () => {
       shopId: order.shopId,
       reason,
       expectedPaymentStatus: order.paymentStatus,
+      expectedCollected: order.collected,
       expectedPreparationStatus: order.preparationStatus,
       refundMethod: refundsAtDesk(order) && refundChoice.value !== 'later' ? refundChoice.value : undefined
     })

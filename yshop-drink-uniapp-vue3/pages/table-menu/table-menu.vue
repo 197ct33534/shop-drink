@@ -42,6 +42,14 @@
         </div>
       </div>
 
+      <div v-else-if="orderingClosed" class="counter-notice closed" role="status">
+        <GuestIcon name="info" />
+        <div>
+          <strong>{{ orderingClosed.message }}</strong>
+          <p>Bạn vẫn xem được món và giá, và chọn món trước.</p>
+        </div>
+      </div>
+
       <div v-if="savedReceipts.length || pendingOrder || (!canSubmitOrder && draft.length)" class="menu-links">
         <GuestButton v-if="savedReceipts.length || pendingOrder" class="control" @click="openOrders">
           <GuestIcon name="receipt" />{{ pendingOrder ? 'Xem đơn đang gửi' : 'Đơn của bạn' }}
@@ -110,6 +118,7 @@
           <h1 tabindex="-1">{{ canSubmitOrder ? 'Giỏ hàng' : 'Món đã lưu' }}</h1>
           <p>{{ orderLocation }} · {{ cupCount }} ly</p>
         </header>
+        <p v-if="submitLocked && !orderError" class="alert-note cart-closed" role="status">{{ orderingClosed.message }}</p>
         <div class="panel cart-lines">
           <article v-for="line in draft" :key="line.key" class="editable-line">
             <div class="line">
@@ -173,8 +182,9 @@
             <p class="amount-row"><span>Giảm giá</span><strong>−{{ formatVndPrice(quote.discount) }}</strong></p>
           </template>
           <div class="total-row"><span>Tổng tiền</span><strong>{{ formatVndPrice(quote.total) }}</strong></div>
-          <GuestButton v-if="canSubmitOrder && !pendingOrder" class="control accent full" :disabled="sendingOrder || receiptLoading" @click="submitOrder">
-            Gửi đơn cho quán<GuestIcon name="arrow" />
+          <p v-if="submitLocked" class="alert-note" role="status">{{ orderingClosed.message }} Giỏ hàng của bạn vẫn được giữ trên trang này.</p>
+          <GuestButton v-if="canSubmitOrder && !pendingOrder" class="control accent full" :disabled="sendingOrder || receiptLoading || submitLocked" @click="submitOrder">
+            {{ submitLocked ? 'Quán chưa nhận đơn' : 'Gửi đơn cho quán' }}<GuestIcon v-if="!submitLocked" name="arrow" />
           </GuestButton>
           <p v-else-if="!canSubmitOrder" class="counter-notice">Bạn có thể gọi món tại quầy.</p>
           <GuestButton class="control full" :disabled="quotePending || !!pendingOrder" @click="loadQuote">Cập nhật tổng tiền</GuestButton>
@@ -225,6 +235,7 @@
               <span class="message-icon"><GuestIcon name="wallet" /></span>
               <div><h2>Thanh toán</h2><p>{{ receipt.payment }}</p></div>
             </div>
+            <p v-if="receipt.remaining">Còn lại <strong>{{ formatVndPrice(receipt.remaining) }}</strong>. Vui lòng thanh toán tại quầy.</p>
             <p v-if="receipt.canPay">{{ deliveryShopId ? 'Thanh toán tiền mặt khi nhận hàng.' : 'Thanh toán tiền mặt tại quầy.' }}</p>
             <template v-if="!error && vietQrEnabled && receipt.canPay && vndAmount(receipt.total) > 0">
               <GuestButton v-if="!vietQr" class="control full" :disabled="vietQrLoading" @click="loadVietQr">
@@ -319,7 +330,7 @@
 </template>
 
 <script setup>
-import { computed, h, nextTick, ref, watch } from 'vue'
+import { computed, h, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { lineImage } from '@/utils/drinkImage.mjs'
 import DrinkCup from '@/components/guest/DrinkCup.vue'
 import GuestIcon from '@/components/guest/GuestIcon.vue'
@@ -330,6 +341,7 @@ import '@/static/style/shop-drink-tokens.css'
 import { onLoad } from '@dcloudio/uni-app'
 import { createGuestDelivery, createGuestDeliveryVietQr, createTableOrder, createTableOrderVietQr, getGuestDeliveryReceipt, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteGuestDelivery, quoteTableMenu, resolveTable } from '@/api/goods'
 import { maxCartLines, mergeStoredOrders, orderRejection, quoteFailure, reconcileDelivery, remainingQuantity, repriceCart } from './cart.mjs'
+import { closedByRejection, closedNotice, nextCheckDelay } from './ordering.mjs'
 import { reconcileQuote, vndAmount } from './quote.mjs'
 import { getOptionGroups, resolveSelection } from './sku.mjs'
 import { compactReceiptLinks, compactReceipts, guestOrderingEnabled, hasReceiptIdentity, newOrderRequestId, parseReceipt, qrReceiptDigest } from './receipt.mjs'
@@ -401,6 +413,10 @@ const cartTotal = computed(() => {
   return formatVndPrice(draft.value.reduce((sum, line) => sum + line.price * line.quantity, 0))
 })
 const canSubmitOrder = computed(() => guestOrderingEnabled && !error.value && shop.value?.currency === 'VND')
+// Quán ngoài giờ, nghỉ hoặc tạm ngừng: { message, reopensAt }, hoặc null khi đang nhận đơn.
+const orderingClosed = ref(null)
+// Đơn đang chờ rõ kết quả vẫn gửi lại được, vì máy chủ trả lại đơn cũ dù đã hết giờ.
+const submitLocked = computed(() => canSubmitOrder.value && !pendingOrder.value && !!orderingClosed.value)
 const showCartBar = computed(() => canSubmitOrder.value && draft.value.length > 0)
 const orderLocation = computed(() => deliveryShopId.value ? 'Giao hàng mô phỏng' : tableLabel(table.value))
 const menuItems = computed(() => categories.value
@@ -427,6 +443,9 @@ const selectedPrice = computed(() => shop.value?.currency === 'VND' ? vndAmount(
 const selectedTotal = computed(() => selectedPrice.value == null ? '' : formatVndPrice(selectedPrice.value * quantity.value))
 let productRequest = 0
 let quoteRequest = 0
+let orderingTimer
+let orderingRequest = 0
+let rejectedWhileClosed = false
 let confirmedTable
 let token
 let receiptDigest
@@ -450,6 +469,46 @@ onLoad((query) => {
   token = qrToken
   receiptDigest = qrReceiptDigest(token).catch(() => null)
   loadMenu()
+})
+
+function setOrdering(notice) {
+  ++orderingRequest
+  orderingClosed.value = notice
+  if (!notice && rejectedWhileClosed) {
+    rejectedWhileClosed = false
+    orderError.value = ''
+  }
+  planOrderingCheck()
+}
+
+// Chỉ hẹn giờ hỏi lại khi quán đang không nhận đơn. Khi đang nhận thì hỏi lúc khách quay lại trang, lúc báo giá và lúc gửi đơn.
+function planOrderingCheck() {
+  clearTimeout(orderingTimer)
+  if (orderingClosed.value && !document.hidden) {
+    orderingTimer = setTimeout(checkOrdering, nextCheckDelay(orderingClosed.value))
+  }
+}
+
+async function checkOrdering() {
+  clearTimeout(orderingTimer)
+  const shopId = shop.value?.id
+  if (!shopId || document.hidden) return
+  const request = ++orderingRequest
+  try {
+    const branch = await getShop(shopId, publicRequest)
+    if (request !== orderingRequest) return
+    if (Number(branch?.id) !== Number(shopId)) throw new Error('Invalid shop response')
+    setOrdering(closedNotice(branch.ordering))
+  } catch {
+    if (request === orderingRequest) planOrderingCheck()
+  }
+}
+
+onMounted(() => document.addEventListener('visibilitychange', checkOrdering))
+onUnmounted(() => {
+  ++orderingRequest
+  clearTimeout(orderingTimer)
+  document.removeEventListener('visibilitychange', checkOrdering)
 })
 
 function formatVndPrice(value) {
@@ -634,6 +693,7 @@ async function loadQuote() {
       if (request !== quoteRequest) return
       const confirmed = reconcileDelivery(result, deliveryShopId.value, destination, items)
       if (!confirmed) throw new Error('Invalid delivery quote')
+      setOrdering(closedNotice(result.ordering))
       draft.value = repriceCart(draft.value, confirmed.items)
       if (confirmed.subtotal < confirmed.minimum) {
         quoteError.value = 'Đơn giao hàng tối thiểu ' + formatVndPrice(confirmed.minimum) + '.'
@@ -646,6 +706,7 @@ async function loadQuote() {
     if (request !== quoteRequest) return
     const confirmed = reconcileQuote(result, confirmedTable, items, Boolean(code))
     if (!confirmed) throw new Error('Invalid quote response')
+    setOrdering(closedNotice(result.ordering))
     draft.value = repriceCart(draft.value, confirmed.items)
     quote.value = { ...confirmed, ...(code ? { voucherCode: code } : {}) }
   } catch (failure) {
@@ -730,8 +791,9 @@ async function restoreOrders() {
 }
 
 async function submitOrder() {
-  if (!canSubmitOrder.value || sendingOrder.value || receiptLoading.value || (!deliveryShopId.value && !confirmedTable?.id)) return
+  if (!canSubmitOrder.value || submitLocked.value || sendingOrder.value || receiptLoading.value || (!deliveryShopId.value && !confirmedTable?.id)) return
   orderError.value = ''
+  rejectedWhileClosed = false
   if (!pendingOrder.value) {
     if (!quote.value || !draft.value.length) return
     try {
@@ -768,6 +830,11 @@ async function submitOrder() {
     await loadReceipt(entry)
   } catch (failure) {
     const rejection = orderRejection(failure, uncertain)
+    const closed = closedByRejection(failure)
+    if (closed) {
+      setOrdering(closed)
+      rejectedWhileClosed = true
+    }
     try {
       storeOrders(rejection ? null : { ...pendingOrder.value, uncertain: true }, savedReceipts.value)
       if (rejection) clearQuote()
@@ -879,6 +946,7 @@ async function loadMenu() {
     const menu = await menuGoods({ shopId }, publicRequest)
     if (!Array.isArray(menu)) throw new Error('Invalid menu response')
     shop.value = branch
+    setOrdering(closedNotice(branch.ordering))
     confirmedTable = deliveryShopId.value ? null : { id: tableId, shopId }
     table.value = resolved?.label || ''
     categories.value = menu
@@ -1016,6 +1084,8 @@ async function loadMenu() {
 .counter-notice { display: flex; align-items: flex-start; gap: var(--sd-s3); padding: var(--sd-s3); border-radius: var(--sd-r-md); background: var(--sd-brand-soft); color: var(--sd-brand-strong); font-size: var(--sd-fs-small); }
 .menu-content > .counter-notice { margin: var(--sd-s4) var(--sd-s4) 0; }
 .counter-notice p { margin-top: var(--sd-s1); }
+.counter-notice.closed { background: var(--sd-danger-soft); color: var(--sd-ink); }
+.table-menu .cart-closed { margin-bottom: var(--sd-s3); }
 .counter-notice svg { flex: none; }
 .menu-links { display: flex; flex-wrap: wrap; gap: var(--sd-s2); padding: var(--sd-s3) var(--sd-s4) 0; }
 

@@ -21,6 +21,8 @@ public enum PayTypeEnum {
 	CASH("cash","Tiền mặt"),
 	BANK_TRANSFER("bank_transfer","Chuyển khoản"),
 	VIETQR_SIMULATED("vietqr_simulated","VietQR (mô phỏng)"),
+	/** Đơn tách tiền đang thu dở, hoặc đã thu đủ bằng nhiều cách. Từng lần thu nằm ở yshop_store_order_payment. */
+	MIXED("mixed","Nhiều phương thức"),
 	ALI("alipay","Alipay"),
 	WEIXIN("weixin","WeChat Pay"),
 	YUE("yue","Số dư tài khoản"),

@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.store.controller.app.storeshop.vo;
 
+import co.yixiang.yshop.module.store.service.hours.ShopHours;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -79,5 +80,9 @@ public class AppStoreShopVO {
 
     @Schema(description = "是否营业:0=否,1=是", required = true)
     private Integer status;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(description = "Quán có đang nhận đơn của khách không, theo lịch bán và tạm ngừng")
+    private ShopHours.Status ordering;
 
 }

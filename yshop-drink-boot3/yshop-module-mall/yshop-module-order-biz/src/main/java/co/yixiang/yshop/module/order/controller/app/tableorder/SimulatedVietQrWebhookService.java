@@ -122,14 +122,14 @@ public class SimulatedVietQrWebhookService {
 
     private Order lockOrder(long id) {
         return jdbc.query("""
-                SELECT id, shop_id, paid, status, pay_price, refund_status
+                SELECT id, shop_id, paid, status, pay_price, refund_status, collected_price
                 FROM yshop_store_order WHERE id=? AND uid=0
                   AND (guest_table_id IS NOT NULL OR %s)
                   AND currency='VND' AND COALESCE(is_system_del,0)=0
                 FOR UPDATE
                 """.formatted(GuestOrderScope.DELIVERY), (rs, row) -> new Order(rs.getLong("id"), rs.getLong("shop_id"), rs.getBoolean("paid"),
-                rs.getInt("status"), rs.getBigDecimal("pay_price"), rs.getInt("refund_status")),
-                id).stream().findFirst().orElse(null);
+                rs.getInt("status"), rs.getBigDecimal("pay_price"), rs.getInt("refund_status"),
+                rs.getBigDecimal("collected_price") != null), id).stream().findFirst().orElse(null);
     }
 
     private static String reviewReason(Order order, Intent intent, Event event,
@@ -142,6 +142,8 @@ public class SimulatedVietQrWebhookService {
         if (!"VND".equals(event.currency())) return "CURRENCY_MISMATCH";
         if (amount.compareTo(intent.amount()) != 0 || amount.compareTo(order.due()) != 0) return "AMOUNT_MISMATCH";
         if (order.status() < 0 || order.refundStatus() != 0) return "ORDER_CLOSED";
+        // Quầy đã thu một phần nên khoản cho cả đơn là thu thừa. Để người rà soát xử lý, không ghi thu lần hai.
+        if (order.split() && !order.paid()) return "PARTIALLY_PAID";
         if (order.paid() || !"PENDING".equals(intent.status())) return "ALREADY_PAID";
         if (!now.isBefore(intent.createdAt().plusMinutes(15))) return "EXPIRED";
         return null;
@@ -175,7 +177,7 @@ public class SimulatedVietQrWebhookService {
         return value != null && pattern.matcher(value).matches();
     }
 
-    private record Order(long id, long shopId, boolean paid, int status, BigDecimal due, int refundStatus) {}
+    private record Order(long id, long shopId, boolean paid, int status, BigDecimal due, int refundStatus, boolean split) {}
     private record Intent(long shopId, String linkId, BigDecimal amount, String status, LocalDateTime createdAt) {}
     private record Event(String orderCode, String linkId, String reference, String receiver, String amount,
                          String currency) {}

@@ -60,6 +60,8 @@ export interface CounterOrder {
   total: string
   preparationStatus: GuestPreparationStatus
   paymentStatus: GuestPaymentStatus
+  /** Chỉ có khi đơn được tách tiền. */
+  remaining?: string
 }
 
 const route = '/order/store-order'

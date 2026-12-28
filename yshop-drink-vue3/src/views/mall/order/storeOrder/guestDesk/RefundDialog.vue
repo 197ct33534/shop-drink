@@ -13,7 +13,8 @@
       <RefundChoice
         v-model="choice"
         :paid-by="order.paymentMethod"
-        :amount="formatMoney(order.total, order.currency)"
+        :methods="order.collectedBy"
+        :amount="formatMoney(amountCollected(order), order.currency)"
         :disabled="saving"
       />
     </template>
@@ -25,13 +26,14 @@
 </template>
 
 <script setup lang="ts">
-import type { GuestCancelResult, GuestRefundRequest } from '@/api/mall/order/storeOrder/guest'
+import type { GuestCancelResult, GuestDeskOrder, GuestRefundRequest } from '@/api/mall/order/storeOrder/guest'
 import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
 import RefundChoice, { type RefundDecision } from './RefundChoice.vue'
+import { amountCollected } from './status'
 
 /** Đơn đã hủy mà lúc đó chưa trả tiền. */
 const props = defineProps<{
-  order?: { id: number; orderId: string; shopId: number; total: string; currency: string; paymentMethod: string }
+  order?: Pick<GuestDeskOrder, 'id' | 'orderId' | 'shopId' | 'total' | 'currency' | 'paymentMethod' | 'collected' | 'collectedBy'>
   save: (request: GuestRefundRequest) => Promise<GuestCancelResult>
 }>()
 const emit = defineEmits<{ done: [] }>()
@@ -42,7 +44,7 @@ const saving = ref(false)
 
 const submit = async () => {
   const { order } = props
-  const amount = order && normalizeVndAmount(order.total)
+  const amount = order && normalizeVndAmount(amountCollected(order))
   if (!order || !amount || !choice.value || choice.value === 'later' || saving.value) return
   saving.value = true
   try {

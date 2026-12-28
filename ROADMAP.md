@@ -132,6 +132,23 @@ Mở ca với **500.000 ₫** trong két. Không có thu chi khác. Dùng giá k
 | PRN-06 · Tem thật | Thử Xprinter với tem 50 × 30 mm. In liên tiếp 20 ly có dấu tiếng Việt, ghi chú dài và nhiều topping. Thử hết giấy, mất kết nối, in lại đúng một tem. Ghi rõ model, trình điều khiển và khổ giấy đã đạt. |
 | OPS-01 · Khôi phục | Sao lưu và phục hồi vào cơ sở dữ liệu riêng theo [hướng dẫn cài đặt](yshop-drink-boot3/script/install/README.md). So sánh đơn, ảnh, sổ thu và quyền. Ghi thời gian phục hồi. Chuẩn bị phiếu ghi tay khi mất mạng. |
 
+**Kết quả 28/12/2026.** Phần mềm của sáu việc đã làm trên nhánh `release/vietnam`. PRN-06 chưa đạt nghiệm thu vì chưa có máy in thật để thử.
+
+| Việc | Trạng thái | Đã có |
+| --- | --- | --- |
+| BAN-01 | Xong | Tab **Sơ đồ bàn** trong **Quản lý đơn**. Bàn trả tiền trước vẫn giữ khách tới khi giao hết món và dọn bàn. |
+| BAN-02 | Xong | Chuyển, gộp, dọn bàn và thu chung. Mỗi đơn giữ bút toán riêng. Biên nhận của khách vẫn ghi bàn gốc. |
+| BAN-03 | Xong, mặc định tắt | Tách theo món và số ly, chia giảm giá, thu nhiều lần, hủy và hoàn toàn bộ phần đã thu. Bật bằng `YSHOP_SPLIT_PAYMENT_SHOP_IDS`. |
+| GIO-01 | Xong | Lịch tuần, ngày nghỉ, ca qua nửa đêm ở **Chi nhánh → Giờ bán**. Tạm ngừng nhận đơn QR ngay tại quầy. |
+| PRN-06 | Chờ máy in thật | Nút **In cả đơn** và [bản hướng dẫn thử máy in](yshop-drink-boot3/script/ops/thu-may-in-tem.md). Tệp PDF 20 tem 50 × 30 mm không bị tràn chữ. |
+| OPS-01 | Xong trên bản thử | [Bộ sao lưu, phục hồi, so sánh](yshop-drink-boot3/script/ops/README.md) và phiếu ghi tay. Bản 809 đơn sao lưu 1,9 giây, nạp lại 3,4 giây, dữ liệu khớp. |
+
+- 348 test API và 53 test unit đạt. Một lượt rà soát độc lập trộn cùng lúc tách tiền, thu chung, hủy, chuyển bàn và đóng ca, sổ thu luôn khớp với đơn và ca.
+- Quán cũ chạy `ban-02-table-service.sql`, `gio-01-shop-hours.sql`, `ban-03-split-payment.sql` trước khi thay bản mới. Bản chạy thật từ chối khởi động và nêu tên tệp nếu còn thiếu.
+- Đơn chưa thu của ngày trước hiện riêng là **đơn cũ**, không cộng vào tiền cả bàn. Phải thu hoặc hủy mới dọn được bàn.
+- Giới hạn hiện tại: thu nhầm một phần thì phải hủy cả đơn; chưa có phiếu riêng cho từng khách hoặc cả bàn; khách quét mã ở bàn cũ sau khi chuyển thì đơn mới vẫn nằm ở bàn cũ. Giờ bán không chặn bán tại quầy.
+- Cần thử tại quán: máy in tem, máy tính bảng và điện thoại thật, lịch sao lưu tự động trên máy của quán.
+
 **Đề xuất chạy thử 14 ngày tại một chi nhánh**, bắt đầu với vài bàn và một quầy. Mỗi ngày ghi số đơn theo nguồn, đơn thiếu hoặc trùng, chênh lệch tiền, lỗi in, thời gian chốt ca và thao tác phải nhờ hỗ trợ. Trước khi mở rộng, xử lý hết sai lệch tiền, lỗi mất đơn và lỗi truy cập nhầm chi nhánh. Nếu còn dùng POS cũ, thống nhất hệ thống ghi doanh thu chính để tránh tính hai lần.
 
 ## Mốc 3 · Thanh toán, hóa đơn và dữ liệu khách hàng

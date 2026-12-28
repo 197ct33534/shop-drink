@@ -11,7 +11,10 @@ export interface GuestLabelJob extends CupLabel {
 export type GuestLabelStatus = 'PENDING' | 'UNKNOWN' | 'PRINTED' | 'FAILED'
 export type GuestLabelAction = 'CLAIM' | 'CONFIRM' | 'FAIL' | 'RETRY'
 
-export const getGuestLabelQueue = (params: { shopId: number; pageNo: number; pageSize: number }, silent = false) =>
+export const getGuestLabelQueue = (
+  params: { shopId: number; orderId?: GuestLabelJob['orderId']; pageNo: number; pageSize: number },
+  silent = false
+) =>
   request.get<{ list: GuestLabelJob[]; total: number }>({
     url: '/order/store-order/guest-label-queue',
     params,
@@ -24,7 +27,8 @@ export const setGuestLabelState = (data: {
   attempt: number
   action: GuestLabelAction
   reason?: string
-}) => request.put<Pick<GuestLabelJob, 'id' | 'status' | 'attempt'>>({
+}, silent = false) => request.put<Pick<GuestLabelJob, 'id' | 'status' | 'attempt'>>({
   url: '/order/store-order/guest-label-state',
-  data
+  data,
+  silent
 })

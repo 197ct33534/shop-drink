@@ -7,11 +7,14 @@ import co.yixiang.yshop.framework.common.util.json.JsonUtils;
 import co.yixiang.yshop.framework.security.core.service.SecurityFrameworkService;
 import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService.QuoteLine;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,6 +37,12 @@ public class GuestDeskOrderQuery {
     private static final String DESK_ORDERS = GUEST_ORDERS + GuestOrderScope.DESK;
     private static final String QR_ORDERS = GUEST_ORDERS + GuestOrderScope.QR;
     private static final String DELIVERY_ORDERS = GUEST_ORDERS + GuestOrderScope.DELIVERY + " AND currency='VND'";
+    private static final String ORDER_COLUMNS = """
+            SELECT id, order_id, number_id, shop_id, %s AS table_id, %s AS table_label,
+                   IF(serving_table_id IS NULL, NULL, guest_table_label) AS original_table_label,
+                   currency, pay_price, collected_price, status, paid, refund_status, create_time, pay_type,
+                   order_source, service_mode
+            """.formatted(GuestOrderScope.SERVING_ID, GuestOrderScope.SERVING_LABEL);
     private final JdbcTemplate jdbc;
     private final SecurityFrameworkService securityService;
 
@@ -84,17 +93,19 @@ public class GuestDeskOrderQuery {
         return new PageResult<>(orders, count);
     }
 
-    /** Đơn QR tại bàn trong {@link #history}, cùng thứ tự, kèm món để xuất tệp. Không gồm đơn nhân viên nhập. */
+    /** Đơn QR tại bàn, cùng thứ tự với {@link #history}, kèm món để xuất tệp. Ghi và lọc theo bàn gốc như biên nhận của khách. */
     public List<ExportOrder> exportHistory(Long requestedShop, Long tableId) {
         Long shopId = requireShop(requestedShop);
-        return tableId == null ? export(QR_ORDERS, shopId) : export(QR_ORDERS + " AND guest_table_id=?", shopId, tableId);
+        return tableId == null ? export("guest_table_label", QR_ORDERS, shopId)
+                : export("guest_table_label", QR_ORDERS + " AND guest_table_id=?", shopId, tableId);
     }
 
     /** Toàn bộ đơn của {@link #history}, cùng điều kiện lọc và thứ tự, kèm món để xuất tệp. */
     public List<ExportOrder> exportDeskHistory(Long requestedShop, Long tableId, String source) {
         Long shopId = requireShop(requestedShop);
         String where = deskOrders(source);
-        return tableId == null ? export(where, shopId) : export(where + " AND guest_table_id=?", shopId, tableId);
+        return tableId == null ? export(GuestOrderScope.SERVING_LABEL, where, shopId)
+                : export(GuestOrderScope.SERVING_LABEL, where + " AND " + GuestOrderScope.AT_TABLE, shopId, tableId, tableId);
     }
 
     /** {@code source} là QR, COUNTER hoặc để trống cho mọi đơn quầy phục vụ. */
@@ -107,33 +118,35 @@ public class GuestDeskOrderQuery {
 
     /** Toàn bộ đơn của {@link #deliveryHistory}, cùng điều kiện lọc và thứ tự, kèm món để xuất tệp. */
     public List<ExportOrder> exportDeliveryHistory(Long requestedShop) {
-        return export(DELIVERY_ORDERS, requireShop(requestedShop));
+        return export("guest_table_label", DELIVERY_ORDERS, requireShop(requestedShop));
     }
 
-    private List<ExportOrder> export(String where, Object... parameters) {
+    private List<ExportOrder> export(String tableLabel, String where, Object... parameters) {
         var orders = jdbc.query("""
-                SELECT id, order_id, number_id, guest_table_label, pay_price, status, paid, refund_status, pay_type,
+                SELECT id, order_id, number_id, %s AS table_label, pay_price, status, paid, refund_status, pay_type,
                        create_time, pay_time, user_address, guest_delivery_distance_meters, pay_postage,
-                       order_source, service_mode, refund_price,
-                       (SELECT method FROM yshop_store_guest_cash_ledger ledger
-                        WHERE ledger.order_id=yshop_store_order.id AND ledger.event_key='refund') refund_method,
-                       (SELECT occurred_at FROM yshop_store_guest_cash_ledger ledger
-                        WHERE ledger.order_id=yshop_store_order.id AND ledger.event_key='refund') refund_time,
+                       order_source, service_mode, refund_price, collected_price,
+                       %s,
                        (SELECT name FROM yshop_store_shop shop WHERE shop.id=yshop_store_order.shop_id) shop_name
-                """ + where + " ORDER BY id DESC", (rs, row) -> new ExportOrder(
+                """.formatted(tableLabel, GuestOrderScope.refund("yshop_store_order.id")) + where + " ORDER BY id DESC", (rs, row) -> new ExportOrder(
                 rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), rs.getString("shop_name"),
-                GuestOrderScope.placeLabel(rs.getString("guest_table_label"), rs.getString("service_mode")),
+                GuestOrderScope.placeLabel(rs.getString("table_label"), rs.getString("service_mode")),
                 rs.getBigDecimal("pay_price"), preparationStatus(rs.getInt("status")),
-                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")), rs.getString("pay_type"),
+                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status"), rs.getBigDecimal("collected_price") != null),
+                rs.getString("pay_type"),
                 rs.getObject("create_time", LocalDateTime.class), rs.getObject("pay_time", LocalDateTime.class),
                 rs.getString("user_address"), rs.getLong("guest_delivery_distance_meters"),
                 rs.getBigDecimal("pay_postage"), rs.getString("order_source"), rs.getBigDecimal("refund_price"),
                 rs.getString("refund_method"), rs.getObject("refund_time", LocalDateTime.class),
-                new ArrayList<>()), parameters);
+                rs.getBigDecimal("collected_price"), new ArrayList<>(), new ArrayList<>()), parameters);
         var itemsByOrder = new HashMap<Long, List<QueueItem>>();
         orders.forEach(order -> itemsByOrder.put(order.id(), order.items()));
         // Lấy món theo cùng điều kiện, tránh danh sách tham số dài bằng số đơn.
         loadItems(itemsByOrder, "SELECT id " + where, parameters);
+        if (orders.stream().anyMatch(order -> order.collected() != null)) {
+            var methods = collectedBy("SELECT id " + where, parameters);
+            orders.forEach(order -> order.collectedBy().addAll(methods.getOrDefault(order.id(), List.of())));
+        }
         return orders;
     }
 
@@ -142,14 +155,53 @@ public class GuestDeskOrderQuery {
         if (active.getList().isEmpty()) {
             return PageResult.empty(active.getTotal());
         }
+        return new PageResult<>(withItems(active.getList()), active.getTotal());
+    }
+
+    /** Các đơn cho trước kèm món, theo thứ tự đặt. Nơi gọi đã kiểm tra chi nhánh. */
+    List<QueuedGuestOrder> withItems(Long shopId, List<Long> orderIds) {
+        if (orderIds.isEmpty()) {
+            return List.of();
+        }
+        var parameters = new ArrayList<Object>(List.of(shopId));
+        parameters.addAll(orderIds);
+        return withItems(withPayments(jdbc.query(ORDER_COLUMNS + DESK_ORDERS + " AND id IN ("
+                + String.join(",", Collections.nCopies(orderIds.size(), "?")) + ") ORDER BY id",
+                GuestDeskOrderQuery::order, parameters.toArray())));
+    }
+
+    private List<QueuedGuestOrder> withItems(List<UnpaidGuestOrder> orders) {
         var itemsByOrder = new HashMap<Long, List<QueueItem>>();
-        active.getList().forEach(order -> itemsByOrder.put(order.id(), new ArrayList<>()));
+        orders.forEach(order -> itemsByOrder.put(order.id(), new ArrayList<>()));
         loadItems(itemsByOrder);
-        var rows = active.getList().stream().map(order -> new QueuedGuestOrder(
+        return orders.stream().map(order -> new QueuedGuestOrder(
                 order.id(), order.orderId(), order.numberId(), order.shopId(), order.tableId(), order.tableLabel(),
                 order.currency(), order.total(), order.preparationStatus(), order.paymentStatus(), order.createTime(),
-                order.paymentMethod(), order.orderSource(), order.serviceMode(), itemsByOrder.get(order.id()))).toList();
-        return new PageResult<>(rows, active.getTotal());
+                order.paymentMethod(), order.orderSource(), order.serviceMode(), order.originalTableLabel(),
+                order.collected(), order.remaining(), order.collectedBy(), itemsByOrder.get(order.id()))).toList();
+    }
+
+    /** Thêm số đã thu theo từng phương thức cho các đơn được tách tiền. Đơn thu một lần giữ nguyên. */
+    private List<UnpaidGuestOrder> withPayments(List<UnpaidGuestOrder> orders) {
+        var split = orders.stream().filter(order -> order.collected() != null).map(UnpaidGuestOrder::id).toArray();
+        if (split.length == 0) {
+            return orders;
+        }
+        var methods = collectedBy(String.join(",", Collections.nCopies(split.length, "?")), split);
+        return orders.stream().map(order -> order.collected() == null ? order
+                : order.paidBy(methods.getOrDefault(order.id(), List.of()))).toList();
+    }
+
+    private Map<Long, List<MethodAmount>> collectedBy(String orderIds, Object... parameters) {
+        var methods = new HashMap<Long, List<MethodAmount>>();
+        jdbc.query("""
+                SELECT order_id, method, SUM(amount) AS amount FROM yshop_store_order_payment
+                WHERE order_id IN (
+                """ + orderIds + ") GROUP BY order_id, method ORDER BY order_id, MIN(seq)", rs -> {
+            methods.computeIfAbsent(rs.getLong("order_id"), id -> new ArrayList<>())
+                    .add(new MethodAmount(rs.getString("method"), rs.getBigDecimal("amount").toBigIntegerExact().toString()));
+        }, parameters);
+        return methods;
     }
 
     private void loadItems(Map<Long, List<QueueItem>> itemsByOrder) {
@@ -186,24 +238,30 @@ public class GuestDeskOrderQuery {
         List<Object> parameters = new ArrayList<>();
         parameters.add(shopId);
         if (tableId != null) {
-            where += " AND guest_table_id=?";
+            where += " AND " + GuestOrderScope.AT_TABLE;
+            parameters.add(tableId);
             parameters.add(tableId);
         }
         Long count = jdbc.queryForObject("SELECT COUNT(*) " + where, Long.class, parameters.toArray());
         parameters.add(page.getPageSize());
         parameters.add((page.getPageNo() - 1L) * page.getPageSize());
-        var orders = jdbc.query("""
-                SELECT id, order_id, number_id, shop_id, guest_table_id, guest_table_label,
-                       currency, pay_price, status, paid, refund_status, create_time, pay_type, order_source, service_mode
-                """ + where + ordering + " LIMIT ? OFFSET ?", (rs, row) -> new UnpaidGuestOrder(
+        var orders = jdbc.query(ORDER_COLUMNS + where + ordering + " LIMIT ? OFFSET ?",
+                GuestDeskOrderQuery::order, parameters.toArray());
+        return new PageResult<>(withPayments(orders), count);
+    }
+
+    private static UnpaidGuestOrder order(ResultSet rs, int row) throws SQLException {
+        var collected = rs.getBigDecimal("collected_price");
+        return new UnpaidGuestOrder(
                 rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), rs.getLong("shop_id"),
-                rs.getObject("guest_table_id", Long.class),
-                GuestOrderScope.placeLabel(rs.getString("guest_table_label"), rs.getString("service_mode")), rs.getString("currency"),
+                rs.getObject("table_id", Long.class),
+                GuestOrderScope.placeLabel(rs.getString("table_label"), rs.getString("service_mode")), rs.getString("currency"),
                 rs.getBigDecimal("pay_price").toBigIntegerExact().toString(), preparationStatus(rs.getInt("status")),
-                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
+                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status"), collected != null),
                 rs.getObject("create_time", LocalDateTime.class), rs.getString("pay_type"),
-                rs.getString("order_source"), rs.getString("service_mode")), parameters.toArray());
-        return new PageResult<>(orders, count);
+                rs.getString("order_source"), rs.getString("service_mode"), rs.getString("original_table_label"),
+                collected == null ? null : collected.toBigIntegerExact().toString(),
+                collected == null ? null : rs.getBigDecimal("pay_price").subtract(collected).toBigIntegerExact().toString(), null);
     }
 
     public Long requireShop(Long requestedShop) {
@@ -246,17 +304,41 @@ public class GuestDeskOrderQuery {
                               BigDecimal total, String preparationStatus, String paymentStatus, String paymentMethod,
                               LocalDateTime createTime, LocalDateTime payTime, String address, long distanceMeters,
                               BigDecimal deliveryFee, String orderSource, BigDecimal refunded, String refundMethod,
-                              LocalDateTime refundTime, List<QueueItem> items) {}
-    /** {@code tableId} trống và {@code tableLabel} là "Mang đi" với đơn mang đi. Đơn chưa phân loại để trống hai trường cuối. */
+                              LocalDateTime refundTime, BigDecimal collected, List<MethodAmount> collectedBy,
+                              List<QueueItem> items) {}
+
+    public record MethodAmount(String method, String amount) {}
+
+    /**
+     * {@code tableId} và {@code tableLabel} là bàn đang phục vụ. Với đơn mang đi, mã trống và tên là "Mang đi".
+     * {@code originalTableLabel} chỉ có khi đơn đã chuyển khỏi bàn gốc. Đơn chưa phân loại để trống nguồn và cách phục vụ.
+     * {@code collected}, {@code remaining} và {@code collectedBy} chỉ có khi đơn được tách tiền.
+     */
     public record UnpaidGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,
                                    String paymentStatus, LocalDateTime createTime, String paymentMethod,
-                                   String orderSource, String serviceMode) {}
+                                   String orderSource, String serviceMode,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) String originalTableLabel,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) String collected,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) String remaining,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) List<MethodAmount> collectedBy) {
+        // Đơn thu dở luôn lưu "nhiều phương thức". Khi mới có một cách trả thì ghi đúng cách đó.
+        private UnpaidGuestOrder paidBy(List<MethodAmount> methods) {
+            return new UnpaidGuestOrder(id, orderId, numberId, shopId, tableId, tableLabel, currency, total, preparationStatus,
+                    paymentStatus, createTime, methods.size() == 1 ? methods.get(0).method() : paymentMethod, orderSource,
+                    serviceMode, originalTableLabel, collected, remaining, methods);
+        }
+    }
 
     public record QueuedGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,
                                    String paymentStatus, LocalDateTime createTime, String paymentMethod,
-                                   String orderSource, String serviceMode, List<QueueItem> items) {}
+                                   String orderSource, String serviceMode,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) String originalTableLabel,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) String collected,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) String remaining,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) List<MethodAmount> collectedBy,
+                                   List<QueueItem> items) {}
 
     public record QueueItem(String title, int quantity, String sku, List<String> options, String unitPrice, String note) {}
 }

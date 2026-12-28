@@ -16,9 +16,25 @@ public final class GuestOrderScope {
     /** Nguồn đơn để đối chiếu tiền. Đơn cũ chưa phân loại được tính theo cách nhận diện trước đây. */
     static final String SOURCE = "COALESCE(order_source, IF(" + DELIVERY + ", 'WEB', 'QR'))";
 
+    /** Bàn đang phục vụ: bàn gốc cho tới khi nhân viên chuyển đơn. Biên nhận của khách luôn dùng guest_table_label. */
+    static final String SERVING_ID = "COALESCE(serving_table_id, guest_table_id)";
+    static final String SERVING_LABEL = "COALESCE(serving_table_label, guest_table_label)";
+    /** Lọc theo bàn đang phục vụ, nhận mã bàn hai lần. Viết tách hai vế để dùng được chỉ mục của từng cột. */
+    static final String AT_TABLE = "(serving_table_id=? OR (serving_table_id IS NULL AND guest_table_id=?))";
+
     private static final String PICKUP_LABEL = "Mang đi";
 
     private GuestOrderScope() {}
+
+    /**
+     * Hai cột {@code refund_method}, {@code refund_time} lấy từ sổ quầy, trống khi chưa hoàn. Đơn thu nhiều lần có thể có nhiều
+     * khoản hoàn, luôn được ghi cùng lúc.
+     */
+    static String refund(String orderId) {
+        String from = " FROM yshop_store_guest_cash_ledger refunds WHERE refunds.order_id=" + orderId + " AND refunds.event_type='REFUND')";
+        return "(SELECT IF(COUNT(DISTINCT refunds.method)>1, 'mixed', MAX(refunds.method))" + from + " AS refund_method,"
+                + " (SELECT MAX(refunds.occurred_at)" + from + " AS refund_time";
+    }
 
     /** Nơi nhận món hiển thị ở quầy và in lên tem. */
     static String placeLabel(String tableLabel, String serviceMode) {

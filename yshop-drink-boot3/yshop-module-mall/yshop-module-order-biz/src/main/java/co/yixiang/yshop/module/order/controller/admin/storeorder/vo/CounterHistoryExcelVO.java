@@ -22,6 +22,16 @@ public class CounterHistoryExcelVO extends GuestOrderExcelVO {
 
     @ColumnWidth(18)
     @NumberFormat("#,##0")
+    @ExcelProperty(value = "Đã thu (₫)", order = 82)
+    private BigDecimal collected;
+
+    @ColumnWidth(18)
+    @NumberFormat("#,##0")
+    @ExcelProperty(value = "Còn phải thu (₫)", order = 84)
+    private BigDecimal remaining;
+
+    @ColumnWidth(18)
+    @NumberFormat("#,##0")
     @ExcelProperty(value = "Đã hoàn (₫)", order = 122)
     private BigDecimal refunded;
 

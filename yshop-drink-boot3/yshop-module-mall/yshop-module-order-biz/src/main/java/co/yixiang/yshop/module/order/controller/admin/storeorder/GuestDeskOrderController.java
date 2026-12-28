@@ -48,6 +48,7 @@ import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
 public class GuestDeskOrderController {
     private static final String SOURCES = "|QR|COUNTER";
     private static final String METHODS = "cash|bank_transfer";
+    private static final String REFUND_METHODS = METHODS + "|" + GuestDeskCancellation.AS_PAID;
     private static final String AMOUNT = "0|[1-9][0-9]{0,8}";
 
     private final GuestDeskOrderQuery query;
@@ -83,8 +84,8 @@ public class GuestDeskOrderController {
 
     @GetMapping("/guest-label-queue")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-prepare')")
-    public CommonResult<PageResult<GuestDeskLabelQueue.LabelJob>> labelQueue(@Valid GuestOrderPage request) {
-        return success(labelQueue.pending(request.getShopId(), request));
+    public CommonResult<PageResult<GuestDeskLabelQueue.LabelJob>> labelQueue(@Valid GuestLabelPage request) {
+        return success(labelQueue.pending(request.getShopId(), request.getOrderId(), request));
     }
 
     @PutMapping("/guest-label-state")
@@ -197,7 +198,7 @@ public class GuestDeskOrderController {
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cancel')")
     public CommonResult<GuestDeskCancellation.Result> cancel(@RequestBody @Valid CancelOrder request) {
         return success(cancellation.cancel(request.id(), request.shopId(), request.reason(),
-                request.expectedPaymentStatus(), request.expectedPreparationStatus(), request.refundMethod()));
+                request.expectedPaymentStatus(), request.expectedCollected(), request.expectedPreparationStatus(), request.refundMethod()));
     }
 
     @PutMapping("/guest-delivery-cancel")
@@ -207,11 +208,13 @@ public class GuestDeskOrderController {
                 request.expectedPaymentStatus(), request.expectedPreparationStatus(), request.refundMethod()));
     }
 
+    /** {@code expectedCollected} bắt buộc với đơn mới thu một phần. */
     public record CancelOrder(@NotNull @Positive Long id, @Positive Long shopId,
                               @NotBlank @Size(max = 255) String reason,
-                              @NotNull @Pattern(regexp = "PAID|UNPAID") String expectedPaymentStatus,
+                              @NotNull @Pattern(regexp = "PAID|UNPAID|PARTIALLY_PAID") String expectedPaymentStatus,
+                              @Pattern(regexp = AMOUNT) String expectedCollected,
                               @NotNull @Pattern(regexp = "PENDING|PREPARING|READY|COMPLETED") String expectedPreparationStatus,
-                              @Pattern(regexp = METHODS) String refundMethod) {}
+                              @Pattern(regexp = REFUND_METHODS) String refundMethod) {}
 
     // Đơn đã hủy nhưng lúc đó chưa trả tiền. Chỉ gọi sau khi nhân viên đã đưa hoặc chuyển tiền cho khách.
     @PutMapping("/guest-refund")
@@ -228,7 +231,7 @@ public class GuestDeskOrderController {
 
     public record RefundOrder(@NotNull @Positive Long id, @Positive Long shopId,
                               @NotNull @Pattern(regexp = AMOUNT) String amount,
-                              @NotNull @Pattern(regexp = METHODS) String refundMethod) {}
+                              @NotNull @Pattern(regexp = REFUND_METHODS) String refundMethod) {}
 
     @Data
     @EqualsAndHashCode(callSuper = true)
@@ -239,5 +242,13 @@ public class GuestDeskOrderController {
         private Long tableId;
         @Pattern(regexp = SOURCES)
         private String source;
+    }
+
+    @Data
+    @EqualsAndHashCode(callSuper = true)
+    public static class GuestLabelPage extends GuestOrderPage {
+        /** Chỉ lấy tem của một đơn, để in cả đơn không bị thiếu ly nằm ở trang khác. */
+        @Positive
+        private Long orderId;
     }
 }

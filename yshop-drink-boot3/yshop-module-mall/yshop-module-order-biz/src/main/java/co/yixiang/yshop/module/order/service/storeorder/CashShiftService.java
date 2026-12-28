@@ -62,7 +62,7 @@ public class CashShiftService {
                 shopId, LocalDate.now().atStartOfDay());
         var waiting = jdbc.queryForObject("""
                 SELECT COUNT(CASE WHEN paid=0 AND status>=0 THEN 1 END) AS unpaid,
-                       COUNT(CASE WHEN status=-2 AND refund_status=1 AND pay_type IN ('cash','bank_transfer') THEN 1 END) AS refunds
+                       COUNT(CASE WHEN status=-2 AND refund_status=1 AND pay_type IN ('cash','bank_transfer','mixed') THEN 1 END) AS refunds
                 FROM yshop_store_order
                 WHERE shop_id=? AND uid=0 AND currency='VND' AND %s AND COALESCE(is_system_del,0)=0
                 """.formatted(GuestOrderScope.DESK), (rs, row) -> new long[]{rs.getLong("unpaid"), rs.getLong("refunds")}, shopId);

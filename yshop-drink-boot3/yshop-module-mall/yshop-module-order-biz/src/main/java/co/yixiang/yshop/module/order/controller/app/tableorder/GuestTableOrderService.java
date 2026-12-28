@@ -7,6 +7,8 @@ import co.yixiang.yshop.module.order.service.storeorder.GuestOrderScope;
 import co.yixiang.yshop.module.order.service.storeorder.GuestOrderWriter;
 import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService;
 import co.yixiang.yshop.module.store.service.delivery.DeliveryQuoteService;
+import co.yixiang.yshop.module.store.service.hours.ShopHours;
+import co.yixiang.yshop.module.store.service.hours.ShopHoursService;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -44,6 +47,7 @@ public class GuestTableOrderService {
     private final StoreTableQuoteService quotes;
     private final GuestOrderWriter writer;
     private final DeliveryQuoteService deliveryQuotes;
+    private final ShopHoursService hours;
 
     @Transactional
     public CreatedTableOrder create(AppGuestTableOrderController.CreateRequest request) {
@@ -51,12 +55,13 @@ public class GuestTableOrderService {
             throw exception(ORDERING_DISABLED);
         }
         // Shares the table row lock with QR disable and rotation. It also serializes retries per table.
-        var tables = jdbc.queryForList("SELECT id FROM yshop_store_table WHERE token=? AND enabled=b'1' FOR UPDATE",
-                Long.class, request.token());
+        var tables = jdbc.query("SELECT id, shop_id, label FROM yshop_store_table WHERE token=? AND enabled=b'1' FOR UPDATE",
+                (rs, row) -> new Table(rs.getLong("id"), rs.getLong("shop_id"), rs.getString("label")), request.token());
         if (tables.isEmpty()) {
             throw exception(TABLE_UNAVAILABLE);
         }
-        Long tableId = tables.get(0);
+        var table = tables.get(0);
+        Long tableId = table.id();
         String key = DigestUtil.sha256Hex(request.requestId());
         var digestFields = request.voucherCode() == null
                 ? List.of(request.expectedTotal(), request.items())
@@ -77,31 +82,36 @@ public class GuestTableOrderService {
         if (!existing.isEmpty()) {
             return existing.get(0);
         }
+        hours.requireAccepting(table.shopId());
 
         var quote = quotes.quote(request.token(), request.items(), request.voucherCode());
         if (!quote.total().equals(request.expectedTotal())) {
             throw exception(STALE_PRICE);
+        }
+        // Đọc chi nhánh trước khi khóa món. Đơn giao hàng khóa chi nhánh rồi mới khóa món, nên INSERT ... SELECT từ bảng
+        // chi nhánh sau khi đã giữ món sẽ khóa chéo với nó.
+        var shopNames = jdbc.queryForList("SELECT name FROM yshop_store_shop WHERE id=? AND status=1", String.class,
+                table.shopId());
+        if (shopNames.isEmpty()) {
+            throw exception(TABLE_UNAVAILABLE);
         }
         writer.reserve(quote);
 
         var order = writer.nextOrder();
         String orderId = order.orderId();
         var now = LocalDateTime.now();
-        if (jdbc.update("""
+        jdbc.update("""
                 INSERT INTO yshop_store_order
                     (order_id, shop_id, shop_name, uid, total_num, total_price, coupon_price, pay_price,
                      pay_type, order_type, mark, cost, number_id, create_time, update_time,
                      guest_table_id, guest_table_label, currency, guest_request_key, guest_request_hash,
                      order_source, service_mode)
-                SELECT ?, t.shop_id, s.name, 0, ?, ?, ?, ?, 'cash', 'desk', '', 0, ?, ?, ?,
-                       t.id, t.label, 'VND', ?, ?, 'QR', 'DINE_IN'
-                FROM yshop_store_table t JOIN yshop_store_shop s ON s.id=t.shop_id
-                WHERE t.id=? AND s.status=1
-                """, orderId, quote.items().stream().mapToInt(StoreTableQuoteService.QuoteLine::quantity).sum(),
+                VALUES (?, ?, ?, 0, ?, ?, ?, ?, 'cash', 'desk', '', 0, ?, ?, ?,
+                        ?, ?, 'VND', ?, ?, 'QR', 'DINE_IN')
+                """, orderId, table.shopId(), shopNames.get(0),
+                quote.items().stream().mapToInt(StoreTableQuoteService.QuoteLine::quantity).sum(),
                 new BigDecimal(quote.subtotal()), new BigDecimal(quote.discount()), new BigDecimal(quote.total()),
-                order.numberId(), now, now, key, digest, tableId) != 1) {
-            throw exception(TABLE_UNAVAILABLE);
-        }
+                order.numberId(), now, now, tableId, table.label(), key, digest);
         writer.saveSnapshots(orderId, quote, "Đã nhận đơn tại bàn", now);
         return new CreatedTableOrder(orderId, order.numberId(), "VND", quote.subtotal(), quote.discount(), quote.total());
     }
@@ -117,7 +127,7 @@ public class GuestTableOrderService {
         }
         return new DeliveryCart(request.shopId(), delivery.destinationId(), delivery.distanceMeters(), "VND",
                 quote.items(), quote.subtotal(), delivery.deliveryFee(), delivery.minimumOrderAmount(),
-                total.toPlainString(), delivery.simulated());
+                total.toPlainString(), delivery.simulated(), hours.status(request.shopId(), Instant.now()));
     }
 
     @Transactional
@@ -145,6 +155,7 @@ public class GuestTableOrderService {
         if (!existing.isEmpty()) {
             return existing.get(0);
         }
+        hours.requireAccepting(request.shopId());
 
         var delivery = deliveryQuotes.quote(request.shopId(), request.destinationId());
         var quote = quotes.quoteShop(request.shopId(), request.items());
@@ -185,18 +196,22 @@ public class GuestTableOrderService {
         String key = receiptKey(request);
         return jdbc.query("""
                 SELECT id, order_id, number_id, guest_table_label, currency, total_price, coupon_price, pay_price,
-                       status, paid, refund_status
+                       collected_price, status, paid, refund_status
                 FROM yshop_store_order
                 WHERE order_id=? AND uid=0 AND %s AND guest_request_key=?
                   AND COALESCE(is_system_del, 0)=0
-                """.formatted(GuestOrderScope.QR), (rs, row) -> new OrderReceipt(rs.getString("order_id"), rs.getLong("number_id"),
+                """.formatted(GuestOrderScope.QR), (rs, row) -> {
+            var collected = rs.getBigDecimal("collected_price");
+            String payment = paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status"), collected != null);
+            return new OrderReceipt(rs.getString("order_id"), rs.getLong("number_id"),
                 rs.getString("guest_table_label"), rs.getString("currency"),
                 rs.getBigDecimal("total_price").toBigIntegerExact().toString(),
                 rs.getBigDecimal("coupon_price").toBigIntegerExact().toString(),
                 rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
                 preparationStatus(rs.getInt("status")),
-                paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")), snapshots(rs.getLong("id"))),
-                request.orderId(), key)
+                payment, snapshots(rs.getLong("id")), !"PARTIALLY_PAID".equals(payment) ? null
+                        : rs.getBigDecimal("pay_price").subtract(collected).toBigIntegerExact().toString());
+        }, request.orderId(), key)
                 .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
     }
 
@@ -261,14 +276,21 @@ public class GuestTableOrderService {
         };
     }
 
+    /** {@code partial} là đã có lần thu tách tiền. Khi thu đủ hoặc đã hủy, trạng thái không khác đơn thu một lần. */
+    public static String paymentStatus(boolean paid, int refundStatus, boolean partial) {
+        return partial && !paid && refundStatus == 0 ? "PARTIALLY_PAID" : paymentStatus(paid, refundStatus);
+    }
+
     public record CreatedOrder(String orderId, Long numberId, String currency, String total) {}
 
     public record CreatedTableOrder(String orderId, Long numberId, String currency, String subtotal,
                                     String discount, String total) {}
 
+    /** {@code remaining} chỉ có khi đơn đã thu một phần. */
     public record OrderReceipt(String orderId, Long numberId, String tableLabel, String currency, String subtotal,
                                String discount, String total,
-                               String preparationStatus, String paymentStatus, List<ReceiptLine> items) {}
+                               String preparationStatus, String paymentStatus, List<ReceiptLine> items,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) String remaining) {}
 
     public record ReceiptLine(String name, int quantity, List<String> options,
                               @JsonInclude(JsonInclude.Include.NON_NULL) String note,
@@ -276,7 +298,10 @@ public class GuestTableOrderService {
 
     public record DeliveryCart(Integer shopId, String destinationId, long distanceMeters, String currency,
                                List<StoreTableQuoteService.QuoteLine> items, String subtotal, String deliveryFee,
-                               String minimumOrderAmount, String total, boolean simulated) {}
+                               String minimumOrderAmount, String total, boolean simulated,
+                               ShopHours.Status ordering) {}
+
+    private record Table(Long id, Long shopId, String label) {}
 
     public record DeliveryReceipt(String orderId, Long numberId, String currency, String subtotal, String total,
                                   String deliveryFee, String address, String destinationId, long distanceMeters,

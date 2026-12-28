@@ -29,7 +29,7 @@ public class GuestDeskLabelQueue {
     private static final String QUEUE_ROWS = """
             FROM yshop_store_guest_label_job j
             JOIN yshop_store_order o ON o.id=j.order_id AND o.status IN (1, 2, 3)
-            WHERE j.shop_id=? AND COALESCE(o.is_system_del,0)=0
+            WHERE j.shop_id=? AND COALESCE(o.is_system_del,0)=0 AND (? IS NULL OR j.order_id=?)
             """;
 
     private final JdbcTemplate jdbc;
@@ -44,10 +44,10 @@ public class GuestDeskLabelQueue {
             return;
         }
         var headers = jdbc.query("""
-                SELECT number_id, guest_table_label, service_mode, total_num
+                SELECT number_id, %s AS table_label, service_mode, total_num
                 FROM yshop_store_order WHERE id=? AND shop_id=?
-                """, (row, index) -> new LabelHeader(row.getLong("number_id"),
-                GuestOrderScope.placeLabel(row.getString("guest_table_label"), row.getString("service_mode")),
+                """.formatted(GuestOrderScope.SERVING_LABEL), (row, index) -> new LabelHeader(row.getLong("number_id"),
+                GuestOrderScope.placeLabel(row.getString("table_label"), row.getString("service_mode")),
                 row.getInt("total_num")), orderId, shopId);
         if (headers.size() != 1) {
             throw exception(INVALID_SNAPSHOT);
@@ -82,12 +82,12 @@ public class GuestDeskLabelQueue {
                 """, jobs);
     }
 
-    public PageResult<LabelJob> pending(Long requestedShop, PageParam page) {
+    public PageResult<LabelJob> pending(Long requestedShop, Long orderId, PageParam page) {
         Long shopId = guestOrders.requireShop(requestedShop);
         if (!enabled) {
             return PageResult.empty(0L);
         }
-        Long total = jdbc.queryForObject("SELECT COUNT(*) " + QUEUE_ROWS, Long.class, shopId);
+        Long total = jdbc.queryForObject("SELECT COUNT(*) " + QUEUE_ROWS, Long.class, shopId, orderId, orderId);
         var jobs = jdbc.query("""
                 SELECT j.id, j.order_id, j.order_number, j.table_label, j.title, j.options, j.note,
                        j.cup_number, j.total_cups, j.status, j.attempt
@@ -96,7 +96,7 @@ public class GuestDeskLabelQueue {
                 row.getString("table_label"), row.getString("title"),
                 JsonUtils.parseArray(row.getString("options"), String.class), row.getString("note"),
                 row.getInt("cup_number"), row.getInt("total_cups"), row.getString("status"), row.getInt("attempt")),
-                shopId, page.getPageSize(), (page.getPageNo() - 1L) * page.getPageSize());
+                shopId, orderId, orderId, page.getPageSize(), (page.getPageNo() - 1L) * page.getPageSize());
         return new PageResult<>(jobs, total);
     }
 

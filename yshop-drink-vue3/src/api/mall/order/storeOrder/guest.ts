@@ -11,9 +11,12 @@ export interface GuestOrderTable {
   enabled: boolean
 }
 
-export type GuestPaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED' | 'REFUND_REVIEW'
-export type GuestPaymentMethod = 'cash' | 'bank_transfer' | 'vietqr_simulated'
+/** PARTIALLY_PAID: đơn tách tiền, mới thu một phần. */
+export type GuestPaymentStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'REFUNDED' | 'REFUND_REVIEW'
+export type GuestPaymentMethod = 'cash' | 'bank_transfer' | 'mixed' | 'vietqr_simulated'
 export type GuestRefundMethod = 'cash' | 'bank_transfer'
+/** as_paid: trả mỗi người theo đúng cách người đó đã trả. */
+export type GuestRefundChoice = GuestRefundMethod | 'as_paid'
 export type GuestPreparationStatus = 'PENDING' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELED'
 
 interface GuestOrderItem {
@@ -33,11 +36,17 @@ export interface GuestDeskOrder {
   /** Trống với đơn mang đi. Khi đó `tableLabel` là "Mang đi". */
   tableId: number | null
   tableLabel: string
+  /** Bàn gốc, chỉ có khi đơn đã được chuyển bàn. `tableLabel` khi đó là bàn đang phục vụ. */
+  originalTableLabel?: string
   /** Trống với đơn cũ chưa phân loại. */
   orderSource?: 'QR' | 'COUNTER' | null
   serviceMode?: 'DINE_IN' | 'PICKUP' | null
   currency: string
   total: string
+  /** Chỉ có khi đơn được tách tiền: đã thu, còn lại, và số đã thu theo từng phương thức. */
+  collected?: string
+  remaining?: string
+  collectedBy?: { method: GuestRefundMethod; amount: string }[]
   preparationStatus: GuestPreparationStatus
   paymentStatus: GuestPaymentStatus
   paymentMethod: GuestPaymentMethod
@@ -107,9 +116,9 @@ export const exportDeskHistory = (params: Pick<GuestOrderQuery, 'shopId' | 'tabl
 export interface GuestCancelResult {
   id: number
   preparationStatus: 'CANCELED'
-  paymentStatus: Exclude<GuestPaymentStatus, 'PAID'>
+  paymentStatus: Exclude<GuestPaymentStatus, 'PAID' | 'PARTIALLY_PAID'>
   refundedAmount: string
-  refundMethod: GuestRefundMethod | null
+  refundMethod: GuestRefundMethod | 'mixed' | null
   refundedAt: string | null
   canceledAt: string
   reason: string
@@ -120,7 +129,7 @@ export interface GuestRefundRequest {
   id: number
   shopId: number
   amount: string
-  refundMethod: GuestRefundMethod
+  refundMethod: GuestRefundChoice
 }
 
 /** Ghi nhận đã trả tiền cho khách của đơn đã hủy trước đó. */
@@ -132,9 +141,11 @@ export const cancelGuestOrder = (data: {
   shopId: number
   reason: string
   expectedPaymentStatus: Exclude<GuestPaymentStatus, 'REFUNDED' | 'REFUND_REVIEW'>
+  /** Số đã thu đang thấy, bắt buộc với đơn mới thu một phần. */
+  expectedCollected?: string
   expectedPreparationStatus: Exclude<GuestPreparationStatus, 'CANCELED'>
   /** Chỉ gửi khi đã trả tiền cho khách. Bỏ trống thì đơn chờ hoàn tiền. */
-  refundMethod?: GuestRefundMethod
+  refundMethod?: GuestRefundChoice
 }) => request.put<GuestCancelResult>({ url: route + '/guest-cancel', data })
 
 interface GuestShiftTotals {

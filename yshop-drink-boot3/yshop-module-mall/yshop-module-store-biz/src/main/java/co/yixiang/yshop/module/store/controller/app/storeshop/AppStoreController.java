@@ -13,6 +13,7 @@ import co.yixiang.yshop.module.store.config.CatalogCurrency;
 import co.yixiang.yshop.module.store.controller.app.storeshop.vo.AppStoreShopVO;
 import co.yixiang.yshop.module.store.convert.storeshop.StoreShopConvert;
 import co.yixiang.yshop.module.store.dal.dataobject.storeshop.StoreShopDO;
+import co.yixiang.yshop.module.store.service.hours.ShopHoursService;
 import co.yixiang.yshop.module.store.service.storeshop.AppStoreShopService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Instant;
 import java.util.List;
 
 import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
@@ -45,6 +47,7 @@ public class AppStoreController {
 
     private final AppStoreShopService appStoreShopService;
     private final CatalogCurrency catalogCurrency;
+    private final ShopHoursService shopHours;
 
 
     @GetMapping("/nearby")
@@ -77,6 +80,7 @@ public class AppStoreController {
         AppStoreShopVO shop = StoreShopConvert.INSTANCE.convert02(storeShopDO);
         if (shop != null) {
             shop.setCurrency(catalogCurrency.forShop(shopId));
+            shop.setOrdering(shopHours.status(shopId, Instant.now()));
         }
         return success(shop);
     }
