@@ -42,6 +42,7 @@ BEGIN
     UNION ALL SELECT 'ban-02-table-service.sql', 'yshop_store_guest_cash_ledger', 'table_payment_id'
     UNION ALL SELECT 'gio-01-shop-hours.sql', 'yshop_store_order_pause', 'active_marker'
     UNION ALL SELECT 'ban-03-split-payment.sql', 'yshop_store_order', 'collected_price'
+    UNION ALL SELECT 'pl-01-shop-policy.sql', 'yshop_store_order', 'guest_policy_id'
   ) AS needed
   LEFT JOIN information_schema.COLUMNS AS c
     ON c.TABLE_SCHEMA = DATABASE() AND c.TABLE_NAME = needed.tbl AND c.COLUMN_NAME = needed.col

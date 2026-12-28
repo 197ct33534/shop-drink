@@ -14,6 +14,7 @@ import co.yixiang.yshop.module.store.controller.app.storeshop.vo.AppStoreShopVO;
 import co.yixiang.yshop.module.store.convert.storeshop.StoreShopConvert;
 import co.yixiang.yshop.module.store.dal.dataobject.storeshop.StoreShopDO;
 import co.yixiang.yshop.module.store.service.hours.ShopHoursService;
+import co.yixiang.yshop.module.store.service.policy.ShopPolicyService;
 import co.yixiang.yshop.module.store.service.storeshop.AppStoreShopService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -48,6 +49,7 @@ public class AppStoreController {
     private final AppStoreShopService appStoreShopService;
     private final CatalogCurrency catalogCurrency;
     private final ShopHoursService shopHours;
+    private final ShopPolicyService shopPolicies;
 
 
     @GetMapping("/nearby")
@@ -81,6 +83,7 @@ public class AppStoreController {
         if (shop != null) {
             shop.setCurrency(catalogCurrency.forShop(shopId));
             shop.setOrdering(shopHours.status(shopId, Instant.now()));
+            shop.setPolicyId(shopPolicies.currentId(shopId));
         }
         return success(shop);
     }

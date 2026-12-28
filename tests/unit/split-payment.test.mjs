@@ -75,7 +75,7 @@ test('Phiếu ghi từng lần thu, số đã thu và còn phải trả', () => 
 test('Biên nhận của khách đọc được trạng thái thu một phần và không mời trả cả đơn', async () => {
   // Tệp dùng biến môi trường của Vite, nên thay trước khi nạp bằng node.
   const folder = new URL('../../yshop-drink-uniapp-vue3/pages/table-menu/', import.meta.url)
-  const source = readFileSync(new URL('receipt.mjs', folder), 'utf8').replace(/import\.meta\.env\.\w+/g, "'true'").replace('./quote.mjs', new URL('quote.mjs', folder).href)
+  const source = readFileSync(new URL('receipt.mjs', folder), 'utf8').replace(/import\.meta\.env\.\w+/g, "'true'").replace(/'\.\/(\w+\.mjs)'/g, (_, name) => `'${new URL(name, folder).href}'`)
   const { parseReceipt } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))
   const orderId = 'a'.repeat(32)
   const read = change => parseReceipt({ orderId, numberId: 5, currency: 'VND', subtotal: '90000', discount: '0', total: '90000', tableLabel: 'Bàn 1', preparationStatus: 'PENDING', items: [], ...change }, orderId)

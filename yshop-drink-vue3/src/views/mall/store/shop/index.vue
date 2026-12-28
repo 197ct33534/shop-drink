@@ -96,7 +96,7 @@
         :formatter="dateFormatter"
         width="170"
       />
-      <el-table-column label="Thao tác" align="center" fixed="right" width="270">
+      <el-table-column label="Thao tác" align="center" fixed="right" width="340">
         <template #default="scope">
           <el-button
             v-hasPermi="['store:shop:query']"
@@ -113,6 +113,14 @@
             @click="hoursDialogRef?.open({ id: scope.row.id, name: scope.row.name })"
           >
             Giờ bán
+          </el-button>
+          <el-button
+            v-hasPermi="['store:shop:query']"
+            link
+            type="primary"
+            @click="policyDialogRef?.open({ id: scope.row.id, name: scope.row.name })"
+          >
+            Chính sách
           </el-button>
           <el-button
             link
@@ -145,6 +153,7 @@
   <!-- 表单弹窗：添加/修改 -->
   <ShopForm ref="formRef" @success="getList" />
   <ShopHoursDialog ref="hoursDialogRef" />
+  <ShopPolicyDialog ref="policyDialogRef" :can-edit="checkPermi(['store:shop:update'])" />
   <ShopTableDialog ref="tableDialogRef" :can-edit="checkPermi(['store:shop:update'])" />
 </template>
 
@@ -156,6 +165,7 @@ import { checkPermi } from '@/utils/permission'
 import * as ShopApi from '@/api/mall/store/shop'
 import ShopForm from './ShopForm.vue'
 import ShopHoursDialog from './ShopHoursDialog.vue'
+import ShopPolicyDialog from './ShopPolicyDialog.vue'
 import ShopTableDialog from './ShopTableDialog.vue'
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -188,6 +198,7 @@ const queryParams = reactive({
 const queryFormRef = ref() // Tìm kiếm的表单
 const exportLoading = ref(false) // 导出的加载中
 const hoursDialogRef = ref<InstanceType<typeof ShopHoursDialog>>()
+const policyDialogRef = ref<InstanceType<typeof ShopPolicyDialog>>()
 const tableDialogRef = ref<InstanceType<typeof ShopTableDialog>>()
 
 /** 查询列表 */

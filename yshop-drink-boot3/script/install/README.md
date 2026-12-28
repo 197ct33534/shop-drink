@@ -239,7 +239,7 @@ Khi kết quả là khớp, làm theo mục **Chuyển quán sang bản phục h
 Bộ cài ở mục 2 chỉ dành cho quán mới. Với quán đã có dữ liệu:
 
 1. Chọn lúc quán đóng cửa. Dừng máy chủ rồi chạy `backup-shop.ps1`.
-2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có màn **Bán tại quầy** cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Bản có ca bán hàng và phiếu tính tiền cần `pos-10-cash-shift.sql`. Bản quản lý bàn, giờ bán và tách tiền cần lần lượt `ban-02-table-service.sql`, `gio-01-shop-hours.sql` và `ban-03-split-payment.sql`. **Chạy trước khi khởi động bản mới.** Thiếu tệp nào thì máy chủ không khởi động và ghi tên tệp đó trong nhật ký. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
+2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có màn **Bán tại quầy** cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Bản có ca bán hàng và phiếu tính tiền cần `pos-10-cash-shift.sql`. Bản quản lý bàn, giờ bán và tách tiền cần lần lượt `ban-02-table-service.sql`, `gio-01-shop-hours.sql` và `ban-03-split-payment.sql`. Bản có chính sách của quán cần `pl-01-shop-policy.sql`. **Chạy trước khi khởi động bản mới.** Thiếu tệp nào thì máy chủ không khởi động và ghi tên tệp đó trong nhật ký. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
 
    ```powershell
    & "$bin\mysql.exe" --login-path=saoluu --default-character-set=utf8mb4 --execute="SOURCE D:/shop-drink/sql/pos-06-counter-order.sql" shop_drink
@@ -276,7 +276,8 @@ Làm theo đúng thứ tự vì biểu mẫu chi nhánh cần có sẵn tài kho
    - Tab **Tùy chọn món**: chọn **Một mức giá**, hoặc **Nhiều lựa chọn (size, topping)** rồi tạo từng nhóm và nhập giá, tồn kho cho mỗi dòng.
    - Tab **Chi tiết món**: nhập một câu mô tả.
    - Khách không đặt được món hết tồn kho. Nhập số tồn đủ cho nhiều ngày nếu quán không đếm kho.
-7. Đăng nhập thử bằng tài khoản thu ngân và pha chế trên máy ở quầy, rồi đặt một đơn thử từ điện thoại.
+7. Tại dòng chi nhánh, mở **Chính sách**, đọc mẫu, điền thông tin người bán rồi **Công bố**. Làm trước khi nhận khách thật, cùng các việc trong [danh sách chuẩn bị](../ops/du-lieu-khach.md).
+8. Đăng nhập thử bằng tài khoản thu ngân và pha chế trên máy ở quầy, rồi đặt một đơn thử từ điện thoại.
 
 Cuối ngày, thu ngân mở **Quản lý đơn → Đối soát ca**, chọn giờ bắt đầu và kết thúc ca. Tiền mặt và chuyển khoản hiện riêng.
 

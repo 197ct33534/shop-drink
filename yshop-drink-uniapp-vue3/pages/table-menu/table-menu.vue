@@ -96,6 +96,20 @@
           </article>
         </div>
       </section>
+      <div v-if="shopPolicyId" class="menu-links">
+        <GuestButton class="control" @click="openPolicy(shopPolicyId)"><GuestIcon name="info" />Thông tin quán và chính sách</GuestButton>
+      </div>
+    </section>
+
+    <section v-if="screen === 'policy'" id="guest-policy" class="step-page">
+      <GuestButton class="control back" @click="closePolicy"><GuestIcon name="back" />Quay lại</GuestButton>
+      <header class="step-heading"><h1 tabindex="-1">Thông tin quán và chính sách</h1></header>
+      <GuestPolicy v-if="policy" :policy="policy" />
+      <div v-else-if="policyError" class="panel" role="alert">
+        <p class="alert-note">{{ policyError }}</p>
+        <GuestButton class="control" @click="openPolicy(policyWanted)">Thử lại</GuestButton>
+      </div>
+      <p v-else class="panel" role="status">Đang tải chính sách của quán…</p>
     </section>
 
     <div v-if="showCartBar && screen === 'menu'" class="cart-bar">
@@ -182,6 +196,17 @@
             <p class="amount-row"><span>Giảm giá</span><strong>−{{ formatVndPrice(quote.discount) }}</strong></p>
           </template>
           <div class="total-row"><span>Tổng tiền</span><strong>{{ formatVndPrice(quote.total) }}</strong></div>
+          <template v-if="canSubmitOrder">
+            <p class="amount-row order-term"><span>Nhận món</span><strong>{{ deliveryShopId ? 'Giao tới điểm đã chọn' : 'Phục vụ tại ' + tableLabel(table) }}</strong></p>
+            <p class="amount-row order-term"><span>Thanh toán</span><strong>{{ deliveryShopId ? 'Tiền mặt khi nhận hàng' : 'Tiền mặt, chuyển khoản tại quầy' }}</strong></p>
+          </template>
+          <div v-if="canSubmitOrder && shopPolicyId && !pendingOrder" class="consent">
+            <GuestConsent class="consent-label" :checked="agreed" :invalid="agreeMissing" @update="setAgreed">
+              Tôi đồng ý với điều kiện đặt món và chính sách của quán, gồm giá, thanh toán, hủy đơn, hoàn tiền và dữ liệu cá nhân.
+            </GuestConsent>
+            <GuestButton class="control" @click="openPolicy(shopPolicyId)">Xem chính sách</GuestButton>
+            <p v-if="agreeMissing" class="alert-note" role="alert">Vui lòng đánh dấu đồng ý trước khi gửi đơn.</p>
+          </div>
           <p v-if="submitLocked" class="alert-note" role="status">{{ orderingClosed.message }} Giỏ hàng của bạn vẫn được giữ trên trang này.</p>
           <GuestButton v-if="canSubmitOrder && !pendingOrder" class="control accent full" :disabled="sendingOrder || receiptLoading || submitLocked" @click="submitOrder">
             {{ submitLocked ? 'Quán chưa nhận đơn' : 'Gửi đơn cho quán' }}<GuestIcon v-if="!submitLocked" name="arrow" />
@@ -236,7 +261,7 @@
               <div><h2>Thanh toán</h2><p>{{ receipt.payment }}</p></div>
             </div>
             <p v-if="receipt.remaining">Còn lại <strong>{{ formatVndPrice(receipt.remaining) }}</strong>. Vui lòng thanh toán tại quầy.</p>
-            <p v-if="receipt.canPay">{{ deliveryShopId ? 'Thanh toán tiền mặt khi nhận hàng.' : 'Thanh toán tiền mặt tại quầy.' }}</p>
+            <p v-if="receipt.canPay">{{ deliveryShopId ? 'Thanh toán tiền mặt khi nhận hàng.' : 'Thanh toán tiền mặt hoặc chuyển khoản tại quầy.' }}</p>
             <template v-if="!error && vietQrEnabled && receipt.canPay && vndAmount(receipt.total) > 0">
               <GuestButton v-if="!vietQr" class="control full" :disabled="vietQrLoading" @click="loadVietQr">
                 <GuestIcon name="qr" />{{ vietQrLoading ? 'Đang lấy mã…' : vietQrError ? 'Thử lấy mã VietQR' : 'Xem mã VietQR' }}
@@ -256,6 +281,9 @@
         <p v-if="receiptError" class="alert-note" role="alert">{{ receiptError }}</p>
         <GuestButton class="control full" :disabled="receiptLoading || sendingOrder || vietQrLoading" @click="loadReceipt(viewedOrder)">
           <GuestIcon name="refresh" />{{ receiptError ? 'Thử tải lại' : 'Cập nhật trạng thái đơn' }}
+        </GuestButton>
+        <GuestButton v-if="receipt?.policyId" class="control full" @click="openPolicy(receipt.policyId)">
+          <GuestIcon name="info" />Chính sách khi bạn đặt đơn
         </GuestButton>
       </template>
       <div v-if="otherReceipts.length" class="option-buttons previous-orders">
@@ -336,12 +364,14 @@ import DrinkCup from '@/components/guest/DrinkCup.vue'
 import GuestIcon from '@/components/guest/GuestIcon.vue'
 import GuestOrderLines from '@/components/guest/GuestOrderLines.vue'
 import GuestOrderProgress from '@/components/guest/GuestOrderProgress.vue'
+import GuestPolicy from '@/components/guest/GuestPolicy.vue'
 import { normalizeDrinkName } from '@/utils/drinkVisual.js'
 import '@/static/style/shop-drink-tokens.css'
 import { onLoad } from '@dcloudio/uni-app'
-import { createGuestDelivery, createGuestDeliveryVietQr, createTableOrder, createTableOrderVietQr, getGuestDeliveryReceipt, getShop, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteGuestDelivery, quoteTableMenu, resolveTable } from '@/api/goods'
+import { createGuestDelivery, createGuestDeliveryVietQr, createTableOrder, createTableOrderVietQr, getGuestDeliveryReceipt, getShop, getShopPolicy, getTableMenuProduct, getTableOrderReceipt, menuGoods, quoteGuestDelivery, quoteTableMenu, resolveTable } from '@/api/goods'
 import { maxCartLines, mergeStoredOrders, orderRejection, quoteFailure, reconcileDelivery, remainingQuantity, repriceCart } from './cart.mjs'
 import { closedByRejection, closedNotice, nextCheckDelay } from './ordering.mjs'
+import { parsePolicy, policyId, policyRejection } from './policy.mjs'
 import { reconcileQuote, vndAmount } from './quote.mjs'
 import { getOptionGroups, resolveSelection } from './sku.mjs'
 import { compactReceiptLinks, compactReceipts, guestOrderingEnabled, hasReceiptIdentity, newOrderRequestId, parseReceipt, qrReceiptDigest } from './receipt.mjs'
@@ -350,6 +380,19 @@ import { compactReceiptLinks, compactReceipts, guestOrderingEnabled, hasReceiptI
 const GuestButton = {
   setup(_, { slots }) {
     return () => h('button', { type: 'button' }, slots.default?.())
+  },
+}
+
+// UniApp đổi input và label trong template thành thành phần riêng, nên bấm vào chữ không đánh dấu được ô.
+const GuestConsent = {
+  props: { checked: Boolean, invalid: Boolean },
+  emits: ['update'],
+  setup(props, { slots, emit }) {
+    return () => h('label', [
+      h('input', { type: 'checkbox', checked: props.checked, 'aria-invalid': props.invalid || undefined,
+        onChange: event => emit('update', event.target.checked) }),
+      h('span', slots.default?.()),
+    ])
   },
 }
 
@@ -404,6 +447,14 @@ const vietQr = ref(null)
 const vietQrLoading = ref(false)
 const vietQrError = ref('')
 const orderError = ref('')
+// Quán đã công bố chính sách thì khách phải tự đánh dấu đồng ý cho từng đơn.
+const shopPolicyId = ref(null)
+const agreed = ref(false)
+const agreeMissing = ref(false)
+const policy = ref(null)
+const policyError = ref('')
+const policyWanted = ref(null)
+let policyReturn = 'menu'
 const receiptError = ref('')
 const otherReceipts = computed(() => savedReceipts.value.filter(entry => entry.orderId !== viewedOrder.value?.orderId))
 const cupCount = computed(() => draft.value.reduce((sum, line) => sum + line.quantity, 0))
@@ -526,6 +577,52 @@ function goToMenu() {
     window.scrollTo(0, 0)
     document.getElementById('guest-menu-title')?.focus({ preventScroll: true })
   })
+}
+
+function setAgreed(value) {
+  agreed.value = value
+  agreeMissing.value = false
+}
+
+async function openPolicy(id) {
+  if (screen.value !== 'policy') policyReturn = screen.value
+  screen.value = 'policy'
+  policyWanted.value = id
+  policyError.value = ''
+  if (policy.value?.id !== id) policy.value = null
+  void nextTick(() => {
+    window.scrollTo(0, 0)
+    document.querySelector('#guest-policy h1')?.focus({ preventScroll: true })
+  })
+  if (policy.value) return
+  try {
+    const parsed = parsePolicy(await getShopPolicy(id, publicRequest), id)
+    if (!parsed) throw new Error('Invalid policy response')
+    if (policyWanted.value === id) policy.value = parsed
+  } catch {
+    if (policyWanted.value === id) policyError.value = 'Chưa tải được chính sách. Bạn có thể thử lại hoặc hỏi nhân viên.'
+  }
+}
+
+function closePolicy() {
+  if (policyReturn === 'menu') goToMenu()
+  else scrollToSection(policyReturn === 'receipt' ? '#guest-orders' : quote.value && !editingCart.value ? '#guest-quote' : '#guest-cart')
+}
+
+/** Quán vừa công bố bản mới: bỏ dấu đồng ý cũ để khách xem lại. */
+function setShopPolicy(id) {
+  if (id === shopPolicyId.value) return
+  shopPolicyId.value = id
+  setAgreed(false)
+}
+
+async function reloadShopPolicy() {
+  try {
+    const branch = await getShop(shop.value.id, publicRequest)
+    if (Number(branch?.id) === Number(shop.value.id)) setShopPolicy(policyId(branch.policyId))
+  } catch {
+    // Máy chủ vẫn từ chối đơn dùng bản cũ, và lần gửi sau sẽ tải lại.
+  }
 }
 
 function openOrders() {
@@ -796,10 +893,15 @@ async function submitOrder() {
   rejectedWhileClosed = false
   if (!pendingOrder.value) {
     if (!quote.value || !draft.value.length) return
+    if (shopPolicyId.value && !agreed.value) {
+      agreeMissing.value = true
+      return
+    }
     try {
       storeOrders({
         requestId: newOrderRequestId(),
         expectedTotal: String(quote.value.total),
+        ...(shopPolicyId.value ? { policyId: shopPolicyId.value } : {}),
         ...(deliveryShopId.value ? { destinationId: destinationId.value } : {}),
         ...(quote.value.voucherCode ? { voucherCode: quote.value.voucherCode } : {}),
         at: Date.now(),
@@ -811,12 +913,13 @@ async function submitOrder() {
     }
   }
 
-  const { requestId, expectedTotal, items, voucherCode: quotedVoucher, uncertain } = pendingOrder.value
+  const { requestId, expectedTotal, items, voucherCode: quotedVoucher, policyId: agreedPolicy, uncertain } = pendingOrder.value
+  const consent = agreedPolicy ? { policyId: agreedPolicy } : {}
   sendingOrder.value = true
   try {
     const result = deliveryShopId.value
-      ? await createGuestDelivery({ shopId: deliveryShopId.value, destinationId: pendingOrder.value.destinationId, requestId, expectedTotal, items }, publicRequest)
-      : await createTableOrder({ token, requestId, expectedTotal, items,
+      ? await createGuestDelivery({ shopId: deliveryShopId.value, destinationId: pendingOrder.value.destinationId, requestId, expectedTotal, items, ...consent }, publicRequest)
+      : await createTableOrder({ token, requestId, expectedTotal, items, ...consent,
           ...(quotedVoucher ? { voucherCode: quotedVoucher } : {}) }, publicRequest)
     if (!hasReceiptIdentity(result) || String(result.total) !== expectedTotal) throw new Error('Invalid order response')
     const entry = { requestId, orderId: result.orderId, numberId: result.numberId, at: Date.now() }
@@ -824,6 +927,7 @@ async function submitOrder() {
     if (quote.value) confirmedItems.set(result.orderId, reviewItems.value)
     draft.value = []
     voucherCode.value = ''
+    setAgreed(false)
     clearQuote()
     confirmedOrderId.value = result.orderId
     scrollToSection('#guest-orders')
@@ -835,6 +939,7 @@ async function submitOrder() {
       setOrdering(closed)
       rejectedWhileClosed = true
     }
+    if (policyRejection(failure)) await reloadShopPolicy()
     try {
       storeOrders(rejection ? null : { ...pendingOrder.value, uncertain: true }, savedReceipts.value)
       if (rejection) clearQuote()
@@ -946,6 +1051,7 @@ async function loadMenu() {
     const menu = await menuGoods({ shopId }, publicRequest)
     if (!Array.isArray(menu)) throw new Error('Invalid menu response')
     shop.value = branch
+    setShopPolicy(policyId(branch.policyId))
     setOrdering(closedNotice(branch.ordering))
     confirmedTable = deliveryShopId.value ? null : { id: tableId, shopId }
     table.value = resolved?.label || ''
@@ -1081,6 +1187,14 @@ async function loadMenu() {
 .control.selected { border-color: var(--sd-brand); background: var(--sd-brand-soft); color: var(--sd-brand-strong); }
 .control.back { background: none; border-color: transparent; padding-left: 0; color: var(--sd-brand-strong); }
 
+.order-term { align-items: baseline; font-size: var(--sd-fs-small); }
+.order-term span { flex: none; }
+.order-term strong { text-align: right; }
+.consent { display: grid; gap: var(--sd-s2); padding: var(--sd-s3); border-radius: var(--sd-r-md); background: var(--sd-bg); font-size: var(--sd-fs-small); }
+.consent-label { display: flex; align-items: flex-start; gap: var(--sd-s3); min-height: 44px; }
+/* Chọn theo thuộc tính, vì UniApp đổi selector input thành uni-input. */
+.consent-label :deep([type='checkbox']) { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--sd-brand); }
+.consent .control { justify-self: start; }
 .counter-notice { display: flex; align-items: flex-start; gap: var(--sd-s3); padding: var(--sd-s3); border-radius: var(--sd-r-md); background: var(--sd-brand-soft); color: var(--sd-brand-strong); font-size: var(--sd-fs-small); }
 .menu-content > .counter-notice { margin: var(--sd-s4) var(--sd-s4) 0; }
 .counter-notice p { margin-top: var(--sd-s1); }

@@ -156,10 +156,18 @@ Mở ca với **500.000 ₫** trong két. Không có thu chi khác. Dùng giá k
 **Chuẩn bị song song với POS-06.** Xác định chủ thể bán hàng và đơn vị vận hành trang đặt món. Cùng chủ quán và kế toán chốt quy trình xuất hóa đơn, xử lý hủy và hoàn, trách nhiệm thông báo hoặc đăng ký nếu áp dụng. Chuẩn bị tài khoản nhà cung cấp, tên miền HTTPS và môi trường thử riêng. Chưa có tài khoản thật vẫn phát triển được bằng dữ liệu thử.
 
 - [ ] **PL-01 · Trước khi nhận khách thật.** Rà soát thông tin người bán, phương thức thanh toán, điều kiện hủy và hoàn, kênh khiếu nại trên [màn kiểm tra đơn H5](yshop-drink-uniapp-vue3/pages/table-menu/table-menu.vue). Lập danh mục dữ liệu thu thập, mục đích, thời hạn lưu, quyền truy cập và quy trình tiếp nhận yêu cầu của khách. Kiểm tra theo mô hình của từng quán.
+  **Kết quả 28/12/2026: phần mềm và tài liệu đã xong, còn việc của chủ quán.**
+  - Quản lý công bố thông tin người bán, giá và thanh toán, hủy và hoàn tiền, khiếu nại, dữ liệu cá nhân ở **Chi nhánh → Chính sách**. Có mẫu soạn sẵn, còn chỗ chưa điền thì không công bố được.
+  - Khách tự đánh dấu đồng ý trước khi gửi đơn. Đơn lưu đúng bản đã đồng ý và mở lại được từ biên nhận. Chi nhánh chưa công bố vẫn nhận đơn như trước.
+  - [Danh mục dữ liệu, quy trình yêu cầu của khách và việc cần làm trước khi mở bán](yshop-drink-boot3/script/ops/du-lieu-khach.md). Bản chạy thật tự xóa nhật ký lỗi có địa chỉ mạng sau 30 ngày.
+  - Quán cũ chạy `pl-01-shop-policy.sql` trước khi thay bản mới.
+  - **Còn chờ:** thủ tục thông báo với cơ quan nhà nước trước khi vận hành (Luật Thương mại điện tử, Điều 14), luật sư xem mẫu, thỏa thuận xử lý dữ liệu giữa quán và đơn vị phần mềm. Phân loại chủ quản và phần miễn cho hộ kinh doanh chưa xác minh được.
 - [ ] **HĐ-01 · Chọn một nhà cung cấp hóa đơn.** Thử với đơn tại bàn, mang đi, giảm giá và đơn cần thông tin người mua. Lưu mã tham chiếu, trạng thái phát hành và đường dẫn tra cứu theo đơn. Kế toán xác nhận thời điểm lập, thuế, tổng tiền và cách xử lý sai sót. Nếu quán tiếp tục dùng hệ thống riêng, ghi rõ ai lập hóa đơn và đối chiếu bằng mã nào.
 - [ ] **HĐ-02 · Xử lý sự cố phát hành.** Lưu yêu cầu chờ xử lý, tra cứu trước khi gửi lại nếu mất phản hồi. Có màn hình theo dõi lỗi và thao tác điều chỉnh theo quy trình đã chốt. Thử gửi lặp, mất kết nối sau khi phát hành và hủy đơn đã có hóa đơn. Mỗi lần phát hành truy được về đơn gốc.
 - [ ] **PAY-05 · VietQR động qua payOS.** Tạo yêu cầu từ số tiền đã chốt. Xác thực thông báo từ nhà cung cấp, đối chiếu mã đơn, tài khoản nhận và số tiền. Ghi nhận đúng một lần. Không đánh dấu đã thu chỉ vì trình duyệt chuyển về trang thành công. Giữ chế độ mô phỏng tách khỏi bản chạy thật.
 - [ ] **PAY-06 · Đối soát.** Thử thông báo lặp, sai tiền, chuyển sau khi hủy, thu ngân đã thu tiền mặt và thông báo đến muộn sau chốt ca. Đưa khoản chưa khớp vào danh sách kiểm tra. Thử một giao dịch thật và đối chiếu tiền vào, hoàn tiền, sổ ca với quán trước khi bật tự động.
+- [ ] **BAN-04 · Hoàn một phần.** Hoàn theo món hoặc theo lần thu, không phải hủy cả đơn. Tổng hoàn không vượt số đã thu, ca đã đóng không đổi số. Làm trước hoặc cùng HĐ-02 vì hoàn một phần kéo theo điều chỉnh hóa đơn.
+- [ ] **PRN-07 · Phiếu theo khách và cả bàn.** In phiếu cho một lần thu khi tách tiền, và một phiếu gộp cho cả bàn, vẫn ghi mã từng đơn gốc.
 
 Nguồn để rà soát lại khi triển khai gồm [Nghị định 254/2026/NĐ-CP về hóa đơn điện tử](https://vanban.chinhphu.vn/?classid=0&docid=218689&pageid=27160), [Luật Thương mại điện tử, Điều 11–16](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/187-vbhn-vpqh.signed.pdf#page=7) và [Luật Bảo vệ dữ liệu cá nhân](https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/91qh.signed.pdf). Danh sách công việc này chưa xác nhận tuân thủ pháp luật cho một quán cụ thể.
 

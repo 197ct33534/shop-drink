@@ -1,4 +1,4 @@
-# Vận hành Shop Drink: sao lưu, phục hồi, mất mạng, in tem
+# Vận hành Shop Drink: sao lưu, phục hồi, mất mạng, in tem, dữ liệu khách
 
 | Tệp | Dùng để |
 | --- | --- |
@@ -8,6 +8,8 @@
 | `shop-mysql.ps1` | Hàm dùng chung, không chạy trực tiếp |
 | `phieu-ghi-tay.html` | Phiếu A4 ghi đơn khi mất mạng và các bước nhập lại |
 | `thu-may-in-tem.md` | Biên bản thử máy in tem và máy in phiếu thật |
+| `du-lieu-khach.md` | Việc cần làm trước khi nhận khách, dữ liệu đang giữ, xử lý yêu cầu của khách |
+| `xoa-ghi-chu-khach.sql` | Xóa ghi chú khách đã nhập trong một đơn |
 
 Các script chạy bằng Windows PowerShell 5.1 với MySQL 8. Giữ bốn tệp `.ps1` trong cùng một thư mục. `mysqldump.exe` phải nằm cạnh `mysql.exe`.
 

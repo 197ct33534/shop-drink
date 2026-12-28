@@ -1,3 +1,4 @@
+import { policyId } from './policy.mjs'
 import { vndAmount } from './quote.mjs'
 
 const receiptRetention = 7 * 24 * 60 * 60 * 1000
@@ -68,6 +69,7 @@ export function parseReceipt(value, orderId) {
     total: value.total,
     ...(discount ? { discount, subtotal } : {}),
     ...(remaining ? { remaining } : {}),
+    policyId: policyId(value.policyId),
     canPay: value.paymentStatus === 'UNPAID' && value.preparationStatus !== 'CANCELED',
     preparationStatus: value.preparationStatus,
     preparation: preparationLabels[value.preparationStatus],

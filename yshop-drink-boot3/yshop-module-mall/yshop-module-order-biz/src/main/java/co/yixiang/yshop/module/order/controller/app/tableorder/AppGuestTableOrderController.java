@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -51,7 +52,8 @@ public class AppGuestTableOrderController {
             @NotBlank @Pattern(regexp = "0|[1-9][0-9]{0,8}") String expectedTotal,
             @NotEmpty @Size(max = 50) List<@NotNull @Valid ItemRequest> items,
             @Pattern(regexp = StoreTableQuoteService.VOUCHER_CODE_FORMAT, message = "Mã giảm giá không hợp lệ.")
-            String voucherCode) {}
+            String voucherCode,
+            @Positive Long policyId) {}
 
     public record ReceiptRequest(String orderId, String requestId) {}
 

@@ -85,4 +85,8 @@ public class AppStoreShopVO {
     @Schema(description = "Quán có đang nhận đơn của khách không, theo lịch bán và tạm ngừng")
     private ShopHours.Status ordering;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(description = "Mã bản chính sách khách phải đồng ý trước khi gửi đơn. Không có khi chi nhánh chưa công bố")
+    private Long policyId;
+
 }

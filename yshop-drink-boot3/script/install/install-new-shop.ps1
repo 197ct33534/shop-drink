@@ -47,6 +47,7 @@ $required = @(
     'ban-02-table-service.sql'
     'gio-01-shop-hours.sql'
     'ban-03-split-payment.sql'
+    'pl-01-shop-policy.sql'
     'loc-03-file-domain.sql'
     'loc-04-default-option-label.sql'
     'sec-02-disable-sample-sms.sql'

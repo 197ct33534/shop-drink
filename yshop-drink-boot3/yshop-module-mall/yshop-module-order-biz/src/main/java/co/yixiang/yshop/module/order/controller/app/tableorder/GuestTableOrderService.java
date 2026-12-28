@@ -9,6 +9,7 @@ import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuote
 import co.yixiang.yshop.module.store.service.delivery.DeliveryQuoteService;
 import co.yixiang.yshop.module.store.service.hours.ShopHours;
 import co.yixiang.yshop.module.store.service.hours.ShopHoursService;
+import co.yixiang.yshop.module.store.service.policy.ShopPolicyService;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,6 +49,7 @@ public class GuestTableOrderService {
     private final GuestOrderWriter writer;
     private final DeliveryQuoteService deliveryQuotes;
     private final ShopHoursService hours;
+    private final ShopPolicyService policies;
 
     @Transactional
     public CreatedTableOrder create(AppGuestTableOrderController.CreateRequest request) {
@@ -83,6 +85,7 @@ public class GuestTableOrderService {
             return existing.get(0);
         }
         hours.requireAccepting(table.shopId());
+        Long policyId = policies.requireAgreed(table.shopId(), request.policyId());
 
         var quote = quotes.quote(request.token(), request.items(), request.voucherCode());
         if (!quote.total().equals(request.expectedTotal())) {
@@ -105,13 +108,14 @@ public class GuestTableOrderService {
                     (order_id, shop_id, shop_name, uid, total_num, total_price, coupon_price, pay_price,
                      pay_type, order_type, mark, cost, number_id, create_time, update_time,
                      guest_table_id, guest_table_label, currency, guest_request_key, guest_request_hash,
-                     order_source, service_mode)
+                     order_source, service_mode, guest_policy_id)
                 VALUES (?, ?, ?, 0, ?, ?, ?, ?, 'cash', 'desk', '', 0, ?, ?, ?,
-                        ?, ?, 'VND', ?, ?, 'QR', 'DINE_IN')
+                        ?, ?, 'VND', ?, ?, 'QR', 'DINE_IN', ?)
                 """, orderId, table.shopId(), shopNames.get(0),
                 quote.items().stream().mapToInt(StoreTableQuoteService.QuoteLine::quantity).sum(),
                 new BigDecimal(quote.subtotal()), new BigDecimal(quote.discount()), new BigDecimal(quote.total()),
-                order.numberId(), now, now, tableId, table.label(), key, digest);
+                order.numberId(), now, now, tableId, table.label(), key, digest,
+                policyId);
         writer.saveSnapshots(orderId, quote, "Đã nhận đơn tại bàn", now);
         return new CreatedTableOrder(orderId, order.numberId(), "VND", quote.subtotal(), quote.discount(), quote.total());
     }
@@ -156,6 +160,7 @@ public class GuestTableOrderService {
             return existing.get(0);
         }
         hours.requireAccepting(request.shopId());
+        Long policyId = policies.requireAgreed(request.shopId(), request.policyId());
 
         var delivery = deliveryQuotes.quote(request.shopId(), request.destinationId());
         var quote = quotes.quoteShop(request.shopId(), request.items());
@@ -179,13 +184,13 @@ public class GuestTableOrderService {
                      total_postage, pay_postage, user_address, pay_type, order_type, mark, cost,
                      number_id, create_time, update_time, currency, guest_request_key, guest_request_hash,
                      guest_delivery_request_key, guest_delivery_destination_id, guest_delivery_distance_meters,
-                     order_source, service_mode)
+                     order_source, service_mode, guest_policy_id)
                 SELECT ?, s.id, s.name, 0, ?, ?, ?, ?, ?, ?, 'cash', 'takeout', '', 0,
-                       ?, ?, ?, 'VND', ?, ?, ?, ?, ?, 'WEB', 'DELIVERY'
+                       ?, ?, ?, 'VND', ?, ?, ?, ?, ?, 'WEB', 'DELIVERY', ?
                 FROM yshop_store_shop s WHERE s.id=? AND s.status=1
                 """, orderId, quote.items().stream().mapToInt(StoreTableQuoteService.QuoteLine::quantity).sum(),
                 subtotal, total, fee, fee, delivery.address(), order.numberId(), now, now, key, digest, key,
-                delivery.destinationId(), delivery.distanceMeters(), request.shopId()) != 1) {
+                delivery.destinationId(), delivery.distanceMeters(), policyId, request.shopId()) != 1) {
             throw exception(DELIVERY_UNAVAILABLE);
         }
         writer.saveSnapshots(orderId, quote, "Đã nhận đơn giao hàng mô phỏng", now);
@@ -196,7 +201,7 @@ public class GuestTableOrderService {
         String key = receiptKey(request);
         return jdbc.query("""
                 SELECT id, order_id, number_id, guest_table_label, currency, total_price, coupon_price, pay_price,
-                       collected_price, status, paid, refund_status
+                       collected_price, status, paid, refund_status, guest_policy_id
                 FROM yshop_store_order
                 WHERE order_id=? AND uid=0 AND %s AND guest_request_key=?
                   AND COALESCE(is_system_del, 0)=0
@@ -210,7 +215,8 @@ public class GuestTableOrderService {
                 rs.getBigDecimal("pay_price").toBigIntegerExact().toString(),
                 preparationStatus(rs.getInt("status")),
                 payment, snapshots(rs.getLong("id")), !"PARTIALLY_PAID".equals(payment) ? null
-                        : rs.getBigDecimal("pay_price").subtract(collected).toBigIntegerExact().toString());
+                        : rs.getBigDecimal("pay_price").subtract(collected).toBigIntegerExact().toString(),
+                rs.getObject("guest_policy_id", Long.class));
         }, request.orderId(), key)
                 .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
     }
@@ -220,7 +226,7 @@ public class GuestTableOrderService {
         return jdbc.query("""
                 SELECT id, order_id, number_id, currency, total_price, pay_price, pay_postage, pay_type,
                        user_address, guest_delivery_destination_id, guest_delivery_distance_meters,
-                       status, paid, refund_status
+                       status, paid, refund_status, guest_policy_id
                 FROM yshop_store_order
                 WHERE order_id=? AND uid=0 AND order_type='takeout'
                   AND guest_delivery_request_key=? AND COALESCE(is_system_del, 0)=0
@@ -231,7 +237,7 @@ public class GuestTableOrderService {
                 rs.getString("guest_delivery_destination_id"), rs.getLong("guest_delivery_distance_meters"),
                 preparationStatus(rs.getInt("status")),
                 paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
-                rs.getString("pay_type"), snapshots(rs.getLong("id"))), request.orderId(), key)
+                rs.getString("pay_type"), snapshots(rs.getLong("id")), rs.getObject("guest_policy_id", Long.class)), request.orderId(), key)
                 .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
     }
 
@@ -286,11 +292,12 @@ public class GuestTableOrderService {
     public record CreatedTableOrder(String orderId, Long numberId, String currency, String subtotal,
                                     String discount, String total) {}
 
-    /** {@code remaining} chỉ có khi đơn đã thu một phần. */
+    /** {@code remaining} chỉ có khi đơn đã thu một phần. {@code policyId} là bản chính sách khách đã đồng ý. */
     public record OrderReceipt(String orderId, Long numberId, String tableLabel, String currency, String subtotal,
                                String discount, String total,
                                String preparationStatus, String paymentStatus, List<ReceiptLine> items,
-                               @JsonInclude(JsonInclude.Include.NON_NULL) String remaining) {}
+                               @JsonInclude(JsonInclude.Include.NON_NULL) String remaining,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) Long policyId) {}
 
     public record ReceiptLine(String name, int quantity, List<String> options,
                               @JsonInclude(JsonInclude.Include.NON_NULL) String note,
@@ -306,5 +313,6 @@ public class GuestTableOrderService {
     public record DeliveryReceipt(String orderId, Long numberId, String currency, String subtotal, String total,
                                   String deliveryFee, String address, String destinationId, long distanceMeters,
                                   String preparationStatus, String paymentStatus, String paymentMethod,
-                                  List<ReceiptLine> items) {}
+                                  List<ReceiptLine> items,
+                                  @JsonInclude(JsonInclude.Include.NON_NULL) Long policyId) {}
 }

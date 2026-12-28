@@ -36,7 +36,8 @@ public class ProductionStartupGuard implements InitializingBean {
             new Upgrade("pos-10-cash-shift.sql", "yshop_store_guest_cash_ledger", "shift_id"),
             new Upgrade("ban-02-table-service.sql", "yshop_store_guest_cash_ledger", "table_payment_id"),
             new Upgrade("gio-01-shop-hours.sql", "yshop_store_order_pause", "shop_id"),
-            new Upgrade("ban-03-split-payment.sql", "yshop_store_order_payment_item", "order_id"));
+            new Upgrade("ban-03-split-payment.sql", "yshop_store_order_payment_item", "order_id"),
+            new Upgrade("pl-01-shop-policy.sql", "yshop_store_order", "guest_policy_id"));
 
     private final JdbcTemplate jdbc;
     private final String vietQrMode;

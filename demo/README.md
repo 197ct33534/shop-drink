@@ -14,7 +14,7 @@ Bản có nút **Đã nhận chuyển khoản** cần thêm một cột trong s�
 mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql"
 ```
 
-Bản có phân loại đơn (POS-06) bản thu, hoàn tiền mới (POS-08) và bản có ca bán hàng (POS-10), cùng bản quản lý bàn, giờ bán và tách tiền (Mốc 2) cần thêm cột và bảng. Thiếu các cột này, khách không gửi được đơn, quầy không thu được tiền và không tạo được tem, nên `start-demo.ps1` sẽ dừng và nhắc. Sau migration chuyển khoản, chạy lần lượt [phân loại đơn](../yshop-drink-boot3/sql/pos-06-counter-order.sql), [quyền tạo đơn tại quầy](../yshop-drink-boot3/sql/pos-07-counter-permission.sql), [thu, hoàn tiền](../yshop-drink-boot3/sql/pos-08-settlement.sql), [ca bán hàng](../yshop-drink-boot3/sql/pos-10-cash-shift.sql), [quản lý bàn](../yshop-drink-boot3/sql/ban-02-table-service.sql), [giờ bán](../yshop-drink-boot3/sql/gio-01-shop-hours.sql) và [tách tiền](../yshop-drink-boot3/sql/ban-03-split-payment.sql):
+Bản có phân loại đơn (POS-06) bản thu, hoàn tiền mới (POS-08) và bản có ca bán hàng (POS-10), cùng bản quản lý bàn, giờ bán và tách tiền (Mốc 2) cần thêm cột và bảng. Thiếu các cột này, khách không gửi được đơn, quầy không thu được tiền và không tạo được tem, nên `start-demo.ps1` sẽ dừng và nhắc. Sau migration chuyển khoản, chạy lần lượt [phân loại đơn](../yshop-drink-boot3/sql/pos-06-counter-order.sql), [quyền tạo đơn tại quầy](../yshop-drink-boot3/sql/pos-07-counter-permission.sql), [thu, hoàn tiền](../yshop-drink-boot3/sql/pos-08-settlement.sql), [ca bán hàng](../yshop-drink-boot3/sql/pos-10-cash-shift.sql), [quản lý bàn](../yshop-drink-boot3/sql/ban-02-table-service.sql), [giờ bán](../yshop-drink-boot3/sql/gio-01-shop-hours.sql) , [tách tiền](../yshop-drink-boot3/sql/ban-03-split-payment.sql) và [chính sách của quán](../yshop-drink-boot3/sql/pl-01-shop-policy.sql):
 
 ```powershell
 mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pos-06-counter-order.sql"
@@ -42,6 +42,10 @@ mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop
 
 ```powershell
 mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/ban-03-split-payment.sql"
+```
+
+```powershell
+mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pl-01-shop-policy.sql"
 ```
 
 Migration quyền tạo đơn mở tab **Bán tại quầy** trong **Quản lý đơn** cho thu ngân. Thiếu tệp này thì tab không hiện, các màn khác vẫn chạy. Nhân viên đăng nhập lại sau khi chạy.

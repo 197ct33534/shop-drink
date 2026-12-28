@@ -75,5 +75,6 @@ public class AppGuestDeliveryOrderController {
             @NotBlank @Pattern(regexp = "[a-z0-9-]{1,48}") String destinationId,
             @NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{22,64}") String requestId,
             @NotBlank @Pattern(regexp = "0|[1-9][0-9]{0,8}") String expectedTotal,
-            @NotEmpty @Size(max = 50) List<@NotNull @Valid ItemRequest> items) {}
+            @NotEmpty @Size(max = 50) List<@NotNull @Valid ItemRequest> items,
+            @Positive Long policyId) {}
 }

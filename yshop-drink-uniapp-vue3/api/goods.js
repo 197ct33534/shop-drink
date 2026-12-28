@@ -17,6 +17,11 @@ export function getShop(shopId, options) {
   return api.get('/store/getShop', { shop_id: shopId }, options)
 }
 
+/** Bản chính sách quán đã công bố. Bản cũ vẫn đọc được theo mã lưu trong đơn. */
+export function getShopPolicy(id, options) {
+  return api.get('/store/policy', { id }, options)
+}
+
 export function resolveTable(token, options) {
   return api.get('/store/table/resolve', { token }, options)
 }
