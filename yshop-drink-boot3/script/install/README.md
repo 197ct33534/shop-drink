@@ -2,7 +2,7 @@
 
 Tài liệu này dành cho người cài đặt. Làm lần lượt từ mục 1 đến mục 7 trên một máy chủ mới. Mục 8 là việc chủ quán làm trong ngày đầu.
 
-Bản cài gồm gọi món bằng QR tại bàn, quầy pha chế, thu tiền mặt, ghi nhận chuyển khoản, đối soát ca và in tem ly. VietQR tự động, giao hàng, ví, điểm và đăng nhập của khách thành viên chưa mở, nên các cờ tương ứng để tắt.
+Bản cài gồm gọi món bằng QR tại bàn, quầy pha chế, thu tiền mặt, ghi nhận chuyển khoản, đối soát ca và in tem ly. VietQR tự động qua [payOS](payos.md) mặc định tắt. Giao hàng, ví, điểm và đăng nhập của khách thành viên chưa mở, nên các cờ tương ứng để tắt.
 
 ## 1. Chuẩn bị
 
@@ -61,7 +61,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON shop_drink.* TO 'shop_drink'@'127.0.0.1'
 | `SPRING_DATA_REDIS_PASSWORD` | Khi Redis có mật khẩu | Mật khẩu Redis. |
 | `YSHOP_GUEST_RATE_QUOTE_PER_MINUTE` và ba biến cùng nhóm | Không | Khách dùng chung Wi-Fi của quán được tính là một địa chỉ. Quán đông nên đặt `RESOLVE`, `QUOTE`, `RECEIPT` là `600` và `CREATE` là `120`. |
 
-Không đặt `YSHOP_GUEST_VIETQR_MODE`, `YSHOP_DELIVERY_MAP_MODE` và `YSHOP_MOCK_AUTH_ENABLED`. Đây là các chế độ mô phỏng, máy chủ thật sẽ từ chối khởi động.
+Không đặt `YSHOP_DELIVERY_MAP_MODE` và `YSHOP_MOCK_AUTH_ENABLED`, và không đặt `YSHOP_GUEST_VIETQR_MODE=simulated`. Đây là các chế độ mô phỏng, máy chủ thật sẽ từ chối khởi động. Muốn khách trả bằng VietQR tự xác nhận thì làm theo [hướng dẫn payOS](payos.md).
 
 ```powershell
 $env:YSHOP_DB_URL = 'jdbc:mysql://127.0.0.1:3306/shop_drink?useSSL=false&connectionTimeZone=%2B07:00&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true'
@@ -239,7 +239,7 @@ Khi kết quả là khớp, làm theo mục **Chuyển quán sang bản phục h
 Bộ cài ở mục 2 chỉ dành cho quán mới. Với quán đã có dữ liệu:
 
 1. Chọn lúc quán đóng cửa. Dừng máy chủ rồi chạy `backup-shop.ps1`.
-2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có màn **Bán tại quầy** cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Bản có ca bán hàng và phiếu tính tiền cần `pos-10-cash-shift.sql`. Bản quản lý bàn, giờ bán và tách tiền cần lần lượt `ban-02-table-service.sql`, `gio-01-shop-hours.sql` và `ban-03-split-payment.sql`. Bản có chính sách của quán cần `pl-01-shop-policy.sql`. **Chạy trước khi khởi động bản mới.** Thiếu tệp nào thì máy chủ không khởi động và ghi tên tệp đó trong nhật ký. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
+2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có màn **Bán tại quầy** cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Bản thu và hoàn tiền mới cần `pos-08-settlement.sql`. Bản có ca bán hàng và phiếu tính tiền cần `pos-10-cash-shift.sql`. Bản quản lý bàn, giờ bán và tách tiền cần lần lượt `ban-02-table-service.sql`, `gio-01-shop-hours.sql` và `ban-03-split-payment.sql`. Bản có chính sách của quán cần `pl-01-shop-policy.sql`. Bản có payOS cần `pay-05-payos.sql`, kể cả khi chưa bật payOS. **Chạy trước khi khởi động bản mới.** Thiếu tệp nào thì máy chủ không khởi động và ghi tên tệp đó trong nhật ký. Các tệp này chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
 
    ```powershell
    & "$bin\mysql.exe" --login-path=saoluu --default-character-set=utf8mb4 --execute="SOURCE D:/shop-drink/sql/pos-06-counter-order.sql" shop_drink

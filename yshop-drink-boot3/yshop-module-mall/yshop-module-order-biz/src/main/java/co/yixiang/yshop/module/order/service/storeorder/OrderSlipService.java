@@ -70,7 +70,7 @@ public class OrderSlipService {
         return jdbc.queryForObject("""
                 SELECT o.id, o.order_id, o.number_id, o.shop_name, s.address, s.mobile, %s AS table_label, o.service_mode,
                        o.create_time, o.pay_time, o.total_price, o.coupon_price, o.pay_price, o.collected_price, o.paid, o.refund_status, o.pay_type,
-                       l.tendered, u.nickname
+                       l.tendered, IF(l.actor_id=0, 'payOS tự động', u.nickname) AS nickname
                 FROM yshop_store_order o
                 LEFT JOIN yshop_store_shop s ON s.id=o.shop_id
                 LEFT JOIN yshop_store_guest_cash_ledger l ON l.order_id=o.id AND l.event_key='capture'

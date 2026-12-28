@@ -5,6 +5,7 @@ import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.framework.common.util.json.JsonUtils;
 import co.yixiang.yshop.module.order.service.storeorder.GuestOrderScope;
 import co.yixiang.yshop.module.order.service.storeorder.GuestOrderWriter;
+import co.yixiang.yshop.module.order.service.storeorder.PayosChannels;
 import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService;
 import co.yixiang.yshop.module.store.service.delivery.DeliveryQuoteService;
 import co.yixiang.yshop.module.store.service.hours.ShopHours;
@@ -50,6 +51,7 @@ public class GuestTableOrderService {
     private final DeliveryQuoteService deliveryQuotes;
     private final ShopHoursService hours;
     private final ShopPolicyService policies;
+    private final PayosChannels transferQr;
 
     @Transactional
     public CreatedTableOrder create(AppGuestTableOrderController.CreateRequest request) {
@@ -200,7 +202,7 @@ public class GuestTableOrderService {
     public OrderReceipt getReceipt(AppGuestTableOrderController.ReceiptRequest request) {
         String key = receiptKey(request);
         return jdbc.query("""
-                SELECT id, order_id, number_id, guest_table_label, currency, total_price, coupon_price, pay_price,
+                SELECT id, shop_id, order_id, number_id, guest_table_label, currency, total_price, coupon_price, pay_price,
                        collected_price, status, paid, refund_status, guest_policy_id
                 FROM yshop_store_order
                 WHERE order_id=? AND uid=0 AND %s AND guest_request_key=?
@@ -216,7 +218,7 @@ public class GuestTableOrderService {
                 preparationStatus(rs.getInt("status")),
                 payment, snapshots(rs.getLong("id")), !"PARTIALLY_PAID".equals(payment) ? null
                         : rs.getBigDecimal("pay_price").subtract(collected).toBigIntegerExact().toString(),
-                rs.getObject("guest_policy_id", Long.class));
+                rs.getObject("guest_policy_id", Long.class), transferQr.mode(rs.getLong("shop_id")));
         }, request.orderId(), key)
                 .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
     }
@@ -292,12 +294,14 @@ public class GuestTableOrderService {
     public record CreatedTableOrder(String orderId, Long numberId, String currency, String subtotal,
                                     String discount, String total) {}
 
-    /** {@code remaining} chỉ có khi đơn đã thu một phần. {@code policyId} là bản chính sách khách đã đồng ý. */
+    /** {@code remaining} chỉ có khi đơn đã thu một phần. {@code policyId} là bản chính sách khách đã đồng ý.
+     * {@code transferQr} là payos hoặc simulated khi khách tự lấy được mã VietQR cho đơn. */
     public record OrderReceipt(String orderId, Long numberId, String tableLabel, String currency, String subtotal,
                                String discount, String total,
                                String preparationStatus, String paymentStatus, List<ReceiptLine> items,
                                @JsonInclude(JsonInclude.Include.NON_NULL) String remaining,
-                               @JsonInclude(JsonInclude.Include.NON_NULL) Long policyId) {}
+                               @JsonInclude(JsonInclude.Include.NON_NULL) Long policyId,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) String transferQr) {}
 
     public record ReceiptLine(String name, int quantity, List<String> options,
                               @JsonInclude(JsonInclude.Include.NON_NULL) String note,

@@ -84,7 +84,7 @@ Xem [hướng dẫn chạy với Laragon](yshop-drink-boot3/script/docker/Docker
 | --- | --- | --- |
 | Backend | profile `local` | profile `prod`, xem [hướng dẫn cài cho quán mới](yshop-drink-boot3/script/install/README.md) |
 | Dữ liệu | Tiệm Trà Nhà Gạo, số liệu hư cấu | Cơ sở dữ liệu trống bằng tiếng Việt, có sẵn ba vai trò Quản lý chi nhánh, Thu ngân, Pha chế |
-| VietQR và giao hàng | Mô phỏng | Tắt. Máy chủ không khởi động nếu còn bật mô phỏng |
+| VietQR và giao hàng | Mô phỏng | Tắt mặc định. VietQR bật được qua [payOS](yshop-drink-boot3/script/install/payos.md). Máy chủ không khởi động nếu còn bật mô phỏng |
 | Mật khẩu | Mật khẩu mẫu trong tài liệu demo | Máy chủ không khởi động nếu còn mật khẩu đã công khai |
 | Khách thành viên | Tắt | Tắt |
 
@@ -94,7 +94,7 @@ Luồng khách thành viên (đăng nhập SMS, ví, điểm) chưa mở bán. �
 
 **[Lộ trình phát triển cho thị trường Việt Nam](ROADMAP.md)** chia công việc thành từng PR, kèm tiêu chí nghiệm thu. Mốc 1 đã xong: bán tại quầy, mang đi, phiếu tính tiền, mở và đóng ca. Mốc 2 đã xong phần mềm: sơ đồ bàn, chuyển, gộp, tách tiền, giờ bán, in cả đơn, [sao lưu và phục hồi](yshop-drink-boot3/script/ops/README.md). Còn chờ thử máy in thật và chạy thử tại quán. Trong lúc làm POS, chuẩn bị tài khoản thanh toán, phương án hóa đơn điện tử và máy in thử.
 
-- Tích hợp môi trường thật của payOS cho VietQR động. Cần kênh nhận tiền đã xác thực của quán, webhook HTTPS và kiểm tra một giao dịch thật trước khi mở cho khách. [Môi trường thử payOS](https://payos.vn/docs/moi-truong-test/)
+- Nghiệm thu payOS bằng giao dịch thật theo [hướng dẫn](yshop-drink-boot3/script/install/payos.md). Phần mềm đã xong. Cần kênh nhận tiền đã xác thực của quán, webhook HTTPS và kiểm tra một giao dịch thật trước khi mở cho khách. [Môi trường thử payOS](https://payos.vn/docs/moi-truong-test/)
 - Sau đợt chạy thử tại quán, đánh giá nhu cầu MoMo và ZaloPay từ các yêu cầu thanh toán của khách. Chỉ mở từng ví sau khi kiểm tra một giao dịch thành công, đối soát và hoàn tiền.
 - In thử trên Xprinter thực tế khi có thiết bị.
 - Tiếp tục Việt hóa màn hình còn lại, chuyển tài nguyên mẫu và kiểm tra giao hàng theo địa chỉ thật khi có khóa API Goong.

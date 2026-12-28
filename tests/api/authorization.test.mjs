@@ -207,9 +207,11 @@ test('Nhân viên có vai trò nhưng chưa thuộc chi nhánh nào không vào 
 
 test('Nhân viên không đăng nhập được bằng mã SMS', async () => {
   // Hai địa chỉ này từng cấp phiên cho bất kỳ ai biết số điện thoại của nhân viên và mã gửi về máy đó.
-  const mobile = one(`SELECT mobile FROM system_users WHERE username='vncashier'`) || '0901234567'
+  // Nhân viên riêng, vì các tệp chạy song song cũng đang đăng nhập bằng tài khoản mẫu.
+  const mobile = '09' + String(Date.now()).slice(-8)
+  sql(`INSERT INTO system_users (username,password,nickname,mobile,status) SELECT 'sms${mobile}',password,'QA SMS','${mobile}',0 FROM system_users WHERE username='vncashier'`)
   const codes = () => num(`SELECT COUNT(*) FROM system_sms_code WHERE mobile='${mobile}'`)
-  const sessions = () => num('SELECT COUNT(*) FROM system_oauth2_access_token WHERE user_type=2')
+  const sessions = () => num(`SELECT COUNT(*) FROM system_oauth2_access_token WHERE user_type=2 AND user_id=(SELECT id FROM system_users WHERE mobile='${mobile}')`)
   const before = [codes(), sessions()]
   for (const [path, body] of [['/system/auth/send-sms-code', { mobile, scene: 21 }], ['/system/auth/sms-login', { mobile, code: '9999' }]]) {
     const result = await admin('POST', path, { body })

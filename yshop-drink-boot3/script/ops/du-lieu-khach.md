@@ -23,8 +23,11 @@ Bản chính sách đã công bố không sửa được. Công bố bản mới
 | Ghi chú khách tự nhập. Có thể lẫn thông tin riêng, ví dụ dị ứng | Đơn, tem ly | Pha đúng yêu cầu | Như đơn, xóa riêng được | Như trên, và người cầm tem hoặc phiếu đã in |
 | Địa chỉ mạng, loại thiết bị | Nhật ký lỗi, chỉ khi máy chủ gặp lỗi | Tìm nguyên nhân | Tự xóa sau 30 ngày trên bản chạy thật | Người quản trị |
 | Tệp nhật ký của máy chủ | Ổ đĩa máy chủ | Như trên | 30 ngày | Người quản trị máy chủ |
+| Mã giao dịch ngân hàng, số tiền, tài khoản nhận của quán, khi bật payOS | Cơ sở dữ liệu | Ghi nhận thanh toán, đối soát | Như đơn | Thu ngân, quản lý, người quản trị máy chủ |
 | Mã các đơn gần đây | Trình duyệt của khách | Xem lại trạng thái đơn | 7 ngày | Người dùng điện thoại đó |
 | Bản sao lưu | Thư mục sao lưu | Phục hồi khi hỏng | Theo số bản giữ lại (`-Keep`) | Người quản trị máy chủ |
+
+Bật payOS thì payOS và ngân hàng xử lý giao dịch của khách theo chính sách của họ. payOS gửi kèm tên và số tài khoản người chuyển, phần mềm không lưu hai thông tin này. Ghi payOS vào chính sách của quán trước khi bật.
 
 Đặt món tại bàn không cần tên, số điện thoại hay tài khoản. Nhật ký truy cập của máy chủ và nginx đã tắt trong cấu hình cài đặt. Bật lại thì phải sửa bảng này và chính sách của quán.
 

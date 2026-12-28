@@ -39,7 +39,7 @@
         <span class="desk-subtle">{{ totals.transfer.refundCount }} lượt hoàn</span>
       </dd>
     </div>
-    <div v-if="vietQr" class="desk-metric" data-tone="done">
+    <div v-if="vietQr?.simulated" class="desk-metric" data-tone="done">
       <dt>VietQR mô phỏng đã ghi nhận</dt>
       <dd>
         {{ formatMoney(vietQr.settled, totals.currency) }}
@@ -59,12 +59,13 @@
         </el-table-column>
       </el-table-column>
     </el-table>
-    <p v-if="vietQr" class="desk-subtle">Bảng này không gồm VietQR.</p>
+    <p v-if="vietQr?.simulated" class="desk-subtle">Bảng này không gồm VietQR.</p>
   </template>
   <div v-if="vietQr" class="desk-review-summary">
     <DeskBadge tone="pending">Ngoại lệ VietQR</DeskBadge>
     <strong>{{ formatMoney(vietQr.review, totals.currency) }}</strong>
     <span>{{ vietQr.reviewCount }} lượt ngoại lệ</span>
+    <span v-if="!vietQr.simulated">Tiền này đã vào tài khoản của quán nhưng chưa tính vào các số ở trên.</span>
   </div>
 </template>
 
@@ -78,7 +79,7 @@ import { sourceLabels } from '../guestDesk/status'
 const props = defineProps<{ totals: GuestCashShift }>()
 const methods = [{ key: 'cash', label: 'Tiền mặt' }, { key: 'transfer', label: 'Chuyển khoản' }]
 const columns = [{ key: 'gross', label: 'Đã thu' }, { key: 'refund', label: 'Đã hoàn' }, { key: 'net', label: 'Thực thu' }]
-// VietQR mô phỏng chỉ có ở bản demo. Ngoài bản demo chỉ hiện khi ca này thật sự có giao dịch VietQR.
+// VietQR mô phỏng chỉ có ở bản demo. Tiền payOS đã nằm trong chuyển khoản, ở đây chỉ còn khoản cần kiểm tra.
 const vietQrEnabled = import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true'
 const vietQr = computed(() => {
   const totals = props.totals.vietQr

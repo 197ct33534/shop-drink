@@ -2,6 +2,8 @@ import request from '@/config/axios'
 
 export interface VietQrReview {
   id: number
+  /** Số gọi món, trống khi không tra ra đơn. */
+  orderNumber?: number
   orderCode?: string
   reference: string
   amount: string
@@ -15,6 +17,21 @@ export interface VietQrReview {
 }
 
 const route = '/order/store-order/guest-vietqr-review'
+
+export type VietQrMode = 'off' | 'simulated' | 'payos'
+
+export const getVietQrMode = () => request.get<VietQrMode>({ url: route + '/mode', silent: true })
+
+/** Mã payOS mãi chưa hỏi lại được, tiền có thể đã vào mà hệ thống chưa biết. */
+export interface UnverifiedTransfer {
+  orderCode: string
+  orderNumber: number | null
+  amount: string
+  createdAt: number
+}
+
+export const getUnverifiedTransfers = (shopId: number) =>
+  request.get<UnverifiedTransfer[]>({ url: route + '/unverified', params: { shopId }, silent: true })
 
 export const getVietQrReviews = (shopId: number, pageNo: number, pageSize: number, reviewed?: boolean) =>
   request.get<{ list: VietQrReview[]; total: number }>({

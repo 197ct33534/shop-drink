@@ -111,7 +111,8 @@ public class SimulatedVietQrWebhookService {
     }
 
     private Result findReplay(String reference, String hash, boolean lock) {
-        String sql = "SELECT event_hash, outcome, reason FROM yshop_store_guest_vietqr_event WHERE reference=?";
+        String sql = "SELECT event_hash, outcome, reason FROM yshop_store_guest_vietqr_event"
+                + " WHERE provider='SIMULATED' AND reference_scope='' AND reference=?";
         return jdbc.query(lock ? sql + " FOR UPDATE" : sql, (rs, row) -> {
             if (!hash.equals(rs.getString("event_hash"))) {
                 throw exception(REFERENCE_CONFLICT);

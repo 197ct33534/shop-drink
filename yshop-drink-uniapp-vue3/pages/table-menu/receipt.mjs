@@ -70,6 +70,8 @@ export function parseReceipt(value, orderId) {
     ...(discount ? { discount, subtotal } : {}),
     ...(remaining ? { remaining } : {}),
     policyId: policyId(value.policyId),
+    // Máy chủ quyết định theo từng chi nhánh. Bản mô phỏng còn cần cờ build, vì không có tiền thật.
+    transferQr: value.transferQr === 'payos' || value.transferQr === 'simulated' ? value.transferQr : null,
     canPay: value.paymentStatus === 'UNPAID' && value.preparationStatus !== 'CANCELED',
     preparationStatus: value.preparationStatus,
     preparation: preparationLabels[value.preparationStatus],

@@ -165,6 +165,12 @@ Mở ca với **500.000 ₫** trong két. Không có thu chi khác. Dùng giá k
 - [ ] **HĐ-01 · Chọn một nhà cung cấp hóa đơn.** Thử với đơn tại bàn, mang đi, giảm giá và đơn cần thông tin người mua. Lưu mã tham chiếu, trạng thái phát hành và đường dẫn tra cứu theo đơn. Kế toán xác nhận thời điểm lập, thuế, tổng tiền và cách xử lý sai sót. Nếu quán tiếp tục dùng hệ thống riêng, ghi rõ ai lập hóa đơn và đối chiếu bằng mã nào.
 - [ ] **HĐ-02 · Xử lý sự cố phát hành.** Lưu yêu cầu chờ xử lý, tra cứu trước khi gửi lại nếu mất phản hồi. Có màn hình theo dõi lỗi và thao tác điều chỉnh theo quy trình đã chốt. Thử gửi lặp, mất kết nối sau khi phát hành và hủy đơn đã có hóa đơn. Mỗi lần phát hành truy được về đơn gốc.
 - [ ] **PAY-05 · VietQR động qua payOS.** Tạo yêu cầu từ số tiền đã chốt. Xác thực thông báo từ nhà cung cấp, đối chiếu mã đơn, tài khoản nhận và số tiền. Ghi nhận đúng một lần. Không đánh dấu đã thu chỉ vì trình duyệt chuyển về trang thành công. Giữ chế độ mô phỏng tách khỏi bản chạy thật.
+  **Kết quả 28/12/2026: phần mềm đã xong, chưa thử với tài khoản payOS thật.**
+  - Khách gọi món bằng QR bàn lấy mã VietQR đúng số tiền của đơn, dùng trong 15 phút. Tiền về thì đơn tự thành đã thanh toán và vào phần chuyển khoản của ca, một lần duy nhất.
+  - Máy chủ kiểm chữ ký, mã đơn, tài khoản nhận và số tiền. Khoản không khớp không đổi đơn mà vào tab **Ngoại lệ VietQR**. Thông báo bị lạc thì máy chủ tự hỏi lại payOS. Thu tiền mặt hoặc hủy đơn thì mã bị hủy.
+  - 27 test với máy chủ payOS giả và chữ ký mẫu trong tài liệu payOS. Rà soát độc lập tìm ra bốn đường có thể làm mất dấu tiền thật, đã sửa và có test.
+  - Bật theo chi nhánh trong [hướng dẫn payOS](yshop-drink-boot3/script/install/payos.md), mặc định tắt. Quán cũ chạy `pay-05-payos.sql` trước khi thay bản mới.
+  - **Còn chờ:** tài khoản payOS của quán và nghiệm thu bằng tiền thật. Đơn nhân viên nhập, mang đi, tách tiền và thu cả bàn chưa có mã VietQR.
 - [ ] **PAY-06 · Đối soát.** Thử thông báo lặp, sai tiền, chuyển sau khi hủy, thu ngân đã thu tiền mặt và thông báo đến muộn sau chốt ca. Đưa khoản chưa khớp vào danh sách kiểm tra. Thử một giao dịch thật và đối chiếu tiền vào, hoàn tiền, sổ ca với quán trước khi bật tự động.
 - [ ] **BAN-04 · Hoàn một phần.** Hoàn theo món hoặc theo lần thu, không phải hủy cả đơn. Tổng hoàn không vượt số đã thu, ca đã đóng không đổi số. Làm trước hoặc cùng HĐ-02 vì hoàn một phần kéo theo điều chỉnh hóa đơn.
 - [ ] **PRN-07 · Phiếu theo khách và cả bàn.** In phiếu cho một lần thu khi tách tiền, và một phiếu gộp cho cả bàn, vẫn ghi mã từng đơn gốc.

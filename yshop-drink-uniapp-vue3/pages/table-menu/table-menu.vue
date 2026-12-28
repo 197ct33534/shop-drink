@@ -262,16 +262,22 @@
             </div>
             <p v-if="receipt.remaining">Còn lại <strong>{{ formatVndPrice(receipt.remaining) }}</strong>. Vui lòng thanh toán tại quầy.</p>
             <p v-if="receipt.canPay">{{ deliveryShopId ? 'Thanh toán tiền mặt khi nhận hàng.' : 'Thanh toán tiền mặt hoặc chuyển khoản tại quầy.' }}</p>
-            <template v-if="!error && vietQrEnabled && receipt.canPay && vndAmount(receipt.total) > 0">
+            <template v-if="!error && canPayByQr">
               <GuestButton v-if="!vietQr" class="control full" :disabled="vietQrLoading" @click="loadVietQr">
-                <GuestIcon name="qr" />{{ vietQrLoading ? 'Đang lấy mã…' : vietQrError ? 'Thử lấy mã VietQR' : 'Xem mã VietQR' }}
+                <GuestIcon name="qr" />{{ vietQrLoading ? 'Đang lấy mã…' : vietQrError ? 'Lấy mã VietQR mới' : 'Xem mã VietQR' }}
               </GuestButton>
               <div v-else class="qr-details">
-                <strong>{{ vietQr.simulated ? 'VietQR mô phỏng' : 'Đang chờ xác nhận chuyển khoản' }}</strong>
+                <strong>{{ vietQr.simulated ? 'VietQR mô phỏng' : 'Quét mã bằng ứng dụng ngân hàng' }}</strong>
                 <p v-if="vietQr.simulated">Vui lòng không chuyển tiền.</p>
                 <strong>{{ formatVndPrice(vietQr.amount) }}</strong>
                 <p>Mã tham chiếu {{ vietQr.reference }}</p>
                 <image v-if="vietQr.image" class="vietqr-image" :src="vietQr.image" alt="Mã VietQR của đơn hàng" />
+                <template v-if="!vietQr.simulated">
+                  <a v-if="vietQr.image" class="control full" :href="vietQr.image" :download="'vietqr-don-' + receipt.numberId + '.png'">Lưu ảnh mã QR</a>
+                  <p>Dùng điện thoại này để chuyển thì lưu ảnh rồi mở trong ứng dụng ngân hàng. Giữ nguyên số tiền và nội dung.</p>
+                  <p v-if="vietQr.expiresAt">Mã dùng được đến {{ transferTime(vietQr.expiresAt) }}.</p>
+                  <p role="status">Trang tự cập nhật khi quán nhận được tiền.</p>
+                </template>
                 <a v-if="vietQr.checkoutUrl" class="control full" :href="vietQr.checkoutUrl" target="_blank" rel="noopener noreferrer">Mở trang thanh toán payOS</a>
               </div>
               <p v-if="vietQrError" class="alert-note" role="alert">{{ vietQrError }}</p>
@@ -374,6 +380,7 @@ import { closedByRejection, closedNotice, nextCheckDelay } from './ordering.mjs'
 import { parsePolicy, policyId, policyRejection } from './policy.mjs'
 import { reconcileQuote, vndAmount } from './quote.mjs'
 import { getOptionGroups, resolveSelection } from './sku.mjs'
+import { nextTransferCheck, parseTransfer, transferTime, withTimeout } from './vietqr.mjs'
 import { compactReceiptLinks, compactReceipts, guestOrderingEnabled, hasReceiptIdentity, newOrderRequestId, parseReceipt, qrReceiptDigest } from './receipt.mjs'
 
 // Use a native H5 button so keyboard activation and focus work in the dialog.
@@ -446,6 +453,10 @@ const vietQrEnabled = import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true'
 const vietQr = ref(null)
 const vietQrLoading = ref(false)
 const vietQrError = ref('')
+let vietQrTimer
+let vietQrStartedAt = 0
+const canPayByQr = computed(() => !!receipt.value?.canPay && vndAmount(receipt.value.total) > 0 &&
+  (receipt.value.transferQr === 'payos' || (vietQrEnabled && receipt.value.transferQr === 'simulated')))
 const orderError = ref('')
 // Quán đã công bố chính sách thì khách phải tự đánh dấu đồng ý cho từng đơn.
 const shopPolicyId = ref(null)
@@ -555,8 +566,13 @@ async function checkOrdering() {
   }
 }
 
-onMounted(() => document.addEventListener('visibilitychange', checkOrdering))
+onMounted(() => {
+  document.addEventListener('visibilitychange', checkOrdering)
+  document.addEventListener('visibilitychange', checkTransfer)
+})
 onUnmounted(() => {
+  clearTimeout(vietQrTimer)
+  document.removeEventListener('visibilitychange', checkTransfer)
   ++orderingRequest
   clearTimeout(orderingTimer)
   document.removeEventListener('visibilitychange', checkOrdering)
@@ -955,10 +971,65 @@ async function submitOrder() {
   }
 }
 
+async function fetchReceipt({ requestId, orderId }) {
+  const response = deliveryShopId.value
+    ? await getGuestDeliveryReceipt({ requestId, orderId }, publicRequest)
+    : await getTableOrderReceipt({ requestId, orderId }, publicRequest)
+  if (deliveryShopId.value && (typeof response?.address !== 'string' || !response.address.trim() ||
+      vndAmount(response.deliveryFee) == null || !Number.isSafeInteger(response.distanceMeters) ||
+      response.distanceMeters < 0)) throw new Error('Invalid delivery receipt')
+  const parsed = parseReceipt(deliveryShopId.value && response
+    ? { ...response, tableLabel: response.address, subtotal: response.total, transferQr: 'simulated' }
+    : response, orderId)
+  if (!parsed) throw new Error('Invalid receipt')
+  return deliveryShopId.value
+    ? { ...parsed, address: response.address, deliveryFee: response.deliveryFee, distanceMeters: response.distanceMeters }
+    : parsed
+}
+
+function stopTransferCheck() {
+  clearTimeout(vietQrTimer)
+}
+
+function planTransferCheck() {
+  clearTimeout(vietQrTimer)
+  const wait = nextTransferCheck(vietQr.value, vietQrStartedAt)
+  if (wait === null) {
+    if (vietQr.value && !vietQr.value.simulated) {
+      vietQr.value = null
+      vietQrError.value = 'Mã VietQR đã hết hạn. Chưa chuyển thì lấy mã mới. Đã chuyển rồi thì bấm Cập nhật trạng thái đơn hoặc hỏi nhân viên, đừng chuyển lại.'
+    }
+    return
+  }
+  if (!document.hidden) vietQrTimer = setTimeout(checkTransfer, wait)
+}
+
+/** Hỏi lại trạng thái trong lúc mã đang mở. Lỗi mạng thì giữ nguyên mã và thử lại lượt sau. */
+async function checkTransfer() {
+  clearTimeout(vietQrTimer)
+  const entry = receiptEntry.value
+  const shown = vietQr.value
+  if (!entry || !shown || shown.simulated || document.hidden || receiptLoading.value) return
+  try {
+    const latest = await withTimeout(fetchReceipt(entry))
+    if (receiptEntry.value !== entry || vietQr.value !== shown) return
+    receipt.value = latest
+    if (!latest.canPay) {
+      vietQr.value = null
+      stopTransferCheck()
+      return
+    }
+  } catch {
+    if (receiptEntry.value !== entry || vietQr.value !== shown) return
+  }
+  planTransferCheck()
+}
+
 async function loadReceipt(entry) {
   if (receiptLoading.value) return
   const { requestId, orderId } = entry
   viewedOrder.value = entry
+  stopTransferCheck()
   receiptLoading.value = true
   receipt.value = null
   receiptEntry.value = null
@@ -966,19 +1037,7 @@ async function loadReceipt(entry) {
   vietQrError.value = ''
   receiptError.value = ''
   try {
-    const response = deliveryShopId.value
-      ? await getGuestDeliveryReceipt({ requestId, orderId }, publicRequest)
-      : await getTableOrderReceipt({ requestId, orderId }, publicRequest)
-    if (deliveryShopId.value && (typeof response?.address !== 'string' || !response.address.trim() ||
-        vndAmount(response.deliveryFee) == null || !Number.isSafeInteger(response.distanceMeters) ||
-        response.distanceMeters < 0)) throw new Error('Invalid delivery receipt')
-    const parsed = parseReceipt(deliveryShopId.value && response
-      ? { ...response, tableLabel: response.address, subtotal: response.total }
-      : response, orderId)
-    receipt.value = deliveryShopId.value && parsed
-      ? { ...parsed, address: response.address, deliveryFee: response.deliveryFee, distanceMeters: response.distanceMeters }
-      : parsed
-    if (!receipt.value) throw new Error('Invalid receipt')
+    receipt.value = await fetchReceipt(entry)
     receiptEntry.value = { requestId, orderId }
   } catch {
     receiptError.value = 'Chưa tải được trạng thái đơn. Bạn có thể thử lại.'
@@ -987,18 +1046,9 @@ async function loadReceipt(entry) {
   }
 }
 
-function trustedCheckoutUrl(value) {
-  try {
-    const url = new URL(value)
-    return url.origin === 'https://pay.payos.vn' && !url.username && !url.password ? url.href : ''
-  } catch {
-    return ''
-  }
-}
-
 async function loadVietQr() {
   const entry = receiptEntry.value
-  if (!vietQrEnabled || !entry || !receipt.value?.canPay || vietQrLoading.value) return
+  if (!entry || !canPayByQr.value || vietQrLoading.value) return
   const total = vndAmount(receipt.value.total)
   if (!total) return
   vietQrLoading.value = true
@@ -1007,19 +1057,25 @@ async function loadVietQr() {
     const data = deliveryShopId.value
       ? await createGuestDeliveryVietQr(entry, publicRequest)
       : await createTableOrderVietQr(entry, publicRequest)
-    const reference = String(data?.orderCode ?? '')
-    if (data?.currency !== 'VND' || data.status !== 'PENDING' || vndAmount(data.amount) !== total ||
-        !/^\d{1,16}$/.test(reference) || typeof data.simulated !== 'boolean') throw new Error('Invalid VietQR response')
+    const transfer = parseTransfer(data, total)
+    if (!transfer) throw new Error('Invalid VietQR response')
     let image = ''
-    const checkoutUrl = data.simulated ? '' : trustedCheckoutUrl(data.checkoutUrl)
-    if (!data.simulated && typeof data.qrCode === 'string' && data.qrCode.length > 0 && data.qrCode.length <= 1024) {
+    if (transfer.qrText) {
       const { default: QRCode } = await import('qrcode')
-      image = await QRCode.toDataURL(data.qrCode, { width: 384, margin: 4 })
+      image = await QRCode.toDataURL(transfer.qrText, { width: 384, margin: 4 })
     }
-    if (!data.simulated && !image && !checkoutUrl) throw new Error('Missing payment code')
-    if (receiptEntry.value === entry) vietQr.value = { reference, amount: total, simulated: data.simulated, image, checkoutUrl }
-  } catch {
-    if (receiptEntry.value === entry) vietQrError.value = 'Chưa lấy được mã VietQR. Bạn có thể thử lại hoặc hỏi nhân viên.'
+    if (receiptEntry.value !== entry) return
+    vietQr.value = { ...transfer, image }
+    vietQrStartedAt = Date.now()
+    planTransferCheck()
+  } catch (failure) {
+    if (receiptEntry.value !== entry) return
+    vietQrError.value = 'Chưa lấy được mã VietQR. Bạn có thể thử lại hoặc trả tại quầy.'
+    // Đơn vừa được thu hoặc hủy ở quầy: đọc lại để khách thấy đúng trạng thái.
+    if (Number(failure?.data?.code) === 409) {
+      const latest = await fetchReceipt(entry).catch(() => null)
+      if (latest && receiptEntry.value === entry) receipt.value = latest
+    }
   } finally {
     vietQrLoading.value = false
   }

@@ -5,7 +5,6 @@ import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import co.yixiang.yshop.module.order.enums.PayTypeEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -32,6 +31,8 @@ public class GuestDeskCash {
     private static final ErrorCode TENDERED_SHORT = new ErrorCode(400, "Số tiền khách đưa chưa đủ.");
     private static final ErrorCode INVALID_SHIFT = new ErrorCode(400, "Khoảng đối soát phải lớn hơn 0 và không quá 24 giờ.");
 
+    /** Người thu của khoản payOS tự báo, không trùng mã nhân viên nào. */
+    static final Long AUTOMATIC = 0L;
     private static final List<String> SOURCES = List.of("QR", "COUNTER", "WEB");
 
     private final JdbcTemplate jdbc;
@@ -39,8 +40,7 @@ public class GuestDeskCash {
     private final OpenShift openShift;
     private final OrderPayments payments;
 
-    @Value("${YSHOP_GUEST_VIETQR_MODE:off}")
-    private String vietQrMode;
+    private final PayosChannels payos;
 
     // READ_COMMITTED: kiểm tra vai trò đọc cơ sở dữ liệu trước khi khóa. Với mức mặc định, các lần đọc sau khóa
     // vẫn thấy dữ liệu từ lúc đó và bỏ sót khoản người khác vừa ghi.
@@ -137,6 +137,11 @@ public class GuestDeskCash {
     void capturePart(DueOrder order, Long shopId, Long actorId, OrderPayments.Part part, BigDecimal tendered,
                      PayTypeEnum method, LocalDateTime now) {
         recordPart(order, shopId, actorId, part, tendered, method, now, openShift.lock(shopId), null);
+    }
+
+    /** Khoản chuyển đủ tiền do payOS báo. Không có nhân viên thao tác nên ghi {@link #AUTOMATIC}. */
+    void captureAutomatic(DueOrder order, Long shopId, LocalDateTime now) {
+        record(order, shopId, AUTOMATIC, null, PayTypeEnum.BANK_TRANSFER, now, openShift.lock(shopId), null);
     }
 
     DueOrder lock(Long orderId, Long shopId, String scope) {
@@ -240,7 +245,7 @@ public class GuestDeskCash {
     }
 
     private Shift totals(Long shopId, LocalDateTime from, LocalDateTime to, String condition, Object... parameters) {
-        var vietQr = "simulated".equals(vietQrMode) ? reconcileVietQr(shopId, from, to) : null;
+        var vietQr = "off".equals(payos.mode()) ? null : reconcileVietQr(shopId, from, to);
         var entries = jdbc.query("""
                 SELECT %s AS source, l.method,
                        COALESCE(SUM(CASE WHEN l.event_type='CAPTURE' THEN l.amount END),0) AS gross,
@@ -287,15 +292,15 @@ public class GuestDeskCash {
 
     private VietQrShift reconcileVietQr(Long shopId, LocalDateTime from, LocalDateTime to) {
         return jdbc.queryForObject("""
-                SELECT COALESCE(SUM(CASE WHEN outcome='SETTLED' THEN amount END),0) AS settled_amount,
-                       COUNT(CASE WHEN outcome='SETTLED' THEN 1 END) AS settled_count,
+                SELECT COALESCE(SUM(CASE WHEN outcome='SETTLED' AND provider='SIMULATED' THEN amount END),0) AS settled_amount,
+                       COUNT(CASE WHEN outcome='SETTLED' AND provider='SIMULATED' THEN 1 END) AS settled_count,
                        COALESCE(SUM(CASE WHEN outcome='REVIEW' THEN amount END),0) AS review_amount,
                        COUNT(CASE WHEN outcome='REVIEW' THEN 1 END) AS review_count
                 FROM yshop_store_guest_vietqr_event
                 WHERE shop_id=? AND currency='VND' AND received_at>=? AND received_at<?
                 """, (rs, row) -> new VietQrShift(rs.getBigDecimal("settled_amount").toBigIntegerExact().toString(),
                 rs.getLong("settled_count"), rs.getBigDecimal("review_amount").toBigIntegerExact().toString(),
-                rs.getLong("review_count"), true), shopId, from, to);
+                rs.getLong("review_count"), PayosChannels.SIMULATED.equals(payos.mode())), shopId, from, to);
     }
 
     public record Shift(Long shopId, LocalDateTime from, LocalDateTime to, String currency,
@@ -308,6 +313,7 @@ public class GuestDeskCash {
 
     public record Totals(String gross, String refund, String net, long captureCount, long refundCount) {}
 
+    /** {@code settled} chỉ gồm tiền mô phỏng. Tiền payOS đã nằm trong chuyển khoản của sổ quầy. */
     public record VietQrShift(String settled, long settledCount, String review, long reviewCount,
                              boolean simulated) {}
 }

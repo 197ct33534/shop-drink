@@ -76,7 +76,7 @@ public class OwnerDashboardService {
                 SELECT COALESCE(SUM(e.amount),0)
                 FROM yshop_store_guest_vietqr_event e
                 JOIN yshop_store_order o ON o.id=e.order_id
-                WHERE e.shop_id=? AND e.currency='VND' AND e.outcome='SETTLED'
+                WHERE e.shop_id=? AND e.currency='VND' AND e.outcome='SETTLED' AND e.provider='SIMULATED'
                   AND e.received_at>=? AND e.received_at<?
                   AND o.status>=0 AND o.refund_status=0
                 """, BigDecimal.class, shopId, from, to);

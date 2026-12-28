@@ -170,7 +170,7 @@ export interface GuestCashShift extends GuestShiftTotals {
     settledCount: number
     review: string
     reviewCount: number
-    simulated: true
+    simulated: boolean
   }
 }
 

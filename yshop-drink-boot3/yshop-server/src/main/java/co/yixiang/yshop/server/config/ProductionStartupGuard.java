@@ -37,22 +37,26 @@ public class ProductionStartupGuard implements InitializingBean {
             new Upgrade("ban-02-table-service.sql", "yshop_store_guest_cash_ledger", "table_payment_id"),
             new Upgrade("gio-01-shop-hours.sql", "yshop_store_order_pause", "shop_id"),
             new Upgrade("ban-03-split-payment.sql", "yshop_store_order_payment_item", "order_id"),
-            new Upgrade("pl-01-shop-policy.sql", "yshop_store_order", "guest_policy_id"));
+            new Upgrade("pl-01-shop-policy.sql", "yshop_store_order", "guest_policy_id"),
+            new Upgrade("pay-05-payos.sql", "yshop_store_guest_vietqr_event", "reference_scope"));
 
     private final JdbcTemplate jdbc;
     private final String vietQrMode;
     private final String deliveryMode;
+    private final String payosApi;
     private final boolean mockLogin;
     private final String initialAdminPassword;
 
     public ProductionStartupGuard(JdbcTemplate jdbc,
                                   @Value("${YSHOP_GUEST_VIETQR_MODE:off}") String vietQrMode,
                                   @Value("${YSHOP_DELIVERY_MAP_MODE:off}") String deliveryMode,
+                                  @Value("${YSHOP_PAYOS_API_URL:}") String payosApi,
                                   @Value("${yshop.security.mock-enable:false}") boolean mockLogin,
                                   @Value("${YSHOP_INITIAL_ADMIN_PASSWORD:}") String initialAdminPassword) {
         this.jdbc = jdbc;
         this.vietQrMode = vietQrMode;
         this.deliveryMode = deliveryMode;
+        this.payosApi = payosApi;
         this.mockLogin = mockLogin;
         this.initialAdminPassword = initialAdminPassword;
     }
@@ -61,7 +65,10 @@ public class ProductionStartupGuard implements InitializingBean {
     public void afterPropertiesSet() {
         if ("simulated".equals(vietQrMode) || "simulated".equals(deliveryMode)) {
             throw new IllegalStateException("Bản chạy thật không dùng VietQR hoặc giao hàng mô phỏng. "
-                    + "Đặt YSHOP_GUEST_VIETQR_MODE=off và YSHOP_DELIVERY_MAP_MODE=off.");
+                    + "Đặt YSHOP_GUEST_VIETQR_MODE=off hoặc payos, và YSHOP_DELIVERY_MAP_MODE=off.");
+        }
+        if (!payosApi.isEmpty() && !payosApi.startsWith("https://")) {
+            throw new IllegalStateException("Bản chạy thật chỉ gọi payOS qua https. Bỏ biến YSHOP_PAYOS_API_URL.");
         }
         if (mockLogin) {
             throw new IllegalStateException("Bản chạy thật không dùng đăng nhập giả lập. "

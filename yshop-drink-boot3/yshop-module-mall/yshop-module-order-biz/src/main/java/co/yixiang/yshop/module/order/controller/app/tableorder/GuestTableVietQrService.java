@@ -3,11 +3,13 @@ package co.yixiang.yshop.module.order.controller.app.tableorder;
 import cn.hutool.crypto.digest.DigestUtil;
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.module.order.service.storeorder.GuestOrderScope;
+import co.yixiang.yshop.module.order.service.storeorder.PayosChannels;
+import co.yixiang.yshop.module.order.service.storeorder.PayosPayments;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -27,29 +29,41 @@ public class GuestTableVietQrService {
     private static final ErrorCode UNAVAILABLE = new ErrorCode(409, "Đơn hàng không còn chờ thanh toán VietQR.");
 
     private final JdbcTemplate jdbc;
+    private final PayosChannels channels;
+    private final PayosPayments payos;
+    private final TransactionTemplate transactions;
 
-    @Value("${YSHOP_GUEST_VIETQR_MODE:off}")
-    private String mode;
-
-    @Transactional
     public PaymentRequest create(AppGuestTableOrderController.ReceiptRequest request) {
-        return create(request, false);
+        requireIdentity(request);
+        if (channels.enabled()) {
+            // Không mở giao dịch ở đây, vì phải gọi payOS qua mạng.
+            var link = payos.request(request.orderId(), DigestUtil.sha256Hex(request.requestId()));
+            return new PaymentRequest(Long.toString(link.orderCode()), link.amount().toBigIntegerExact().toString(), "VND",
+                    link.qrCode(), link.checkoutUrl(), "PENDING", false, link.expiresAt());
+        }
+        return transactions.execute(status -> simulate(request, false));
     }
 
-    @Transactional
+    /** Giao hàng chỉ có chế độ mô phỏng. */
     public PaymentRequest createDelivery(AppGuestTableOrderController.ReceiptRequest request) {
-        return create(request, true);
+        requireIdentity(request);
+        return transactions.execute(status -> simulate(request, true));
     }
 
-    private PaymentRequest create(AppGuestTableOrderController.ReceiptRequest request, boolean delivery) {
-        if (!"simulated".equals(mode)) {
+    private void requireIdentity(AppGuestTableOrderController.ReceiptRequest request) {
+        if ("off".equals(channels.mode())) {
             throw exception(DISABLED);
         }
         if (request == null || request.orderId() == null || request.requestId() == null
                 || !ORDER_ID.matcher(request.orderId()).matches() || !REQUEST_ID.matcher(request.requestId()).matches()) {
             throw exception(NOT_FOUND);
         }
+    }
 
+    private PaymentRequest simulate(AppGuestTableOrderController.ReceiptRequest request, boolean delivery) {
+        if (!PayosChannels.SIMULATED.equals(channels.mode())) {
+            throw exception(DISABLED);
+        }
         String requestKey = DigestUtil.sha256Hex(request.requestId());
         String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key=?"
                 : GuestOrderScope.QR + " AND guest_request_key=?";
@@ -86,7 +100,7 @@ public class GuestTableVietQrService {
         String orderCode = Long.toString(intent.orderCode());
         String amount = intent.amount().toBigIntegerExact().toString();
         return new PaymentRequest(orderCode, amount, "VND",
-                "SIMULATED:SHOP-DRINK:" + orderCode + ":" + amount, null, "PENDING", true);
+                "SIMULATED:SHOP-DRINK:" + orderCode + ":" + amount, null, "PENDING", true, null);
     }
 
     private Intent createIntent(Order order) {
@@ -105,5 +119,6 @@ public class GuestTableVietQrService {
     private record Intent(long orderCode, BigDecimal amount, String provider, String status) {}
 
     public record PaymentRequest(String orderCode, String amount, String currency, String qrCode,
-                                 String checkoutUrl, String status, boolean simulated) {}
+                                 String checkoutUrl, String status, boolean simulated,
+                                 @JsonInclude(JsonInclude.Include.NON_NULL) LocalDateTime expiresAt) {}
 }

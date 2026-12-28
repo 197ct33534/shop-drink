@@ -44,8 +44,9 @@ public class GuestVietQrReview {
         parameters.add((page.getPageNo() - 1L) * page.getPageSize());
         var rows = jdbc.query("""
                 SELECT e.id, e.order_id, e.order_code, e.reference, e.amount,
-                       (SELECT amount FROM yshop_store_guest_vietqr_intent
-                        WHERE order_id=e.order_id) AS expected_amount,
+                       IF(e.provider='PAYOS', (SELECT amount FROM yshop_store_payos_link WHERE order_code=e.order_code),
+                          (SELECT amount FROM yshop_store_guest_vietqr_intent WHERE order_id=e.order_id)) AS expected_amount,
+                       (SELECT number_id FROM yshop_store_order WHERE id=e.order_id) AS order_number,
                        e.currency, e.reason, e.received_at, r.reason AS review_reason,
                        r.reviewed_at
                 """ + from + " ORDER BY e.id DESC LIMIT ? OFFSET ?", (rs, index) -> {
@@ -59,6 +60,7 @@ public class GuestVietQrReview {
             }
             LocalDateTime reviewedAt = rs.getObject("reviewed_at", LocalDateTime.class);
             return new ReviewRow(rs.getLong("id"), rs.getObject("order_id", Long.class),
+                    rs.getObject("order_number", Long.class),
                     rs.getString("order_code"), rs.getString("reference"), amount.toBigIntegerExact().toString(),
                     expected == null ? null : expected.toBigIntegerExact().toString(), rs.getString("currency"),
                     reason, rs.getObject("received_at", LocalDateTime.class), reviewedAt != null,
@@ -104,7 +106,8 @@ public class GuestVietQrReview {
         return new Resolution(eventId, true, note, now);
     }
 
-    public record ReviewRow(Long id, Long orderId, String orderCode, String reference, String amount,
+    /** {@code orderNumber} là số gọi món, trống khi không tra ra đơn. */
+    public record ReviewRow(Long id, Long orderId, Long orderNumber, String orderCode, String reference, String amount,
                             String expectedAmount, String currency, String reason, LocalDateTime receivedAt,
                             boolean reviewed, String reviewReason, LocalDateTime reviewedAt) {}
     public record Resolution(Long id, boolean reviewed, String reviewReason, LocalDateTime reviewedAt) {}

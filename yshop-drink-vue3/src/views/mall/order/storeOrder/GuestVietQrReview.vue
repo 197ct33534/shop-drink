@@ -19,6 +19,10 @@
       </el-form-item>
     </el-form>
 
+    <el-alert v-if="unverified.length" class="desk-review-summary" type="warning" :closable="false" show-icon title="Có mã VietQR chưa hỏi lại được payOS">
+      Tìm các khoản này trong ứng dụng ngân hàng của quán:
+      <template v-for="(item, index) in unverified" :key="item.orderCode">{{ index ? '; ' : '' }}đơn #{{ item.orderNumber ?? '?' }}, {{ formatMoney(item.amount, 'VND') }}, lúc {{ formatDate(new Date(item.createdAt), 'HH:mm DD/MM') }}</template>.
+    </el-alert>
     <el-alert v-if="loadError" class="desk-review-summary" :title="loadError" type="error" :closable="false" show-icon />
     <el-table class="desk-table" v-loading="loading" :data="rows" row-key="id" :empty-text="emptyText">
       <el-table-column label="Giao dịch" min-width="156">
@@ -27,7 +31,13 @@
           <div class="desk-subtle">{{ formatDate(row.receivedAt, 'HH:mm · DD/MM/YYYY') }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="Mã đơn" prop="orderCode" min-width="132" show-overflow-tooltip />
+      <el-table-column label="Đơn" min-width="132">
+        <template #default="{ row }">
+          <strong v-if="row.orderNumber">#{{ row.orderNumber }}</strong>
+          <span v-else>Không tra ra đơn</span>
+          <div class="desk-subtle">Mã thanh toán {{ row.orderCode }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="Số tiền" min-width="136">
         <template #default="{ row }">
           <strong>{{ showAmount(row.amount, row.currency) }}</strong>
@@ -65,7 +75,7 @@
       :close-on-press-escape="!saving"
       :show-close="!saving"
     >
-      <p>Tham chiếu {{ selected?.reference }}. Thao tác này chỉ lưu ghi chú đối soát.</p>
+      <p>Tham chiếu {{ selected?.reference }}. Thao tác này chỉ lưu ghi chú đối soát, không đổi đơn và không trả tiền cho khách. Trả lại tiền thừa thì chuyển từ ứng dụng ngân hàng của quán trước.</p>
       <el-form @submit.prevent="saveReview">
         <el-form-item label="Ghi chú kiểm tra" required>
           <el-input v-model="note" type="textarea" :rows="3" maxlength="200" show-word-limit :disabled="saving" />
@@ -83,7 +93,7 @@
 
 <script setup lang="ts">
 import { getGuestOrderShops, type GuestOrderShop } from '@/api/mall/order/storeOrder/guest'
-import { getVietQrReviews, markVietQrReviewed, type VietQrReview } from '@/api/mall/order/storeOrder/vietQrReview'
+import { getUnverifiedTransfers, getVietQrReviews, markVietQrReviewed, type UnverifiedTransfer, type VietQrReview } from '@/api/mall/order/storeOrder/vietQrReview'
 import { formatMoney } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
 import DeskBadge from './guestDesk/DeskBadge.vue'
@@ -113,6 +123,7 @@ const shops = ref<GuestOrderShop[]>([])
 const shopId = ref<number>()
 const filter = ref<'pending' | 'reviewed' | 'all'>('pending')
 const rows = ref<VietQrReview[]>([])
+const unverified = ref<UnverifiedTransfer[]>([])
 const total = ref(0)
 const pageNo = ref(1)
 const pageSize = ref(20)
@@ -128,6 +139,7 @@ const load = async () => {
   const shop = shopId.value
   if (!shop) return
   const requestId = ++latestRequest
+  getUnverifiedTransfers(shop).then((list) => { if (requestId === latestRequest) unverified.value = list }).catch(() => undefined)
   const reviewed = filter.value === 'all' ? undefined : filter.value === 'reviewed'
   loading.value = true
   loadError.value = ''

@@ -283,6 +283,7 @@ import OrderRecord from './OrderRecord.vue'
 import './guestDesk/desk.css'
 import CounterSale from './counter/CounterSale.vue'
 import { getCounterShops } from '@/api/mall/order/storeOrder/counter'
+import { getVietQrMode } from '@/api/mall/order/storeOrder/vietQrReview'
 import type { GuestOrderShop } from '@/api/mall/order/storeOrder/guest'
 import GuestDeskOrders from './GuestDeskOrders.vue'
 import DeskTables from './tables/DeskTables.vue'
@@ -334,7 +335,12 @@ const canViewDelivery = computed(() =>
 )
 // VietQR mô phỏng chỉ có ở bản demo.
 const vietQrEnabled = import.meta.env.VITE_GUEST_VIETQR_ENABLED === 'true'
-const canViewVietQrReview = computed(() => vietQrEnabled && canViewCashShift.value)
+// payOS bật theo cấu hình máy chủ, không cần build lại Admin.
+const payosEnabled = ref(false)
+if (checkPermi(['order:store-order:guest-cash'])) {
+  getVietQrMode().then((mode) => (payosEnabled.value = mode === 'payos')).catch(() => undefined)
+}
+const canViewVietQrReview = computed(() => (vietQrEnabled || payosEnabled.value) && canViewCashShift.value)
 const orderStatus = ref('')
 const payStatus = ref('')
 
