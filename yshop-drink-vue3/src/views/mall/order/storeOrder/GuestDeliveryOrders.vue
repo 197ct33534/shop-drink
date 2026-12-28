@@ -44,7 +44,7 @@
       <el-table-column label="Thanh toán" min-width="170">
         <template #default="{ row }">
           <div>{{ paymentMethods[row.paymentMethod] ?? '—' }}</div>
-          <div>{{ paymentLabels[row.paymentStatus] ?? '—' }}</div>
+          <div>{{ paymentLabel(row) }}</div>
         </template>
       </el-table-column>
       <el-table-column label="Tiến độ" min-width="130">
@@ -78,6 +78,10 @@
               :disabled="busyId !== undefined" @click="openCancel(row)">
               Hủy đơn
             </el-button>
+            <el-button v-else-if="canCancel && awaitsRefund(row)" type="primary" link
+              :disabled="busyId !== undefined" @click="openRefund(row)">
+              Đã trả tiền khách
+            </el-button>
           </div>
         </template>
       </el-table-column>
@@ -87,15 +91,10 @@
       :close-on-click-modal="false" :close-on-press-escape="busyId === undefined" :show-close="busyId === undefined">
       <template v-if="selectedOrder">
         <p>Mã đơn {{ selectedOrder.orderId }}</p>
-        <p v-if="selectedOrder.paymentStatus === 'PAID' && selectedOrder.paymentMethod === 'cash'">
-          Hoàn {{ formatMoney(selectedOrder.total, selectedOrder.currency) }} cho khách bằng tiền mặt.
-        </p>
-        <p v-else-if="selectedOrder.paymentStatus === 'PAID' && selectedOrder.paymentMethod === 'bank_transfer'">
-          Chuyển khoản trả khách {{ formatMoney(selectedOrder.total, selectedOrder.currency) }}.
-          Hệ thống chỉ ghi nhận khoản hoàn, quán tự chuyển tiền.
-        </p>
+        <RefundChoice v-if="refundsAtDesk" v-model="refundChoice" allow-later :paid-by="selectedOrder.paymentMethod"
+          :amount="formatMoney(selectedOrder.total, selectedOrder.currency)" :disabled="busyId !== undefined" />
         <p v-else-if="selectedOrder.paymentStatus === 'PAID'">Giao dịch VietQR mô phỏng sẽ được đưa vào đối soát.</p>
-        <p v-if="selectedOrder.paymentStatus === 'UNPAID' && selectedOrder.preparationStatus === 'PENDING'">
+        <p v-if="selectedOrder.preparationStatus === 'PENDING'">
           Các món chưa pha chế sẽ được hoàn vào tồn kho.
         </p>
       </template>
@@ -107,10 +106,11 @@
       </el-form>
       <template #footer>
         <el-button :disabled="busyId !== undefined" @click="cancelDialog = false">Quay lại</el-button>
-        <el-button type="danger" :disabled="!cancelReason.trim() || busyId !== undefined" :loading="busyId !== undefined"
+        <el-button type="danger" :disabled="!cancelReason.trim() || (refundsAtDesk && !refundChoice) || busyId !== undefined" :loading="busyId !== undefined"
           @click="cancelOrder">Xác nhận hủy</el-button>
       </template>
     </el-dialog>
+    <RefundDialog v-model="refundDialog" :order="selectedOrder" :save="confirmDeliveryRefund" @done="loadOrders" />
   </ContentWrap>
 </template>
 
@@ -119,6 +119,7 @@ import { getGuestOrderShops, type GuestOrderShop, type GuestPreparationStatus } 
 import {
   cancelDeliveryOrder,
   confirmDeliveryCash,
+  confirmDeliveryRefund,
   confirmDeliveryTransfer,
   getGuestDeliveryOrders,
   setDeliveryPreparation,
@@ -128,7 +129,9 @@ import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import ExportOrders from './guestDesk/ExportOrders.vue'
-import { transferPrompt } from './guestDesk/status'
+import RefundChoice, { type RefundDecision } from './guestDesk/RefundChoice.vue'
+import RefundDialog from './guestDesk/RefundDialog.vue'
+import { awaitsRefund, paymentLabel, transferPrompt } from './guestDesk/status'
 import { useAutoRefresh } from './guestDesk/autoRefresh'
 
 const distance = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 })
@@ -136,12 +139,6 @@ const paymentMethods: Record<string, string> = {
   cash: 'Tiền mặt khi giao',
   bank_transfer: 'Chuyển khoản',
   vietqr_simulated: 'VietQR mô phỏng'
-}
-const paymentLabels: Record<string, string> = {
-  UNPAID: 'Chưa thanh toán',
-  PAID: 'Đã thanh toán',
-  REFUNDED: 'Đã hoàn tiền',
-  REFUND_REVIEW: 'Chờ đối soát hoàn tiền'
 }
 const preparation: Record<GuestPreparationStatus, {
   label: string
@@ -171,6 +168,10 @@ const busyId = ref<number>()
 const cancelDialog = ref(false)
 const selectedOrder = ref<GuestDeliveryOrder>()
 const cancelReason = ref('')
+const refundChoice = ref<RefundDecision>()
+const refundDialog = ref(false)
+const refundsAtDesk = computed(() =>
+  selectedOrder.value?.paymentStatus === 'PAID' && selectedOrder.value.paymentMethod !== 'vietqr_simulated')
 let requestId = 0
 let confirming = false
 
@@ -195,7 +196,7 @@ const loadOrders = () => fetchOrders(false)
 
 const { lost, liveNote, synced } = useAutoRefresh(
   () => fetchOrders(true),
-  () => shopId.value === undefined || loading.value || busyId.value !== undefined || cancelDialog.value || confirming
+  () => shopId.value === undefined || loading.value || busyId.value !== undefined || cancelDialog.value || refundDialog.value || confirming
 )
 
 const changeShop = () => {
@@ -255,7 +256,13 @@ const collect = async (row: GuestDeliveryOrder, method: 'cash' | 'bank_transfer'
 const openCancel = (row: GuestDeliveryOrder) => {
   selectedOrder.value = row
   cancelReason.value = ''
+  refundChoice.value = undefined
   cancelDialog.value = true
+}
+
+const openRefund = (row: GuestDeliveryOrder) => {
+  selectedOrder.value = row
+  refundDialog.value = true
 }
 
 const cancelOrder = async () => {
@@ -263,13 +270,16 @@ const cancelOrder = async () => {
   const reason = cancelReason.value.trim()
   if (!row || !reason || (row.paymentStatus !== 'UNPAID' && row.paymentStatus !== 'PAID')) return
   const expectedPaymentStatus = row.paymentStatus
+  if (refundsAtDesk.value && !refundChoice.value) return
+  const refundMethod = refundsAtDesk.value && refundChoice.value !== 'later' ? refundChoice.value : undefined
   await runAction(row, async () => {
     await cancelDeliveryOrder({
       id: row.id,
       shopId: row.shopId,
       reason,
       expectedPaymentStatus,
-      expectedPreparationStatus: row.preparationStatus
+      expectedPreparationStatus: row.preparationStatus,
+      refundMethod
     })
     cancelDialog.value = false
   }, 'Đã hủy đơn giao hàng')

@@ -3,6 +3,7 @@ export interface CupLabel {
   tableLabel: string
   title: string
   options: readonly string[]
+  note?: string | null
   cupNumber: number
   totalCups: number
 }
@@ -36,7 +37,8 @@ export function renderCupLabels(cups: readonly CupLabel[], media = defaultMedia)
           <span>Ly ${escapeHtml(cup.cupNumber)}/${escapeHtml(cup.totalCups)}</span></div>
         <div>${/^(?:Bàn|Mang đi)(?:\s|$)/i.test(cup.tableLabel) ? '' : 'Bàn '}${escapeHtml(cup.tableLabel)}</div>
         <div class="title">${escapeHtml(cup.title)}</div>
-        <div>${cup.options.map(escapeHtml).join(' · ')}</div>
+        <div>${cup.options.map(escapeHtml).join(' · ')}</div>${cup.note ? `
+        <div class="note">Ghi chú: ${escapeHtml(cup.note)}</div>` : ''}
       </div>
     </article>`).join('')
 
@@ -50,21 +52,31 @@ body { margin: 0; color: #000; background: #fff; font-family: Arial, "Segoe UI",
 .content { font-size: 9pt; line-height: 1.15; overflow-wrap: anywhere }
 .heading { display: flex; justify-content: space-between; gap: 1mm }
 .heading span { flex-shrink: 0 }
+.note { font-style: italic }
 .title { margin: 0.7mm 0 0.3mm; font-weight: bold; font-size: 1.15em }
 </style></head><body>${labels}</body></html>`
+}
+
+function fits(doc: Document, cup: HTMLElement, content: HTMLElement) {
+  for (let font = 9; font >= 6; font -= 0.5) {
+    content.style.fontSize = `${font}pt`
+    const space = doc.defaultView?.getComputedStyle(cup)
+    const padding = parseFloat(space?.paddingBottom ?? '0')
+    if (content.getBoundingClientRect().bottom + padding <= cup.getBoundingClientRect().bottom + 0.5) return true
+  }
+  return false
 }
 
 export function fitCupLabels(doc: Document): boolean {
   for (const cup of doc.querySelectorAll<HTMLElement>('.cup')) {
     const content = cup.querySelector<HTMLElement>('.content')
     if (!content) return false
-    for (let font = 9; font >= 6; font -= 0.5) {
-      content.style.fontSize = `${font}pt`
-      const space = doc.defaultView?.getComputedStyle(cup)
-      const padding = parseFloat(space?.paddingBottom ?? '0')
-      if (content.getBoundingClientRect().bottom + padding <= cup.getBoundingClientRect().bottom + 0.5) break
-      if (font === 6) return false
-    }
+    if (fits(doc, cup, content)) continue
+    // Ghi chú quá dài không được chặn việc in tem. Pha chế đọc phần đầy đủ trên hàng chờ.
+    const note = content.querySelector<HTMLElement>('.note')
+    if (!note) return false
+    note.textContent = 'Có ghi chú, xem trên màn hình'
+    if (!fits(doc, cup, content)) return false
   }
   return true
 }

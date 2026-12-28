@@ -13,6 +13,7 @@ export interface GuestOrderTable {
 
 export type GuestPaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED' | 'REFUND_REVIEW'
 export type GuestPaymentMethod = 'cash' | 'bank_transfer' | 'vietqr_simulated'
+export type GuestRefundMethod = 'cash' | 'bank_transfer'
 export type GuestPreparationStatus = 'PENDING' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELED'
 
 interface GuestOrderItem {
@@ -47,6 +48,7 @@ export interface GuestDeskOrder {
 interface GuestOrderQuery {
   shopId: number
   tableId?: number
+  source?: 'QR' | 'COUNTER' | ''
   pageNo: number
   pageSize: number
 }
@@ -78,13 +80,16 @@ interface GuestCapture {
   id: number
   currency: 'VND'
   amount: string
+  /** Tiền khách đưa và tiền thối, trống khi thu ngân không nhập. */
+  tendered: string | null
+  change: string | null
   paymentStatus: 'PAID'
   paymentMethod: 'cash' | 'bank_transfer'
   paidAt: string
 }
 
-export const confirmGuestCash = (id: number, shopId: number, amount: string) =>
-  request.put<GuestCapture>({ url: route + '/guest-cash', data: { id, shopId, amount } })
+export const confirmGuestCash = (id: number, shopId: number, amount: string, tendered?: string) =>
+  request.put<GuestCapture>({ url: route + '/guest-cash', data: { id, shopId, amount, tendered } })
 
 export const confirmGuestTransfer = (id: number, shopId: number, amount: string) =>
   request.put<GuestCapture>({ url: route + '/guest-transfer', data: { id, shopId, amount } })
@@ -95,21 +100,42 @@ export const getGuestOrderHistory = (params: GuestOrderQuery, silent = false) =>
 export const exportGuestOrderHistory = (params: Pick<GuestOrderQuery, 'shopId' | 'tableId'>) =>
   request.download<Blob>({ url: route + '/guest-history/export-excel', params })
 
+/** Mọi đơn quầy phục vụ, gồm cả đơn nhân viên nhập. */
+export const exportDeskHistory = (params: Pick<GuestOrderQuery, 'shopId' | 'tableId' | 'source'>) =>
+  request.download<Blob>({ url: route + '/desk-history/export-excel', params })
+
+export interface GuestCancelResult {
+  id: number
+  preparationStatus: 'CANCELED'
+  paymentStatus: Exclude<GuestPaymentStatus, 'PAID'>
+  refundedAmount: string
+  refundMethod: GuestRefundMethod | null
+  refundedAt: string | null
+  canceledAt: string
+  reason: string
+  restocked: boolean
+}
+
+export interface GuestRefundRequest {
+  id: number
+  shopId: number
+  amount: string
+  refundMethod: GuestRefundMethod
+}
+
+/** Ghi nhận đã trả tiền cho khách của đơn đã hủy trước đó. */
+export const confirmGuestRefund = (data: GuestRefundRequest) =>
+  request.put<GuestCancelResult>({ url: route + '/guest-refund', data })
+
 export const cancelGuestOrder = (data: {
   id: number
   shopId: number
   reason: string
   expectedPaymentStatus: Exclude<GuestPaymentStatus, 'REFUNDED' | 'REFUND_REVIEW'>
   expectedPreparationStatus: Exclude<GuestPreparationStatus, 'CANCELED'>
-}) =>
-  request.put<{
-    id: number
-    preparationStatus: 'CANCELED'
-    paymentStatus: Exclude<GuestPaymentStatus, 'PAID'>
-    refundedAmount: string
-    canceledAt: string
-    reason: string
-  }>({ url: route + '/guest-cancel', data })
+  /** Chỉ gửi khi đã trả tiền cho khách. Bỏ trống thì đơn chờ hoàn tiền. */
+  refundMethod?: GuestRefundMethod
+}) => request.put<GuestCancelResult>({ url: route + '/guest-cancel', data })
 
 interface GuestShiftTotals {
   gross: string
@@ -126,6 +152,8 @@ export interface GuestCashShift extends GuestShiftTotals {
   to: string
   currency: 'VND'
   transfer: GuestShiftTotals
+  /** Cùng số tiền trên, tách theo nguồn đơn. */
+  sources: { source: 'QR' | 'COUNTER' | 'WEB'; cash: GuestShiftTotals; transfer: GuestShiftTotals }[]
   vietQr?: {
     settled: string
     settledCount: number

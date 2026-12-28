@@ -55,12 +55,12 @@ public class GuestDeskOrderQuery {
                 requireShop(requestedShop));
     }
 
-    public PageResult<UnpaidGuestOrder> unpaid(Long requestedShop, Long tableId, PageParam page) {
-        return orders(requestedShop, tableId, page, " AND paid=0 AND status<>-2", " ORDER BY id DESC");
+    public PageResult<UnpaidGuestOrder> unpaid(Long requestedShop, Long tableId, String source, PageParam page) {
+        return orders(requestedShop, tableId, source, page, " AND paid=0 AND status<>-2", " ORDER BY id DESC");
     }
 
-    public PageResult<UnpaidGuestOrder> history(Long requestedShop, Long tableId, PageParam page) {
-        return orders(requestedShop, tableId, page, "", " ORDER BY id DESC");
+    public PageResult<UnpaidGuestOrder> history(Long requestedShop, Long tableId, String source, PageParam page) {
+        return orders(requestedShop, tableId, source, page, "", " ORDER BY id DESC");
     }
 
     public PageResult<DeliveryOrder> deliveryHistory(Long requestedShop, PageParam page) {
@@ -90,6 +90,21 @@ public class GuestDeskOrderQuery {
         return tableId == null ? export(QR_ORDERS, shopId) : export(QR_ORDERS + " AND guest_table_id=?", shopId, tableId);
     }
 
+    /** Toàn bộ đơn của {@link #history}, cùng điều kiện lọc và thứ tự, kèm món để xuất tệp. */
+    public List<ExportOrder> exportDeskHistory(Long requestedShop, Long tableId, String source) {
+        Long shopId = requireShop(requestedShop);
+        String where = deskOrders(source);
+        return tableId == null ? export(where, shopId) : export(where + " AND guest_table_id=?", shopId, tableId);
+    }
+
+    /** {@code source} là QR, COUNTER hoặc để trống cho mọi đơn quầy phục vụ. */
+    private static String deskOrders(String source) {
+        if (source == null || source.isEmpty()) {
+            return DESK_ORDERS;
+        }
+        return "QR".equals(source) ? QR_ORDERS : DESK_ORDERS + " AND order_source='COUNTER'";
+    }
+
     /** Toàn bộ đơn của {@link #deliveryHistory}, cùng điều kiện lọc và thứ tự, kèm món để xuất tệp. */
     public List<ExportOrder> exportDeliveryHistory(Long requestedShop) {
         return export(DELIVERY_ORDERS, requireShop(requestedShop));
@@ -99,14 +114,22 @@ public class GuestDeskOrderQuery {
         var orders = jdbc.query("""
                 SELECT id, order_id, number_id, guest_table_label, pay_price, status, paid, refund_status, pay_type,
                        create_time, pay_time, user_address, guest_delivery_distance_meters, pay_postage,
+                       order_source, service_mode, refund_price,
+                       (SELECT method FROM yshop_store_guest_cash_ledger ledger
+                        WHERE ledger.order_id=yshop_store_order.id AND ledger.event_key='refund') refund_method,
+                       (SELECT occurred_at FROM yshop_store_guest_cash_ledger ledger
+                        WHERE ledger.order_id=yshop_store_order.id AND ledger.event_key='refund') refund_time,
                        (SELECT name FROM yshop_store_shop shop WHERE shop.id=yshop_store_order.shop_id) shop_name
                 """ + where + " ORDER BY id DESC", (rs, row) -> new ExportOrder(
                 rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), rs.getString("shop_name"),
-                rs.getString("guest_table_label"), rs.getBigDecimal("pay_price"), preparationStatus(rs.getInt("status")),
+                GuestOrderScope.placeLabel(rs.getString("guest_table_label"), rs.getString("service_mode")),
+                rs.getBigDecimal("pay_price"), preparationStatus(rs.getInt("status")),
                 paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")), rs.getString("pay_type"),
                 rs.getObject("create_time", LocalDateTime.class), rs.getObject("pay_time", LocalDateTime.class),
                 rs.getString("user_address"), rs.getLong("guest_delivery_distance_meters"),
-                rs.getBigDecimal("pay_postage"), new ArrayList<>()), parameters);
+                rs.getBigDecimal("pay_postage"), rs.getString("order_source"), rs.getBigDecimal("refund_price"),
+                rs.getString("refund_method"), rs.getObject("refund_time", LocalDateTime.class),
+                new ArrayList<>()), parameters);
         var itemsByOrder = new HashMap<Long, List<QueueItem>>();
         orders.forEach(order -> itemsByOrder.put(order.id(), order.items()));
         // Lấy món theo cùng điều kiện, tránh danh sách tham số dài bằng số đơn.
@@ -114,8 +137,8 @@ public class GuestDeskOrderQuery {
         return orders;
     }
 
-    public PageResult<QueuedGuestOrder> queue(Long requestedShop, Long tableId, PageParam page) {
-        var active = orders(requestedShop, tableId, page, " AND status IN (0, 1, 2)", " ORDER BY id");
+    public PageResult<QueuedGuestOrder> queue(Long requestedShop, Long tableId, String source, PageParam page) {
+        var active = orders(requestedShop, tableId, source, page, " AND status IN (0, 1, 2)", " ORDER BY id");
         if (active.getList().isEmpty()) {
             return PageResult.empty(active.getTotal());
         }
@@ -156,10 +179,10 @@ public class GuestDeskOrderQuery {
         }, parameters);
     }
 
-    private PageResult<UnpaidGuestOrder> orders(Long requestedShop, Long tableId, PageParam page,
+    private PageResult<UnpaidGuestOrder> orders(Long requestedShop, Long tableId, String source, PageParam page,
                                                String stateFilter, String ordering) {
         Long shopId = requireShop(requestedShop);
-        String where = DESK_ORDERS + stateFilter;
+        String where = deskOrders(source) + stateFilter;
         List<Object> parameters = new ArrayList<>();
         parameters.add(shopId);
         if (tableId != null) {
@@ -222,7 +245,8 @@ public class GuestDeskOrderQuery {
     public record ExportOrder(Long id, String orderId, Long numberId, String shopName, String tableLabel,
                               BigDecimal total, String preparationStatus, String paymentStatus, String paymentMethod,
                               LocalDateTime createTime, LocalDateTime payTime, String address, long distanceMeters,
-                              BigDecimal deliveryFee, List<QueueItem> items) {}
+                              BigDecimal deliveryFee, String orderSource, BigDecimal refunded, String refundMethod,
+                              LocalDateTime refundTime, List<QueueItem> items) {}
     /** {@code tableId} trống và {@code tableLabel} là "Mang đi" với đơn mang đi. Đơn chưa phân loại để trống hai trường cuối. */
     public record UnpaidGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,

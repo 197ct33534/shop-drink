@@ -19,7 +19,7 @@
     </p>
     <el-table class="desk-table" v-loading="loading" :data="groups" row-key="orderId" empty-text="Chưa có tem chờ in">
       <el-table-column label="Số nhận món" min-width="124" prop="orderNumber" />
-      <el-table-column label="Bàn" min-width="92">
+      <el-table-column label="Nơi nhận" min-width="100">
         <template #default="{ row }"><span class="desk-table-badge">{{ row.tableLabel }}</span></template>
       </el-table-column>
       <el-table-column label="Tem từng ly" min-width="450">
@@ -33,6 +33,7 @@
                   <ul v-if="job.options.length" class="desk-options">
                     <li v-for="(option, index) in job.options" :key="index">{{ option }}</li>
                   </ul>
+                  <p v-if="job.note" class="desk-note"><strong>Ghi chú</strong> · {{ job.note }}</p>
                   <p class="desk-subtle">Ly {{ job.cupNumber }}/{{ job.totalCups }} · Lần in {{ job.attempt }}</p>
                 </div>
               </div>

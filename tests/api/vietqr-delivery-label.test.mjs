@@ -30,7 +30,8 @@ const cash = o => check(change(o, 'cash', { amount: o.total }))
 const transfer = o => check(change(o, 'transfer', { amount: o.total }))
 const prepare = (o, preparationStatus) => check(change(o, 'prepare', { preparationStatus }, barista))
 const cancel = (o, expectedPaymentStatus, expectedPreparationStatus = 'PENDING') =>
-  check(change(o, 'cancel', { expectedPaymentStatus, expectedPreparationStatus, reason: 'Khách đổi ý' }))
+  check(change(o, 'cancel', { expectedPaymentStatus, expectedPreparationStatus, reason: 'Khách đổi ý',
+    refundMethod: sql(`SELECT method FROM yshop_store_guest_cash_ledger WHERE order_id=${o.id} AND event_key='capture'`)[0]?.[0] }))
 async function intent(o) {
   const qr = await check(lookup(o, 'vietqr'))
   fields(qr, { orderCode: String(o.id), amount: o.total, currency: 'VND', simulated: true, status: 'PENDING' })

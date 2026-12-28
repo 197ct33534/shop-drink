@@ -57,16 +57,26 @@ Mốc khảo sát là `release/vietnam` tại `23a7b28`. Các mục dưới đâ
 - 234 test API đạt, gồm 30 test mới trong `tests/api/counter-order.test.mjs`. Lặp lại năm lượt các test đồng thời của quầy và đơn bàn, không lỗi và không khóa chéo. JUnit của hai module store và product đạt. Cài sạch cấp quyền đúng cho Thu ngân và Quản lý chi nhánh.
 - Quán cũ chạy `sql/pos-07-counter-permission.sql`. Vai trò đang được thu tiền nhận quyền ở lần chạy đầu, chạy lại không cấp lại quyền đã bỏ.
 - Bật theo chi nhánh bằng `YSHOP_COUNTER_ORDER_SHOP_IDS`, mặc định tắt. Khi làm POS-09, đặt biến này trong `demo/start-demo.ps1`.
-- API quầy nhận nhiều dòng cùng món và tùy chọn nếu ghi chú khác nhau, chuẩn bị cho POS-09. Tem hiện chưa in ghi chú, cần thêm ở POS-08 hoặc POS-09.
+- API quầy nhận nhiều dòng cùng món và tùy chọn nếu ghi chú khác nhau, chuẩn bị cho POS-09.
 
 ### POS-08 · Đưa đơn mới qua pha chế, thu và hoàn tiền
 
-- [ ] Hiển thị rõ bàn hoặc “Mang đi #số đơn” trên hàng đợi, tem và lịch sử. Giữ quy tắc tạo một tem mỗi ly khi bắt đầu pha.
-- [ ] Dùng lại sổ thu và hoàn hiện có. Cho thu trước hoặc sau khi pha. Với tiền mặt, tách số khách đưa, tiền thừa và số ghi nhận doanh thu. Với chuyển khoản thủ công, yêu cầu kiểm tra tiền vào trước khi xác nhận.
-- [ ] Kiểm tra hủy trước và sau khi pha, lý do hủy, hoàn tồn và phương thức hoàn. Chỉ báo đã hoàn khi nhân viên xác nhận đã trả khách hoặc có kết quả hoàn thành công từ nhà cung cấp.
-- [ ] Đối chiếu hàng chờ, lịch sử, báo cáo ca, tổng quan và Excel theo chi nhánh, nguồn đơn và thời điểm thu hoặc hoàn. Giữ nguyên phạm vi của bản xuất riêng cho QR.
+- [x] Hiển thị rõ bàn hoặc “Mang đi #số đơn” trên hàng đợi, tem và lịch sử. Giữ quy tắc tạo một tem mỗi ly khi bắt đầu pha.
+- [x] Dùng lại sổ thu và hoàn hiện có. Cho thu trước hoặc sau khi pha. Với tiền mặt, tách số khách đưa, tiền thừa và số ghi nhận doanh thu. Với chuyển khoản thủ công, yêu cầu kiểm tra tiền vào trước khi xác nhận.
+- [x] Kiểm tra hủy trước và sau khi pha, lý do hủy, hoàn tồn và phương thức hoàn. Chỉ báo đã hoàn khi nhân viên xác nhận đã trả khách hoặc có kết quả hoàn thành công từ nhà cung cấp.
+- [x] Đối chiếu hàng chờ, lịch sử, báo cáo ca, tổng quan và Excel theo chi nhánh, nguồn đơn và thời điểm thu hoặc hoàn. Giữ nguyên phạm vi của bản xuất riêng cho QR.
 
 **Kiểm tra sổ giao dịch.** Hai nhân viên cùng thu một đơn bằng hai phương thức chỉ tạo một bút toán. Gửi lại yêu cầu hủy không hoàn tiền hoặc hoàn tồn lần hai. Hoàn sang ngày hôm sau ghi đúng ngày hoàn theo giờ Việt Nam.
+
+**Kết quả 28/12/2026.** Quán cũ chạy thêm `sql/pos-08-settlement.sql`.
+
+- **Thu tiền mặt.** Thu ngân nhập tiền khách đưa, màn hình tính tiền thối. Sổ giữ riêng tiền khách đưa, doanh thu ghi đúng số tiền của đơn.
+- **Hủy và hoàn.** Khi hủy đơn đã thu, nhân viên chọn đã trả tiền mặt, đã chuyển khoản hoặc hoàn sau. Chọn hoàn sau thì đơn ở trạng thái **Chờ hoàn tiền** cho tới khi bấm **Đã trả tiền khách**. Khoản hoàn ghi theo cách và thời điểm trả thật. VietQR vẫn đi qua đối soát.
+- **Hoàn tồn.** Đơn chưa pha được trả tồn kể cả khi đã thu tiền, áp dụng cho cả đơn QR và giao hàng. Trước đây chỉ trả tồn khi chưa thu. Món đã đổi tùy chọn hoặc bị xóa thì đơn vẫn hủy được và màn hình nhắc kiểm tra tồn.
+- **Đối chiếu.** Ca có bảng theo nguồn đơn. Lịch sử lọc được theo nguồn. **Xuất Excel** gồm mọi đơn quầy, **Xuất riêng đơn QR** giữ phạm vi cũ. Đơn chờ hoàn vẫn nằm trong tiền đã thu ở Tổng quan cho tới ngày trả tiền.
+- **Tem** in thêm ghi chú của từng ly.
+- 250 test API đạt, gồm kịch bản một ca trong `tests/api/settlement.test.mjs`. Đã xem trên trình duyệt hàng chờ, thu tiền mặt, hủy, hoàn sau, đối soát ca và tem 50 × 30 mm. Chưa xem màn giao hàng mô phỏng và chưa in trên máy thật.
+- Tên tab **Khách tại bàn chưa thanh toán**, **Lịch sử đơn tại bàn** và **Hàng chờ tại bàn** đã gồm cả đơn mang đi. Đổi tên cùng lúc với màn POS-09 và kịch bản demo.
 
 ### POS-09 · Màn hình bán hàng tại quầy
 

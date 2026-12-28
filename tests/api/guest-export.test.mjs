@@ -91,9 +91,9 @@ test('Giờ đặt đơn trong tệp là giờ Việt Nam hiện tại', async (
 test('Trạng thái thanh toán và phương thức ghi đúng cho từng loại đơn', async () => {
   const shop = branch()
   const [unpaid, cash, refunded, review] = await Promise.all([1, 2, 3, 4].map(() => desk()))
-  const cancel = order => act(order, 'cancel', { reason: 'Khách đổi ý', expectedPaymentStatus: 'PAID', expectedPreparationStatus: 'PENDING' }, cashier)
+  const cancel = (order, refundMethod) => act(order, 'cancel', { refundMethod, reason: 'Khách đổi ý', expectedPaymentStatus: 'PAID', expectedPreparationStatus: 'PENDING' }, cashier)
   await act(cash, 'cash', { amount: cash.total }, cashier)
-  await act(refunded, 'cash', { amount: refunded.total }, cashier); await cancel(refunded)
+  await act(refunded, 'cash', { amount: refunded.total }, cashier); await cancel(refunded, 'cash')
   check(await app('POST', '/store/table/orders/vietqr', { body: { orderId: review.orderId, requestId: review.requestId } }))
   check(await vietQrWebhook({ orderCode: String(review.id), linkId: 'SIM-' + review.id, reference: uid(), receiver: 'SIM-SHOP-' + SHOP, amount: review.total, currency: 'VND' }))
   await cancel(review)

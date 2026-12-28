@@ -62,7 +62,7 @@ public class GuestDeskLabelQueue {
                 throw exception(INVALID_SNAPSHOT);
             }
             String options = JsonUtils.toJsonString(item.optionLabels());
-            return new LabelLine(row.getString("title"), row.getInt("number"), options);
+            return new LabelLine(row.getString("title"), row.getInt("number"), options, item.note());
         }, orderId);
         int total = lines.stream().mapToInt(LabelLine::quantity).sum();
         if (total <= 0 || total != header.totalCups()) {
@@ -72,13 +72,13 @@ public class GuestDeskLabelQueue {
         for (var line : lines) {
             for (int cup = 0; cup < line.quantity(); cup++) {
                 jobs.add(new Object[]{orderId, shopId, header.number(), header.table(), line.title(),
-                        line.options(), jobs.size() + 1, total, now});
+                        line.options(), line.note(), jobs.size() + 1, total, now});
             }
         }
         jdbc.batchUpdate("""
                 INSERT INTO yshop_store_guest_label_job
-                    (order_id, shop_id, order_number, table_label, title, options, cup_number, total_cups, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (order_id, shop_id, order_number, table_label, title, options, note, cup_number, total_cups, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, jobs);
     }
 
@@ -89,12 +89,12 @@ public class GuestDeskLabelQueue {
         }
         Long total = jdbc.queryForObject("SELECT COUNT(*) " + QUEUE_ROWS, Long.class, shopId);
         var jobs = jdbc.query("""
-                SELECT j.id, j.order_id, j.order_number, j.table_label, j.title, j.options,
+                SELECT j.id, j.order_id, j.order_number, j.table_label, j.title, j.options, j.note,
                        j.cup_number, j.total_cups, j.status, j.attempt
                 """ + QUEUE_ROWS + " ORDER BY (j.status='PRINTED'), j.id LIMIT ? OFFSET ?", (row, index) -> new LabelJob(
                 row.getLong("id"), row.getLong("order_id"), row.getLong("order_number"),
                 row.getString("table_label"), row.getString("title"),
-                JsonUtils.parseArray(row.getString("options"), String.class),
+                JsonUtils.parseArray(row.getString("options"), String.class), row.getString("note"),
                 row.getInt("cup_number"), row.getInt("total_cups"), row.getString("status"), row.getInt("attempt")),
                 shopId, page.getPageSize(), (page.getPageNo() - 1L) * page.getPageSize());
         return new PageResult<>(jobs, total);
@@ -169,10 +169,10 @@ public class GuestDeskLabelQueue {
 
     private record LabelHeader(long number, String table, int totalCups) {}
 
-    private record LabelLine(String title, int quantity, String options) {}
+    private record LabelLine(String title, int quantity, String options, String note) {}
 
     public record LabelJob(Long id, Long orderId, Long orderNumber, String tableLabel, String title,
-                           List<String> options, int cupNumber, int totalCups, String status, int attempt) {}
+                           List<String> options, String note, int cupNumber, int totalCups, String status, int attempt) {}
 
     public record LabelState(Long id, String status, int attempt) {}
 }

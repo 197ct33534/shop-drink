@@ -13,7 +13,7 @@
   ```
 
 - [ ] Nếu schema mẫu có từ trước bản có nút **Đã nhận chuyển khoản**, sao lưu rồi chạy `yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql` một lần trước khi chạy `start-demo.ps1` (xem [hướng dẫn demo](../README.md)). Thiếu bước này, thu tiền mặt, đối soát ca và Tổng quan quán báo lỗi.
-- [ ] Nếu `start-demo.ps1` báo schema thiếu cột phân loại đơn, sao lưu rồi chạy `yshop-drink-boot3/sql/pos-06-counter-order.sql` một lần.
+- [ ] Nếu `start-demo.ps1` báo schema thiếu cột, sao lưu rồi chạy các tệp được nêu tên trong `yshop-drink-boot3/sql` theo thứ tự, mỗi tệp một lần (xem [hướng dẫn demo](../README.md)).
 - [ ] Điền tên và số Zalo vào `one-pager.html`, mở bằng trình duyệt rồi **In** → **Lưu dưới dạng PDF**. Gửi khách tệp PDF, vì tệp HTML gửi riêng sẽ mất định dạng.
 - [ ] Trong Admin, mở **Chi nhánh** → **Tiệm Trà Nhà Gạo** → **Bàn & QR**. Với **Bàn 01** đến **Bàn 04**, chọn **Xem QR** → **Tải ảnh PNG** và lưu theo [hướng dẫn đặt ảnh](qr/README.md). Mở [mẫu thẻ QR dựng bàn](the-qr-ban.html), in một mặt A4 dọc ở tỷ lệ 100%, cắt theo viền liền rồi gấp theo nét đứt. Quét từng thẻ và đối chiếu tên bàn trên điện thoại.
 - [ ] Đăng nhập trước. Kiểm tra tài khoản quầy thấy **Hàng chờ tại bàn** và **Tem từng ly**, tài khoản thu ngân có **Thu tiền mặt**, tài khoản chủ quán mở được **Đối soát ca** cho chi nhánh mẫu. Nếu bản đang chạy có **Tổng quan quán**, kiểm tra quyền xem và bộ lọc chi nhánh trước khi đưa vào demo.

@@ -30,9 +30,28 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item v-if="history" label="Nguồn đơn">
+        <el-select
+          v-model="source"
+          clearable
+          placeholder="Tất cả nguồn"
+          class="desk-table-select"
+          :disabled="shopId === undefined"
+          @change="refreshOrders"
+        >
+          <el-option :label="sourceLabels.QR" value="QR" />
+          <el-option :label="sourceLabels.COUNTER" value="COUNTER" />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button native-type="submit" :disabled="shopId === undefined">Làm mới</el-button>
-        <ExportOrders v-if="history" :shop-id="shopId" :table-id="tableId || undefined" :total="total" />
+        <ExportOrders
+          v-if="history"
+          :shop-id="shopId"
+          :table-id="tableId || undefined"
+          :source="source || undefined"
+          :total="total"
+        />
       </el-form-item>
       <el-form-item label="Chuông báo đơn mới">
         <el-switch
@@ -57,7 +76,6 @@
         :orders="visibleBoardOrders"
         :new-ids="newOrderIds"
         :preparation="preparation"
-        :payment-labels="paymentLabels"
         :can-prepare="canPrepare"
         :preparing-id="preparingId"
         :loading="loadingOrders"
@@ -79,7 +97,12 @@
       <el-table-column label="Chi nhánh" min-width="145">
         <template #default="{ row }">{{ shopName(row.shopId) }}</template>
       </el-table-column>
-      <el-table-column label="Bàn" prop="tableLabel" min-width="110" />
+      <el-table-column label="Nơi nhận" min-width="125">
+        <template #default="{ row }">
+          {{ placeName(row) }}
+          <p v-if="row.orderSource === 'COUNTER'" class="desk-subtle">{{ sourceLabels.COUNTER }}</p>
+        </template>
+      </el-table-column>
       <el-table-column v-if="history" label="Pha chế" min-width="140">
         <template #default="{ row }">
           <DeskBadge :tone="preparationTone[row.preparationStatus as GuestPreparationStatus]">
@@ -90,7 +113,7 @@
       <el-table-column v-if="history" label="Thanh toán" min-width="165">
         <template #default="{ row }">
           <DeskBadge :tone="paymentTone[row.paymentStatus as GuestDeskOrder['paymentStatus']]">
-            {{ paymentLabels[row.paymentStatus] ?? 'Chưa rõ' }}
+            {{ paymentLabel(row) }}
           </DeskBadge>
           <p v-if="row.paymentStatus !== 'UNPAID'" class="desk-subtle">
             {{ paymentMethodLabels[row.paymentMethod as GuestPaymentMethod] ?? 'Chưa rõ phương thức' }}
@@ -110,14 +133,14 @@
               class="desk-cta"
               :loading="collecting?.id === row.id && collecting.method === 'cash'"
               :disabled="collecting !== undefined"
-              @click="collect(row, 'cash')"
+              @click="openCash(row)"
             >
               Thu tiền mặt
             </el-button>
             <el-button
               :loading="collecting?.id === row.id && collecting.method === 'bank_transfer'"
               :disabled="collecting !== undefined"
-              @click="collect(row, 'bank_transfer')"
+              @click="collectTransfer(row)"
             >
               Đã nhận chuyển khoản
             </el-button>
@@ -134,6 +157,9 @@
           >
             {{ refundsAtDesk(row) ? 'Hủy và hoàn tiền' : 'Hủy đơn' }}
           </el-button>
+          <el-button v-else-if="awaitsRefund(row)" type="primary" link @click="openRefund(row)">
+            Đã trả tiền khách
+          </el-button>
         </template>
       </el-table-column>
       <template #empty><DeskEmpty :message="emptyText" /></template>
@@ -148,17 +174,15 @@
       :show-close="!canceling"
     >
       <template v-if="selectedCancellation">
-        <p>Mã đơn {{ selectedCancellation.orderId }} · {{ selectedCancellation.tableLabel }}</p>
-        <p v-if="refundsAtDesk(selectedCancellation) && selectedCancellation.paymentMethod === 'cash'">
-          Hoàn
-          {{ formatMoney(selectedCancellation.total, selectedCancellation.currency) }}
-          bằng tiền mặt cho khách. Hệ thống ghi nhận khoản hoàn, thu ngân trả tiền trực tiếp.
-        </p>
-        <p v-else-if="refundsAtDesk(selectedCancellation)">
-          Chuyển khoản trả khách
-          {{ formatMoney(selectedCancellation.total, selectedCancellation.currency) }}.
-          Hệ thống chỉ ghi nhận khoản hoàn, quán tự chuyển tiền. Không lấy tiền mặt trong két.
-        </p>
+        <p>Mã đơn {{ selectedCancellation.orderId }} · {{ placeName(selectedCancellation) }}</p>
+        <RefundChoice
+          v-if="refundsAtDesk(selectedCancellation)"
+          v-model="refundChoice"
+          allow-later
+          :paid-by="selectedCancellation.paymentMethod"
+          :amount="formatMoney(selectedCancellation.total, selectedCancellation.currency)"
+          :disabled="canceling"
+        />
         <p v-else-if="selectedCancellation.paymentStatus === 'PAID'">
           Khách đã chuyển khoản VietQR. Không trả tiền mặt tại quầy, giao dịch sẽ được đưa vào đối soát hoàn tiền.
         </p>
@@ -182,13 +206,15 @@
         <el-button
           type="danger"
           :loading="canceling"
-          :disabled="!cancelReason.trim()"
+          :disabled="!cancelReason.trim() || needsRefundChoice"
           @click="submitCancellation"
         >
-          {{ selectedCancellation && refundsAtDesk(selectedCancellation) ? 'Xác nhận hủy và hoàn tiền' : 'Xác nhận hủy' }}
+          {{ refundChoice === 'cash' || refundChoice === 'bank_transfer' ? 'Hủy và ghi nhận đã hoàn' : 'Xác nhận hủy' }}
         </el-button>
       </template>
     </el-dialog>
+    <CollectCashDialog v-model="cashDialog" :order="cashOrder" :save="saveCash" />
+    <RefundDialog v-model="refundDialog" :order="refundOrder" :save="confirmGuestRefund" @done="loadOrders" />
   </section>
 </template>
 
@@ -203,6 +229,7 @@ import {
   getGuestPreparationQueue,
   setGuestPreparationStatus,
   confirmGuestCash,
+  confirmGuestRefund,
   confirmGuestTransfer,
   type GuestPaymentMethod,
   type GuestPreparationStatus,
@@ -217,7 +244,19 @@ import PreparationBoard from './guestDesk/PreparationBoard.vue'
 import DeskBadge from './guestDesk/DeskBadge.vue'
 import ExportOrders from './guestDesk/ExportOrders.vue'
 import DeskEmpty from './guestDesk/DeskEmpty.vue'
-import { paymentMethodLabels, paymentTone, preparationTone, transferPrompt } from './guestDesk/status'
+import CollectCashDialog from './guestDesk/CollectCashDialog.vue'
+import RefundChoice, { type RefundDecision } from './guestDesk/RefundChoice.vue'
+import RefundDialog from './guestDesk/RefundDialog.vue'
+import {
+  awaitsRefund,
+  paymentLabel,
+  paymentMethodLabels,
+  paymentTone,
+  placeName,
+  preparationTone,
+  sourceLabels,
+  transferPrompt
+} from './guestDesk/status'
 import { useAutoRefresh, useOrderChime } from './guestDesk/autoRefresh'
 
 const props = defineProps<{ queue?: boolean; history?: boolean }>()
@@ -232,12 +271,18 @@ const selectedCancellation = ref<GuestDeskOrder>()
 const cancelDialog = ref(false)
 const cancelReason = ref('')
 const canceling = ref(false)
+const refundChoice = ref<RefundDecision>()
+const cashDialog = ref(false)
+const cashOrder = ref<GuestDeskOrder>()
+const refundDialog = ref(false)
+const refundOrder = ref<GuestDeskOrder>()
 const cancellationPolicy = computed(() => {
-  const order = selectedCancellation.value
-  return order?.preparationStatus === 'PENDING' && order.paymentStatus === 'UNPAID'
-    ? 'Hàng sẽ được trả về tồn kho vì đơn chưa thu tiền và chưa pha chế.'
-    : 'Hủy đơn sẽ không trả hàng về tồn kho.'
+  return selectedCancellation.value?.preparationStatus === 'PENDING'
+    ? 'Món được trả về tồn kho vì đơn chưa pha chế.'
+    : 'Đơn đã pha chế nên món không được trả về tồn kho.'
 })
+const needsRefundChoice = computed(() =>
+  selectedCancellation.value !== undefined && refundsAtDesk(selectedCancellation.value) && !refundChoice.value)
 const preparation: Record<GuestPreparationStatus, {
   label: string
   next?: GuestPreparationStatus
@@ -249,12 +294,6 @@ const preparation: Record<GuestPreparationStatus, {
   COMPLETED: { label: 'Đã giao món' },
   CANCELED: { label: 'Đã hủy' }
 }
-const paymentLabels: Record<string, string> = {
-  UNPAID: 'Chưa thanh toán',
-  PAID: 'Đã thanh toán',
-  REFUNDED: 'Đã hoàn tiền',
-  REFUND_REVIEW: 'Chờ đối soát hoàn tiền'
-}
 
 const loadingShops = ref(false)
 const loadingTables = ref(false)
@@ -264,12 +303,13 @@ const tables = ref<GuestOrderTable[]>([])
 const orders = ref<GuestDeskOrder[]>([])
 const shopId = ref<number>()
 const tableId = ref<number | ''>()
+const source = ref<'QR' | 'COUNTER' | ''>()
 const pageNo = ref(1)
 const pageSize = ref(50) // Số đếm đầu cột tính theo trang, để 10 thì quán đông bị giấu đơn
 const total = ref(0)
 // Keep the lane scroll positions on refresh. A change of filter or page hides the old snapshot.
 // The snapshot is also what the next refresh is compared with to spot newly arrived orders.
-const boardKey = computed(() => [shopId.value, tableId.value, pageNo.value, pageSize.value].join('/'))
+const boardKey = computed(() => [shopId.value, tableId.value, source.value, pageNo.value, pageSize.value].join('/'))
 const boardSnapshot = shallowRef<{ key: string; rows: GuestDeskOrder[] }>()
 const newOrderIds = shallowRef<ReadonlySet<number>>(new Set())
 const rowClass = ({ row }: { row: GuestDeskOrder }) => (newOrderIds.value.has(row.id) ? 'desk-row--new' : '')
@@ -280,7 +320,7 @@ const visibleBoardOrders = computed(() => {
 const emptyText = computed(() => {
   if (shopId.value === undefined) return 'Chọn chi nhánh để xem đơn'
   if (props.queue) return 'Không có đơn chờ xử lý'
-  return props.history ? 'Không có đơn tại bàn' : 'Không có đơn chưa thanh toán'
+  return props.history ? 'Không có đơn' : 'Không có đơn chưa thanh toán'
 })
 let latestOrderRequest = 0
 let latestTableRequest = 0
@@ -305,6 +345,7 @@ const fetchOrders = async (quiet: boolean) => {
     const data = await readOrders({
       shopId: branch,
       tableId: tableId.value || undefined,
+      source: source.value || undefined,
       pageNo: pageNo.value,
       pageSize: pageSize.value
     }, quiet)
@@ -347,7 +388,9 @@ const { lost, liveNote, synced } = useAutoRefresh(
     preparingId.value !== undefined ||
     collecting.value !== undefined ||
     canceling.value ||
-    cancelDialog.value
+    cancelDialog.value ||
+    cashDialog.value ||
+    refundDialog.value
 )
 
 const refreshOrders = () => {
@@ -376,30 +419,53 @@ const dueAmount = (order: GuestDeskOrder) => {
   return amount === '0' ? undefined : amount
 }
 
-const collect = async (order: GuestDeskOrder, method: 'cash' | 'bank_transfer') => {
+const openCash = (order: GuestDeskOrder) => {
+  if (!canCollectCash.value || !dueAmount(order) || collecting.value !== undefined) return
+  cashOrder.value = order
+  cashDialog.value = true
+}
+
+// Trả về true khi máy chủ đã ghi nhận, để hộp thoại hiện tiền thối.
+const saveCash = async (tendered: string) => {
+  const order = cashOrder.value
+  const amount = order && dueAmount(order)
+  if (!order || !amount || collecting.value !== undefined) return undefined
+  collecting.value = { id: order.id, method: 'cash' }
+  try {
+    return await confirmGuestCash(order.id, order.shopId, amount, tendered)
+  } finally {
+    // Tải lại cả khi lỗi, vì người khác có thể vừa thu đơn này.
+    if (shopId.value === order.shopId) await loadOrders()
+    collecting.value = undefined
+  }
+}
+
+const collectTransfer = async (order: GuestDeskOrder) => {
   const amount = dueAmount(order)
   if (!canCollectCash.value || !amount || collecting.value !== undefined) return
-  const transfer = method === 'bank_transfer'
-  const money = formatMoney(amount, 'VND')
-  collecting.value = { id: order.id, method }
+  collecting.value = { id: order.id, method: 'bank_transfer' }
   try {
-    await message.confirm(transfer
-      ? transferPrompt(money, order.orderId)
-      : `Xác nhận đã nhận ${money} tiền mặt cho đơn ${order.orderId}?`)
+    await message.confirm(transferPrompt(formatMoney(amount, 'VND'), order.orderId))
   } catch {
     collecting.value = undefined
     return
   }
 
   try {
-    await (transfer ? confirmGuestTransfer : confirmGuestCash)(order.id, order.shopId, amount)
-    message.success(transfer ? 'Đã ghi nhận chuyển khoản' : 'Đã xác nhận thu tiền mặt')
+    await confirmGuestTransfer(order.id, order.shopId, amount)
+    message.success('Đã ghi nhận chuyển khoản')
   } catch {
     // The API client reports the error. Refresh to reflect any concurrent payment.
   } finally {
     if (shopId.value === order.shopId) await loadOrders()
     collecting.value = undefined
   }
+}
+
+const openRefund = (order: GuestDeskOrder) => {
+  if (!canCancel.value) return
+  refundOrder.value = order
+  refundDialog.value = true
 }
 
 // VietQR mô phỏng được hoàn qua bước đối soát riêng.
@@ -418,13 +484,14 @@ const openCancellation = (order: GuestDeskOrder) => {
   if (!canCancel.value || canceling.value || !isCancelable(order)) return
   selectedCancellation.value = order
   cancelReason.value = ''
+  refundChoice.value = undefined
   cancelDialog.value = true
 }
 
 const submitCancellation = async () => {
   const order = selectedCancellation.value
   const reason = cancelReason.value.trim()
-  if (!canCancel.value || canceling.value || !order || !isCancelable(order) || !reason) return
+  if (!canCancel.value || canceling.value || !order || !isCancelable(order) || !reason || needsRefundChoice.value) return
   canceling.value = true
   try {
     const result = await cancelGuestOrder({
@@ -432,14 +499,20 @@ const submitCancellation = async () => {
       shopId: order.shopId,
       reason,
       expectedPaymentStatus: order.paymentStatus,
-      expectedPreparationStatus: order.preparationStatus
+      expectedPreparationStatus: order.preparationStatus,
+      refundMethod: refundsAtDesk(order) && refundChoice.value !== 'later' ? refundChoice.value : undefined
     })
     cancelDialog.value = false
     message.success(result.paymentStatus === 'REFUNDED'
       ? `Đã hủy đơn và ghi nhận hoàn ${formatMoney(result.refundedAmount, 'VND')}`
       : result.paymentStatus === 'REFUND_REVIEW'
-        ? 'Đã hủy đơn. Khoản chuyển khoản đang chờ đối soát hoàn tiền.'
+        ? refundsAtDesk(order)
+          ? 'Đã hủy đơn. Khi trả tiền xong, bấm "Đã trả tiền khách" trong Lịch sử đơn tại bàn.'
+          : 'Đã hủy đơn. Khoản chuyển khoản đang chờ đối soát hoàn tiền.'
         : 'Đã hủy đơn')
+    if (order.preparationStatus === 'PENDING' && !result.restocked) {
+      message.warning('Món đã đổi hoặc bị xóa khỏi thực đơn nên tồn kho không tự trả lại. Kiểm tra tồn của món.')
+    }
   } catch {
     // Require a fresh confirmation against the current order state.
     cancelDialog.value = false

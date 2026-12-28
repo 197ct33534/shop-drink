@@ -4,6 +4,7 @@ import co.yixiang.yshop.framework.common.pojo.CommonResult;
 import co.yixiang.yshop.framework.common.pojo.PageParam;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.framework.excel.core.util.ExcelUtils;
+import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.CounterHistoryExcelVO;
 import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestDeliveryOrderExcelVO;
 import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestDeskOrderExcelVO;
 import co.yixiang.yshop.module.order.convert.storeorder.GuestOrderExcelConvert;
@@ -45,6 +46,10 @@ import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
 @RequiredArgsConstructor
 @RequestMapping("/order/store-order")
 public class GuestDeskOrderController {
+    private static final String SOURCES = "|QR|COUNTER";
+    private static final String METHODS = "cash|bank_transfer";
+    private static final String AMOUNT = "0|[1-9][0-9]{0,8}";
+
     private final GuestDeskOrderQuery query;
     private final GuestDeskLabelQueue labelQueue;
     private final GuestDeskPreparation preparation;
@@ -67,13 +72,13 @@ public class GuestDeskOrderController {
     @GetMapping("/guest-unpaid")
     @PreAuthorize("@ss.hasPermission('order:store-order:query')")
     public CommonResult<PageResult<GuestDeskOrderQuery.UnpaidGuestOrder>> unpaid(@Valid GuestOrderPage request) {
-        return success(query.unpaid(request.getShopId(), request.getTableId(), request));
+        return success(query.unpaid(request.getShopId(), request.getTableId(), request.getSource(), request));
     }
 
     @GetMapping("/guest-queue")
     @PreAuthorize("@ss.hasPermission('order:store-order:query')")
     public CommonResult<PageResult<GuestDeskOrderQuery.QueuedGuestOrder>> queue(@Valid GuestOrderPage request) {
-        return success(query.queue(request.getShopId(), request.getTableId(), request));
+        return success(query.queue(request.getShopId(), request.getTableId(), request.getSource(), request));
     }
 
     @GetMapping("/guest-label-queue")
@@ -94,7 +99,7 @@ public class GuestDeskOrderController {
     @GetMapping("/guest-history")
     @PreAuthorize("@ss.hasPermission('order:store-order:query')")
     public CommonResult<PageResult<GuestDeskOrderQuery.UnpaidGuestOrder>> history(@Valid GuestOrderPage request) {
-        return success(query.history(request.getShopId(), request.getTableId(), request));
+        return success(query.history(request.getShopId(), request.getTableId(), request.getSource(), request));
     }
 
     @GetMapping("/guest-delivery-history")
@@ -111,6 +116,17 @@ public class GuestDeskOrderController {
                               HttpServletResponse response) throws IOException {
         var rows = query.exportHistory(shopId, tableId).stream().map(GuestOrderExcelConvert::desk).toList();
         ExcelUtils.write(response, "don-qr-tai-ban.xlsx", "Đơn tại bàn", GuestDeskOrderExcelVO.class, rows);
+    }
+
+    // Mọi đơn quầy phục vụ. Tệp riêng của đơn QR ở trên giữ nguyên phạm vi.
+    @GetMapping("/desk-history/export-excel")
+    @PreAuthorize("@ss.hasPermission('order:store-order:export')")
+    public void exportDeskHistory(@RequestParam(required = false) @Positive Long shopId,
+                                  @RequestParam(required = false) @Positive Long tableId,
+                                  @RequestParam(required = false) @Pattern(regexp = SOURCES) String source,
+                                  HttpServletResponse response) throws IOException {
+        var rows = query.exportDeskHistory(shopId, tableId, source).stream().map(GuestOrderExcelConvert::counter).toList();
+        ExcelUtils.write(response, "don-tai-quay.xlsx", "Đơn tại quầy", CounterHistoryExcelVO.class, rows);
     }
 
     @GetMapping("/guest-delivery-history/export-excel")
@@ -139,26 +155,26 @@ public class GuestDeskOrderController {
     @PutMapping("/guest-cash")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
     public CommonResult<GuestDeskCash.Capture> captureCash(@RequestBody @Valid CaptureCash request) {
-        return success(cash.capture(request.id(), request.shopId(), request.amount(), PayTypeEnum.CASH));
+        return success(cash.capture(request.id(), request.shopId(), request.amount(), request.tendered(), PayTypeEnum.CASH));
     }
 
     @PutMapping("/guest-delivery-cash")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
     public CommonResult<GuestDeskCash.Capture> captureDeliveryCash(@RequestBody @Valid CaptureCash request) {
-        return success(cash.captureDelivery(request.id(), request.shopId(), request.amount(), PayTypeEnum.CASH));
+        return success(cash.captureDelivery(request.id(), request.shopId(), request.amount(), request.tendered(), PayTypeEnum.CASH));
     }
 
     // Thu ngân đã thấy tiền vào tài khoản của quán. Dùng chung quyền thu tiền với tiền mặt.
     @PutMapping("/guest-transfer")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
-    public CommonResult<GuestDeskCash.Capture> captureTransfer(@RequestBody @Valid CaptureCash request) {
-        return success(cash.capture(request.id(), request.shopId(), request.amount(), PayTypeEnum.BANK_TRANSFER));
+    public CommonResult<GuestDeskCash.Capture> captureTransfer(@RequestBody @Valid CaptureTransfer request) {
+        return success(cash.capture(request.id(), request.shopId(), request.amount(), null, PayTypeEnum.BANK_TRANSFER));
     }
 
     @PutMapping("/guest-delivery-transfer")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cash')")
-    public CommonResult<GuestDeskCash.Capture> captureDeliveryTransfer(@RequestBody @Valid CaptureCash request) {
-        return success(cash.captureDelivery(request.id(), request.shopId(), request.amount(), PayTypeEnum.BANK_TRANSFER));
+    public CommonResult<GuestDeskCash.Capture> captureDeliveryTransfer(@RequestBody @Valid CaptureTransfer request) {
+        return success(cash.captureDelivery(request.id(), request.shopId(), request.amount(), null, PayTypeEnum.BANK_TRANSFER));
     }
 
     @GetMapping("/guest-cash-shift")
@@ -171,26 +187,48 @@ public class GuestDeskOrderController {
     }
 
     public record CaptureCash(@NotNull @Positive Long id, @Positive Long shopId,
-                              @NotNull @Pattern(regexp = "0|[1-9][0-9]{0,8}") String amount) {}
+                              @NotNull @Pattern(regexp = AMOUNT) String amount,
+                              @Pattern(regexp = AMOUNT, message = "Số tiền khách đưa không hợp lệ.") String tendered) {}
+
+    public record CaptureTransfer(@NotNull @Positive Long id, @Positive Long shopId,
+                                  @NotNull @Pattern(regexp = AMOUNT) String amount) {}
 
     @PutMapping("/guest-cancel")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cancel')")
     public CommonResult<GuestDeskCancellation.Result> cancel(@RequestBody @Valid CancelOrder request) {
         return success(cancellation.cancel(request.id(), request.shopId(), request.reason(),
-                request.expectedPaymentStatus(), request.expectedPreparationStatus()));
+                request.expectedPaymentStatus(), request.expectedPreparationStatus(), request.refundMethod()));
     }
 
     @PutMapping("/guest-delivery-cancel")
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cancel')")
     public CommonResult<GuestDeskCancellation.Result> cancelDelivery(@RequestBody @Valid CancelOrder request) {
         return success(cancellation.cancelDelivery(request.id(), request.shopId(), request.reason(),
-                request.expectedPaymentStatus(), request.expectedPreparationStatus()));
+                request.expectedPaymentStatus(), request.expectedPreparationStatus(), request.refundMethod()));
     }
 
     public record CancelOrder(@NotNull @Positive Long id, @Positive Long shopId,
                               @NotBlank @Size(max = 255) String reason,
                               @NotNull @Pattern(regexp = "PAID|UNPAID") String expectedPaymentStatus,
-                              @NotNull @Pattern(regexp = "PENDING|PREPARING|READY|COMPLETED") String expectedPreparationStatus) {}
+                              @NotNull @Pattern(regexp = "PENDING|PREPARING|READY|COMPLETED") String expectedPreparationStatus,
+                              @Pattern(regexp = METHODS) String refundMethod) {}
+
+    // Đơn đã hủy nhưng lúc đó chưa trả tiền. Chỉ gọi sau khi nhân viên đã đưa hoặc chuyển tiền cho khách.
+    @PutMapping("/guest-refund")
+    @PreAuthorize("@ss.hasPermission('order:store-order:guest-cancel')")
+    public CommonResult<GuestDeskCancellation.Result> refund(@RequestBody @Valid RefundOrder request) {
+        return success(cancellation.refund(request.id(), request.shopId(), request.amount(), request.refundMethod()));
+    }
+
+    @PutMapping("/guest-delivery-refund")
+    @PreAuthorize("@ss.hasPermission('order:store-order:guest-cancel')")
+    public CommonResult<GuestDeskCancellation.Result> refundDelivery(@RequestBody @Valid RefundOrder request) {
+        return success(cancellation.refundDelivery(request.id(), request.shopId(), request.amount(), request.refundMethod()));
+    }
+
+    public record RefundOrder(@NotNull @Positive Long id, @Positive Long shopId,
+                              @NotNull @Pattern(regexp = AMOUNT) String amount,
+                              @NotNull @Pattern(regexp = METHODS) String refundMethod) {}
 
     @Data
     @EqualsAndHashCode(callSuper = true)
@@ -199,5 +237,7 @@ public class GuestDeskOrderController {
         private Long shopId;
         @Positive
         private Long tableId;
+        @Pattern(regexp = SOURCES)
+        private String source;
     }
 }

@@ -37,6 +37,7 @@ BEGIN
     UNION ALL SELECT 'pos-06-counter-order.sql', 'yshop_store_order', 'order_source'
     UNION ALL SELECT 'prn-03-guest-label-queue.sql', 'yshop_store_guest_label_job', 'cup_number'
     UNION ALL SELECT 'prn-04-guest-label-attempt.sql', 'yshop_store_guest_label_job', 'attempt'
+    UNION ALL SELECT 'pos-08-settlement.sql', 'yshop_store_guest_cash_ledger', 'tendered'
   ) AS needed
   LEFT JOIN information_schema.COLUMNS AS c
     ON c.TABLE_SCHEMA = DATABASE() AND c.TABLE_NAME = needed.tbl AND c.COLUMN_NAME = needed.col

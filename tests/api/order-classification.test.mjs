@@ -105,7 +105,7 @@ test('Đơn mang đi pha, in tem, thu, hoàn như đơn quầy và bị từ ch�
   const labels = await list('label-queue', shop)
   assert.deepEqual(labels.map(label => [label.tableLabel, label.cupNumber, label.totalCups]), [['Mang đi', 1, 2], ['Mang đi', 2, 2]])
   check(await act(order, 'cash', { amount: order.total }))
-  const refund = { reason: 'Khách đổi ý', expectedPaymentStatus: 'PAID', expectedPreparationStatus: 'PREPARING' }
+  const refund = { reason: 'Khách đổi ý', expectedPaymentStatus: 'PAID', expectedPreparationStatus: 'PREPARING', refundMethod: 'cash' }
   check(await act(order, 'delivery-cancel', refund), 404)
   assert.equal(check(await act(order, 'cancel', refund)).refundedAmount, '64000')
   assert.deepEqual(await list('label-queue', shop), [])

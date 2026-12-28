@@ -144,7 +144,13 @@ const transfer = (o, role = 'vncashier', amount = o.total) => put(o, 'transfer',
 const prep = (o, preparationStatus = 'PREPARING', role = 'vnbarista') =>
   put(o, 'prepare', role, { preparationStatus })
 const cancel = (o, expectedPaymentStatus = 'UNPAID', expectedPreparationStatus = 'PENDING',
-  reason = 'Khách đổi ý') => put(o, 'cancel', 'admin', { reason, expectedPaymentStatus, expectedPreparationStatus })
+  reason = 'Khách đổi ý', refundMethod = refundOf(o, expectedPaymentStatus)) =>
+  put(o, 'cancel', 'admin', { reason, expectedPaymentStatus, expectedPreparationStatus, refundMethod })
+// Nhân viên xác nhận đã trả tiền theo đúng cách khách đã trả. VietQR không hoàn tại quầy.
+const refundOf = (o, paymentStatus) => {
+  const method = paymentStatus === 'PAID' ? payType(o)[1] : undefined
+  return method === 'vietqr_simulated' ? undefined : method
+}
 const ledger = o => sql(`SELECT event_type,CAST(amount AS UNSIGNED) FROM yshop_store_guest_cash_ledger
   WHERE order_id=${o.id} ORDER BY event_type`)
 const methods = o => sql(`SELECT event_type,method,CAST(amount AS UNSIGNED) FROM yshop_store_guest_cash_ledger
@@ -235,7 +241,8 @@ test('Hủy đơn đã chuyển khoản ghi hoàn đúng phương thức, một 
 })
 
 for (const [name, paid, started] of [
-  ['chờ chưa thu trả kho', false, false], ['đã thu hoàn đủ tiền', true, false],
+  ['chờ chưa thu trả kho', false, false], ['đã thu nhưng chưa pha hoàn đủ tiền và trả kho', true, false],
+  ['đã thu, đang pha hoàn tiền nhưng không trả kho', true, true],
   ['đang pha không trả kho', false, true],
 ]) test('Hủy đơn ' + name, async () => {
   const o = await order(2)
@@ -248,7 +255,8 @@ for (const [name, paid, started] of [
   assert.equal(data.refundedAmount, paid ? '60000' : '0')
   assert.deepEqual(check(await repeat()), data)
   check(await repeat('Sai món'), 409)
-  stock(o.item, started || paid ? 48 : 50)
+  stock(o.item, started ? 48 : 50)
+  assert.equal(data.restocked, !started)
   assert.deepEqual(ledger(o), paid ? [['CAPTURE','60000'], ['REFUND','60000']] : [])
 })
 

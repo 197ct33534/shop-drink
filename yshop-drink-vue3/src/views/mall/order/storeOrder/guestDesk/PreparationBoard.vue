@@ -5,13 +5,12 @@ import { formatMoney } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
 import DeskBadge from './DeskBadge.vue'
 import DeskEmpty from './DeskEmpty.vue'
-import { paymentTone, preparationTone } from './status'
+import { paymentLabel, paymentTone, preparationTone } from './status'
 
 const props = defineProps<{
   orders: GuestDeskOrder[]
   newIds: ReadonlySet<number>
   preparation: Record<GuestPreparationStatus, { label: string; action?: string }>
-  paymentLabels: Record<string, string>
   canPrepare: boolean
   preparingId?: number
   loading: boolean
@@ -94,7 +93,7 @@ const age = (order: GuestDeskOrder) => {
           <footer class="prep-order__footer">
             <div class="prep-order__summary">
               <DeskBadge :tone="paymentTone[order.paymentStatus]">
-                {{ paymentLabels[order.paymentStatus] ?? 'Chưa rõ' }}
+                {{ paymentLabel(order) }}
               </DeskBadge>
               <strong>{{ formatMoney(order.total, order.currency ?? null) }}</strong>
             </div>

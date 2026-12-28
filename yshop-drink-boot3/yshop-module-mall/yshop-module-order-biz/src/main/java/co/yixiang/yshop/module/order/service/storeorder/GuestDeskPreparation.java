@@ -15,7 +15,7 @@ import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionU
 @Service
 @RequiredArgsConstructor
 public class GuestDeskPreparation {
-    private static final ErrorCode ORDER_UNAVAILABLE = new ErrorCode(404, "Không tìm thấy đơn tại bàn.");
+    private static final ErrorCode ORDER_UNAVAILABLE = new ErrorCode(404, "Không tìm thấy đơn.");
     private static final ErrorCode INVALID_TRANSITION = new ErrorCode(409, "Không thể chuyển đơn sang trạng thái này.");
 
     private final JdbcTemplate jdbc;

@@ -13,6 +13,9 @@ public final class GuestOrderScope {
     /** Đơn khách đặt giao. Không suy ra từ việc thiếu bàn, vì đơn mang đi cũng không có bàn. */
     public static final String DELIVERY = "(order_type='takeout' AND guest_delivery_request_key IS NOT NULL)";
 
+    /** Nguồn đơn để đối chiếu tiền. Đơn cũ chưa phân loại được tính theo cách nhận diện trước đây. */
+    static final String SOURCE = "COALESCE(order_source, IF(" + DELIVERY + ", 'WEB', 'QR'))";
+
     private static final String PICKUP_LABEL = "Mang đi";
 
     private GuestOrderScope() {}

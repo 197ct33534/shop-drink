@@ -251,9 +251,17 @@ try {
     }
     Write-Host "Đang kiểm tra MySQL và schema $($config.DB_SCHEMA)..."
     $null = Invoke-DemoMySql $config $mysql -Query 'SELECT 1'
-    $classified = Invoke-DemoMySql $config $mysql -Query "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='yshop_store_order' AND COLUMN_NAME='order_source'"
-    if ([int]$classified -eq 0) {
-        throw "Schema $($config.DB_SCHEMA) thiếu cột phân loại đơn. Sao lưu rồi chạy yshop-drink-boot3\sql\pos-06-counter-order.sql, xem demo\README.md."
+    $needed = [ordered]@{
+        'pos-05-guest-bank-transfer.sql' = "TABLE_NAME='yshop_store_guest_cash_ledger' AND COLUMN_NAME='method'"
+        'pos-06-counter-order.sql' = "TABLE_NAME='yshop_store_order' AND COLUMN_NAME='order_source'"
+        'pos-08-settlement.sql' = "TABLE_NAME='yshop_store_guest_label_job' AND COLUMN_NAME='note'"
+    }
+    $missing = foreach ($file in $needed.Keys) {
+        $found = Invoke-DemoMySql $config $mysql -Query "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND $($needed[$file])"
+        if ([int]$found -eq 0) { $file }
+    }
+    if ($missing) {
+        throw "Schema $($config.DB_SCHEMA) thiếu cột. Sao lưu rồi chạy lần lượt $($missing -join ', ') trong yshop-drink-boot3\sql, xem demo\README.md."
     }
     $java = Find-DemoExecutable 'java.exe' $config.JAVA_EXE 'Cài JDK 17 hoặc điền JAVA_EXE.'
     $node = Find-DemoExecutable 'node.exe' '' 'Cần Node.js trong PATH.'

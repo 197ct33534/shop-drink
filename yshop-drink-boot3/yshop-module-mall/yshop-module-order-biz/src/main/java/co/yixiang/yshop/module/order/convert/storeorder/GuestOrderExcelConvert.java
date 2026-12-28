@@ -1,5 +1,6 @@
 package co.yixiang.yshop.module.order.convert.storeorder;
 
+import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.CounterHistoryExcelVO;
 import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestDeliveryOrderExcelVO;
 import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestDeskOrderExcelVO;
 import co.yixiang.yshop.module.order.controller.admin.storeorder.vo.GuestOrderExcelVO;
@@ -15,8 +16,25 @@ public final class GuestOrderExcelConvert {
     private GuestOrderExcelConvert() {}
 
     public static GuestDeskOrderExcelVO desk(ExportOrder order) {
-        var row = fill(new GuestDeskOrderExcelVO(), order);
+        var row = atDesk(new GuestDeskOrderExcelVO(), order);
         row.setTableLabel(order.tableLabel());
+        return row;
+    }
+
+    public static CounterHistoryExcelVO counter(ExportOrder order) {
+        var row = atDesk(new CounterHistoryExcelVO(), order);
+        row.setPlace(order.tableLabel());
+        row.setSource("COUNTER".equals(order.orderSource()) ? "Nhân viên nhập" : "Khách quét QR");
+        if (order.refunded().signum() > 0) {
+            row.setRefunded(order.refunded());
+            row.setRefundMethod(PayTypeEnum.describe(order.refundMethod()));
+            row.setRefundTime(order.refundTime());
+        }
+        return row;
+    }
+
+    private static <T extends GuestOrderExcelVO> T atDesk(T row, ExportOrder order) {
+        fill(row, order);
         row.setPreparationStatus(preparation(order.preparationStatus(), "Sẵn sàng", "Đã giao món"));
         // Đơn tại bàn chỉ có phương thức khi đã thu. Trước đó pay_type là giá trị mặc định.
         if ("UNPAID".equals(order.paymentStatus())) {
@@ -44,7 +62,8 @@ public final class GuestOrderExcelConvert {
         row.setPaymentStatus(switch (order.paymentStatus()) {
             case "PAID" -> "Đã thanh toán";
             case "REFUNDED" -> "Đã hoàn tiền";
-            case "REFUND_REVIEW" -> "Chờ đối soát hoàn tiền";
+            case "REFUND_REVIEW" -> PayTypeEnum.VIETQR_SIMULATED.getValue().equals(order.paymentMethod())
+                    ? "Chờ đối soát hoàn tiền" : "Chờ hoàn tiền";
             default -> "Chưa thanh toán";
         });
         row.setPaymentMethod(PayTypeEnum.describe(order.paymentMethod()));

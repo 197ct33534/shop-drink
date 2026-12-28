@@ -79,6 +79,20 @@
           </dd>
         </div>
       </dl>
+      <template v-if="result.sources.length">
+        <h3>Theo nguồn đơn</h3>
+        <el-table :data="result.sources" class="desk-table" row-key="source">
+          <el-table-column label="Nguồn đơn" min-width="150">
+            <template #default="{ row }">{{ sourceLabels[row.source as keyof typeof sourceLabels] }}</template>
+          </el-table-column>
+          <el-table-column v-for="method in methods" :key="method.key" :label="method.label">
+            <el-table-column v-for="column in columns" :key="column.key" :label="column.label" min-width="120">
+              <template #default="{ row }">{{ formatMoney(row[method.key][column.key], result.currency) }}</template>
+            </el-table-column>
+          </el-table-column>
+        </el-table>
+        <p v-if="vietQr" class="desk-subtle">Bảng này không gồm VietQR.</p>
+      </template>
       <div v-if="vietQr" class="desk-review-summary">
         <DeskBadge tone="pending">Ngoại lệ VietQR</DeskBadge>
         <strong>{{ formatMoney(vietQr.review, result.currency) }}</strong>
@@ -94,6 +108,10 @@ import { getGuestCashShift, getGuestOrderShops, type GuestCashShift, type GuestO
 import { formatMoney } from '@/utils/formatMoney'
 import DeskBadge from './guestDesk/DeskBadge.vue'
 import DeskEmpty from './guestDesk/DeskEmpty.vue'
+import { sourceLabels } from './guestDesk/status'
+
+const methods = [{ key: 'cash', label: 'Tiền mặt' }, { key: 'transfer', label: 'Chuyển khoản' }]
+const columns = [{ key: 'gross', label: 'Đã thu' }, { key: 'refund', label: 'Đã hoàn' }, { key: 'net', label: 'Thực thu' }]
 
 const shops = ref<GuestOrderShop[]>([])
 const shopId = ref<number>()

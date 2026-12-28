@@ -71,6 +71,7 @@ public class OwnerDashboardService {
         var shift = cash.reconcile(shopId, from, to);
         // Ca thu ngân ghi mọi khoản VietQR đã nhận. Doanh thu chỉ tính đơn còn hiệu lực như ô "hôm nay":
         // đơn đã hủy đang chờ hoàn hoặc đã hoàn tiền không còn là doanh thu, và VietQR không có dòng hoàn trong sổ quầy.
+        // Đơn trả tại quầy đã hủy nhưng chưa trả lại tiền vẫn nằm trong sổ, và được trừ vào ngày trả tiền.
         var settled = shift.vietQr() == null ? BigDecimal.ZERO : jdbc.queryForObject("""
                 SELECT COALESCE(SUM(e.amount),0)
                 FROM yshop_store_guest_vietqr_event e
