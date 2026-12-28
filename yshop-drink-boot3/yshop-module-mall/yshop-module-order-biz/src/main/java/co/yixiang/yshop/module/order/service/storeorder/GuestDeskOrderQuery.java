@@ -28,15 +28,12 @@ import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTable
 @RequiredArgsConstructor
 public class GuestDeskOrderQuery {
     private static final ErrorCode SHOP_REQUIRED = new ErrorCode(400, "Vui lòng chọn chi nhánh.");
-    private static final String DESK_ORDERS = """
+    private static final String GUEST_ORDERS = """
             FROM yshop_store_order
-            WHERE shop_id=? AND uid=0 AND guest_table_id IS NOT NULL AND COALESCE(is_system_del,0)=0
-            """;
-    private static final String DELIVERY_ORDERS = """
-            FROM yshop_store_order
-            WHERE shop_id=? AND uid=0 AND order_type='takeout' AND guest_delivery_request_key IS NOT NULL
-              AND currency='VND' AND COALESCE(is_system_del,0)=0
-            """;
+            WHERE shop_id=? AND uid=0 AND COALESCE(is_system_del,0)=0 AND\s""";
+    private static final String DESK_ORDERS = GUEST_ORDERS + GuestOrderScope.DESK;
+    private static final String QR_ORDERS = GUEST_ORDERS + GuestOrderScope.QR;
+    private static final String DELIVERY_ORDERS = GUEST_ORDERS + GuestOrderScope.DELIVERY + " AND currency='VND'";
     private final JdbcTemplate jdbc;
     private final SecurityFrameworkService securityService;
 
@@ -87,10 +84,10 @@ public class GuestDeskOrderQuery {
         return new PageResult<>(orders, count);
     }
 
-    /** Toàn bộ đơn của {@link #history}, cùng điều kiện lọc và thứ tự, kèm món để xuất tệp. */
+    /** Đơn QR tại bàn trong {@link #history}, cùng thứ tự, kèm món để xuất tệp. Không gồm đơn nhân viên nhập. */
     public List<ExportOrder> exportHistory(Long requestedShop, Long tableId) {
         Long shopId = requireShop(requestedShop);
-        return tableId == null ? export(DESK_ORDERS, shopId) : export(DESK_ORDERS + " AND guest_table_id=?", shopId, tableId);
+        return tableId == null ? export(QR_ORDERS, shopId) : export(QR_ORDERS + " AND guest_table_id=?", shopId, tableId);
     }
 
     /** Toàn bộ đơn của {@link #deliveryHistory}, cùng điều kiện lọc và thứ tự, kèm món để xuất tệp. */
@@ -128,7 +125,7 @@ public class GuestDeskOrderQuery {
         var rows = active.getList().stream().map(order -> new QueuedGuestOrder(
                 order.id(), order.orderId(), order.numberId(), order.shopId(), order.tableId(), order.tableLabel(),
                 order.currency(), order.total(), order.preparationStatus(), order.paymentStatus(), order.createTime(),
-                order.paymentMethod(), itemsByOrder.get(order.id()))).toList();
+                order.paymentMethod(), order.orderSource(), order.serviceMode(), itemsByOrder.get(order.id()))).toList();
         return new PageResult<>(rows, active.getTotal());
     }
 
@@ -174,13 +171,15 @@ public class GuestDeskOrderQuery {
         parameters.add((page.getPageNo() - 1L) * page.getPageSize());
         var orders = jdbc.query("""
                 SELECT id, order_id, number_id, shop_id, guest_table_id, guest_table_label,
-                       currency, pay_price, status, paid, refund_status, create_time, pay_type
+                       currency, pay_price, status, paid, refund_status, create_time, pay_type, order_source, service_mode
                 """ + where + ordering + " LIMIT ? OFFSET ?", (rs, row) -> new UnpaidGuestOrder(
                 rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), rs.getLong("shop_id"),
-                rs.getLong("guest_table_id"), rs.getString("guest_table_label"), rs.getString("currency"),
+                rs.getObject("guest_table_id", Long.class),
+                GuestOrderScope.placeLabel(rs.getString("guest_table_label"), rs.getString("service_mode")), rs.getString("currency"),
                 rs.getBigDecimal("pay_price").toBigIntegerExact().toString(), preparationStatus(rs.getInt("status")),
                 paymentStatus(rs.getBoolean("paid"), rs.getInt("refund_status")),
-                rs.getObject("create_time", LocalDateTime.class), rs.getString("pay_type")), parameters.toArray());
+                rs.getObject("create_time", LocalDateTime.class), rs.getString("pay_type"),
+                rs.getString("order_source"), rs.getString("service_mode")), parameters.toArray());
         return new PageResult<>(orders, count);
     }
 
@@ -224,14 +223,16 @@ public class GuestDeskOrderQuery {
                               BigDecimal total, String preparationStatus, String paymentStatus, String paymentMethod,
                               LocalDateTime createTime, LocalDateTime payTime, String address, long distanceMeters,
                               BigDecimal deliveryFee, List<QueueItem> items) {}
+    /** {@code tableId} trống và {@code tableLabel} là "Mang đi" với đơn mang đi. Đơn chưa phân loại để trống hai trường cuối. */
     public record UnpaidGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,
-                                   String paymentStatus, LocalDateTime createTime, String paymentMethod) {}
+                                   String paymentStatus, LocalDateTime createTime, String paymentMethod,
+                                   String orderSource, String serviceMode) {}
 
     public record QueuedGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,
                                    String paymentStatus, LocalDateTime createTime, String paymentMethod,
-                                   List<QueueItem> items) {}
+                                   String orderSource, String serviceMode, List<QueueItem> items) {}
 
     public record QueueItem(String title, int quantity, String sku, List<String> options, String unitPrice, String note) {}
 }

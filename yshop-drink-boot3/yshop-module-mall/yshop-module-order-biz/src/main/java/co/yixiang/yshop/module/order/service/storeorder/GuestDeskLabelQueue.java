@@ -44,10 +44,11 @@ public class GuestDeskLabelQueue {
             return;
         }
         var headers = jdbc.query("""
-                SELECT number_id, guest_table_label, total_num
+                SELECT number_id, guest_table_label, service_mode, total_num
                 FROM yshop_store_order WHERE id=? AND shop_id=?
                 """, (row, index) -> new LabelHeader(row.getLong("number_id"),
-                row.getString("guest_table_label"), row.getInt("total_num")), orderId, shopId);
+                GuestOrderScope.placeLabel(row.getString("guest_table_label"), row.getString("service_mode")),
+                row.getInt("total_num")), orderId, shopId);
         if (headers.size() != 1) {
             throw exception(INVALID_SNAPSHOT);
         }

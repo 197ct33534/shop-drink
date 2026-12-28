@@ -38,8 +38,7 @@ public class GuestDeskPreparation {
         if (actorId == null) {
             throw exception(FORBIDDEN);
         }
-        String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key IS NOT NULL"
-                : "guest_table_id IS NOT NULL";
+        String scope = delivery ? GuestOrderScope.DELIVERY : GuestOrderScope.DESK;
         var states = jdbc.queryForList("""
                 SELECT status FROM yshop_store_order
                 WHERE id=? AND shop_id=? AND uid=0

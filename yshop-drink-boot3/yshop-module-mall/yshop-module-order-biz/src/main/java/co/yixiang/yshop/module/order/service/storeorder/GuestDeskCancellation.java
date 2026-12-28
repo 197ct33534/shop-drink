@@ -16,8 +16,8 @@ import java.util.Comparator;
 
 import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTableOrderService.hasDefaultSku;
 import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTableOrderService.preparationStatus;
+import static co.yixiang.yshop.module.order.service.storeorder.GuestOrderWriter.hasDefaultSku;
 
 @Service
 @RequiredArgsConstructor
@@ -55,8 +55,8 @@ public class GuestDeskCancellation {
         }
 
         // Share the order row lock with preparation and payment capture.
-        String scope = (delivery ? "order_type='takeout' AND guest_delivery_request_key IS NOT NULL"
-                : "guest_table_id IS NOT NULL") + " AND pay_type IN ('cash', 'bank_transfer', 'vietqr_simulated')";
+        String scope = (delivery ? GuestOrderScope.DELIVERY : GuestOrderScope.DESK)
+                + " AND pay_type IN ('cash', 'bank_transfer', 'vietqr_simulated')";
         var orders = jdbc.query("""
                 SELECT status, paid, refund_status, pay_type
                 FROM yshop_store_order

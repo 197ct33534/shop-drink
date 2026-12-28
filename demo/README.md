@@ -14,7 +14,13 @@ Bản có nút **Đã nhận chuyển khoản** cần thêm một cột trong s�
 mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pos-05-guest-bank-transfer.sql"
 ```
 
-Có thể chạy lại nhiều lần. Các khoản đã ghi trước đó được giữ nguyên và tính là tiền mặt. Bản backend cũ vẫn chạy được trên schema đã cập nhật.
+Bản có phân loại đơn (POS-06) cần thêm các cột trong bảng đơn. Thiếu các cột này, khách không gửi được đơn và quầy không mở được danh sách, nên `start-demo.ps1` sẽ dừng và nhắc. Chạy [migration phân loại đơn](../yshop-drink-boot3/sql/pos-06-counter-order.sql) sau migration chuyển khoản:
+
+```powershell
+mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 3306 -u demo_user -p yshop-drink-vn-fixture -e "source yshop-drink-boot3/sql/pos-06-counter-order.sql"
+```
+
+Cả hai tệp chạy lại được nhiều lần. Các khoản đã ghi trước đó được giữ nguyên và tính là tiền mặt. Bản backend cũ vẫn chạy được trên schema đã cập nhật.
 
 ## Cập nhật doanh số trước buổi demo
 

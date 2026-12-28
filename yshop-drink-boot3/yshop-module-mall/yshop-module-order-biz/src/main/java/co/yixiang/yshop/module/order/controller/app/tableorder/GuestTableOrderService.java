@@ -3,10 +3,9 @@ package co.yixiang.yshop.module.order.controller.app.tableorder;
 import cn.hutool.crypto.digest.DigestUtil;
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
 import co.yixiang.yshop.framework.common.util.json.JsonUtils;
-import co.yixiang.yshop.module.order.dal.dataobject.ordernumber.OrderNumberDO;
-import co.yixiang.yshop.module.order.dal.mysql.ordernumber.OrderNumberMapper;
+import co.yixiang.yshop.module.order.service.storeorder.GuestOrderScope;
+import co.yixiang.yshop.module.order.service.storeorder.GuestOrderWriter;
 import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService;
-import co.yixiang.yshop.module.product.enums.product.DefaultOption;
 import co.yixiang.yshop.module.store.service.delivery.DeliveryQuoteService;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
@@ -18,9 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -29,8 +26,6 @@ import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionU
 @RequiredArgsConstructor
 public class GuestTableOrderService {
     private static final ErrorCode TABLE_UNAVAILABLE = new ErrorCode(404, "Mã QR bàn không còn sử dụng được");
-    private static final ErrorCode CART_CHANGED = new ErrorCode(StoreTableQuoteService.ITEM_UNAVAILABLE_CODE,
-            "Món {} vừa hết hàng hoặc đổi giá.");
     private static final ErrorCode STALE_PRICE = new ErrorCode(1009000101, "Giá đã thay đổi. Vui lòng xem lại báo giá.");
     private static final ErrorCode REQUEST_CHANGED = new ErrorCode(409, "Mã yêu cầu đã được dùng cho một danh sách món khác.");
     private static final ErrorCode ORDERING_DISABLED = new ErrorCode(403, "Chi nhánh chưa nhận đơn qua mã QR.");
@@ -47,7 +42,7 @@ public class GuestTableOrderService {
 
     private final JdbcTemplate jdbc;
     private final StoreTableQuoteService quotes;
-    private final OrderNumberMapper orderNumbers;
+    private final GuestOrderWriter writer;
     private final DeliveryQuoteService deliveryQuotes;
 
     @Transactional
@@ -87,28 +82,28 @@ public class GuestTableOrderService {
         if (!quote.total().equals(request.expectedTotal())) {
             throw exception(STALE_PRICE);
         }
-        reserve(quote);
+        writer.reserve(quote);
 
-        String orderId = UUID.randomUUID().toString().replace("-", "");
-        var number = OrderNumberDO.builder().orderId(orderId).build();
-        orderNumbers.insert(number);
+        var order = writer.nextOrder();
+        String orderId = order.orderId();
         var now = LocalDateTime.now();
         if (jdbc.update("""
                 INSERT INTO yshop_store_order
                     (order_id, shop_id, shop_name, uid, total_num, total_price, coupon_price, pay_price,
                      pay_type, order_type, mark, cost, number_id, create_time, update_time,
-                     guest_table_id, guest_table_label, currency, guest_request_key, guest_request_hash)
+                     guest_table_id, guest_table_label, currency, guest_request_key, guest_request_hash,
+                     order_source, service_mode)
                 SELECT ?, t.shop_id, s.name, 0, ?, ?, ?, ?, 'cash', 'desk', '', 0, ?, ?, ?,
-                       t.id, t.label, 'VND', ?, ?
+                       t.id, t.label, 'VND', ?, ?, 'QR', 'DINE_IN'
                 FROM yshop_store_table t JOIN yshop_store_shop s ON s.id=t.shop_id
                 WHERE t.id=? AND s.status=1
                 """, orderId, quote.items().stream().mapToInt(StoreTableQuoteService.QuoteLine::quantity).sum(),
                 new BigDecimal(quote.subtotal()), new BigDecimal(quote.discount()), new BigDecimal(quote.total()),
-                number.getId(), now, now, key, digest, tableId) != 1) {
+                order.numberId(), now, now, key, digest, tableId) != 1) {
             throw exception(TABLE_UNAVAILABLE);
         }
-        saveSnapshots(orderId, quote, "Đã nhận đơn tại bàn", now);
-        return new CreatedTableOrder(orderId, number.getId(), "VND", quote.subtotal(), quote.discount(), quote.total());
+        writer.saveSnapshots(orderId, quote, "Đã nhận đơn tại bàn", now);
+        return new CreatedTableOrder(orderId, order.numberId(), "VND", quote.subtotal(), quote.discount(), quote.total());
     }
 
     /** Prices a delivery cart from the live catalog, with the same rules as {@link #createDelivery}. */
@@ -162,87 +157,28 @@ public class GuestTableOrderService {
         if (total.compareTo(MAX_TOTAL) > 0 || !total.toPlainString().equals(request.expectedTotal())) {
             throw exception(STALE_PRICE);
         }
-        reserve(quote);
+        writer.reserve(quote);
 
-        String orderId = UUID.randomUUID().toString().replace("-", "");
-        var number = OrderNumberDO.builder().orderId(orderId).build();
-        orderNumbers.insert(number);
+        var order = writer.nextOrder();
+        String orderId = order.orderId();
         var now = LocalDateTime.now();
         if (jdbc.update("""
                 INSERT INTO yshop_store_order
                     (order_id, shop_id, shop_name, uid, total_num, total_price, pay_price,
                      total_postage, pay_postage, user_address, pay_type, order_type, mark, cost,
                      number_id, create_time, update_time, currency, guest_request_key, guest_request_hash,
-                     guest_delivery_request_key, guest_delivery_destination_id, guest_delivery_distance_meters)
+                     guest_delivery_request_key, guest_delivery_destination_id, guest_delivery_distance_meters,
+                     order_source, service_mode)
                 SELECT ?, s.id, s.name, 0, ?, ?, ?, ?, ?, ?, 'cash', 'takeout', '', 0,
-                       ?, ?, ?, 'VND', ?, ?, ?, ?, ?
+                       ?, ?, ?, 'VND', ?, ?, ?, ?, ?, 'WEB', 'DELIVERY'
                 FROM yshop_store_shop s WHERE s.id=? AND s.status=1
                 """, orderId, quote.items().stream().mapToInt(StoreTableQuoteService.QuoteLine::quantity).sum(),
-                subtotal, total, fee, fee, delivery.address(), number.getId(), now, now, key, digest, key,
+                subtotal, total, fee, fee, delivery.address(), order.numberId(), now, now, key, digest, key,
                 delivery.destinationId(), delivery.distanceMeters(), request.shopId()) != 1) {
             throw exception(DELIVERY_UNAVAILABLE);
         }
-        saveSnapshots(orderId, quote, "Đã nhận đơn giao hàng mô phỏng", now);
-        return new CreatedOrder(orderId, number.getId(), "VND", total.toPlainString());
-    }
-
-    private void reserve(StoreTableQuoteService.Quote quote) {
-        quote.items().stream()
-                .sorted(Comparator.comparing(StoreTableQuoteService.QuoteLine::productId)
-                        .thenComparing(StoreTableQuoteService.QuoteLine::sku))
-                .forEach(line -> reserve(quote.shopId(), line));
-    }
-
-    private void saveSnapshots(String orderId, StoreTableQuoteService.Quote quote, String message, LocalDateTime now) {
-        Long id = jdbc.queryForObject("SELECT id FROM yshop_store_order WHERE order_id=? AND uid=0",
-                Long.class, orderId);
-        for (var line : quote.items()) {
-            jdbc.update("""
-                    INSERT INTO yshop_store_order_cart_info
-                        (oid, order_id, product_id, cart_info, title, number, price, spec)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    """, id, orderId, line.productId(), JsonUtils.toJsonString(line), line.name(),
-                    line.quantity(), new BigDecimal(line.unitPrice()), line.sku().replace(',', '|'));
-        }
-        jdbc.update("""
-                INSERT INTO yshop_store_order_status (oid, change_type, change_message, change_time)
-                VALUES (?, ?, ?, ?)
-                """, id, "create_order", message, now);
-    }
-
-    private void reserve(Long shopId, StoreTableQuoteService.QuoteLine line) {
-        var price = new BigDecimal(line.unitPrice());
-        // Món không có tùy chọn giữ giá và tồn kho trên dòng SKU giữ chỗ. Món không có dòng đó thì theo giá của món.
-        boolean plain = DefaultOption.matches(line.sku());
-        boolean priced = !plain || hasDefaultSku(jdbc, line.productId());
-        if (jdbc.update("""
-                UPDATE yshop_store_product
-                SET stock=stock-?, sales=sales+?
-                WHERE id=? AND shop_id=? AND deleted=b'0' AND is_show=1 AND stock>=?
-                      AND (? OR price=?)
-                """, line.quantity(), line.quantity(), line.productId(), shopId, line.quantity(),
-                priced, price) != 1) {
-            throw exception(CART_CHANGED, line.name());
-        }
-        if (priced && (plain ? jdbc.update("""
-                UPDATE yshop_store_product_attr_value
-                SET stock=stock-?, sales=sales+?
-                WHERE product_id=? AND stock>=? AND price=? AND
-                """ + DefaultOption.SKU_MATCH, line.quantity(), line.quantity(), line.productId(), line.quantity(), price)
-                : jdbc.update("""
-                UPDATE yshop_store_product_attr_value
-                SET stock=stock-?, sales=sales+?
-                WHERE product_id=? AND BINARY sku=BINARY ? AND stock>=? AND price=?
-                """, line.quantity(), line.quantity(), line.productId(), line.sku(), line.quantity(), price)) != 1) {
-            throw exception(CART_CHANGED, line.name());
-        }
-    }
-
-    /** Món có dòng SKU giữ chỗ, tức là món không có tùy chọn lưu qua trang quản trị. */
-    public static boolean hasDefaultSku(JdbcTemplate jdbc, Long productId) {
-        Integer rows = jdbc.queryForObject("SELECT COUNT(*) FROM yshop_store_product_attr_value WHERE product_id=? AND "
-                + DefaultOption.SKU_MATCH, Integer.class, productId);
-        return rows != null && rows > 0;
+        writer.saveSnapshots(orderId, quote, "Đã nhận đơn giao hàng mô phỏng", now);
+        return new CreatedOrder(orderId, order.numberId(), "VND", total.toPlainString());
     }
 
     public OrderReceipt getReceipt(AppGuestTableOrderController.ReceiptRequest request) {
@@ -251,9 +187,9 @@ public class GuestTableOrderService {
                 SELECT id, order_id, number_id, guest_table_label, currency, total_price, coupon_price, pay_price,
                        status, paid, refund_status
                 FROM yshop_store_order
-                WHERE order_id=? AND uid=0 AND guest_table_id IS NOT NULL AND guest_request_key=?
+                WHERE order_id=? AND uid=0 AND %s AND guest_request_key=?
                   AND COALESCE(is_system_del, 0)=0
-                """, (rs, row) -> new OrderReceipt(rs.getString("order_id"), rs.getLong("number_id"),
+                """.formatted(GuestOrderScope.QR), (rs, row) -> new OrderReceipt(rs.getString("order_id"), rs.getLong("number_id"),
                 rs.getString("guest_table_label"), rs.getString("currency"),
                 rs.getBigDecimal("total_price").toBigIntegerExact().toString(),
                 rs.getBigDecimal("coupon_price").toBigIntegerExact().toString(),

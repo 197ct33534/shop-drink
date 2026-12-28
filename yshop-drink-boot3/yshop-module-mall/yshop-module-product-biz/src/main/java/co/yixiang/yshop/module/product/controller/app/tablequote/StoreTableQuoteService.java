@@ -20,8 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -85,11 +87,22 @@ public class StoreTableQuoteService {
 
     @Transactional(readOnly = true)
     public Quote quoteShop(long shopId, List<AppStoreTableQuoteController.ItemRequest> items) {
+        return quoteShop(shopId, items, false);
+    }
+
+    /** Như {@link #quoteShop}, nhưng cùng một món và tùy chọn được tách dòng khi ghi chú khác nhau. */
+    @Transactional(readOnly = true)
+    public Quote quoteCounter(long shopId, List<AppStoreTableQuoteController.ItemRequest> items) {
+        return quoteShop(shopId, items, true);
+    }
+
+    private Quote quoteShop(long shopId, List<AppStoreTableQuoteController.ItemRequest> items, boolean splitByNote) {
         if (shopId > Integer.MAX_VALUE || !"VND".equals(catalogCurrency.forShop((int) shopId))) {
             throw exception(VND_REQUIRED);
         }
 
         Set<LineKey> seen = new HashSet<>();
+        Map<LineKey, Integer> requested = new HashMap<>();
         List<QuoteLine> lines = new ArrayList<>(items.size());
         BigDecimal total = BigDecimal.ZERO;
         for (var item : items) {
@@ -99,8 +112,10 @@ public class StoreTableQuoteService {
                     || !Integer.valueOf(1).equals(product.getIsShow())) {
                 throw exception(UNAVAILABLE);
             }
-            PriceSelection selection = priceFor(product, sku, item.quantity());
-            if (!seen.add(new LineKey(item.productId(), selection.sku()))) {
+            // Các dòng cùng món lấy chung một tồn kho, nên so tồn với tổng số ly đã gộp.
+            int quantity = requested.merge(new LineKey(item.productId(), sku, null), item.quantity(), Integer::sum);
+            PriceSelection selection = priceFor(product, sku, splitByNote ? quantity : item.quantity());
+            if (!seen.add(new LineKey(item.productId(), selection.sku(), splitByNote ? item.note() : null))) {
                 throw exception(DUPLICATE_LINE);
             }
             BigDecimal price = selection.price();
@@ -195,7 +210,7 @@ public class StoreTableQuoteService {
         }
     }
 
-    private record LineKey(Long productId, String sku) {}
+    private record LineKey(Long productId, String sku, String note) {}
 
     private record PriceSelection(String sku, BigDecimal price) {}
 

@@ -251,6 +251,10 @@ try {
     }
     Write-Host "Đang kiểm tra MySQL và schema $($config.DB_SCHEMA)..."
     $null = Invoke-DemoMySql $config $mysql -Query 'SELECT 1'
+    $classified = Invoke-DemoMySql $config $mysql -Query "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='yshop_store_order' AND COLUMN_NAME='order_source'"
+    if ([int]$classified -eq 0) {
+        throw "Schema $($config.DB_SCHEMA) thiếu cột phân loại đơn. Sao lưu rồi chạy yshop-drink-boot3\sql\pos-06-counter-order.sql, xem demo\README.md."
+    }
     $java = Find-DemoExecutable 'java.exe' $config.JAVA_EXE 'Cài JDK 17 hoặc điền JAVA_EXE.'
     $node = Find-DemoExecutable 'node.exe' '' 'Cần Node.js trong PATH.'
     if (!(Test-Path -LiteralPath (Join-Path $adminDir 'node_modules\vite\dist\node\index.js'))) {

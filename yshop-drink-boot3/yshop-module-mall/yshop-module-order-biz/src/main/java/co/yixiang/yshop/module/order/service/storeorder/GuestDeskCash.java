@@ -51,8 +51,7 @@ public class GuestDeskCash {
             throw exception(FORBIDDEN);
         }
 
-        String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key IS NOT NULL"
-                : "guest_table_id IS NOT NULL";
+        String scope = delivery ? GuestOrderScope.DELIVERY : GuestOrderScope.DESK;
         var orders = jdbc.query("""
                 SELECT pay_price, paid, status, refund_status
                 FROM yshop_store_order

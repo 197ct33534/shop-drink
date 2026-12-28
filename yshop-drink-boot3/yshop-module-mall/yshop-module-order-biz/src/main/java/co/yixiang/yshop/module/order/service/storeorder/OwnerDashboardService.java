@@ -22,11 +22,10 @@ public class OwnerDashboardService {
     private static final int REVENUE_DAYS = 7;
     private static final String PAID_ORDERS = """
             o.shop_id=? AND o.uid=0 AND o.currency='VND'
-            AND (o.guest_table_id IS NOT NULL OR
-                 (o.order_type='takeout' AND o.guest_delivery_request_key IS NOT NULL))
             AND COALESCE(o.is_system_del,0)=0 AND o.paid=1 AND o.status>=0 AND o.refund_status=0
             AND o.pay_time>=? AND o.pay_time<?
-            """;
+            AND (%s OR %s)
+            """.formatted(GuestOrderScope.DESK, GuestOrderScope.DELIVERY);
     private static final Sales NO_SALES = new Sales(0, 0, "0");
 
     private final JdbcTemplate jdbc;
@@ -102,9 +101,9 @@ public class OwnerDashboardService {
                 SELECT COUNT(CASE WHEN status=0 THEN 1 END) AS pending,
                        COUNT(CASE WHEN status=1 THEN 1 END) AS preparing
                 FROM yshop_store_order
-                WHERE shop_id=? AND uid=0 AND guest_table_id IS NOT NULL
+                WHERE shop_id=? AND uid=0 AND %s
                   AND COALESCE(is_system_del,0)=0 AND status IN (0,1)
-                """, (rs, row) -> new PrepQueue(rs.getLong("pending"), rs.getLong("preparing")), shopId);
+                """.formatted(GuestOrderScope.DESK), (rs, row) -> new PrepQueue(rs.getLong("pending"), rs.getLong("preparing")), shopId);
     }
 
     public record Dashboard(Sales today, Sales yesterday, List<RevenueDay> revenue, List<TopDrink> topToday,

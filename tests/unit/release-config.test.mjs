@@ -1,7 +1,7 @@
 // Cấu hình mặc định của bản phát hành: không mã OTP cố định, không địa chỉ máy lập trình, không máy chủ của bên khác.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 
@@ -9,6 +9,11 @@ test('Mã OTP mặc định là số ngẫu nhiên 6 chữ số', () => {
   const yaml = read('yshop-drink-boot3/yshop-server/src/main/resources/application.yaml')
   const [begin, end] = ['begin', 'end'].map(key => Number(yaml.match(new RegExp(`^\\s*${key}-code:\\s*(\\d+)`, 'm'))[1]))
   assert.deepEqual([begin, end], [100000, 999999])
+})
+
+test('Bộ cài quán mới chạy đủ các migration POS theo thứ tự', () => {
+  const files = readdirSync(new URL('../../yshop-drink-boot3/sql', import.meta.url)).filter(name => /^pos-\d+/.test(name)).sort()
+  assert.deepEqual(read('yshop-drink-boot3/script/install/install-new-shop.ps1').match(/pos-\d+[\w-]*\.sql/g), files)
 })
 
 test('Bản Admin production gọi API cùng tên miền', () => {

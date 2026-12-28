@@ -2,6 +2,7 @@ package co.yixiang.yshop.module.order.controller.app.tableorder;
 
 import cn.hutool.crypto.digest.DigestUtil;
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
+import co.yixiang.yshop.module.order.service.storeorder.GuestOrderScope;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -51,7 +52,7 @@ public class GuestTableVietQrService {
 
         String requestKey = DigestUtil.sha256Hex(request.requestId());
         String scope = delivery ? "order_type='takeout' AND guest_delivery_request_key=?"
-                : "guest_table_id IS NOT NULL AND guest_request_key=?";
+                : GuestOrderScope.QR + " AND guest_request_key=?";
         var orders = jdbc.query("""
                 SELECT id, shop_id, pay_price, paid, status
                 FROM yshop_store_order

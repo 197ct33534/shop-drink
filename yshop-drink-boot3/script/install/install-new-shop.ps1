@@ -38,6 +38,8 @@ $required = @(
     'pos-03-guest-cash.sql'
     'pos-04-guest-cancel.sql'
     'pos-05-guest-bank-transfer.sql'
+    'pos-06-counter-order.sql'
+    'pos-07-counter-permission.sql'
     'prn-03-guest-label-queue.sql'
     'prn-04-guest-label-attempt.sql'
     'loc-03-file-domain.sql'

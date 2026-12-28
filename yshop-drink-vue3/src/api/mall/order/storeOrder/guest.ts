@@ -29,8 +29,12 @@ export interface GuestDeskOrder {
   orderId: string
   numberId: number
   shopId: number
-  tableId: number
+  /** Trống với đơn mang đi. Khi đó `tableLabel` là "Mang đi". */
+  tableId: number | null
   tableLabel: string
+  /** Trống với đơn cũ chưa phân loại. */
+  orderSource?: 'QR' | 'COUNTER' | null
+  serviceMode?: 'DINE_IN' | 'PICKUP' | null
   currency: string
   total: string
   preparationStatus: GuestPreparationStatus

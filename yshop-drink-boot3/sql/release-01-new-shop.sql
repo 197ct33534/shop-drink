@@ -34,6 +34,7 @@ BEGIN
     UNION ALL SELECT 'pos-03-guest-cash.sql', 'yshop_store_guest_cash_ledger', 'event_key'
     UNION ALL SELECT 'pos-04-guest-cancel.sql', 'yshop_store_guest_cancel_log', 'refunded_amount'
     UNION ALL SELECT 'pos-05-guest-bank-transfer.sql', 'yshop_store_guest_cash_ledger', 'method'
+    UNION ALL SELECT 'pos-06-counter-order.sql', 'yshop_store_order', 'order_source'
     UNION ALL SELECT 'prn-03-guest-label-queue.sql', 'yshop_store_guest_label_job', 'cup_number'
     UNION ALL SELECT 'prn-04-guest-label-attempt.sql', 'yshop_store_guest_label_job', 'attempt'
   ) AS needed
@@ -437,7 +438,7 @@ UPDATE system_role SET name = 'Quản trị hệ thống', remark = 'Chủ quán
 INSERT INTO system_role (id, name, code, sort, data_scope, status, type, remark, creator, updater, tenant_id)
 VALUES
   (2, 'Quản lý chi nhánh', 'shop_manager', 2, 5, 0, 2, 'Đơn, thu tiền, pha chế, thực đơn, bàn và QR của một chi nhánh', '1', '1', 1),
-  (3, 'Thu ngân', 'shop_cashier', 3, 5, 0, 2, 'Thu tiền, hủy đơn và đối soát ca', '1', '1', 1),
+  (3, 'Thu ngân', 'shop_cashier', 3, 5, 0, 2, 'Tạo đơn tại quầy, thu tiền, hủy đơn và đối soát ca', '1', '1', 1),
   (4, 'Pha chế', 'shop_barista', 4, 5, 0, 2, 'Hàng đợi pha chế và tem từng ly', '1', '1', 1);
 
 DROP TEMPORARY TABLE IF EXISTS release_role_grant;
@@ -452,13 +453,14 @@ INSERT INTO release_role_grant (role_id, page) VALUES
   (4, 'StoreOrderWork');
 INSERT INTO release_role_grant (role_id, permission) VALUES
   (2, 'order:store-order:query'), (2, 'order:store-order:export'), (2, 'order:store-order:guest-prepare'),
-  (2, 'order:store-order:guest-cash'), (2, 'order:store-order:guest-cancel'),
+  (2, 'order:store-order:guest-cash'), (2, 'order:store-order:guest-cancel'), (2, 'order:store-order:counter-create'),
   (2, 'product:category:query'), (2, 'product:category:create'), (2, 'product:category:update'), (2, 'product:category:delete'),
   (2, 'shop:store-product:query'), (2, 'shop:store-product:create'), (2, 'shop:store-product:update'),
   (2, 'shop:store-product:delete'), (2, 'shop:store-product:export'),
   (2, 'shop:store-product-rule:query'), (2, 'shop:store-product-rule:create'), (2, 'shop:store-product-rule:update'),
   (2, 'store:shop:query'), (2, 'store:shop:update'),
   (3, 'order:store-order:query'), (3, 'order:store-order:guest-cash'), (3, 'order:store-order:guest-cancel'),
+  (3, 'order:store-order:counter-create'),
   (4, 'order:store-order:query'), (4, 'order:store-order:guest-prepare');
 
 -- Trang cần đủ thư mục cha để hiện trên thanh bên. Nút không kéo theo trang chứa nó.

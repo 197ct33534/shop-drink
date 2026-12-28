@@ -2,6 +2,7 @@ package co.yixiang.yshop.module.order.controller.app.tableorder;
 
 import cn.hutool.crypto.digest.DigestUtil;
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
+import co.yixiang.yshop.module.order.service.storeorder.GuestOrderScope;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -120,23 +121,15 @@ public class SimulatedVietQrWebhookService {
     }
 
     private Order lockOrder(long id) {
-        var order = jdbc.query("""
-                SELECT id, shop_id, paid, status, pay_price, refund_status, guest_table_id IS NULL AS delivery
+        return jdbc.query("""
+                SELECT id, shop_id, paid, status, pay_price, refund_status
                 FROM yshop_store_order WHERE id=? AND uid=0
-                  AND (guest_table_id IS NOT NULL OR order_type='takeout')
+                  AND (guest_table_id IS NOT NULL OR %s)
                   AND currency='VND' AND COALESCE(is_system_del,0)=0
                 FOR UPDATE
-                """, (rs, row) -> new Order(rs.getLong("id"), rs.getLong("shop_id"), rs.getBoolean("paid"),
-                rs.getInt("status"), rs.getBigDecimal("pay_price"), rs.getInt("refund_status"), rs.getBoolean("delivery")),
+                """.formatted(GuestOrderScope.DELIVERY), (rs, row) -> new Order(rs.getLong("id"), rs.getLong("shop_id"), rs.getBoolean("paid"),
+                rs.getInt("status"), rs.getBigDecimal("pay_price"), rs.getInt("refund_status")),
                 id).stream().findFirst().orElse(null);
-        if (order == null || !order.delivery()) {
-            return order;
-        }
-        // Table settlements never reference the delivery migration. Only actual delivery intents
-        // reach this check, after taking the order lock shared by both settlement methods.
-        return jdbc.queryForList("""
-                SELECT id FROM yshop_store_order WHERE id=? AND guest_delivery_request_key IS NOT NULL
-                """, Long.class, id).isEmpty() ? null : order;
     }
 
     private static String reviewReason(Order order, Intent intent, Event event,
@@ -182,8 +175,7 @@ public class SimulatedVietQrWebhookService {
         return value != null && pattern.matcher(value).matches();
     }
 
-    private record Order(long id, long shopId, boolean paid, int status, BigDecimal due, int refundStatus,
-                         boolean delivery) {}
+    private record Order(long id, long shopId, boolean paid, int status, BigDecimal due, int refundStatus) {}
     private record Intent(long shopId, String linkId, BigDecimal amount, String status, LocalDateTime createdAt) {}
     private record Event(String orderCode, String linkId, String reference, String receiver, String amount,
                          String currency) {}

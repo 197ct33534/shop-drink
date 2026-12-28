@@ -92,6 +92,8 @@ Luồng khách thành viên (đăng nhập SMS, ví, điểm) chưa mở bán. �
 
 ## Tiếp theo
 
+**[Lộ trình phát triển cho thị trường Việt Nam](ROADMAP.md)** chia công việc thành từng PR, kèm tiêu chí nghiệm thu. POS-06 và POS-07 đã xong. Tiếp theo là POS-08 để đưa đơn quầy qua pha chế, thu và hoàn tiền. Trong lúc làm POS, chuẩn bị tài khoản thanh toán, phương án hóa đơn điện tử và máy in thử.
+
 - Tích hợp môi trường thật của payOS cho VietQR động. Cần kênh nhận tiền đã xác thực của quán, webhook HTTPS và kiểm tra một giao dịch thật trước khi mở cho khách. [Môi trường thử payOS](https://payos.vn/docs/moi-truong-test/)
 - Sau đợt chạy thử tại quán, đánh giá nhu cầu MoMo và ZaloPay từ các yêu cầu thanh toán của khách. Chỉ mở từng ví sau khi kiểm tra một giao dịch thành công, đối soát và hoàn tiền.
 - In thử trên Xprinter thực tế khi có thiết bị.

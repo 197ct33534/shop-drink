@@ -53,6 +53,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON shop_drink.* TO 'shop_drink'@'127.0.0.1'
 | `YSHOP_GUEST_TABLE_ORDERS_ENABLED` | Có | `true` để khách gửi đơn từ QR bàn. |
 | `YSHOP_GUEST_PRINT_QUEUE_ENABLED` | Có | `true` để dùng tem từng ly. |
 | `VND_PILOT_SHOP_IDS` | Có | `*` cho mọi chi nhánh. Để trống thì khách không đặt món được. |
+| `YSHOP_COUNTER_ORDER_SHOP_IDS` | Không | Chi nhánh cho nhân viên tạo đơn tại quầy, ghi như `VND_PILOT_SHOP_IDS`. Để trống là tắt. Bản này mới có API, chưa có màn hình bán hàng. |
 | `YSHOP_LOG_FILE` | Nên đặt | Nơi ghi nhật ký, ví dụ `D:/shop-drink/logs/may-chu.log`. |
 | `YSHOP_PORT`, `YSHOP_BIND_ADDRESS` | Không | Mặc định `48081` và `127.0.0.1`. Giữ `127.0.0.1` để chỉ nginx trên cùng máy gọi vào. |
 | `YSHOP_REDIS_HOST`, `YSHOP_REDIS_PORT`, `YSHOP_REDIS_DATABASE` | Không | Mặc định `127.0.0.1`, `6379`, `0`. |
@@ -231,6 +232,23 @@ Khôi phục vào một cơ sở dữ liệu mới, không ghi đè bản đang 
 ```
 
 Sau đó dừng máy chủ, đổi tên cơ sở dữ liệu trong `YSHOP_DB_URL`, cấp quyền cho tài khoản `shop_drink` trên cơ sở dữ liệu mới, xóa bộ nhớ đệm bằng `redis-cli FLUSHDB` rồi khởi động lại. Kiểm tra số đơn và ảnh món trước khi bán tiếp. Thử khôi phục ít nhất một lần trước ngày khai trương.
+
+### Nâng cấp quán đang chạy
+
+Bộ cài ở mục 2 chỉ dành cho quán mới. Với quán đã có dữ liệu:
+
+1. Chọn lúc quán đóng cửa. Dừng máy chủ rồi chạy `sao-luu.ps1`.
+2. Chạy các tệp chưa áp dụng trong thư mục `sql` theo đúng thứ tự. Bản có phân loại đơn cần `pos-05-guest-bank-transfer.sql` rồi `pos-06-counter-order.sql`. Bản có API tạo đơn tại quầy cần thêm `pos-07-counter-permission.sql`, tệp này cấp quyền **Tạo đơn tại quầy** cho các vai trò đang được thu tiền. Cả ba tệp chạy lại được nhiều lần. Nhân viên đăng nhập lại để nhận quyền mới.
+
+   ```powershell
+   & "$bin\mysql.exe" --login-path=saoluu --default-character-set=utf8mb4 --execute="SOURCE D:/shop-drink/sql/pos-06-counter-order.sql" shop_drink
+   ```
+
+3. Thay `yshop-server.jar`, khởi động lại rồi so số đơn và tiền ca gần nhất với trước khi nâng cấp.
+
+Muốn dừng nhận đơn tại quầy ở một chi nhánh, bỏ mã chi nhánh khỏi `YSHOP_COUNTER_ORDER_SHOP_IDS` rồi khởi động lại. Các đơn đã nhận vẫn pha, thu và hủy được.
+
+Khi phải quay lại bản cũ, thay tệp jar và giữ nguyên các cột mới. Bản cũ không đọc được đơn mang đi. Lúc nâng cấp lại, chạy `pos-06-counter-order.sql` thêm một lần để phân loại các đơn bản cũ đã ghi.
 
 ## 8. Ngày đầu của chủ quán
 
