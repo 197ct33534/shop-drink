@@ -326,6 +326,12 @@ CROSS JOIN (
 ) steps
 ORDER BY j.id, steps.lag_seconds;
 
+-- Khách của các đơn mẫu đã về, nên bàn trống khi bắt đầu trình diễn. Đơn chưa giao hoặc chưa thu vẫn giữ bàn.
+UPDATE yshop_store_table
+SET cleared_order_id = (SELECT MAX(id) FROM yshop_store_order WHERE shop_id = 91001),
+    cleared_move_id = (SELECT MAX(id) FROM yshop_store_table_move_log)
+WHERE shop_id = 91001;
+
 COMMIT;
 DROP TEMPORARY TABLE demo02_owned_orders, demo02_tables, demo02_skus, demo02_choices, demo02_fixture_check,
   demo02_orders, demo02_cups, demo02_lines, demo02_totals, demo02_written;

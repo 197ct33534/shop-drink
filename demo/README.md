@@ -66,7 +66,7 @@ Các tệp này chạy lại được nhiều lần. Các khoản đã ghi trư�
 
 Dữ liệu của Tiệm Trà Nhà Gạo là hư cấu. Quán có 18 món thuộc 5 nhóm, trong đó có ba món đá xay mới gồm Matcha đá xay, Bánh quy kem đá xay và Sô-cô-la đá xay.
 
-Bật MySQL rồi chạy lệnh sau từ thư mục gốc để cập nhật doanh số 14 ngày tính đến hôm nay. Tùy chọn `-SalesOnly` giữ nguyên các dữ liệu khác.
+Bật MySQL rồi chạy lệnh sau từ thư mục gốc để cập nhật doanh số 14 ngày tính đến hôm nay. Tùy chọn `-SalesOnly` giữ nguyên các dữ liệu khác và đưa các bàn đã phục vụ xong về trạng thái trống.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo\reset-demo-data.ps1 -SalesOnly
