@@ -92,7 +92,7 @@ Luồng khách thành viên (đăng nhập SMS, ví, điểm) chưa mở bán. �
 
 ## Tiếp theo
 
-**[Lộ trình phát triển cho thị trường Việt Nam](ROADMAP.md)** chia công việc thành từng PR, kèm tiêu chí nghiệm thu. Mốc 1 đã xong: bán tại quầy, mang đi, phiếu tính tiền, mở và đóng ca. Mốc 2 đã xong phần mềm: sơ đồ bàn, chuyển, gộp, tách tiền, giờ bán, in cả đơn, [sao lưu và phục hồi](yshop-drink-boot3/script/ops/README.md). Còn chờ thử máy in thật và chạy thử tại quán. Trong lúc làm POS, chuẩn bị tài khoản thanh toán, phương án hóa đơn điện tử và máy in thử.
+**[Lộ trình phát triển cho thị trường Việt Nam](ROADMAP.md)** chia công việc thành từng PR, kèm tiêu chí nghiệm thu. Mốc 1 đã xong: bán tại quầy, mang đi, phiếu tính tiền, mở và đóng ca. Mốc 2 đã xong phần mềm: sơ đồ bàn, chuyển, gộp, tách tiền, giờ bán, in cả đơn, [sao lưu và phục hồi](yshop-drink-boot3/script/ops/README.md). Mốc 3 đã xong phần mềm của chính sách quán, VietQR qua payOS, đối soát, hoàn tiền từng món, phiếu theo khách và cả bàn. Còn chờ bên ngoài: thử payOS bằng tiền thật, chọn nhà cung cấp hóa đơn điện tử, thử máy in thật và chạy thử tại quán.
 
 - Nghiệm thu payOS bằng giao dịch thật theo [hướng dẫn](yshop-drink-boot3/script/install/payos.md). Phần mềm đã xong. Cần kênh nhận tiền đã xác thực của quán, webhook HTTPS và kiểm tra một giao dịch thật trước khi mở cho khách. [Môi trường thử payOS](https://payos.vn/docs/moi-truong-test/)
 - Sau đợt chạy thử tại quán, đánh giá nhu cầu MoMo và ZaloPay từ các yêu cầu thanh toán của khách. Chỉ mở từng ví sau khi kiểm tra một giao dịch thành công, đối soát và hoàn tiền.

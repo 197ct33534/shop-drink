@@ -319,12 +319,12 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
     <article class="stop stop-wide">
       <div>
         <h3>Cuối ca, đếm két rồi so một con số</h3>
-        <p>Chọn giờ bàn giao là thấy tiền mặt đã thu, đã hoàn và thực thu của chi nhánh. Khoản khách chuyển vào tài khoản của quán có dòng riêng, nên số tiền mặt thực thu đem so thẳng với tiền bán hàng trong két. Số này chỉ gồm các đơn gọi qua mã QR; đơn nhân viên nhận ngoài luồng QR thì quán cộng riêng.</p>
+        <p>Đầu ca, thu ngân nhập số tiền lẻ có sẵn. Tiền mặt thu, hoàn và chi vặt như mua đá được cộng trừ dần, nên lúc đóng ca chỉ cần đếm két rồi so với một con số. Tiền khách chuyển khoản có dòng riêng, không làm lệch két. Số này gồm cả đơn khách quét QR và đơn nhân viên nhập tại quầy.</p>
         <p class="note">Giao diện thật, số liệu là ví dụ.</p>
       </div>
       <picture>
-        <source media="(max-width:680px)" srcset="/gioi-thieu/doi-soat-nho.webp" width="780" height="2076">
-        <img class="screen" src="/gioi-thieu/doi-soat.webp" loading="lazy" width="2000" height="1132" alt="Màn hình đối soát ca: tiền mặt đã thu 2.180.000 đồng, đã hoàn 40.000 đồng, thực thu 2.140.000 đồng. Chuyển khoản đã nhận 1.265.000 đồng, đã hoàn 35.000 đồng">
+        <source media="(max-width:680px)" srcset="/gioi-thieu/doi-soat-nho.webp" width="780" height="1958">
+        <img class="screen" src="/gioi-thieu/doi-soat.webp" loading="lazy" width="2000" height="1171" alt="Màn hình ca bán hàng: tiền đầu ca 500.000 đồng, đã thu 2.575.000 đồng, đã hoàn 39.000 đồng, chi mua đá 35.000 đồng, tiền phải có trong két 3.001.000 đồng">
       </picture>
     </article>
 
@@ -348,13 +348,13 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
         <div>
           <h3>Dùng được ngay</h3>
           <ul class="two">
-            <li>Thực đơn QR theo từng bàn</li><li>Tự sửa món, giá, topping và ẩn món</li><li>Tự thêm bàn, in mã QR</li><li>Cỡ ly, đường, đá, topping, ghi chú</li><li>Bán tại quầy và mang đi</li><li>Sơ đồ bàn, chuyển bàn, gộp bàn</li><li>Tách tiền theo món</li><li>Giờ bán, tạm ngừng nhận đơn QR</li><li>Hàng chờ pha chế</li><li>Tem PDF cho từng ly</li><li>Ghi nhận tiền mặt, chuyển khoản</li><li>Hủy đơn và ghi hoàn tiền</li><li>Phiếu tính tiền giấy 58 và 80 mm</li><li>Mở ca, đóng ca, đếm két</li><li>Doanh thu trong ngày, món bán chạy</li><li>Xuất đơn ra Excel</li><li>Quyền riêng cho thu ngân, pha chế</li>
+            <li>Thực đơn QR theo từng bàn</li><li>Tự sửa món, giá, topping và ẩn món</li><li>Tự thêm bàn, in mã QR</li><li>Cỡ ly, đường, đá, topping, ghi chú</li><li>Bán tại quầy và mang đi</li><li>Sơ đồ bàn, chuyển bàn, gộp bàn</li><li>Tách tiền theo món</li><li>Giờ bán, tạm ngừng nhận đơn QR</li><li>Hàng chờ pha chế</li><li>Tem PDF cho từng ly</li><li>Ghi nhận tiền mặt, chuyển khoản</li><li>Hoàn tiền từng món</li><li>Hủy đơn và ghi hoàn tiền</li><li>Phiếu tính tiền giấy 58 và 80 mm</li><li>Phiếu riêng từng khách, phiếu gộp cả bàn</li><li>Mở ca, đóng ca, đếm két</li><li>Doanh thu trong ngày, món bán chạy</li><li>Xuất đơn ra Excel</li><li>Quyền riêng cho thu ngân, pha chế</li>
           </ul>
         </div>
         <div class="later">
           <h3>Đang chuẩn bị</h3>
           <ul>
-            <li>Chuyển khoản VietQR tự xác nhận</li><li>In thẳng ra máy in tem, máy in phiếu</li><li>Giao hàng theo địa chỉ thật</li>
+            <li>VietQR tự xác nhận qua payOS, chờ thử bằng tiền thật</li><li>In thẳng ra máy in tem, máy in phiếu</li><li>Giao hàng theo địa chỉ thật</li>
           </ul>
           <h3>Chưa có</h3>
           <ul>
@@ -396,16 +396,18 @@ details p { max-width:60ch; padding-bottom:20px; color:var(--sd-ink-2); }
     <h2>Chủ quán hay hỏi</h2>
     <div class="ask-grid">
       <div>
-        <details open><summary>Khách chuyển khoản được không?</summary><p>Được. Khách chuyển vào tài khoản của quán, thu ngân xem tiền vào trong ứng dụng ngân hàng rồi bấm “Đã nhận chuyển khoản” ở đúng đơn. Cuối ca, khoản này nằm riêng với tiền mặt nên két không bị lệch. Shop Drink chưa tự kiểm tra với ngân hàng. VietQR tự xác nhận sẽ mở sau khi kiểm tra giao dịch thật với tài khoản nhận tiền của quán, nên hiện chưa có ngày hẹn.</p></details>
+        <details open><summary>Khách chuyển khoản được không?</summary><p>Được. Khách chuyển vào tài khoản của quán, thu ngân xem tiền vào trong ứng dụng ngân hàng rồi bấm “Đã nhận chuyển khoản” ở đúng đơn. Cuối ca, khoản này nằm riêng với tiền mặt nên két không bị lệch. Phần VietQR tự xác nhận qua payOS đã viết xong nhưng chưa chạy với tiền thật. Khi quán có tài khoản payOS, mình cùng thử một giao dịch nhỏ, khớp rồi mới mở cho khách.</p></details>
         <details><summary>Quán tự thêm topping được không?</summary><p>Được, và sửa theo từng món. Mở món trong thực đơn, thêm topping rồi đặt giá và số lượng còn bán cho lựa chọn mới. Các lựa chọn cũ giữ nguyên giá. Mỗi lựa chọn có số lượng còn bán riêng, bán hết thì khách không chọn được cho tới khi quán nhập thêm. Nếu một topping dùng ở nhiều món thì cần sửa ở từng món đó.</p></details>
-        <details><summary>Khách chuyển bàn hoặc ngồi gộp thì sao?</summary><p>Thu ngân mở sơ đồ bàn rồi chuyển hoặc gộp bàn, sau đó thu chung một lần hoặc thu từng đơn. Khách đổi chỗ thì quét mã ở bàn mới cho lần gọi sau.</p></details>
-        <details><summary>Dữ liệu của quán được giữ thế nào?</summary><p>Khách gọi tại bàn không phải để lại tên hay số điện thoại. Nhân viên chỉ xem được chi nhánh mình được giao. Chủ quán tự xuất được đơn gọi bằng QR ra Excel, theo từng chi nhánh hoặc từng bàn. Tài khoản chưa được cấp quyền thì không xuất được. <span data-policy></span></p></details>
+        <details><summary>Khách chuyển bàn hoặc ngồi gộp thì sao?</summary><p>Thu ngân mở sơ đồ bàn rồi chuyển hoặc gộp bàn, sau đó thu chung một lần, thu từng đơn, hoặc tách tiền cho từng khách và in phiếu riêng. Khách đổi chỗ thì quét mã ở bàn mới cho lần gọi sau.</p></details>
+        <details><summary>Khách trả lại một ly, hoặc món vừa hết thì sao?</summary><p>Thu ngân bấm “Hoàn món”, chọn đúng ly và ghi cách đã trả tiền. Các ly còn lại của đơn giữ nguyên, khoản hoàn được trừ vào ca đang mở. Phần mềm chỉ ghi sổ, nhân viên tự đưa hoặc chuyển tiền cho khách.</p></details>
+        <details><summary>Dữ liệu của quán được giữ thế nào?</summary><p>Khách gọi tại bàn không phải để lại tên hay số điện thoại. Nhân viên chỉ xem được chi nhánh mình được giao. Chủ quán tự xuất được đơn ra Excel, cả đơn khách quét QR và đơn nhân viên nhập, theo từng chi nhánh hoặc từng bàn. Tài khoản chưa được cấp quyền thì không xuất được. <span data-policy></span></p></details>
       </div>
       <div>
         <details><summary>Quán đang dùng phần mềm bán hàng khác thì sao?</summary><p>Quán giữ quy trình cũ và thử gọi món bằng QR ở vài bàn trước. Hai bên chưa đồng bộ với nhau, nên số liệu cần đối chiếu tay trong lúc thử.</p></details>
-        <details><summary>Khách lớn tuổi không quen quét mã?</summary><p>Nhân viên vẫn nhận món như thường. Mã QR dành cho khách muốn tự gọi, để quầy bớt việc vào giờ đông.</p></details>
+        <details><summary>Khách lớn tuổi không quen quét mã?</summary><p>Nhân viên nhập đơn ngay tại quầy, cho khách ngồi bàn hoặc mang đi. Đơn đó vào cùng hàng chờ pha chế và cùng ca với đơn quét mã. Mã QR dành cho khách muốn tự gọi, để quầy bớt việc vào giờ đông.</p></details>
         <details><summary>Mạng quán yếu có dùng được không?</summary><p>Gửi đơn cần có mạng. Trước khi chạy thử, mình kiểm tra bằng điện thoại ở bàn xa quầy nhất, đúng giờ đông.</p></details>
-        <details><summary>Máy in tem của quán có in được không?</summary><p>Hiện tem được in qua hộp thoại in của trình duyệt. Bạn gửi model máy và khổ giấy để mình in thử tại quầy trước khi chốt.</p></details>
+        <details><summary>Có xuất hóa đơn điện tử không?</summary><p>Chưa. Phiếu in từ Shop Drink là phiếu tính tiền, không phải hóa đơn điện tử. Quán tiếp tục lập hóa đơn bằng phần mềm đang dùng.</p></details>
+        <details><summary>Máy in của quán có in được không?</summary><p>Hiện tem và phiếu được in qua hộp thoại in của trình duyệt. Bạn gửi model máy và khổ giấy để mình in thử tại quầy trước khi chốt.</p></details>
       </div>
     </div>
   </section>
