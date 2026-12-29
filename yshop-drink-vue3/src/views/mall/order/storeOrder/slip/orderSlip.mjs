@@ -51,6 +51,10 @@ export function renderOrderSlip(slip, paper) {
   const payments = (slip.payments ?? []).map((payment) =>
     row(`Lần ${payment.seq} · ${METHODS[payment.paymentMethod] ?? 'Khác'}`, money(payment.amount)) +
     (payment.tendered ? `<div>Khách đưa ${money(payment.tendered)}, thối ${money(payment.change ?? '0')}</div>` : '')).join('')
+  // Các lần hoàn từng món. Khoản hoàn khi hủy đơn đã nằm ở dòng trạng thái đầu phiếu.
+  const refunds = (slip.refunds ?? []).map((refund) =>
+    row(`Đã hoàn · ${METHODS[refund.paymentMethod] ?? 'Khác'}`, '-' + money(refund.amount)) +
+    `<div>${refund.items.map((item) => `${item.quantity} x ${escapeHtml(item.name)}`).join(', ')}</div>`).join('')
   const method = !payments && slip.paymentMethod ? METHODS[slip.paymentMethod] ?? 'Khác' : ''
   return `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><title>Phiếu đơn ${slip.numberId}</title><style>
@@ -86,6 +90,8 @@ footer { margin-top: 3mm; font-size: 0.88em }
   ${payments}
   ${slip.kind === 'PARTIAL' ? row('Đã thu', money(slip.collected ?? '0')) + row('Còn phải trả', money(slip.remaining ?? slip.total) + ' ₫', 'total') : ''}
   ${slip.tendered ? row('Khách đưa', money(slip.tendered)) + row('Tiền thối', money(slip.change ?? '0')) : ''}
+  ${refunds}
+  ${refunds && slip.kind === 'PAID' ? row('Còn lại sau khi hoàn', money(String(BigInt(slip.total) - BigInt(slip.refunded ?? '0'))) + ' ₫', 'total') : ''}
 </section>
 <footer>
   <div>Mã đơn ${escapeHtml(slip.orderId)}</div>

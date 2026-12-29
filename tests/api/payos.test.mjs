@@ -418,3 +418,13 @@ test('Tìm đơn nhận tiền theo số gọi món, bỏ đơn đã thu và đ�
   const find = async number => check(await get(REVIEW + '/payable', { number })).map(({ id }) => id); assert.deepEqual(await find(open.data.numberId), [open.id]); for (const each of [done, free]) assert.ok(!(await find(each.data.numberId)).includes(each.id))
   assert.ok((await find('')).includes(open.id)); check(await get(REVIEW + '/payable', { number: "1' OR 1" }), 400); check(await get(REVIEW + '/payable', {}, barista), 403)
 })
+
+test('Mã tạo dở quá một giờ được dọn, mã khách vừa bấm lấy thì giữ', async () => {
+  const [old, fresh] = [await order(), await order()].map(made => { const code = 900000000000000 + made.id * 1000 + Math.floor(Math.random() * 1000); return { made, code } })
+  for (const [item, minutes] of [[old, 61], [fresh, 0]]) sql(`INSERT INTO yshop_store_payos_link (order_code,order_id,shop_id,amount,created_at,expires_at,next_check_at)
+    VALUES (${item.code},${item.made.id},${SHOP},60000,NOW()-INTERVAL ${minutes} MINUTE,NOW()+INTERVAL 15 MINUTE,NOW()+INTERVAL 1 MINUTE)`)
+  const state = item => sql(`SELECT status,next_check_at IS NULL FROM yshop_store_payos_link WHERE order_code=${item.code}`)[0]
+  for (let turn = 0; turn < 40 && state(old)[0] === 'CREATING'; turn++) await new Promise(done => setTimeout(done, 200))
+  assert.deepEqual([state(old), state(fresh)], [['CLOSED', '1'], ['CREATING', '0']])
+  sql(`DELETE FROM yshop_store_payos_link WHERE order_code=${fresh.code}`)
+})

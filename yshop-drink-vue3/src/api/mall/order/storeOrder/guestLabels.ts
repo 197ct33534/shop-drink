@@ -6,6 +6,8 @@ export interface GuestLabelJob extends CupLabel {
   orderId: string | number
   status: GuestLabelStatus
   attempt: number
+  /** Số tem đơn còn lại. Ít hơn `totalCups` in trên tem khi có ly đã hoàn. */
+  labelCount: number
 }
 
 export type GuestLabelStatus = 'PENDING' | 'UNKNOWN' | 'PRINTED' | 'FAILED'

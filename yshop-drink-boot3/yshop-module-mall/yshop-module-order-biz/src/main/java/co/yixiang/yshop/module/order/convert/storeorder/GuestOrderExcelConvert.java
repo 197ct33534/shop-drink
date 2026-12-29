@@ -19,6 +19,7 @@ public final class GuestOrderExcelConvert {
     public static GuestDeskOrderExcelVO desk(ExportOrder order) {
         var row = atDesk(new GuestDeskOrderExcelVO(), order);
         row.setTableLabel(order.tableLabel());
+        row.setRefunded(order.refunded().signum() > 0 ? order.refunded() : null);
         return row;
     }
 
@@ -67,7 +68,7 @@ public final class GuestOrderExcelConvert {
         row.setQuantity(order.items().stream().mapToInt(QueueItem::quantity).sum());
         row.setTotal(order.total());
         row.setPaymentStatus(switch (order.paymentStatus()) {
-            case "PAID" -> "Đã thanh toán";
+            case "PAID" -> order.refunded().signum() > 0 ? "Đã hoàn một phần" : "Đã thanh toán";
             case "PARTIALLY_PAID" -> "Đã thu một phần";
             case "REFUNDED" -> "Đã hoàn tiền";
             case "REFUND_REVIEW" -> PayTypeEnum.VIETQR_SIMULATED.getValue().equals(order.paymentMethod())
@@ -105,6 +106,7 @@ public final class GuestOrderExcelConvert {
     private static String describe(QueueItem item) {
         String options = item.options().isEmpty() ? "" : " (" + String.join(" · ", item.options()) + ")";
         String note = item.note() == null || item.note().isBlank() ? "" : ". Ghi chú: " + item.note();
-        return item.quantity() + " × " + item.title() + options + note;
+        String returned = item.returned() == null ? "" : ". Đã hoàn " + item.returned() + " ly";
+        return item.quantity() + " × " + item.title() + options + note + returned;
     }
 }

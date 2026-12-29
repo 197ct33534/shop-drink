@@ -203,7 +203,7 @@ public class GuestTableOrderService {
         String key = receiptKey(request);
         return jdbc.query("""
                 SELECT id, shop_id, order_id, number_id, guest_table_label, currency, total_price, coupon_price, pay_price,
-                       collected_price, status, paid, refund_status, guest_policy_id
+                       collected_price, refund_price, status, paid, refund_status, guest_policy_id
                 FROM yshop_store_order
                 WHERE order_id=? AND uid=0 AND %s AND guest_request_key=?
                   AND COALESCE(is_system_del, 0)=0
@@ -218,6 +218,8 @@ public class GuestTableOrderService {
                 preparationStatus(rs.getInt("status")),
                 payment, snapshots(rs.getLong("id")), !"PARTIALLY_PAID".equals(payment) ? null
                         : rs.getBigDecimal("pay_price").subtract(collected).toBigIntegerExact().toString(),
+                rs.getBigDecimal("refund_price").signum() == 0 ? null
+                        : rs.getBigDecimal("refund_price").toBigIntegerExact().toString(),
                 rs.getObject("guest_policy_id", Long.class), transferQr.mode(rs.getLong("shop_id")));
         }, request.orderId(), key)
                 .stream().findFirst().orElseThrow(() -> exception(RECEIPT_UNAVAILABLE));
@@ -246,14 +248,16 @@ public class GuestTableOrderService {
     /** Lines saved with the order, so a receipt keeps its content after the catalog changes. */
     private List<ReceiptLine> snapshots(long orderId) {
         return jdbc.query("""
-                SELECT title, number, price, cart_info FROM yshop_store_order_cart_info WHERE oid=? ORDER BY id
-                """, (rs, row) -> {
+                SELECT i.title, i.number, i.price, i.cart_info, %s AS returned
+                FROM yshop_store_order_cart_info i WHERE i.oid=? ORDER BY i.id
+                """.formatted(GuestOrderScope.RETURNED_CUPS), (rs, row) -> {
             var line = JsonUtils.parseObject(rs.getString("cart_info"), StoreTableQuoteService.QuoteLine.class);
             var price = rs.getBigDecimal("price").toBigIntegerExact();
             int quantity = rs.getInt("number");
             var options = line == null ? List.<String>of() : line.optionLabels();
             return new ReceiptLine(rs.getString("title"), quantity, options, line == null ? null : line.note(),
-                    price.toString(), price.multiply(BigInteger.valueOf(quantity)).toString());
+                    price.toString(), price.multiply(BigInteger.valueOf(quantity)).toString(),
+                    rs.getInt("returned") == 0 ? null : rs.getInt("returned"));
         }, orderId);
     }
 
@@ -294,18 +298,20 @@ public class GuestTableOrderService {
     public record CreatedTableOrder(String orderId, Long numberId, String currency, String subtotal,
                                     String discount, String total) {}
 
-    /** {@code remaining} chỉ có khi đơn đã thu một phần. {@code policyId} là bản chính sách khách đã đồng ý.
+    /** {@code remaining} chỉ có khi đơn đã thu một phần. {@code refunded} là tổng quán đã trả lại, chỉ có khi đã hoàn. {@code policyId} là bản chính sách khách đã đồng ý.
      * {@code transferQr} là payos hoặc simulated khi khách tự lấy được mã VietQR cho đơn. */
     public record OrderReceipt(String orderId, Long numberId, String tableLabel, String currency, String subtotal,
                                String discount, String total,
                                String preparationStatus, String paymentStatus, List<ReceiptLine> items,
                                @JsonInclude(JsonInclude.Include.NON_NULL) String remaining,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) String refunded,
                                @JsonInclude(JsonInclude.Include.NON_NULL) Long policyId,
                                @JsonInclude(JsonInclude.Include.NON_NULL) String transferQr) {}
 
     public record ReceiptLine(String name, int quantity, List<String> options,
                               @JsonInclude(JsonInclude.Include.NON_NULL) String note,
-                              String unitPrice, String lineTotal) {}
+                              String unitPrice, String lineTotal,
+                              @JsonInclude(JsonInclude.Include.NON_NULL) Integer returned) {}
 
     public record DeliveryCart(Integer shopId, String destinationId, long distanceMeters, String currency,
                                List<StoreTableQuoteService.QuoteLine> items, String subtotal, String deliveryFee,

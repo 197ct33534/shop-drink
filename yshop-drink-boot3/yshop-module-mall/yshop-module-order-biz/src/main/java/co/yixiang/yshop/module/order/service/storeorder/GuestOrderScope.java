@@ -22,16 +22,30 @@ public final class GuestOrderScope {
     /** Lọc theo bàn đang phục vụ, nhận mã bàn hai lần. Viết tách hai vế để dùng được chỉ mục của từng cột. */
     static final String AT_TABLE = "(serving_table_id=? OR (serving_table_id IS NULL AND guest_table_id=?))";
 
+    /** Số ly đã hoàn của dòng món {@code i} trong yshop_store_order_cart_info. */
+    public static final String RETURNED_CUPS = "(SELECT COALESCE(SUM(returned.quantity),0) FROM yshop_store_order_refund_item returned"
+            + " WHERE returned.order_id=i.oid AND returned.line_id=i.id)";
+
     private static final String PICKUP_LABEL = "Mang đi";
 
     private GuestOrderScope() {}
 
     /**
-     * Hai cột {@code refund_method}, {@code refund_time} lấy từ sổ quầy, trống khi chưa hoàn. Đơn thu nhiều lần có thể có nhiều
-     * khoản hoàn, luôn được ghi cùng lúc.
+     * Hai cột {@code refund_method}, {@code refund_time} lấy từ sổ quầy, trống khi chưa hoàn. Gồm cả các lần hoàn từng món, khi đó
+     * giờ là của lần cuối.
      */
     static String refund(String orderId) {
-        String from = " FROM yshop_store_guest_cash_ledger refunds WHERE refunds.order_id=" + orderId + " AND refunds.event_type='REFUND')";
+        return refund(orderId, "");
+    }
+
+    /** Như {@link #refund}, chỉ tính khoản hoàn khi hủy đơn. */
+    static String cancelRefund(String orderId) {
+        return refund(orderId, " AND refunds.event_key NOT LIKE '" + GuestDeskCancellation.RETURN_KEY + "%'");
+    }
+
+    private static String refund(String orderId, String filter) {
+        String from = " FROM yshop_store_guest_cash_ledger refunds WHERE refunds.order_id=" + orderId + " AND refunds.event_type='REFUND'"
+                + filter + ")";
         return "(SELECT IF(COUNT(DISTINCT refunds.method)>1, 'mixed', MAX(refunds.method))" + from + " AS refund_method,"
                 + " (SELECT MAX(refunds.occurred_at)" + from + " AS refund_time";
     }

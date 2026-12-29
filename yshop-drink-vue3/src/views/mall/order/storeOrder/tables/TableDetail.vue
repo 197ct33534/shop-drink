@@ -39,6 +39,7 @@
                     {{ item.quantity }} × {{ item.title }}
                     <span v-if="item.options.length" class="desk-subtle">{{ item.options.join(' · ') }}</span>
                     <span v-if="item.note" class="desk-subtle">Ghi chú: {{ item.note }}</span>
+                    <span v-if="item.returned" class="desk-subtle">Đã hoàn {{ item.returned }} ly</span>
                   </li>
                 </ul>
                 <div class="table-order__badges">
@@ -52,9 +53,11 @@
                 <span v-if="order.paymentStatus === 'PARTIALLY_PAID'" class="desk-subtle">
                   Đã thu {{ formatMoney(order.collected, 'VND') }} · còn {{ formatMoney(order.remaining, 'VND') }}
                 </span>
+                <span v-if="order.refunded" class="desk-subtle">Đã hoàn {{ formatMoney(order.refunded, 'VND') }}</span>
                 <el-button v-if="splitOf(order)" link type="primary" :disabled="saving" @click="openSplit(order)">
                   {{ splitOf(order) === 'split' ? 'Tách tiền' : 'Các lần thu' }}
                 </el-button>
+                <el-button v-if="canRefund && canReturnItems(order)" link type="primary" :disabled="saving" @click="openReturn(order)">Hoàn món</el-button>
                 <PrintSlipButton v-if="canManage" link :order-id="order.id" :shop-id="order.shopId" />
               </div>
             </li>
@@ -137,6 +140,7 @@
     </el-dialog>
 
     <SplitPaymentDialog v-model="splitDialog" :order="splitOrder" @changed="afterSplit" />
+    <PartialRefundDialog v-model="returnDialog" :order="returnOrder" @changed="afterSplit" />
     <CollectCashDialog v-model="cashDialog" :group="cashGroup" :save="saveCash" />
   </div>
 </template>
@@ -158,6 +162,8 @@ import CollectCashDialog from '../guestDesk/CollectCashDialog.vue'
 import DeskBadge from '../guestDesk/DeskBadge.vue'
 import DeskEmpty from '../guestDesk/DeskEmpty.vue'
 import { movedFrom, paymentLabel, paymentTone, preparationTone, sourceLabels } from '../guestDesk/status'
+import PartialRefundDialog from '../refund/PartialRefundDialog.vue'
+import { canReturnItems } from '../refund/partialRefund.mjs'
 import PrintSlipButton from '../slip/PrintSlipButton.vue'
 import SplitPaymentDialog from '../split/SplitPaymentDialog.vue'
 import { useSplitShops } from '../split/useSplitShops'
@@ -169,6 +175,7 @@ const emit = defineEmits<{ changed: []; sell: [table: { tableId: number; label: 
 const visible = defineModel<boolean>({ required: true })
 const message = useMessage()
 const canManage = checkPermi(['order:store-order:guest-cash'])
+const canRefund = checkPermi(['order:store-order:guest-cancel'])
 const preparationLabels = {
   PENDING: 'Chờ pha chế',
   PREPARING: 'Đang pha chế',
@@ -186,6 +193,8 @@ const moveDialog = ref(false)
 const { splitOf } = useSplitShops()
 const splitDialog = ref(false)
 const splitOrder = ref<DeskTableDetail['orders'][number]>()
+const returnDialog = ref(false)
+const returnOrder = ref<DeskTableDetail['orders'][number]>()
 const targetId = ref<number>()
 const ids = requestIds(newRequestId)
 let latestRequest = 0
@@ -204,7 +213,7 @@ const target = computed(() => targets.value.find(({ id }) => id === targetId.val
 const merging = computed(() => !!target.value && target.value.state !== 'EMPTY')
 const numberOf = (orderId: number) => detail.value?.orders.find(({ id }) => id === orderId)?.numberId ?? orderId
 
-const isBusy = () => saving.value || loading.value || cashDialog.value || splitDialog.value || moveDialog.value
+const isBusy = () => saving.value || loading.value || cashDialog.value || splitDialog.value || returnDialog.value || moveDialog.value
 
 const refresh = async (quiet = false) => {
   const { shopId, tableId } = props
@@ -298,6 +307,10 @@ const collectTransfer = async () => {
 const openSplit = (order: DeskTableDetail['orders'][number]) => {
   splitOrder.value = order
   splitDialog.value = true
+}
+const openReturn = (order: DeskTableDetail['orders'][number]) => {
+  returnOrder.value = order
+  returnDialog.value = true
 }
 const afterSplit = () => {
   emit('changed')

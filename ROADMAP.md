@@ -177,8 +177,16 @@ Mở ca với **500.000 ₫** trong két. Không có thu chi khác. Dùng giá k
   - **Đối soát payOS theo ngày** cho thấy tiền nhận được đã đi đâu, để so với sao kê. Màn đóng ca nhắc khoản chưa xử lý và mã khách đang mở. Tiền báo muộn không đổi ca đã chốt.
   - 39 test payOS, gồm báo lặp, sai tiền, chuyển sau khi hủy, đã thu tiền mặt, báo sau khi chốt ca và xử lý cùng lúc. Rà soát độc lập tìm ra 9 điểm, đã sửa hết.
   - Quán cũ chạy `pay-06-vietqr-reconcile.sql` sau `pay-05-payos.sql`.
+  - Sửa ngày 29/12/2026: lượt dọn mã chạy nền có thể khóa chéo với khách đang lấy mã, làm khách thấy lỗi hệ thống.
   - **Còn chờ:** một buổi thử bằng tiền thật theo mục 4 của [hướng dẫn payOS](yshop-drink-boot3/script/install/payos.md), so tiền vào, tiền hoàn và sổ ca với quán.
-- [ ] **BAN-04 · Hoàn một phần.** Hoàn theo món hoặc theo lần thu, không phải hủy cả đơn. Tổng hoàn không vượt số đã thu, ca đã đóng không đổi số. Làm trước hoặc cùng HĐ-02 vì hoàn một phần kéo theo điều chỉnh hóa đơn.
+- [x] **BAN-04 · Hoàn một phần.** Hoàn theo món hoặc theo lần thu, không phải hủy cả đơn. Tổng hoàn không vượt số đã thu, ca đã đóng không đổi số. Làm trước hoặc cùng HĐ-02 vì hoàn một phần kéo theo điều chỉnh hóa đơn.
+  **Kết quả 29/12/2026: xong.**
+  - Nút **Hoàn món** trong **Lịch sử đơn** và **Sơ đồ bàn**: chọn số ly, cách đã trả tiền và lý do. Đơn vẫn còn hiệu lực với các ly còn lại. Đơn tách tiền thì chọn lần thu của khách đó, nên khách nhận lại đúng số mình đã trả.
+  - Tổng hoàn không vượt số đã thu. Hủy đơn sau đó chỉ trả phần chưa hoàn. Khoản hoàn tính vào ca đang mở, ca đã đóng không đổi số.
+  - Ly hoàn trước khi pha được trả tồn và không còn trong số phải pha. Tem chưa in của ly đó bị bỏ. Phiếu, biên nhận của khách, Excel và tổng quan đều ghi phần đã hoàn.
+  - Áp dụng cho đơn đã thu đủ tại quầy. Đơn thu dở, đơn VietQR mô phỏng và đơn giao hàng mô phỏng chưa hoàn từng món được. Hệ thống chỉ ghi sổ, không tự chuyển tiền.
+  - 16 test hoàn món, gồm gửi lặp, hai người cùng hoàn, hoàn đúng lúc hủy đơn hoặc đóng ca, giảm giá lẻ đồng. Rà soát độc lập tìm ra 5 điểm, đã sửa hết.
+  - Quán cũ chạy `ban-04-partial-refund.sql` sau `pay-06-vietqr-reconcile.sql`.
 - [ ] **PRN-07 · Phiếu theo khách và cả bàn.** In phiếu cho một lần thu khi tách tiền, và một phiếu gộp cho cả bàn, vẫn ghi mã từng đơn gốc.
 
 Nguồn để rà soát lại khi triển khai gồm [Nghị định 254/2026/NĐ-CP về hóa đơn điện tử](https://vanban.chinhphu.vn/?classid=0&docid=218689&pageid=27160), [Luật Thương mại điện tử, Điều 11–16](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/187-vbhn-vpqh.signed.pdf#page=7) và [Luật Bảo vệ dữ liệu cá nhân](https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/91qh.signed.pdf). Danh sách công việc này chưa xác nhận tuân thủ pháp luật cho một quán cụ thể.

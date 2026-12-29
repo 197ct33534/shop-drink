@@ -74,7 +74,7 @@ test('Đơn tại bàn: tệp có đủ bàn, món, số tiền, phương thức
   assert.deepEqual(row, {
     'Mã đơn': order.orderId, 'Số nhận món': one(`SELECT number_id FROM yshop_store_order WHERE id=${order.id}`), 'Chi nhánh': 'QA ' + shop, 'Bàn': order.at.label,
     'Món đã gọi': `2 × ${tea.title} (50% đường · Ít đá · M). Ghi chú: Cho thêm ống hút\n1 × ${coffee.title} (M)`, 'Số ly': 3,
-    'Số tiền phải trả (₫)': 105000, 'Trạng thái thanh toán': 'Đã thanh toán', 'Phương thức thanh toán': 'Chuyển khoản', 'Pha chế': 'Chờ pha chế',
+    'Số tiền phải trả (₫)': 105000, 'Đã hoàn (₫)': '', 'Trạng thái thanh toán': 'Đã thanh toán', 'Phương thức thanh toán': 'Chuyển khoản', 'Pha chế': 'Chờ pha chế',
   })
   const { styles } = xlsxFiles(file.buffer)
   assert.match(styles, /formatCode="dd\/MM\/yyyy HH:mm"/i); assert.match(styles, /wrapText="(1|true)"/)

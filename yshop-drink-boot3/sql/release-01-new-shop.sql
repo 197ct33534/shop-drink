@@ -45,6 +45,7 @@ BEGIN
     UNION ALL SELECT 'pl-01-shop-policy.sql', 'yshop_store_order', 'guest_policy_id'
     UNION ALL SELECT 'pay-05-payos.sql', 'yshop_store_guest_vietqr_event', 'reference_scope'
     UNION ALL SELECT 'pay-06-vietqr-reconcile.sql', 'yshop_store_guest_vietqr_review', 'ledger_id'
+    UNION ALL SELECT 'ban-04-partial-refund.sql', 'yshop_store_order_refund_item', 'order_id'
   ) AS needed
   LEFT JOIN information_schema.COLUMNS AS c
     ON c.TABLE_SCHEMA = DATABASE() AND c.TABLE_NAME = needed.tbl AND c.COLUMN_NAME = needed.col

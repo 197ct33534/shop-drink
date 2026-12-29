@@ -20,11 +20,11 @@ export const transferPrompt = (amount: string, orderId: string) =>
   `Tài khoản ngân hàng của quán đã nhận đúng ${amount} cho đơn ${orderId}? Kiểm tra trong ứng dụng ngân hàng trước khi xác nhận.`
 
 /** Tiền mặt và chuyển khoản do quầy trả lại. VietQR hoàn qua bước đối soát riêng. */
-export const paymentLabel = (order: { paymentStatus: string; paymentMethod?: string }) =>
+export const paymentLabel = (order: { paymentStatus: string; paymentMethod?: string; refunded?: string }) =>
   ({
     UNPAID: 'Chưa thanh toán',
     PARTIALLY_PAID: 'Đã thu một phần',
-    PAID: 'Đã thanh toán',
+    PAID: order.refunded ? 'Đã hoàn một phần' : 'Đã thanh toán',
     REFUNDED: 'Đã hoàn tiền',
     REFUND_REVIEW: order.paymentMethod === 'vietqr_simulated' ? 'Chờ đối soát hoàn tiền' : 'Chờ hoàn tiền'
   })[order.paymentStatus] ?? 'Chưa rõ'
@@ -36,8 +36,9 @@ export const owes = (order: { paymentStatus: string }) =>
 /** Số còn phải thu. Đơn chưa tách tiền thì là cả đơn. */
 export const amountDue = (order: { total: string; remaining?: string }) => order.remaining ?? order.total
 
-/** Số đã thu của đơn có tiền, cũng là số phải hoàn khi hủy. */
-export const amountCollected = (order: { total: string; collected?: string }) => order.collected ?? order.total
+/** Số còn phải trả khách khi hủy: đã thu trừ phần đã hoàn từng món. */
+export const amountToReturn = (order: { total: string; collected?: string; refunded?: string }) =>
+  String(BigInt(order.collected ?? order.total) - BigInt(order.refunded ?? '0'))
 
 /** Đơn đã hủy nhưng quầy chưa trả lại tiền cho khách. */
 export const awaitsRefund = (order: { paymentStatus: string; paymentMethod?: string }) =>

@@ -140,6 +140,14 @@ DELETE x FROM yshop_store_guest_cancel_log x JOIN demo_history_orders o ON o.id=
 
 DELETE x FROM yshop_store_guest_cash_ledger x JOIN demo_history_orders o ON o.id=x.order_id;
 
+DELETE x FROM yshop_store_order_refund_item x JOIN demo_history_orders o ON o.id=x.order_id;
+
+DELETE x FROM yshop_store_order_refund x JOIN demo_history_orders o ON o.id=x.order_id;
+
+DELETE x FROM yshop_store_order_payment_item x JOIN demo_history_orders o ON o.id=x.order_id;
+
+DELETE x FROM yshop_store_order_payment x JOIN demo_history_orders o ON o.id=x.order_id;
+
 DELETE x FROM yshop_store_order_cart_info x JOIN demo_history_orders o ON o.id=x.oid;
 
 DELETE x FROM yshop_store_order_status x JOIN demo_history_orders o ON o.id=x.oid;

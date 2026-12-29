@@ -50,6 +50,7 @@ $required = @(
     'pl-01-shop-policy.sql'
     'pay-05-payos.sql'
     'pay-06-vietqr-reconcile.sql'
+    'ban-04-partial-refund.sql'
     'loc-03-file-domain.sql'
     'loc-04-default-option-label.sql'
     'sec-02-disable-sample-sms.sql'

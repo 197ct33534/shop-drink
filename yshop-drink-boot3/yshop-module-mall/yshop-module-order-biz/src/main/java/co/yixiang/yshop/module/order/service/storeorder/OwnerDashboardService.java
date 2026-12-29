@@ -47,7 +47,9 @@ public class OwnerDashboardService {
                 .toList();
         var dailySales = jdbc.query("""
                 SELECT DATE(o.pay_time) AS sale_day, COUNT(*) AS orders,
-                       COALESCE(SUM(o.total_num),0) AS cups, ROUND(AVG(o.pay_price)) AS average_value
+                       COALESCE(SUM(o.total_num-(SELECT COALESCE(SUM(r.quantity),0) FROM yshop_store_order_refund_item r
+                                                 WHERE r.order_id=o.id)),0) AS cups,
+                       ROUND(AVG(o.pay_price-o.refund_price)) AS average_value
                 FROM yshop_store_order o
                 WHERE %s
                 GROUP BY DATE(o.pay_time)
@@ -86,14 +88,15 @@ public class OwnerDashboardService {
 
     private List<TopDrink> topDrinks(Long shopId, LocalDateTime from, LocalDateTime to) {
         return jdbc.query("""
-                SELECT MAX(NULLIF(TRIM(i.title), '')) AS title, SUM(i.number) AS cups
+                SELECT MAX(NULLIF(TRIM(i.title), '')) AS title, SUM(i.number-%s) AS cups
                 FROM yshop_store_order o
                 JOIN yshop_store_order_cart_info i ON i.oid=o.id
                 WHERE %s AND i.number>0
                 GROUP BY i.product_id
+                HAVING cups>0
                 ORDER BY cups DESC, i.product_id
                 LIMIT 5
-                """.formatted(PAID_ORDERS), (rs, row) -> new TopDrink(rs.getString("title"), rs.getLong("cups")),
+                """.formatted(GuestOrderScope.RETURNED_CUPS, PAID_ORDERS), (rs, row) -> new TopDrink(rs.getString("title"), rs.getLong("cups")),
                 shopId, from, to);
     }
 

@@ -14,7 +14,8 @@
         v-model="choice"
         :paid-by="order.paymentMethod"
         :methods="order.collectedBy"
-        :amount="formatMoney(amountCollected(order), order.currency)"
+        :refunded="order.refunded && formatMoney(order.refunded, order.currency)"
+        :amount="formatMoney(amountToReturn(order), order.currency)"
         :disabled="saving"
       />
     </template>
@@ -29,11 +30,11 @@
 import type { GuestCancelResult, GuestDeskOrder, GuestRefundRequest } from '@/api/mall/order/storeOrder/guest'
 import { formatMoney, normalizeVndAmount } from '@/utils/formatMoney'
 import RefundChoice, { type RefundDecision } from './RefundChoice.vue'
-import { amountCollected } from './status'
+import { amountToReturn } from './status'
 
 /** Đơn đã hủy mà lúc đó chưa trả tiền. */
 const props = defineProps<{
-  order?: Pick<GuestDeskOrder, 'id' | 'orderId' | 'shopId' | 'total' | 'currency' | 'paymentMethod' | 'collected' | 'collectedBy'>
+  order?: Pick<GuestDeskOrder, 'id' | 'orderId' | 'shopId' | 'total' | 'currency' | 'paymentMethod' | 'collected' | 'collectedBy' | 'refunded'>
   save: (request: GuestRefundRequest) => Promise<GuestCancelResult>
 }>()
 const emit = defineEmits<{ done: [] }>()
@@ -44,12 +45,12 @@ const saving = ref(false)
 
 const submit = async () => {
   const { order } = props
-  const amount = order && normalizeVndAmount(amountCollected(order))
+  const amount = order && normalizeVndAmount(amountToReturn(order))
   if (!order || !amount || !choice.value || choice.value === 'later' || saving.value) return
   saving.value = true
   try {
-    const result = await props.save({ id: order.id, shopId: order.shopId, amount, refundMethod: choice.value })
-    message.success(`Đã ghi nhận hoàn ${formatMoney(result.refundedAmount, 'VND')}`)
+    await props.save({ id: order.id, shopId: order.shopId, amount, refundMethod: choice.value })
+    message.success(`Đã ghi nhận hoàn ${formatMoney(amount, 'VND')}`)
   } catch {
     // The API client reports the error. Reload to reflect any concurrent refund.
   } finally {

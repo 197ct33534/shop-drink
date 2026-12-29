@@ -48,6 +48,7 @@ function receiptLines(items) {
     options: Array.isArray(line?.options) ? line.options : [],
     lineTotal: vndAmount(line?.lineTotal),
     ...(line?.note ? { note: line.note } : {}),
+    ...(line?.returned > 0 ? { returned: line.returned } : {}),
   }))
   return lines.every(line => typeof line.name === 'string' && line.lineTotal != null && line.quantity > 0) ? lines : []
 }
@@ -62,6 +63,8 @@ export function parseReceipt(value, orderId) {
   if (discount == null || subtotal == null || subtotal - discount !== vndAmount(value.total)) return null
   // Quầy đang thu từng phần. Không cho trả cả đơn bằng VietQR nữa, chỉ báo số còn lại để khách trả tại quầy.
   const remaining = value.paymentStatus === 'PARTIALLY_PAID' ? vndAmount(value.remaining) : null
+  // Quán đã trả lại tiền một số món. Đơn vẫn còn hiệu lực với các món còn lại.
+  const refunded = vndAmount(value.refunded ?? 0)
   return {
     numberId: value.numberId,
     tableLabel: value.tableLabel,
@@ -69,13 +72,14 @@ export function parseReceipt(value, orderId) {
     total: value.total,
     ...(discount ? { discount, subtotal } : {}),
     ...(remaining ? { remaining } : {}),
+    ...(refunded ? { refunded } : {}),
     policyId: policyId(value.policyId),
     // Máy chủ quyết định theo từng chi nhánh. Bản mô phỏng còn cần cờ build, vì không có tiền thật.
     transferQr: value.transferQr === 'payos' || value.transferQr === 'simulated' ? value.transferQr : null,
     canPay: value.paymentStatus === 'UNPAID' && value.preparationStatus !== 'CANCELED',
     preparationStatus: value.preparationStatus,
     preparation: preparationLabels[value.preparationStatus],
-    payment: paymentLabels[value.paymentStatus],
+    payment: refunded && value.paymentStatus === 'PAID' ? 'Đã hoàn một phần' : paymentLabels[value.paymentStatus],
   }
 }
 

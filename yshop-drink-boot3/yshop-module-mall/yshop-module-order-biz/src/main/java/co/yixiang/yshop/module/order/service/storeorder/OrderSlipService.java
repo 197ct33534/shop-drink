@@ -31,6 +31,7 @@ public class OrderSlipService {
     private final JdbcTemplate jdbc;
     private final GuestDeskOrderQuery guestOrders;
     private final OrderPayments payments;
+    private final PartialRefundService partialRefunds;
 
     // READ_COMMITTED: kiểm tra vai trò đọc cơ sở dữ liệu trước khi khóa. Với mức mặc định, các lần đọc sau khóa
     // vẫn thấy dữ liệu từ lúc đó và bỏ sót khoản người khác vừa ghi.
@@ -67,9 +68,10 @@ public class OrderSlipService {
                             money(price.multiply(BigDecimal.valueOf(quantity))));
                 }, orderId);
         var parts = payments.list(orderId).stream().map(SplitPaymentService::view).toList();
+        var refunds = partialRefunds.views(orderId);
         return jdbc.queryForObject("""
                 SELECT o.id, o.order_id, o.number_id, o.shop_name, s.address, s.mobile, %s AS table_label, o.service_mode,
-                       o.create_time, o.pay_time, o.total_price, o.coupon_price, o.pay_price, o.collected_price, o.paid, o.refund_status, o.pay_type,
+                       o.create_time, o.pay_time, o.total_price, o.coupon_price, o.pay_price, o.collected_price, o.refund_price, o.paid, o.refund_status, o.pay_type,
                        l.tendered, IF(l.actor_id=0, 'payOS tự động', u.nickname) AS nickname
                 FROM yshop_store_order o
                 LEFT JOIN yshop_store_shop s ON s.id=o.shop_id
@@ -89,7 +91,8 @@ public class OrderSlipService {
                     money(rs.getBigDecimal("coupon_price")), money(due), paymentStatus(paid, rs.getInt("refund_status"), collected != null),
                     paid ? rs.getString("pay_type") : null, paid ? rs.getObject("pay_time", LocalDateTime.class) : null,
                     money(tendered), tendered == null ? null : money(tendered.subtract(due)), rs.getString("nickname"),
-                    money(collected), collected == null ? null : money(due.subtract(collected)), parts.isEmpty() ? null : parts);
+                    money(collected), collected == null ? null : money(due.subtract(collected)), parts.isEmpty() ? null : parts,
+                    refunds.isEmpty() ? null : money(rs.getBigDecimal("refund_price")), refunds.isEmpty() ? null : refunds);
         }, orderId);
     }
 
@@ -105,6 +108,7 @@ public class OrderSlipService {
     /**
      * {@code earlierPrints} là số lần đã in cùng loại phiếu trước đó: lớn hơn 0 thì đây là bản in lại.
      * {@code collected}, {@code remaining} và {@code payments} chỉ có khi đơn được tách tiền.
+     * {@code refunded} và {@code refunds} chỉ có khi đã hoàn từng món. {@code refunded} gồm cả khoản hoàn khi hủy đơn.
      */
     public record Slip(Long id, String orderId, Long numberId, Kind kind, long earlierPrints, LocalDateTime printedAt,
                        String shopName, String shopAddress, String shopPhone, String place, LocalDateTime createTime,
@@ -112,5 +116,7 @@ public class OrderSlipService {
                        String paymentMethod, LocalDateTime paidAt, String tendered, String change, String cashier,
                        @JsonInclude(JsonInclude.Include.NON_NULL) String collected,
                        @JsonInclude(JsonInclude.Include.NON_NULL) String remaining,
-                       @JsonInclude(JsonInclude.Include.NON_NULL) List<SplitPaymentService.PaymentView> payments) {}
+                       @JsonInclude(JsonInclude.Include.NON_NULL) List<SplitPaymentService.PaymentView> payments,
+                       @JsonInclude(JsonInclude.Include.NON_NULL) String refunded,
+                       @JsonInclude(JsonInclude.Include.NON_NULL) List<PartialRefundService.RefundView> refunds) {}
 }

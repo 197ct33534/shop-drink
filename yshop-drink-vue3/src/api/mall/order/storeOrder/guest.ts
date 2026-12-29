@@ -26,6 +26,8 @@ interface GuestOrderItem {
   options: string[]
   note?: string | null
   unitPrice: string
+  /** Số ly đã hoàn trong `quantity`, không phải pha nữa. */
+  returned?: number
 }
 
 export interface GuestDeskOrder {
@@ -47,6 +49,8 @@ export interface GuestDeskOrder {
   collected?: string
   remaining?: string
   collectedBy?: { method: GuestRefundMethod; amount: string }[]
+  /** Tổng đã trả lại khách, chỉ có khi đã hoàn. */
+  refunded?: string
   preparationStatus: GuestPreparationStatus
   paymentStatus: GuestPaymentStatus
   paymentMethod: GuestPaymentMethod
@@ -143,6 +147,8 @@ export const cancelGuestOrder = (data: {
   expectedPaymentStatus: Exclude<GuestPaymentStatus, 'REFUNDED' | 'REFUND_REVIEW'>
   /** Số đã thu đang thấy, bắt buộc với đơn mới thu một phần. */
   expectedCollected?: string
+  /** Tổng đã hoàn từng món đang thấy, bắt buộc với đơn đã hoàn một phần. */
+  expectedRefunded?: string
   expectedPreparationStatus: Exclude<GuestPreparationStatus, 'CANCELED'>
   /** Chỉ gửi khi đã trả tiền cho khách. Bỏ trống thì đơn chờ hoàn tiền. */
   refundMethod?: GuestRefundChoice

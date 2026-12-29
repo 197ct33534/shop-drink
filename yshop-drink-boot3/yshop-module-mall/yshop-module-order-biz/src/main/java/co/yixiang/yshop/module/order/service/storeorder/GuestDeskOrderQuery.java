@@ -40,7 +40,7 @@ public class GuestDeskOrderQuery {
     private static final String ORDER_COLUMNS = """
             SELECT id, order_id, number_id, shop_id, %s AS table_id, %s AS table_label,
                    IF(serving_table_id IS NULL, NULL, guest_table_label) AS original_table_label,
-                   currency, pay_price, collected_price, status, paid, refund_status, create_time, pay_type,
+                   currency, pay_price, collected_price, refund_price, status, paid, refund_status, create_time, pay_type,
                    order_source, service_mode
             """.formatted(GuestOrderScope.SERVING_ID, GuestOrderScope.SERVING_LABEL);
     private final JdbcTemplate jdbc;
@@ -178,7 +178,7 @@ public class GuestDeskOrderQuery {
                 order.id(), order.orderId(), order.numberId(), order.shopId(), order.tableId(), order.tableLabel(),
                 order.currency(), order.total(), order.preparationStatus(), order.paymentStatus(), order.createTime(),
                 order.paymentMethod(), order.orderSource(), order.serviceMode(), order.originalTableLabel(),
-                order.collected(), order.remaining(), order.collectedBy(), itemsByOrder.get(order.id()))).toList();
+                order.collected(), order.remaining(), order.collectedBy(), order.refunded(), itemsByOrder.get(order.id()))).toList();
     }
 
     /** Thêm số đã thu theo từng phương thức cho các đơn được tách tiền. Đơn thu một lần giữ nguyên. */
@@ -214,10 +214,10 @@ public class GuestDeskOrderQuery {
 
     private void loadItems(Map<Long, List<QueueItem>> itemsByOrder, String orderIds, Object... parameters) {
         jdbc.query("""
-                SELECT oid, title, number, price, cart_info
-                FROM yshop_store_order_cart_info
-                WHERE oid IN (
-                """ + orderIds + ") ORDER BY oid, id", rs -> {
+                SELECT i.oid, i.title, i.number, i.price, i.cart_info, %s AS returned
+                FROM yshop_store_order_cart_info i
+                WHERE i.oid IN (
+                """.formatted(GuestOrderScope.RETURNED_CUPS) + orderIds + ") ORDER BY i.oid, i.id", rs -> {
             var items = itemsByOrder.get(rs.getLong("oid"));
             if (items == null) {
                 return; // Đơn vừa đặt sau khi đã đọc danh sách
@@ -226,7 +226,8 @@ public class GuestDeskOrderQuery {
             String sku = snapshot != null && snapshot.sku() != null ? snapshot.sku() : "";
             var options = snapshot == null ? List.<String>of() : snapshot.optionLabels();
             var item = new QueueItem(rs.getString("title"), rs.getInt("number"), sku, options,
-                    rs.getBigDecimal("price").toBigIntegerExact().toString(), snapshot == null ? null : snapshot.note());
+                    rs.getBigDecimal("price").toBigIntegerExact().toString(), snapshot == null ? null : snapshot.note(),
+                    rs.getInt("returned") == 0 ? null : rs.getInt("returned"));
             items.add(item);
         }, parameters);
     }
@@ -261,7 +262,8 @@ public class GuestDeskOrderQuery {
                 rs.getObject("create_time", LocalDateTime.class), rs.getString("pay_type"),
                 rs.getString("order_source"), rs.getString("service_mode"), rs.getString("original_table_label"),
                 collected == null ? null : collected.toBigIntegerExact().toString(),
-                collected == null ? null : rs.getBigDecimal("pay_price").subtract(collected).toBigIntegerExact().toString(), null);
+                collected == null ? null : rs.getBigDecimal("pay_price").subtract(collected).toBigIntegerExact().toString(), null,
+                rs.getBigDecimal("refund_price").signum() == 0 ? null : rs.getBigDecimal("refund_price").toBigIntegerExact().toString());
     }
 
     public Long requireShop(Long requestedShop) {
@@ -313,6 +315,7 @@ public class GuestDeskOrderQuery {
      * {@code tableId} và {@code tableLabel} là bàn đang phục vụ. Với đơn mang đi, mã trống và tên là "Mang đi".
      * {@code originalTableLabel} chỉ có khi đơn đã chuyển khỏi bàn gốc. Đơn chưa phân loại để trống nguồn và cách phục vụ.
      * {@code collected}, {@code remaining} và {@code collectedBy} chỉ có khi đơn được tách tiền.
+     * {@code refunded} là tổng đã trả lại khách, chỉ có khi đã hoàn. Đơn còn hiệu lực mà có số này là đơn đã hoàn một phần.
      */
     public record UnpaidGuestOrder(Long id, String orderId, Long numberId, Long shopId, Long tableId,
                                    String tableLabel, String currency, String total, String preparationStatus,
@@ -321,12 +324,13 @@ public class GuestDeskOrderQuery {
                                    @JsonInclude(JsonInclude.Include.NON_NULL) String originalTableLabel,
                                    @JsonInclude(JsonInclude.Include.NON_NULL) String collected,
                                    @JsonInclude(JsonInclude.Include.NON_NULL) String remaining,
-                                   @JsonInclude(JsonInclude.Include.NON_NULL) List<MethodAmount> collectedBy) {
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) List<MethodAmount> collectedBy,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) String refunded) {
         // Đơn thu dở luôn lưu "nhiều phương thức". Khi mới có một cách trả thì ghi đúng cách đó.
         private UnpaidGuestOrder paidBy(List<MethodAmount> methods) {
             return new UnpaidGuestOrder(id, orderId, numberId, shopId, tableId, tableLabel, currency, total, preparationStatus,
                     paymentStatus, createTime, methods.size() == 1 ? methods.get(0).method() : paymentMethod, orderSource,
-                    serviceMode, originalTableLabel, collected, remaining, methods);
+                    serviceMode, originalTableLabel, collected, remaining, methods, refunded);
         }
     }
 
@@ -338,7 +342,10 @@ public class GuestDeskOrderQuery {
                                    @JsonInclude(JsonInclude.Include.NON_NULL) String collected,
                                    @JsonInclude(JsonInclude.Include.NON_NULL) String remaining,
                                    @JsonInclude(JsonInclude.Include.NON_NULL) List<MethodAmount> collectedBy,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL) String refunded,
                                    List<QueueItem> items) {}
 
-    public record QueueItem(String title, int quantity, String sku, List<String> options, String unitPrice, String note) {}
+    /** {@code quantity} là số ly khách đặt. {@code returned} là số ly đã hoàn trong đó, chỉ có khi đã hoàn, và không phải pha nữa. */
+    public record QueueItem(String title, int quantity, String sku, List<String> options, String unitPrice, String note,
+                            @JsonInclude(JsonInclude.Include.NON_NULL) Integer returned) {}
 }

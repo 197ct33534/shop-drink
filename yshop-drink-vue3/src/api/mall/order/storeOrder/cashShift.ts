@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 import type { GuestCashShift, GuestPaymentStatus } from './guest'
+import type { PartialRefund } from './partialRefund'
 import type { SplitPayment } from './splitPayment'
 
 export interface CashMovement {
@@ -73,6 +74,9 @@ export interface OrderSlip {
   collected?: string
   remaining?: string
   payments?: Omit<SplitPayment, 'items'>[]
+  /** Chỉ có khi đã hoàn từng món. `refunded` gồm cả khoản hoàn khi hủy đơn. */
+  refunded?: string
+  refunds?: Pick<PartialRefund, 'paymentMethod' | 'amount' | 'items'>[]
 }
 
 const route = '/order/store-order/cash-shift'

@@ -5,6 +5,7 @@ import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -22,12 +23,13 @@ public class GuestDeskPreparation {
     private final GuestDeskOrderQuery guestOrders;
     private final GuestDeskLabelQueue labelQueue;
 
-    @Transactional
+    // READ_COMMITTED: tạo tem phải thấy ly vừa được hoàn trong lúc chờ khóa đơn.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result advance(Long id, Long requestedShop, State next) {
         return advance(id, requestedShop, next, false);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result advanceDelivery(Long id, Long requestedShop, State next) {
         return advance(id, requestedShop, next, true);
     }

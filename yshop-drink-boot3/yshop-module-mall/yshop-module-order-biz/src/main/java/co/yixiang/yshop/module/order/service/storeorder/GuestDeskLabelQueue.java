@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
@@ -29,7 +30,7 @@ public class GuestDeskLabelQueue {
     private static final String QUEUE_ROWS = """
             FROM yshop_store_guest_label_job j
             JOIN yshop_store_order o ON o.id=j.order_id AND o.status IN (1, 2, 3)
-            WHERE j.shop_id=? AND COALESCE(o.is_system_del,0)=0 AND (? IS NULL OR j.order_id=?)
+            WHERE j.status<>'VOID' AND j.shop_id=? AND COALESCE(o.is_system_del,0)=0 AND (? IS NULL OR j.order_id=?)
             """;
 
     private final JdbcTemplate jdbc;
@@ -54,23 +55,25 @@ public class GuestDeskLabelQueue {
         }
         var header = headers.get(0);
         var lines = jdbc.query("""
-                SELECT title, number, cart_info
-                FROM yshop_store_order_cart_info WHERE oid=? ORDER BY id
-                """, (row, index) -> {
+                SELECT i.title, i.number, i.cart_info, %s AS returned
+                FROM yshop_store_order_cart_info i WHERE i.oid=? ORDER BY i.id
+                """.formatted(GuestOrderScope.RETURNED_CUPS), (row, index) -> {
             var item = JsonUtils.parseObject(row.getString("cart_info"), QuoteLine.class);
             if (item == null || item.sku() == null || row.getInt("number") <= 0) {
                 throw exception(INVALID_SNAPSHOT);
             }
             String options = JsonUtils.toJsonString(item.optionLabels());
-            return new LabelLine(row.getString("title"), row.getInt("number"), options, item.note());
+            return new LabelLine(row.getString("title"), row.getInt("number"), row.getInt("returned"), options, item.note());
         }, orderId);
-        int total = lines.stream().mapToInt(LabelLine::quantity).sum();
-        if (total <= 0 || total != header.totalCups()) {
+        int ordered = lines.stream().mapToInt(LabelLine::quantity).sum();
+        // Ly đã hoàn trước khi pha thì không làm và không có tem.
+        int total = lines.stream().mapToInt(LabelLine::cups).sum();
+        if (total <= 0 || ordered != header.totalCups()) {
             throw exception(INVALID_SNAPSHOT);
         }
         List<Object[]> jobs = new ArrayList<>(total);
         for (var line : lines) {
-            for (int cup = 0; cup < line.quantity(); cup++) {
+            for (int cup = 0; cup < line.cups(); cup++) {
                 jobs.add(new Object[]{orderId, shopId, header.number(), header.table(), line.title(),
                         line.options(), line.note(), jobs.size() + 1, total, now});
             }
@@ -82,6 +85,27 @@ public class GuestDeskLabelQueue {
                 """, jobs);
     }
 
+    /**
+     * Bỏ tem của các ly vừa hoàn, chỉ khi tem chưa in hoặc in lỗi. Bỏ ly có số lớn trước. Tem đã in hoặc đang mở in thì giữ nguyên.
+     * Nơi gọi đã khóa đơn.
+     */
+    void discard(Long orderId, Long actorId, String title, List<String> options, String note, int cups, LocalDateTime now) {
+        jdbc.query("""
+                SELECT id, title, options, note, status, attempt FROM yshop_store_guest_label_job
+                WHERE order_id=? AND status IN ('PENDING','FAILED') ORDER BY cup_number DESC FOR UPDATE
+                """, (row, index) -> title.equals(row.getString("title")) && Objects.equals(note, row.getString("note"))
+                && options.equals(JsonUtils.parseArray(row.getString("options"), String.class))
+                ? new LabelState(row.getLong("id"), row.getString("status"), row.getInt("attempt")) : null, orderId)
+                .stream().filter(Objects::nonNull).limit(cups).forEach(job -> {
+            jdbc.update("UPDATE yshop_store_guest_label_job SET status='VOID' WHERE id=?", job.id());
+            jdbc.update("""
+                    INSERT INTO yshop_store_guest_label_event
+                        (job_id, actor_id, attempt, action, previous_status, next_status, reason, changed_at)
+                    VALUES (?, ?, ?, 'VOID', ?, 'VOID', 'Đã hoàn tiền ly này', ?)
+                    """, job.id(), actorId, job.attempt(), job.status(), now);
+        });
+    }
+
     public PageResult<LabelJob> pending(Long requestedShop, Long orderId, PageParam page) {
         Long shopId = guestOrders.requireShop(requestedShop);
         if (!enabled) {
@@ -90,12 +114,14 @@ public class GuestDeskLabelQueue {
         Long total = jdbc.queryForObject("SELECT COUNT(*) " + QUEUE_ROWS, Long.class, shopId, orderId, orderId);
         var jobs = jdbc.query("""
                 SELECT j.id, j.order_id, j.order_number, j.table_label, j.title, j.options, j.note,
-                       j.cup_number, j.total_cups, j.status, j.attempt
+                       j.cup_number, j.total_cups, j.status, j.attempt,
+                       (SELECT COUNT(*) FROM yshop_store_guest_label_job kept WHERE kept.order_id=j.order_id AND kept.status<>'VOID') AS label_count
                 """ + QUEUE_ROWS + " ORDER BY (j.status='PRINTED'), j.id LIMIT ? OFFSET ?", (row, index) -> new LabelJob(
                 row.getLong("id"), row.getLong("order_id"), row.getLong("order_number"),
                 row.getString("table_label"), row.getString("title"),
                 JsonUtils.parseArray(row.getString("options"), String.class), row.getString("note"),
-                row.getInt("cup_number"), row.getInt("total_cups"), row.getString("status"), row.getInt("attempt")),
+                row.getInt("cup_number"), row.getInt("total_cups"), row.getString("status"), row.getInt("attempt"),
+                row.getInt("label_count")),
                 shopId, orderId, orderId, page.getPageSize(), (page.getPageNo() - 1L) * page.getPageSize());
         return new PageResult<>(jobs, total);
     }
@@ -169,10 +195,16 @@ public class GuestDeskLabelQueue {
 
     private record LabelHeader(long number, String table, int totalCups) {}
 
-    private record LabelLine(String title, int quantity, String options, String note) {}
+    private record LabelLine(String title, int quantity, int returned, String options, String note) {
+        int cups() {
+            return quantity - returned;
+        }
+    }
 
+    /** {@code totalCups} là số in trên tem. {@code labelCount} là số tem đơn còn lại, ít hơn khi có ly đã hoàn. */
     public record LabelJob(Long id, Long orderId, Long orderNumber, String tableLabel, String title,
-                           List<String> options, String note, int cupNumber, int totalCups, String status, int attempt) {}
+                           List<String> options, String note, int cupNumber, int totalCups, String status, int attempt,
+                           int labelCount) {}
 
     public record LabelState(Long id, String status, int attempt) {}
 }

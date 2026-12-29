@@ -155,6 +155,7 @@ interface LabelGroup {
   orderId: GuestLabelJob['orderId']
   orderNumber: GuestLabelJob['orderNumber']
   tableLabel: string
+  /** Số tem còn lại của đơn, đã trừ ly được hoàn. */
   totalCups: number
   jobs: GuestLabelJob[]
 }
@@ -169,7 +170,7 @@ const groups = computed(() => {
         orderId: job.orderId,
         orderNumber: job.orderNumber,
         tableLabel: job.tableLabel,
-        totalCups: job.totalCups,
+        totalCups: job.labelCount,
         jobs: [job]
       })
     }

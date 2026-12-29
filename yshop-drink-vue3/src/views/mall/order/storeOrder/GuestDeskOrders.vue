@@ -120,6 +120,7 @@
           <p v-if="!owes(row)" class="desk-subtle">
             {{ paymentMethodLabels[row.paymentMethod as GuestPaymentMethod] ?? 'Chưa rõ phương thức' }}
           </p>
+          <p v-if="row.refunded" class="desk-subtle">Đã hoàn {{ formatMoney(row.refunded, 'VND') }}</p>
         </template>
       </el-table-column>
       <el-table-column label="Số tiền phải trả" min-width="140">
@@ -161,7 +162,7 @@
       <el-table-column v-if="canPrintSlip" label="Phiếu" min-width="100">
         <template #default="{ row }"><PrintSlipButton link :order-id="row.id" :shop-id="row.shopId" /></template>
       </el-table-column>
-      <el-table-column v-if="canCancel" label="Hủy đơn" min-width="145">
+      <el-table-column v-if="canCancel" label="Hủy, hoàn tiền" min-width="160">
         <template #default="{ row }">
           <el-button
             v-if="isCancelable(row)"
@@ -174,6 +175,7 @@
           <el-button v-else-if="awaitsRefund(row)" type="primary" link @click="openRefund(row)">
             Đã trả tiền khách
           </el-button>
+          <el-button v-if="canReturnItems(row)" class="desk-return" type="primary" link @click="openReturn(row)">Hoàn món</el-button>
         </template>
       </el-table-column>
       <template #empty><DeskEmpty :message="emptyText" /></template>
@@ -195,7 +197,8 @@
           allow-later
           :paid-by="selectedCancellation.paymentMethod"
           :methods="selectedCancellation.collectedBy"
-          :amount="formatMoney(amountCollected(selectedCancellation), selectedCancellation.currency)"
+          :refunded="selectedCancellation.refunded && formatMoney(selectedCancellation.refunded, selectedCancellation.currency)"
+          :amount="formatMoney(amountToReturn(selectedCancellation), selectedCancellation.currency)"
           :disabled="canceling"
         />
         <p v-else-if="selectedCancellation.paymentStatus === 'PAID'">
@@ -230,6 +233,7 @@
     </el-dialog>
     <CollectCashDialog v-model="cashDialog" :order="cashOrder" :save="saveCash" />
     <SplitPaymentDialog v-model="splitDialog" :order="splitOrder" @changed="fetchOrders(true).catch(() => undefined)" />
+    <PartialRefundDialog v-model="returnDialog" :order="returnOrder" @changed="fetchOrders(true).catch(() => undefined)" />
     <RefundDialog v-model="refundDialog" :order="refundOrder" :save="confirmGuestRefund" @done="loadOrders" />
   </section>
 </template>
@@ -264,12 +268,14 @@ import CollectCashDialog from './guestDesk/CollectCashDialog.vue'
 import OrderingPause from './guestDesk/OrderingPause.vue'
 import RefundChoice, { type RefundDecision } from './guestDesk/RefundChoice.vue'
 import RefundDialog from './guestDesk/RefundDialog.vue'
+import PartialRefundDialog from './refund/PartialRefundDialog.vue'
+import { canReturnItems } from './refund/partialRefund.mjs'
 import PrintSlipButton from './slip/PrintSlipButton.vue'
 import SplitPaymentDialog from './split/SplitPaymentDialog.vue'
 import { useSplitShops } from './split/useSplitShops'
 import {
-  amountCollected,
   amountDue,
+  amountToReturn,
   awaitsRefund,
   movedFrom,
   owes,
@@ -302,6 +308,8 @@ const cashOrder = ref<GuestDeskOrder>()
 const { splitOf } = useSplitShops()
 const splitDialog = ref(false)
 const splitOrder = ref<GuestDeskOrder>()
+const returnDialog = ref(false)
+const returnOrder = ref<GuestDeskOrder>()
 const refundDialog = ref(false)
 const refundOrder = ref<GuestDeskOrder>()
 const cancellationPolicy = computed(() => {
@@ -419,6 +427,7 @@ const { lost, liveNote, synced } = useAutoRefresh(
     cancelDialog.value ||
     cashDialog.value ||
     splitDialog.value ||
+    returnDialog.value ||
     refundDialog.value
 )
 
@@ -496,6 +505,12 @@ const collectTransfer = async (order: GuestDeskOrder) => {
   }
 }
 
+const openReturn = (order: GuestDeskOrder) => {
+  if (!canCancel.value) return
+  returnOrder.value = order
+  returnDialog.value = true
+}
+
 const openRefund = (order: GuestDeskOrder) => {
   if (!canCancel.value) return
   refundOrder.value = order
@@ -534,12 +549,13 @@ const submitCancellation = async () => {
       reason,
       expectedPaymentStatus: order.paymentStatus,
       expectedCollected: order.collected,
+      expectedRefunded: order.refunded,
       expectedPreparationStatus: order.preparationStatus,
       refundMethod: refundsAtDesk(order) && refundChoice.value !== 'later' ? refundChoice.value : undefined
     })
     cancelDialog.value = false
     message.success(result.paymentStatus === 'REFUNDED'
-      ? `Đã hủy đơn và ghi nhận hoàn ${formatMoney(result.refundedAmount, 'VND')}`
+      ? `Đã hủy đơn và ghi nhận hoàn ${formatMoney(amountToReturn(order), 'VND')}`
       : result.paymentStatus === 'REFUND_REVIEW'
         ? refundsAtDesk(order)
           ? 'Đã hủy đơn. Khi trả tiền xong, bấm "Đã trả tiền khách" trong Lịch sử đơn.'
@@ -598,3 +614,11 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped>
+/* Hai nút xếp dọc trong cùng một cột. */
+.desk-return.el-button {
+  display: block;
+  margin: var(--sd-s1) 0 0;
+}
+</style>

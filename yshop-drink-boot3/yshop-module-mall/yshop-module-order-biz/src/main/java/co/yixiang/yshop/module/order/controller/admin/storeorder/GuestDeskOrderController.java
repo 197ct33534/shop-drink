@@ -198,7 +198,8 @@ public class GuestDeskOrderController {
     @PreAuthorize("@ss.hasPermission('order:store-order:guest-cancel')")
     public CommonResult<GuestDeskCancellation.Result> cancel(@RequestBody @Valid CancelOrder request) {
         return success(cancellation.cancel(request.id(), request.shopId(), request.reason(),
-                request.expectedPaymentStatus(), request.expectedCollected(), request.expectedPreparationStatus(), request.refundMethod()));
+                request.expectedPaymentStatus(), request.expectedCollected(), request.expectedRefunded(),
+                request.expectedPreparationStatus(), request.refundMethod()));
     }
 
     @PutMapping("/guest-delivery-cancel")
@@ -208,11 +209,12 @@ public class GuestDeskOrderController {
                 request.expectedPaymentStatus(), request.expectedPreparationStatus(), request.refundMethod()));
     }
 
-    /** {@code expectedCollected} bắt buộc với đơn mới thu một phần. */
+    /** {@code expectedCollected} bắt buộc với đơn mới thu một phần, {@code expectedRefunded} bắt buộc với đơn đã hoàn từng món. */
     public record CancelOrder(@NotNull @Positive Long id, @Positive Long shopId,
                               @NotBlank @Size(max = 255) String reason,
                               @NotNull @Pattern(regexp = "PAID|UNPAID|PARTIALLY_PAID") String expectedPaymentStatus,
                               @Pattern(regexp = AMOUNT) String expectedCollected,
+                              @Pattern(regexp = AMOUNT) String expectedRefunded,
                               @NotNull @Pattern(regexp = "PENDING|PREPARING|READY|COMPLETED") String expectedPreparationStatus,
                               @Pattern(regexp = REFUND_METHODS) String refundMethod) {}
 

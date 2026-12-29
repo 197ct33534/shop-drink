@@ -261,6 +261,7 @@
               <div><h2>Thanh toán</h2><p>{{ receipt.payment }}</p></div>
             </div>
             <p v-if="receipt.remaining">Còn lại <strong>{{ formatVndPrice(receipt.remaining) }}</strong>. Vui lòng thanh toán tại quầy.</p>
+            <p v-if="receipt.refunded">Quán đã hoàn <strong>{{ formatVndPrice(receipt.refunded) }}</strong> cho đơn này.</p>
             <p v-if="receipt.canPay">{{ deliveryShopId ? 'Thanh toán tiền mặt khi nhận hàng.' : 'Thanh toán tiền mặt hoặc chuyển khoản tại quầy.' }}</p>
             <template v-if="!error && canPayByQr">
               <GuestButton v-if="!vietQr" class="control full" :disabled="vietQrLoading" @click="loadVietQr">
@@ -489,7 +490,9 @@ const reviewItems = computed(() => (quote.value?.items ?? []).map(line => {
   const item = draft.value.find(item => item.key === line.key)
   return { ...line, productId: line.productId ?? item?.productId, options: item?.options ?? [] }
 }))
-const receiptItems = computed(() => confirmedItems.get(viewedOrder.value?.orderId) ?? receipt.value?.items ?? [])
+// Có món đã hoàn thì theo máy chủ, vì món giữ từ lúc đặt không biết phần hoàn.
+const receiptItems = computed(() => (receipt.value?.refunded && receipt.value.items.length ? receipt.value.items
+  : confirmedItems.get(viewedOrder.value?.orderId) ?? receipt.value?.items ?? []))
 const groups = computed(() => {
   if (!product.value) return []
   return getOptionGroups(product.value).map(group => group.label === 'Size' ? { ...group, label: 'Cỡ ly' } : group)

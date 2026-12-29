@@ -5,6 +5,7 @@ import { formatMoney } from '@/utils/formatMoney'
 import { formatDate } from '@/utils/formatTime'
 import DeskBadge from './DeskBadge.vue'
 import DeskEmpty from './DeskEmpty.vue'
+import { cupsLeft } from '../refund/partialRefund.mjs'
 import { movedFrom, paymentLabel, paymentTone, preparationTone } from './status'
 
 const props = defineProps<{
@@ -82,7 +83,9 @@ const age = (order: GuestDeskOrder) => {
             <li v-for="(item, index) in order.items" :key="index" class="desk-drink-row">
               <DrinkCup :name="item.title" :size="40" />
               <div>
-                <strong class="desk-drink-title">{{ item.quantity }} × {{ item.title }}</strong>
+                <strong v-if="cupsLeft(item)" class="desk-drink-title">{{ cupsLeft(item) }} × {{ item.title }}</strong>
+                <strong v-else class="desk-drink-title prep-returned">{{ item.title }}</strong>
+                <p v-if="item.returned" class="desk-note"><strong>Đã hoàn {{ item.returned }} ly</strong> · không pha</p>
                 <ul v-if="item.options.length" class="desk-options">
                   <li v-for="(option, optionIndex) in item.options" :key="optionIndex">{{ option }}</li>
                 </ul>
@@ -116,3 +119,9 @@ const age = (order: GuestDeskOrder) => {
     </section>
   </div>
 </template>
+
+<style scoped>
+.prep-returned {
+  text-decoration: line-through;
+}
+</style>

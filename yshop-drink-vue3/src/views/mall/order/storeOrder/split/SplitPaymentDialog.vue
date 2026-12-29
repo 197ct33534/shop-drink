@@ -21,34 +21,12 @@
               <h3>Khách này trả cho</h3>
               <el-button link type="primary" :disabled="saving" @click="pickAll">Chọn hết phần còn lại</el-button>
             </div>
-            <ul class="split__lines">
-              <li v-for="line in detail.lines" :key="line.id">
-                <div class="split__name">
-                  <strong>{{ line.name }}</strong>
-                  <span v-if="line.options.length" class="desk-subtle">{{ line.options.join(' · ') }}</span>
-                  <span v-if="line.note" class="desk-subtle">Ghi chú: {{ line.note }}</span>
-                  <span class="desk-subtle">
-                    {{ formatMoney(line.unitPrice, 'VND') }} ·
-                    {{ unpaidCups(line) ? `còn ${unpaidCups(line)}/${line.quantity} ly chưa trả` : 'đã trả hết' }}
-                  </span>
-                </div>
-                <div v-if="unpaidCups(line)" class="split__stepper">
-                  <button
-                    type="button"
-                    :aria-label="`Bớt một ly ${line.name}`"
-                    :disabled="saving || !picked[line.id]"
-                    @click="change(line, -1)"
-                  >−</button>
-                  <output :aria-label="`Số ly ${line.name} khách này trả`">{{ picked[line.id] ?? 0 }}</output>
-                  <button
-                    type="button"
-                    :aria-label="`Thêm một ly ${line.name}`"
-                    :disabled="saving || (picked[line.id] ?? 0) >= unpaidCups(line)"
-                    @click="change(line, 1)"
-                  >+</button>
-                </div>
-              </li>
-            </ul>
+            <CupPicker
+              v-model="picked"
+              :lines="cupLines"
+              purpose="khách này trả"
+              :disabled="saving"
+            />
             <dl v-if="part" class="split__part" aria-live="polite">
               <template v-if="part.discount !== '0'">
                 <div><dt>Tiền món</dt><dd>{{ formatMoney(part.subtotal, 'VND') }}</dd></div>
@@ -104,6 +82,7 @@ import CollectCashDialog from '../guestDesk/CollectCashDialog.vue'
 import DeskEmpty from '../guestDesk/DeskEmpty.vue'
 import { owes, paymentMethodLabels, transferPrompt } from '../guestDesk/status'
 import { requestIds } from '../tables/tableMap.mjs'
+import CupPicker from './CupPicker.vue'
 import { partOf, pickedLines, unpaidCups } from './split.mjs'
 
 /** Khách trả cho một số ly của đơn. Mỗi lần thu xong thì tải lại đơn để thu tiếp cho khách sau. */
@@ -127,6 +106,10 @@ const part = computed(() => {
   const current = detail.value
   return current && pickedLines(current, picked.value).length ? partOf(current, picked.value) : undefined
 })
+const cupLines = computed(() => (detail.value?.lines ?? []).map((line) => {
+  const left = unpaidCups(line)
+  return { ...line, left, hint: left ? `còn ${left}/${line.quantity} ly chưa trả` : 'đã trả hết' }
+}))
 const payable = computed(() => !!part.value && part.value.amount !== '0')
 
 const load = async () => {
@@ -149,9 +132,6 @@ watch(visible, (open) => {
   load().catch(() => undefined)
 })
 
-const change = (line: { id: number }, by: number) => {
-  picked.value = { ...picked.value, [line.id]: (picked.value[line.id] ?? 0) + by }
-}
 const pickAll = () => {
   picked.value = Object.fromEntries((detail.value?.lines ?? []).map((line) => [line.id, unpaidCups(line)]))
 }
@@ -231,7 +211,6 @@ const collectTransfer = async () => {
 
 .split dl > div,
 .split__head,
-.split__lines li,
 .split__payments li {
   display: flex;
   align-items: center;
@@ -243,13 +222,11 @@ const collectTransfer = async () => {
   font-weight: var(--sd-fw-semi);
 }
 
-.split__lines li,
 .split__payments li {
   padding: var(--sd-s2) 0;
   border-top: 1px solid var(--sd-line);
 }
 
-.split__name,
 .split__payments li > div {
   display: grid;
   min-width: 0;
@@ -258,33 +235,6 @@ const collectTransfer = async () => {
 
 .split .desk-subtle {
   margin: 0;
-}
-
-.split__stepper {
-  display: grid;
-  flex: none;
-  grid-template-columns: 44px 36px 44px;
-  align-items: center;
-  text-align: center;
-}
-
-.split__stepper button {
-  height: 44px;
-  border: 1px solid var(--sd-line);
-  border-radius: var(--sd-r-sm);
-  background: var(--sd-surface);
-  color: var(--sd-ink);
-  font-size: var(--sd-fs-h2);
-  cursor: pointer;
-}
-
-.split__stepper button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
-
-.split__stepper output {
-  font-weight: var(--sd-fw-bold);
 }
 
 .split__part {

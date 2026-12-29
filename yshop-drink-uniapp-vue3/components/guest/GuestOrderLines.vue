@@ -15,6 +15,7 @@ defineProps({
       <div>
         <h3>{{ line.name }} × {{ line.quantity }}</h3>
         <p v-if="line.options?.length">{{ line.options.join(' · ') }}</p>
+        <p v-if="line.returned">Đã hoàn {{ line.returned }} ly</p>
         <p v-if="line.note">Ghi chú: {{ line.note }}</p>
       </div>
       <strong>{{ formatPrice(line.lineTotal) }}</strong>

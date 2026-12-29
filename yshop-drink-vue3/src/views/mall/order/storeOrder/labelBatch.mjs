@@ -4,11 +4,11 @@
 const STALE = 409
 export const PAGE_SIZE = 100
 
-/** @typedef {{ id: number, cupNumber: number, totalCups: number, status: string, attempt: number }} Cup */
+/** @typedef {{ id: number, cupNumber: number, totalCups: number, labelCount?: number, status: string, attempt: number }} Cup */
 
 /**
  * Tải đủ tem của một đơn qua nhiều trang, xếp theo số ly. Đơn không còn tem thì trả về mảng rỗng.
- * Đủ nghĩa là bằng tổng số ly in trên tem, vì mọi tem của một đơn được tạo cùng lúc. Thiếu thì báo, không in lặng lẽ.
+ * Đủ nghĩa là bằng số tem máy chủ báo đơn còn lại, đã trừ ly được hoàn. Thiếu thì báo, không in lặng lẽ.
  * @template {Cup} T
  * @param {(pageNo: number, pageSize: number) => Promise<{ list: T[], total: number }>} fetchPage
  * @returns {Promise<T[]>}
@@ -22,8 +22,9 @@ export async function loadOrderCups(fetchPage) {
     if (!list.length || pageNo * PAGE_SIZE >= total) break
   }
   const sorted = [...cups.values()].sort((a, b) => a.cupNumber - b.cupNumber)
-  if (sorted.length && sorted.length !== sorted[0].totalCups) {
-    throw new RangeError(`Mới tải được ${sorted.length}/${sorted[0].totalCups} ly của đơn. Chưa in ly nào, hãy bấm lại.`)
+  const expected = sorted[0]?.labelCount ?? sorted[0]?.totalCups
+  if (sorted.length && sorted.length !== expected) {
+    throw new RangeError(`Mới tải được ${sorted.length}/${expected} ly của đơn. Chưa in ly nào, hãy bấm lại.`)
   }
   return sorted
 }

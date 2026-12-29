@@ -210,8 +210,11 @@ public class PayosPayments {
      */
     void check(int limit) {
         var now = now();
-        jdbc.update("UPDATE yshop_store_payos_link SET status='CLOSED', next_check_at=NULL WHERE status='CREATING' AND created_at<?",
-                now.minusHours(1));
+        // Tìm trước rồi đóng từng mã theo khóa chính. Cập nhật thẳng theo trạng thái sẽ khóa cả mã khách đang lấy và khóa chéo với lượt đó.
+        jdbc.queryForList("SELECT order_code FROM yshop_store_payos_link WHERE status='CREATING' AND created_at<?", Long.class,
+                now.minusHours(1)).forEach(orderCode -> jdbc.update("""
+                UPDATE yshop_store_payos_link SET status='CLOSED', next_check_at=NULL WHERE order_code=? AND status='CREATING'
+                """, orderCode));
         String obsolete = "(o.id IS NULL OR o.paid=1 OR o.status<0 OR o.collected_price IS NOT NULL)";
         var due = jdbc.query("""
                 SELECT l.*, (l.status='PENDING' AND %1$s) AS obsolete

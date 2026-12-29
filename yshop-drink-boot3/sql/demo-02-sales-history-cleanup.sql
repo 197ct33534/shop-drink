@@ -49,7 +49,11 @@ WHERE j.shop_id = 91001 AND j.order_number = h.number_id;
 DELETE l FROM yshop_store_guest_prep_log l JOIN demo02_owned_orders h ON h.id = l.order_id;
 DELETE l FROM yshop_store_guest_cancel_log l JOIN demo02_owned_orders h ON h.id = l.order_id;
 DELETE l FROM yshop_store_guest_cash_ledger l JOIN demo02_owned_orders h ON h.id = l.order_id
-WHERE l.shop_id = 91001 AND l.event_key IN ('capture', 'refund');
+WHERE l.shop_id = 91001;
+DELETE i FROM yshop_store_order_refund_item i JOIN demo02_owned_orders h ON h.id = i.order_id;
+DELETE r FROM yshop_store_order_refund r JOIN demo02_owned_orders h ON h.id = r.order_id;
+DELETE i FROM yshop_store_order_payment_item i JOIN demo02_owned_orders h ON h.id = i.order_id;
+DELETE p FROM yshop_store_order_payment p JOIN demo02_owned_orders h ON h.id = p.order_id;
 
 DELETE l FROM yshop_store_order_status l JOIN demo02_owned_orders h ON h.id = l.oid;
 DELETE l FROM yshop_store_order_cart_info l JOIN demo02_owned_orders h ON h.id = l.oid AND h.order_code = l.order_id;
