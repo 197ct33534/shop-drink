@@ -44,7 +44,9 @@
     </template>
     <template #footer>
       <div v-if="result" class="cash-done">
-        <PrintSlipButton v-if="order && !group" :order-id="order.id" :shop-id="order.shopId" />
+        <slot name="print">
+          <PrintSlipButton v-if="order && !group" :order-id="order.id" :shop-id="order.shopId" />
+        </slot>
         <el-button type="primary" @click="visible = false">Xong</el-button>
       </div>
       <template v-else>

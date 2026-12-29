@@ -52,6 +52,15 @@ export function collectable(orders, selected = new Set(), old = []) {
 }
 
 /**
+ * Các đơn trên phiếu gộp: đơn được chọn, hoặc cả bàn trừ đơn tồn từ ngày trước. Dưới hai đơn thì dùng phiếu của đơn.
+ * @param {{ id: number }[]} orders @param {ReadonlySet<number>} [selected] @param {number[]} [old]
+ */
+export function slipOrders(orders, selected = new Set(), old = []) {
+  const ids = orders.map(({ id }) => id).filter((id) => (selected.size ? selected.has(id) : !old.includes(id)))
+  return ids.length > 1 ? ids : []
+}
+
+/**
  * Giữ nguyên mã yêu cầu khi gửi lại đúng nội dung cũ, để máy chủ trả kết quả của lần đầu thay vì làm hai lần.
  * @param {() => string} newId
  */

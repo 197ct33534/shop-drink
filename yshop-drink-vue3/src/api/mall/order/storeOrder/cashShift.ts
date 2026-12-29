@@ -77,6 +77,31 @@ export interface OrderSlip {
   /** Chỉ có khi đã hoàn từng món. `refunded` gồm cả khoản hoàn khi hủy đơn. */
   refunded?: string
   refunds?: Pick<PartialRefund, 'paymentMethod' | 'amount' | 'items'>[]
+  /** Chỉ có ở phiếu của một khách trong đơn tách tiền. Khi đó món và tiền là của riêng khách đó. */
+  paymentSeq?: number
+}
+
+/** Một phiếu cho nhiều đơn của một bàn. */
+export interface TableSlip extends Pick<OrderSlip,
+  'earlierPrints' | 'printedAt' | 'shopName' | 'shopAddress' | 'shopPhone' | 'place' | 'subtotal' | 'discount' | 'total' | 'refunded'> {
+  /** Mọi đơn trên phiếu đã thu đủ. */
+  settled: boolean
+  collected: string
+  remaining: string
+  orders: (Pick<OrderSlip, 'id' | 'orderId' | 'numberId' | 'createTime' | 'items' | 'subtotal' | 'discount' | 'total' | 'refunded' | 'refunds'> & {
+    collected: string
+    remaining: string
+  })[]
+  receipts: {
+    paymentMethod: string
+    amount: string
+    tendered: string | null
+    change: string | null
+    cashier: string | null
+    paidAt: number
+    /** Số nhận món của các đơn thu trong lần này. */
+    numbers: number[]
+  }[]
 }
 
 const route = '/order/store-order/cash-shift'
@@ -108,5 +133,8 @@ export const closeShift = (data: {
 }) => request.post<ShiftReport>({ url: route + '/close', data })
 
 /** Lấy phiếu từ dữ liệu đã lưu và ghi nhận một lượt in. Không thay đổi đơn hay sổ thu. */
-export const printOrderSlip = (id: number, shopId: number) =>
-  request.post<OrderSlip>({ url: '/order/store-order/order-slip/print', data: { id, shopId } })
+export const printOrderSlip = (id: number, shopId: number, paymentSeq?: number) =>
+  request.post<OrderSlip>({ url: '/order/store-order/order-slip/print', data: { id, shopId, paymentSeq } })
+
+export const printTableSlip = (shopId: number, tableId: number, orderIds: number[]) =>
+  request.post<TableSlip>({ url: '/order/store-order/order-slip/print-table', data: { shopId, tableId, orderIds } })

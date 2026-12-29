@@ -64,6 +64,8 @@ Dùng nút **In phiếu** của một đơn có tên món dài, giảm giá và 
 | 6 | Máy cắt giấy sau dòng cuối, không cắt vào chữ | ☐ | ☐ | |
 | 7 | In lần hai có dòng **BẢN IN LẠI** | ☐ | ☐ | |
 | 8 | Hết giấy giữa phiếu rồi in lại | ☐ | ☐ | |
+| 9 | Tách tiền một đơn cho hai khách, in phiếu từng khách | ☐ | ☐ | |
+| 10 | In phiếu cả bàn của bàn có ba đơn | ☐ | ☐ | |
 
 ## 5. Kết luận
 

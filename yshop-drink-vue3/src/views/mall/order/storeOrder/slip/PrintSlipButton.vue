@@ -1,6 +1,6 @@
 <template>
   <el-dropdown trigger="click" :disabled="printing" @command="print">
-    <el-button :loading="printing" :link="link" :type="link ? 'primary' : undefined">In phiếu</el-button>
+    <el-button :loading="printing" :link="link" :type="link ? 'primary' : undefined">{{ label ?? 'In phiếu' }}</el-button>
     <template #dropdown>
       <el-dropdown-menu>
         <el-dropdown-item v-for="paper in papers" :key="paper" :command="paper">
@@ -12,18 +12,32 @@
 </template>
 
 <script setup lang="ts">
-import { printOrderSlip } from '@/api/mall/order/storeOrder/cashShift'
-import { renderOrderSlip } from './orderSlip.mjs'
+import { printOrderSlip, printTableSlip } from '@/api/mall/order/storeOrder/cashShift'
+import { renderOrderSlip, renderTableSlip } from './orderSlip.mjs'
 
 type Paper = 58 | 80
 const PAPER_KEY = 'shop-drink:slip-paper'
 
 /** In phiếu tạm tính hoặc phiếu đã thu, tùy trạng thái của đơn trên máy chủ. In lỗi không ảnh hưởng đơn và khoản thu. */
-const props = defineProps<{ orderId: number; shopId: number; link?: boolean }>()
+const props = defineProps<{
+  shopId: number
+  /** In một đơn, hoặc phần của một khách khi có `paymentSeq`. */
+  orderId?: number
+  paymentSeq?: number
+  /** In một phiếu cho nhiều đơn của một bàn. Khi có thì thay cho `orderId`. */
+  table?: { id: number; orderIds: number[] }
+  label?: string
+  link?: boolean
+}>()
 const message = useMessage()
 const printing = ref(false)
 const lastPaper = ref(Number(localStorage.getItem(PAPER_KEY)) === 58 ? 58 : 80)
 const papers = computed<Paper[]>(() => (lastPaper.value === 58 ? [58, 80] : [80, 58]))
+
+const render = async (paper: Paper) =>
+  props.table
+    ? renderTableSlip(await printTableSlip(props.shopId, props.table.id, props.table.orderIds), paper)
+    : renderOrderSlip(await printOrderSlip(props.orderId!, props.shopId, props.paymentSeq), paper)
 
 const print = async (paper: Paper) => {
   if (printing.value) return
@@ -38,10 +52,10 @@ const print = async (paper: Paper) => {
   localStorage.setItem(PAPER_KEY, String(paper))
   lastPaper.value = paper
   try {
-    const slip = await printOrderSlip(props.orderId, props.shopId)
+    const html = await render(paper)
     const doc = popup.document
     doc.open()
-    doc.write(renderOrderSlip(slip, paper))
+    doc.write(html)
     doc.close()
     await doc.fonts.ready
     // Giấy cuộn không có chiều dài cố định: đo nội dung rồi đặt trang vừa đủ để máy cắt đúng chỗ.

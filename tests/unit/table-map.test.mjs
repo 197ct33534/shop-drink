@@ -1,7 +1,7 @@
 // Sơ đồ bàn: thứ tự bàn, thời gian ngồi, tổng thu chung, mã yêu cầu khi gửi lại.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { collectable, requestIds, seatedTime, sortTables } from '../../yshop-drink-vue3/src/views/mall/order/storeOrder/tables/tableMap.mjs'
+import { collectable, requestIds, seatedTime, sortTables, slipOrders } from '../../yshop-drink-vue3/src/views/mall/order/storeOrder/tables/tableMap.mjs'
 
 const order = (id, total, change = {}) => ({ id, total: String(total), paymentStatus: 'UNPAID', preparationStatus: 'PENDING', ...change })
 
@@ -37,4 +37,11 @@ test('Thu cả bàn bỏ qua đơn tồn từ ngày trước, chọn đích danh
   assert.equal(collectable(orders, new Set(), [1]).total, '30000')
   assert.equal(collectable(orders, new Set([1]), [1]).total, '60000')
   assert.equal(collectable([orders[0]], new Set(), [1]).total, undefined)
+})
+
+test('Phiếu gộp: cả bàn trừ đơn cũ, hoặc đúng các đơn được chọn, từ hai đơn trở lên', () => {
+  const orders = [{ id: 1 }, { id: 2 }, { id: 3 }]
+  assert.deepEqual(slipOrders(orders), [1, 2, 3]); assert.deepEqual(slipOrders(orders, new Set(), [1]), [2, 3])
+  assert.deepEqual(slipOrders(orders, new Set([1, 3]), [1]), [1, 3])
+  assert.deepEqual([slipOrders(orders, new Set([2])), slipOrders([{ id: 1 }]), slipOrders([])], [[], [], []])
 })

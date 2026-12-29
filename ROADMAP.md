@@ -187,7 +187,11 @@ Mở ca với **500.000 ₫** trong két. Không có thu chi khác. Dùng giá k
   - Áp dụng cho đơn đã thu đủ tại quầy. Đơn thu dở, đơn VietQR mô phỏng và đơn giao hàng mô phỏng chưa hoàn từng món được. Hệ thống chỉ ghi sổ, không tự chuyển tiền.
   - 16 test hoàn món, gồm gửi lặp, hai người cùng hoàn, hoàn đúng lúc hủy đơn hoặc đóng ca, giảm giá lẻ đồng. Rà soát độc lập tìm ra 5 điểm, đã sửa hết.
   - Quán cũ chạy `ban-04-partial-refund.sql` sau `pay-06-vietqr-reconcile.sql`.
-- [ ] **PRN-07 · Phiếu theo khách và cả bàn.** In phiếu cho một lần thu khi tách tiền, và một phiếu gộp cho cả bàn, vẫn ghi mã từng đơn gốc.
+- [x] **PRN-07 · Phiếu theo khách và cả bàn.** In phiếu cho một lần thu khi tách tiền, và một phiếu gộp cho cả bàn, vẫn ghi mã từng đơn gốc.
+  **Kết quả 29/12/2026: phần mềm đã xong, chưa thử trên máy in thật.**
+  - **Phiếu theo khách:** nút **In phiếu** ở từng lần thu trong hộp **Tách tiền**, và ngay sau khi thu tiền mặt. Chỉ ghi món, giảm giá, tiền đưa và phần đã hoàn của khách đó.
+  - **Phiếu cả bàn:** nút **In phiếu cả bàn** trong **Sơ đồ bàn**, hoặc chọn vài đơn rồi in. Mỗi đơn giữ số nhận món, giờ đặt và mã gốc, sau đó là tổng, từng lần thu, số còn phải trả. Đơn chưa thu tồn từ ngày trước không lên phiếu cả bàn.
+  - In lại đúng nội dung cũ thì có dòng **BẢN IN LẠI**. In phiếu không đổi đơn, sổ thu hay ca. Quán đang chạy không cần nạp thêm tệp dữ liệu.
 
 Nguồn để rà soát lại khi triển khai gồm [Nghị định 254/2026/NĐ-CP về hóa đơn điện tử](https://vanban.chinhphu.vn/?classid=0&docid=218689&pageid=27160), [Luật Thương mại điện tử, Điều 11–16](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/187-vbhn-vpqh.signed.pdf#page=7) và [Luật Bảo vệ dữ liệu cá nhân](https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/91qh.signed.pdf). Danh sách công việc này chưa xác nhận tuân thủ pháp luật cho một quán cụ thể.
 

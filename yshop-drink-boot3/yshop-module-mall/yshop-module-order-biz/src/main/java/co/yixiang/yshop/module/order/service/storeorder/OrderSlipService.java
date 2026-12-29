@@ -1,9 +1,7 @@
 package co.yixiang.yshop.module.order.service.storeorder;
 
 import co.yixiang.yshop.framework.common.exception.ErrorCode;
-import co.yixiang.yshop.framework.common.util.json.JsonUtils;
 import co.yixiang.yshop.framework.security.core.util.SecurityFrameworkUtils;
-import co.yixiang.yshop.module.product.controller.app.tablequote.StoreTableQuoteService.QuoteLine;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static co.yixiang.yshop.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 import static co.yixiang.yshop.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -27,16 +26,21 @@ import static co.yixiang.yshop.module.order.controller.app.tableorder.GuestTable
 @RequiredArgsConstructor
 public class OrderSlipService {
     private static final ErrorCode ORDER_UNAVAILABLE = new ErrorCode(404, "Không tìm thấy đơn.");
+    private static final ErrorCode PAYMENT_UNAVAILABLE = new ErrorCode(404, "Không tìm thấy lần thu này.");
 
     private final JdbcTemplate jdbc;
     private final GuestDeskOrderQuery guestOrders;
     private final OrderPayments payments;
     private final PartialRefundService partialRefunds;
 
+    /**
+     * {@code paymentSeq} để trống khi in cả đơn. Có giá trị thì chỉ in phần một khách đã trả trong đơn tách tiền: món, giảm giá,
+     * tiền khách đưa và phần đã hoàn của riêng lần thu đó.
+     */
     // READ_COMMITTED: kiểm tra vai trò đọc cơ sở dữ liệu trước khi khóa. Với mức mặc định, các lần đọc sau khóa
     // vẫn thấy dữ liệu từ lúc đó và bỏ sót khoản người khác vừa ghi.
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Slip print(Long orderId, Long requestedShop) {
+    public Slip print(Long orderId, Long requestedShop, Integer paymentSeq) {
         Long shopId = guestOrders.requireShop(requestedShop);
         Long actorId = SecurityFrameworkUtils.getLoginUserId();
         if (actorId == null) {
@@ -52,22 +56,19 @@ public class OrderSlipService {
         if (kinds.isEmpty()) {
             throw exception(ORDER_UNAVAILABLE);
         }
-        var kind = kinds.get(0);
+        var paid = payments.list(orderId);
+        var part = paymentSeq == null ? null : paid.stream().filter(payment -> payment.seq() == paymentSeq).findFirst()
+                .orElseThrow(() -> exception(PAYMENT_UNAVAILABLE));
+        var kind = part == null || kinds.get(0) == Kind.CANCELED ? kinds.get(0) : Kind.PAID;
+        // Mỗi lần thu đếm lượt in riêng, để phiếu đầu của khách thứ hai không bị ghi là bản in lại.
+        String printed = part == null ? kind.name() : kind.name() + ":" + paymentSeq;
         long earlier = jdbc.queryForObject("SELECT COUNT(*) FROM yshop_store_receipt_print WHERE order_id=? AND kind=?",
-                Long.class, orderId, kind.name());
+                Long.class, orderId, printed);
         var now = LocalDateTime.now().withNano(0);
         jdbc.update("INSERT INTO yshop_store_receipt_print (order_id, kind, actor_id, printed_at) VALUES (?, ?, ?, ?)",
-                orderId, kind.name(), actorId, now);
-        var lines = jdbc.query("SELECT title, number, price, cart_info FROM yshop_store_order_cart_info WHERE oid=? ORDER BY id",
-                (rs, row) -> {
-                    var saved = JsonUtils.parseObject(rs.getString("cart_info"), QuoteLine.class);
-                    var price = rs.getBigDecimal("price");
-                    int quantity = rs.getInt("number");
-                    return new Line(rs.getString("title"), saved == null ? List.of() : saved.optionLabels(),
-                            saved == null ? null : saved.note(), quantity, money(price),
-                            money(price.multiply(BigDecimal.valueOf(quantity))));
-                }, orderId);
-        var parts = payments.list(orderId).stream().map(SplitPaymentService::view).toList();
+                orderId, printed, actorId, now);
+        var lines = part == null ? payments.lines(orderId).stream().map(line -> line(line, line.quantity())).toList() : paidLines(orderId, part);
+        var parts = paid.stream().map(SplitPaymentService::view).toList();
         var refunds = partialRefunds.views(orderId);
         return jdbc.queryForObject("""
                 SELECT o.id, o.order_id, o.number_id, o.shop_name, s.address, s.mobile, %s AS table_label, o.service_mode,
@@ -79,21 +80,47 @@ public class OrderSlipService {
                 LEFT JOIN system_users u ON u.id=l.actor_id
                 WHERE o.id=?
                 """.formatted(GuestOrderScope.SERVING_LABEL), (rs, row) -> {
-            boolean paid = rs.getBoolean("paid");
+            boolean settled = rs.getBoolean("paid");
             var due = rs.getBigDecimal("pay_price");
             var tendered = rs.getBigDecimal("tendered");
             // Đơn tách tiền: từng lần thu có tiền khách đưa và thu ngân riêng, ghi ở danh sách payments.
             var collected = rs.getBigDecimal("collected_price");
+            if (part != null) {
+                var mine = refunds.stream().filter(refund -> paymentSeq.equals(refund.paymentSeq())).toList();
+                return new Slip(rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), kind, earlier, now,
+                        rs.getString("shop_name"), rs.getString("address"), rs.getString("mobile"),
+                        GuestOrderScope.placeLabel(rs.getString("table_label"), rs.getString("service_mode")),
+                        rs.getObject("create_time", LocalDateTime.class), lines, money(part.items()), money(part.discount()),
+                        money(part.amount()), paymentStatus(true, rs.getInt("refund_status")), part.method(), part.paidAt(),
+                        money(part.tendered()), part.tendered() == null ? null : money(part.tendered().subtract(part.amount())),
+                        part.cashier(), null, null, null,
+                        mine.isEmpty() ? null : money(mine.stream().map(refund -> new BigDecimal(refund.amount())).reduce(BigDecimal.ZERO, BigDecimal::add)),
+                        mine.isEmpty() ? null : mine, paymentSeq);
+            }
             return new Slip(rs.getLong("id"), rs.getString("order_id"), rs.getLong("number_id"), kind, earlier, now,
                     rs.getString("shop_name"), rs.getString("address"), rs.getString("mobile"),
                     GuestOrderScope.placeLabel(rs.getString("table_label"), rs.getString("service_mode")),
                     rs.getObject("create_time", LocalDateTime.class), lines, money(rs.getBigDecimal("total_price")),
-                    money(rs.getBigDecimal("coupon_price")), money(due), paymentStatus(paid, rs.getInt("refund_status"), collected != null),
-                    paid ? rs.getString("pay_type") : null, paid ? rs.getObject("pay_time", LocalDateTime.class) : null,
+                    money(rs.getBigDecimal("coupon_price")), money(due), paymentStatus(settled, rs.getInt("refund_status"), collected != null),
+                    settled ? rs.getString("pay_type") : null, settled ? rs.getObject("pay_time", LocalDateTime.class) : null,
                     money(tendered), tendered == null ? null : money(tendered.subtract(due)), rs.getString("nickname"),
                     money(collected), collected == null ? null : money(due.subtract(collected)), parts.isEmpty() ? null : parts,
-                    refunds.isEmpty() ? null : money(rs.getBigDecimal("refund_price")), refunds.isEmpty() ? null : refunds);
+                    refunds.isEmpty() ? null : money(rs.getBigDecimal("refund_price")), refunds.isEmpty() ? null : refunds, null);
         }, orderId);
+    }
+
+    /** Món của một lần thu. Rỗng khi khách trả theo số tiền, vì không biết tiền đó thuộc ly nào. */
+    private List<Line> paidLines(Long orderId, OrderPayments.Payment part) {
+        var cups = part.lines().stream().collect(Collectors.toMap(OrderPayments.PaidLine::lineId, OrderPayments.PaidLine::quantity));
+        var mine = payments.lines(orderId).stream().filter(line -> cups.containsKey(line.id())).toList();
+        long total = mine.stream().mapToLong(line -> line.price() * cups.get(line.id())).sum();
+        return total != part.items().longValueExact() ? List.of()
+                : mine.stream().map(line -> line(line, cups.get(line.id()))).toList();
+    }
+
+    static Line line(OrderPayments.Line line, int quantity) {
+        return new Line(line.name(), line.options(), line.note(), quantity, Long.toString(line.price()),
+                Long.toString(line.price() * quantity));
     }
 
     private static String money(BigDecimal value) {
@@ -109,6 +136,8 @@ public class OrderSlipService {
      * {@code earlierPrints} là số lần đã in cùng loại phiếu trước đó: lớn hơn 0 thì đây là bản in lại.
      * {@code collected}, {@code remaining} và {@code payments} chỉ có khi đơn được tách tiền.
      * {@code refunded} và {@code refunds} chỉ có khi đã hoàn từng món. {@code refunded} gồm cả khoản hoàn khi hủy đơn.
+     * {@code paymentSeq} chỉ có ở phiếu của một khách. Khi đó mọi số tiền là của riêng khách đó, và {@code items} rỗng nếu khách trả
+     * theo số tiền.
      */
     public record Slip(Long id, String orderId, Long numberId, Kind kind, long earlierPrints, LocalDateTime printedAt,
                        String shopName, String shopAddress, String shopPhone, String place, LocalDateTime createTime,
@@ -118,5 +147,6 @@ public class OrderSlipService {
                        @JsonInclude(JsonInclude.Include.NON_NULL) String remaining,
                        @JsonInclude(JsonInclude.Include.NON_NULL) List<SplitPaymentService.PaymentView> payments,
                        @JsonInclude(JsonInclude.Include.NON_NULL) String refunded,
-                       @JsonInclude(JsonInclude.Include.NON_NULL) List<PartialRefundService.RefundView> refunds) {}
+                       @JsonInclude(JsonInclude.Include.NON_NULL) List<PartialRefundService.RefundView> refunds,
+                       @JsonInclude(JsonInclude.Include.NON_NULL) Integer paymentSeq) {}
 }

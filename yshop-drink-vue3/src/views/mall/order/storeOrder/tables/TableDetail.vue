@@ -65,7 +65,7 @@
           <DeskEmpty v-else compact message="Chưa có đơn nào ở bàn này" />
 
           <p v-if="canManage && detail.orders.length > 1" class="desk-subtle">
-            Chọn một số đơn để thu hoặc chuyển riêng. Không chọn thì áp dụng cho cả bàn.
+            Chọn một số đơn để thu, in hoặc chuyển riêng. Không chọn thì áp dụng cho cả bàn.
           </p>
           <details v-if="detail.moves.length" class="table-detail__moves">
             <summary>Lịch sử chuyển bàn</summary>
@@ -89,6 +89,12 @@
               </el-button>
               <el-button :disabled="saving" @click="collectTransfer">Đã nhận chuyển khoản {{ payingScope }}</el-button>
             </template>
+            <PrintSlipButton
+              v-if="printing.length && shopId && tableId"
+              :shop-id="shopId"
+              :table="{ id: tableId, orderIds: printing }"
+              :label="selected.size ? `In phiếu ${printing.length} đơn` : 'In phiếu cả bàn'"
+            />
             <el-button v-if="detail.orders.length" :disabled="saving" @click="openMove">
               {{ selected.size ? `Chuyển ${selected.size} đơn` : 'Chuyển hoặc gộp bàn' }}
             </el-button>
@@ -141,7 +147,11 @@
 
     <SplitPaymentDialog v-model="splitDialog" :order="splitOrder" @changed="afterSplit" />
     <PartialRefundDialog v-model="returnDialog" :order="returnOrder" @changed="afterSplit" />
-    <CollectCashDialog v-model="cashDialog" :group="cashGroup" :save="saveCash" />
+    <CollectCashDialog v-model="cashDialog" :group="cashGroup" :save="saveCash">
+      <template #print>
+        <PrintSlipButton v-if="cashDue && shopId && tableId" :shop-id="shopId" :table="{ id: tableId, orderIds: cashDue.orderIds }" />
+      </template>
+    </CollectCashDialog>
   </div>
 </template>
 
@@ -167,7 +177,7 @@ import { canReturnItems } from '../refund/partialRefund.mjs'
 import PrintSlipButton from '../slip/PrintSlipButton.vue'
 import SplitPaymentDialog from '../split/SplitPaymentDialog.vue'
 import { useSplitShops } from '../split/useSplitShops'
-import { collectable, requestIds, tableStates } from './tableMap.mjs'
+import { collectable, requestIds, slipOrders, tableStates } from './tableMap.mjs'
 
 /** Các đơn của một bàn và thao tác thu, chuyển, gộp, dọn. Lỗi nào cũng tải lại bàn, vì thường do người khác vừa thao tác. */
 const props = defineProps<{ shopId?: number; tableId?: number; tables: DeskTable[]; canSell: boolean }>()
@@ -203,6 +213,7 @@ const label = computed(() => detail.value?.table.label ?? props.tables.find(({ i
 const title = computed(() => label.value || 'Bàn')
 const stateTone = computed(() => detail.value && tableStates[detail.value.table.state].tone)
 const paying = computed(() => collectable(detail.value?.orders ?? [], selected.value, detail.value?.oldOrderIds))
+const printing = computed(() => slipOrders(detail.value?.orders ?? [], selected.value, detail.value?.oldOrderIds))
 const payingScope = computed(() => (selected.value.size ? `${paying.value.orders.length} đơn` : 'cả bàn'))
 // Số đơn và số tiền thu ngân đang xác nhận. Giữ nguyên tới khi ghi xong, dù bàn vừa tải lại và có thêm đơn.
 type Due = { orderIds: number[]; total: string }

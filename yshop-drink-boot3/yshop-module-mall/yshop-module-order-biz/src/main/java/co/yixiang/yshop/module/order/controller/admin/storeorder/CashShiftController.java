@@ -5,8 +5,10 @@ import co.yixiang.yshop.framework.common.pojo.PageParam;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.module.order.service.storeorder.CashShiftService;
 import co.yixiang.yshop.module.order.service.storeorder.OrderSlipService;
+import co.yixiang.yshop.module.order.service.storeorder.TableSlipService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
@@ -20,6 +22,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 import static co.yixiang.yshop.framework.common.pojo.CommonResult.success;
 
@@ -35,6 +39,7 @@ public class CashShiftController {
 
     private final CashShiftService shifts;
     private final OrderSlipService slips;
+    private final TableSlipService tableSlips;
 
     @GetMapping("/cash-shift/current")
     public CommonResult<CashShiftService.Current> current(@RequestParam(required = false) @Positive Long shopId) {
@@ -65,7 +70,13 @@ public class CashShiftController {
 
     @PostMapping("/order-slip/print")
     public CommonResult<OrderSlipService.Slip> print(@RequestBody @Valid PrintRequest request) {
-        return success(slips.print(request.id(), request.shopId()));
+        return success(slips.print(request.id(), request.shopId(), request.paymentSeq()));
+    }
+
+    /** Một phiếu cho nhiều đơn của cùng một bàn. */
+    @PostMapping("/order-slip/print-table")
+    public CommonResult<TableSlipService.Slip> printTable(@RequestBody @Valid PrintTableRequest request) {
+        return success(tableSlips.print(request.shopId(), request.tableId(), request.orderIds()));
     }
 
     public record OpenRequest(@Positive Long shopId,
@@ -82,5 +93,9 @@ public class CashShiftController {
                                @NotNull @Pattern(regexp = "0|-?[1-9][0-9]{0,17}") String expectedCash,
                                @Size(max = 255) @Pattern(regexp = ONE_LINE) String note) {}
 
-    public record PrintRequest(@NotNull @Positive Long id, @Positive Long shopId) {}
+    /** {@code paymentSeq} để trống khi in cả đơn, hoặc là số thứ tự lần thu khi in phần của một khách. */
+    public record PrintRequest(@NotNull @Positive Long id, @Positive Long shopId, @Positive Integer paymentSeq) {}
+
+    public record PrintTableRequest(@Positive Long shopId, @NotNull @Positive Long tableId,
+                                    @NotEmpty @Size(max = 200) List<@NotNull @Positive Long> orderIds) {}
 }

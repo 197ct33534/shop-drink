@@ -52,7 +52,10 @@
                     Khách đưa {{ formatMoney(payment.tendered, 'VND') }}, thối {{ formatMoney(payment.change ?? '0', 'VND') }}
                   </span>
                 </div>
-                <strong>{{ formatMoney(payment.amount, 'VND') }}</strong>
+                <div class="split__side">
+                  <strong>{{ formatMoney(payment.amount, 'VND') }}</strong>
+                  <PrintSlipButton v-if="order" link :order-id="order.id" :shop-id="order.shopId" :payment-seq="payment.seq" />
+                </div>
               </li>
             </ol>
           </section>
@@ -69,7 +72,11 @@
         </div>
       </template>
     </el-dialog>
-    <CollectCashDialog v-model="cashDialog" :group="cashGroup" :save="saveCash" />
+    <CollectCashDialog v-model="cashDialog" :group="cashGroup" :save="saveCash">
+      <template #print>
+        <PrintSlipButton v-if="order && collectedSeq" :order-id="order.id" :shop-id="order.shopId" :payment-seq="collectedSeq" label="In phiếu khách này" />
+      </template>
+    </CollectCashDialog>
   </div>
 </template>
 
@@ -81,6 +88,7 @@ import { newRequestId } from '../counter/cart.mjs'
 import CollectCashDialog from '../guestDesk/CollectCashDialog.vue'
 import DeskEmpty from '../guestDesk/DeskEmpty.vue'
 import { owes, paymentMethodLabels, transferPrompt } from '../guestDesk/status'
+import PrintSlipButton from '../slip/PrintSlipButton.vue'
 import { requestIds } from '../tables/tableMap.mjs'
 import CupPicker from './CupPicker.vue'
 import { partOf, pickedLines, unpaidCups } from './split.mjs'
@@ -97,6 +105,8 @@ const loading = ref(false)
 const saving = ref(false)
 const cashDialog = ref(false)
 const cashGroup = shallowRef<{ label: string; total: string }>()
+/** Lần thu tiền mặt vừa ghi, để in phiếu cho đúng khách đó. */
+const collectedSeq = ref<number>()
 const ids = requestIds(newRequestId)
 let latestRequest = 0
 
@@ -160,6 +170,7 @@ const collect = async (method: 'cash' | 'bank_transfer', tendered?: string) => {
 
 const openCash = () => {
   if (!part.value) return
+  collectedSeq.value = undefined
   // Giữ số tiền đứng yên khi đơn tải lại sau lúc thu.
   cashGroup.value = { label: `Đơn #${props.order?.numberId} · phần khách này trả`, total: part.value.amount }
   cashDialog.value = true
@@ -168,7 +179,9 @@ const saveCash = async (tendered: string) => {
   if (saving.value || !payable.value) return undefined
   saving.value = true
   try {
-    return await collect('cash', tendered)
+    const payment = await collect('cash', tendered)
+    collectedSeq.value = payment.seq
+    return payment
   } finally {
     saving.value = false
   }
@@ -235,6 +248,11 @@ const collectTransfer = async () => {
 
 .split .desk-subtle {
   margin: 0;
+}
+
+.split .split__side {
+  flex: none;
+  justify-items: end;
 }
 
 .split__part {
